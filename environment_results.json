@@ -1,0 +1,60 @@
+{
+  "nominal": {
+    "n": 3200,
+    "success": 3161,
+    "safety": 34,
+    "timeout": 5,
+    "repaired": 0,
+    "regressed": 0,
+    "net_success": 0,
+    "mcnemar_p": 1.0
+  },
+  "runs": {
+    "risk_iw": {
+      "sha": "6637e3e8ab44dd36a6a791d26e908bacb67475bbc41903d7794ea7210a956e8d",
+      "train_failures": 100,
+      "train_safety": 88,
+      "completed": 5359,
+      "transitions": 327680
+    },
+    "state": {
+      "sha": "c3a3971e5ccf6b29e357de7d42c7c7f3fd12db0c36915e5868d163b23a656b00",
+      "train_failures": 81,
+      "train_safety": 67,
+      "completed": 5599,
+      "transitions": 327680
+    }
+  },
+  "pairs": {
+    "base_to_risk_iw": {
+      "n": 3200,
+      "success": 3159,
+      "safety": 33,
+      "timeout": 8,
+      "repaired": 23,
+      "regressed": 25,
+      "net_success": -2,
+      "mcnemar_p": 0.8854334972865135
+    },
+    "base_to_state": {
+      "n": 3200,
+      "success": 3154,
+      "safety": 38,
+      "timeout": 8,
+      "repaired": 19,
+      "regressed": 26,
+      "net_success": -7,
+      "mcnemar_p": 0.3712980344710104
+    },
+    "risk_iw_to_state": {
+      "n": 3200,
+      "success": 3154,
+      "safety": 38,
+      "timeout": 8,
+      "repaired": 21,
+      "regressed": 26,
+      "net_success": -5,
+      "mcnemar_p": 0.5600646295802106
+    }
+  }
+}
