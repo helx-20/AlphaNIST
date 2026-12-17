@@ -25,3 +25,17 @@ From repo root with assets, two matching plugins, and weights in place:
    under env317.sh. --partial only checks finished shards and writes no manifest.
    State uniqueness is per task, excluding simulator time and rounding to 9 decimals.
    Preserve the same shard layout on restart. Only reuse outputs from this version.
+
+## Fixed classifier comparison
+
+After a full audit, under env317.sh run scale_fit.py and then scale_interval.py.
+Use the identical 20k diagnostic set for 12,800 and 400,000 training episodes,
+three paired seeds, 20 epochs, batch 256, all failure steps and a fresh 1% of
+success steps each epoch. The larger dataset gets more optimizer updates.
+Compare AUC on all steps, first steps, post-initial steps with >10 remaining
+(including current), and last ten. This measures discrimination, not policy gain.
+GPU reconstruction uses float32 (allow CPU/GPU rounding). Compute normalization
+over all training steps before thinning. Never select thresholds on the diagnostic set.
+The approximate normal interval on the mean paired AUC difference uses
+episode-level influence sums with 100 fixed task/family strata. It conditions
+on the fitted models and assumes independent episodes within each stratum.
