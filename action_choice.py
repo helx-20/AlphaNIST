@@ -1,4 +1,5 @@
 """Single importance-sampled action proposal per episode. No simulator changes."""
+import math
 import torch
 from step_model import StepRisk, ROOT, BASE, digest, NEG_KEEP
 
@@ -7,6 +8,10 @@ def probabilities(score, floor=.2):
     k=score.shape[-1]
     total=score.sum(-1,keepdim=True)
     return floor/k+(1-floor)*torch.where(total>0,score/total.clamp_min(1e-30),1./k)
+
+
+def exponential(raw, beta=36., floor=.2):
+    return floor/raw.shape[-1]+(1-floor)*torch.softmax(beta*raw,dim=-1)
 
 
 def segment_weights(ratios,done):
@@ -26,7 +31,9 @@ def load_net(dev):
 
 
 class ActionChoice:
-    def __init__(self,n,dev):
+    def __init__(self,n,dev,beta=None):
+        self.beta=beta
+        self.events=[]
         self.net,self.threshold=load_net(dev)
         self.used=torch.zeros(n,dtype=torch.bool,device=dev)
         self.age=torch.zeros(n,dtype=torch.long,device=dev)
@@ -39,12 +46,23 @@ class ActionChoice:
     def choose(self,dist,pts,prop):
         candidates=dist.sample((8,)).transpose(0,1)
         obs=torch.cat((pts,prop),-1)[:,None].expand(-1,8,-1)
-        score=self.net.score(torch.cat((obs,candidates),-1))
+        x=torch.cat((obs,candidates),-1)
+        if self.beta is None:
+            score=self.net.score(x)
+            proposal=probabilities(score)
+        else:
+            logits=self.net(x)
+            delta=logits[...,1]-logits[...,0]
+            score=torch.sigmoid(delta+math.log(NEG_KEEP))
+            proposal=exponential(delta.sigmoid(),self.beta)
         trigger=(~self.used)&(self.age>0)&(score.amax(1)>=self.threshold)
-        q=torch.where(trigger[:,None],probabilities(score),1./8)
+        q=torch.where(trigger[:,None],proposal,1./8)
         q=q/q.sum(1,keepdim=True)
         i=torch.multinomial(q,1)
         w=1/(8*q.gather(1,i).flatten())
+        if self.beta is not None:
+            self.events.append(torch.stack((self.age.float(),trigger.float(),w,
+                               8*q.amax(1),i.flatten().float()),1).cpu())
         self.weight=torch.where(trigger,w,self.weight)
         self.total+=int(trigger.sum())
         self.gap+=float((score.amax(1)-score.amin(1))[trigger].sum())

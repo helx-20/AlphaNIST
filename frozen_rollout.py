@@ -71,7 +71,7 @@ def roll(policy, task, states, seed, threads, record=None, gate=None):
 
 
 def collect(task, split, mode, threads):
-    arm = "step" if mode == "step_gate" else mode
+    arm = mode.removesuffix("_gate")
     path = BASE if mode == "base" else Path("runs") / ("warm-" + arm) / "model_000040.pt"
     if mode == "base":
         state = verify(path)
@@ -97,7 +97,7 @@ def collect(task, split, mode, threads):
     data = np.load(bank)
     gate = None
     extra = {}
-    if mode == "step_gate":
+    if mode.endswith("_gate"):
         from action_choice import load_net
         step, tau = load_net("cpu")
         nominal = TorchPolicy(BASE,[task])
@@ -121,7 +121,7 @@ def collect(task, split, mode, threads):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["base", "beta", "risk_iw", "uniform", "step", "step_gate"])
+    ap.add_argument("mode", choices=["base", "beta", "risk_iw", "uniform", "step", "step_gate", "sharp", "sharp_gate"])
     ap.add_argument("split", choices=["train", "eval"])
     ap.add_argument("task", choices=TASKS)
     ap.add_argument("--threads", default=6, type=int)

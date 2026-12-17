@@ -1,4 +1,5 @@
 """Compare the step specialist, actual closed-loop router, and nominal policy."""
+import argparse
 import json
 from pathlib import Path
 import numpy as np
@@ -9,7 +10,10 @@ from frozen_rollout import BASE, ROOT, TASKS, verify, digest
 
 
 def main():
-    train=Path("runs/warm-step")
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--sharp",action="store_true")
+    arm="sharp" if ap.parse_args().sharp else "step"
+    train=Path("runs/warm-"+arm)
     ck=train/"model_000040.pt"
     zero=torch.load(train/"model_000000.pt",weights_only=True,map_location="cpu")["model"]
     original=verify(BASE)["model"]
@@ -24,7 +28,18 @@ def main():
                 min_ess_fraction=min(r["ess_frac"] for r in rows),policy_sha=digest(ck),
                 step_sha=digest(ROOT/"step.pt"))
     assert 0 < report["choices"] <= report["completed"]+256
-    for mode in ("step","step_gate"):
+    if arm=="sharp":
+        events=np.load(train/"choices.npy")
+        assert events.shape==(1280,256,5)
+        tick,env=np.where(events[:,:,1]>0)
+        age,_,ratio,peak,index=events[tick,env].T
+        assert len(tick)==report["choices"] and (age>=1).all() and (ratio<=5.0001).all()
+        assert len(set(zip(env,tick-age)))==len(tick)
+        assert np.isclose(ratio.mean(),report["mean_draw_ratio"])
+        report["interventions"]=dict(cross_batch=int((age>tick%32).sum()),
+            median_age=float(np.median(age)),median_peak=float(np.median(peak)),
+            p90_age=float(np.quantile(age,.9)),max_weight=float(ratio.max()))
+    for mode in (arm,arm+"_gate"):
         parts=[]; calls=[]
         for task in TASKS:
             name=task+"_eval.npz"
@@ -32,7 +47,7 @@ def main():
             z=np.load(ROOT/mode/name)
             assert z["model"]==report["policy_sha"] and z["seed"]==base["seed"] and z["bank"]==base["bank"]
             parts.append(z["outcomes"])
-            if mode=="step_gate":
+            if mode.endswith("_gate"):
                 assert z["step_model"]==report["step_sha"]
                 calls.extend(z["calls"])
         out=np.concatenate(parts)
@@ -44,7 +59,7 @@ def main():
             report["never_routed_different_outcome_or_length"]=int(np.any(ref[c==0]!=out[c==0],axis=1).sum())
             report["routing"]=dict(actions=int(c.sum()),total=int(out[:,3].sum()),episodes=int((c>0).sum()))
         print(mode,report[mode],flush=True)
-    Path("step_results.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
+    Path(arm+"_results.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
 
 
 if __name__=="__main__":

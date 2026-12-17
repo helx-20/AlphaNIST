@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
 import torch
-from action_choice import probabilities, segment_weights, ActionChoice
+from action_choice import exponential, probabilities, segment_weights, ActionChoice
 
 
 class Check(unittest.TestCase):
@@ -12,6 +12,14 @@ class Check(unittest.TestCase):
         torch.testing.assert_close(q.sum(1),torch.ones(2))
         f=torch.tensor([[3.,-1.,7.,9.],[-4.,8.,0.,1.]])
         torch.testing.assert_close((q*f/(4*q)).sum(1),f.mean(1))
+
+    def test_sharp(self):
+        raw=torch.tensor([[0.,.5,.8,1.],[.3]*4])
+        q=exponential(raw)
+        torch.testing.assert_close(q.sum(1),torch.ones(2))
+        torch.testing.assert_close(q[1],torch.full((4,),.25))
+        self.assertTrue((q>=.05).all() and q[0,-1]>.84)
+        torch.testing.assert_close((q*raw/(4*q)).sum(1),raw.mean(1))
 
     def test_trace(self):
         raw=torch.tensor([[1.,2.],[.5,2.],[1.,1.],[1.,.3]])
