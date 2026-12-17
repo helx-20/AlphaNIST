@@ -1,0 +1,450 @@
+{
+  "frozen": {
+    "n": 3200,
+    "success": 3161,
+    "safety": 34,
+    "timeout": 5,
+    "repaired": 0,
+    "regressed": 0,
+    "net_success": 0,
+    "mcnemar_p": 1.0
+  },
+  "steps": 327680,
+  "completed": 6649,
+  "choices": 2998,
+  "mean_draw_ratio": 1.0006457458264515,
+  "mean_gap": 0.007053160874140116,
+  "min_ess_fraction": 0.9942942261695862,
+  "policy_sha": "3ea46f5505cee0a73768fb1519e9ac68df36514205799274acecb6c17aadcd1c",
+  "step_sha": "39dd90537ebea3e0fdffcd3a5eadb949b894d5653ef3baff7607e6538edb1952",
+  "step": {
+    "n": 3200,
+    "success": 3163,
+    "safety": 33,
+    "timeout": 4,
+    "repaired": 23,
+    "regressed": 21,
+    "net_success": 2,
+    "mcnemar_p": 0.880395821280672
+  },
+  "step_tasks": {
+    "R4": {
+      "n": 160,
+      "success": 157,
+      "safety": 3,
+      "timeout": 0,
+      "repaired": 3,
+      "regressed": 1,
+      "net_success": 2,
+      "mcnemar_p": 0.625
+    },
+    "R8": {
+      "n": 160,
+      "success": 159,
+      "safety": 1,
+      "timeout": 0,
+      "repaired": 0,
+      "regressed": 0,
+      "net_success": 0,
+      "mcnemar_p": 1.0
+    },
+    "R12": {
+      "n": 160,
+      "success": 158,
+      "safety": 2,
+      "timeout": 0,
+      "repaired": 0,
+      "regressed": 1,
+      "net_success": -1,
+      "mcnemar_p": 1.0
+    },
+    "R16": {
+      "n": 160,
+      "success": 158,
+      "safety": 2,
+      "timeout": 0,
+      "repaired": 1,
+      "regressed": 1,
+      "net_success": 0,
+      "mcnemar_p": 1.0
+    },
+    "P4": {
+      "n": 160,
+      "success": 159,
+      "safety": 1,
+      "timeout": 0,
+      "repaired": 1,
+      "regressed": 1,
+      "net_success": 0,
+      "mcnemar_p": 1.0
+    },
+    "P8": {
+      "n": 160,
+      "success": 157,
+      "safety": 3,
+      "timeout": 0,
+      "repaired": 0,
+      "regressed": 2,
+      "net_success": -2,
+      "mcnemar_p": 0.5
+    },
+    "P12": {
+      "n": 160,
+      "success": 159,
+      "safety": 1,
+      "timeout": 0,
+      "repaired": 1,
+      "regressed": 1,
+      "net_success": 0,
+      "mcnemar_p": 1.0
+    },
+    "P16": {
+      "n": 160,
+      "success": 158,
+      "safety": 2,
+      "timeout": 0,
+      "repaired": 2,
+      "regressed": 2,
+      "net_success": 0,
+      "mcnemar_p": 1.0
+    },
+    "Gs": {
+      "n": 160,
+      "success": 157,
+      "safety": 3,
+      "timeout": 0,
+      "repaired": 0,
+      "regressed": 1,
+      "net_success": -1,
+      "mcnemar_p": 1.0
+    },
+    "Gm": {
+      "n": 160,
+      "success": 159,
+      "safety": 1,
+      "timeout": 0,
+      "repaired": 0,
+      "regressed": 0,
+      "net_success": 0,
+      "mcnemar_p": 1.0
+    },
+    "Gl": {
+      "n": 160,
+      "success": 160,
+      "safety": 0,
+      "timeout": 0,
+      "repaired": 0,
+      "regressed": 0,
+      "net_success": 0,
+      "mcnemar_p": 1.0
+    },
+    "N4": {
+      "n": 160,
+      "success": 158,
+      "safety": 2,
+      "timeout": 0,
+      "repaired": 4,
+      "regressed": 1,
+      "net_success": 3,
+      "mcnemar_p": 0.375
+    },
+    "N8": {
+      "n": 160,
+      "success": 158,
+      "safety": 1,
+      "timeout": 1,
+      "repaired": 2,
+      "regressed": 1,
+      "net_success": 1,
+      "mcnemar_p": 1.0
+    },
+    "N12": {
+      "n": 160,
+      "success": 159,
+      "safety": 1,
+      "timeout": 0,
+      "repaired": 2,
+      "regressed": 0,
+      "net_success": 2,
+      "mcnemar_p": 0.5
+    },
+    "N16": {
+      "n": 160,
+      "success": 159,
+      "safety": 1,
+      "timeout": 0,
+      "repaired": 1,
+      "regressed": 0,
+      "net_success": 1,
+      "mcnemar_p": 1.0
+    },
+    "BNC": {
+      "n": 160,
+      "success": 157,
+      "safety": 3,
+      "timeout": 0,
+      "repaired": 2,
+      "regressed": 1,
+      "net_success": 1,
+      "mcnemar_p": 1.0
+    },
+    "DSUB": {
+      "n": 160,
+      "success": 157,
+      "safety": 2,
+      "timeout": 1,
+      "repaired": 0,
+      "regressed": 3,
+      "net_success": -3,
+      "mcnemar_p": 0.25
+    },
+    "RJ45": {
+      "n": 160,
+      "success": 158,
+      "safety": 1,
+      "timeout": 1,
+      "repaired": 3,
+      "regressed": 2,
+      "net_success": 1,
+      "mcnemar_p": 1.0
+    },
+    "USB": {
+      "n": 160,
+      "success": 158,
+      "safety": 1,
+      "timeout": 1,
+      "repaired": 0,
+      "regressed": 2,
+      "net_success": -2,
+      "mcnemar_p": 0.5
+    },
+    "WP": {
+      "n": 160,
+      "success": 158,
+      "safety": 2,
+      "timeout": 0,
+      "repaired": 1,
+      "regressed": 1,
+      "net_success": 0,
+      "mcnemar_p": 1.0
+    }
+  },
+  "step_gate": {
+    "n": 3200,
+    "success": 3147,
+    "safety": 45,
+    "timeout": 8,
+    "repaired": 9,
+    "regressed": 23,
+    "net_success": -14,
+    "mcnemar_p": 0.020061607006937265
+  },
+  "step_gate_tasks": {
+    "R4": {
+      "n": 160,
+      "success": 152,
+      "safety": 7,
+      "timeout": 1,
+      "repaired": 1,
+      "regressed": 4,
+      "net_success": -3,
+      "mcnemar_p": 0.375
+    },
+    "R8": {
+      "n": 160,
+      "success": 159,
+      "safety": 1,
+      "timeout": 0,
+      "repaired": 0,
+      "regressed": 0,
+      "net_success": 0,
+      "mcnemar_p": 1.0
+    },
+    "R12": {
+      "n": 160,
+      "success": 158,
+      "safety": 2,
+      "timeout": 0,
+      "repaired": 0,
+      "regressed": 1,
+      "net_success": -1,
+      "mcnemar_p": 1.0
+    },
+    "R16": {
+      "n": 160,
+      "success": 158,
+      "safety": 2,
+      "timeout": 0,
+      "repaired": 0,
+      "regressed": 0,
+      "net_success": 0,
+      "mcnemar_p": 1.0
+    },
+    "P4": {
+      "n": 160,
+      "success": 159,
+      "safety": 1,
+      "timeout": 0,
+      "repaired": 0,
+      "regressed": 0,
+      "net_success": 0,
+      "mcnemar_p": 1.0
+    },
+    "P8": {
+      "n": 160,
+      "success": 157,
+      "safety": 3,
+      "timeout": 0,
+      "repaired": 0,
+      "regressed": 2,
+      "net_success": -2,
+      "mcnemar_p": 0.5
+    },
+    "P12": {
+      "n": 160,
+      "success": 157,
+      "safety": 3,
+      "timeout": 0,
+      "repaired": 0,
+      "regressed": 2,
+      "net_success": -2,
+      "mcnemar_p": 0.5
+    },
+    "P16": {
+      "n": 160,
+      "success": 160,
+      "safety": 0,
+      "timeout": 0,
+      "repaired": 2,
+      "regressed": 0,
+      "net_success": 2,
+      "mcnemar_p": 0.5
+    },
+    "Gs": {
+      "n": 160,
+      "success": 158,
+      "safety": 2,
+      "timeout": 0,
+      "repaired": 0,
+      "regressed": 0,
+      "net_success": 0,
+      "mcnemar_p": 1.0
+    },
+    "Gm": {
+      "n": 160,
+      "success": 159,
+      "safety": 1,
+      "timeout": 0,
+      "repaired": 0,
+      "regressed": 0,
+      "net_success": 0,
+      "mcnemar_p": 1.0
+    },
+    "Gl": {
+      "n": 160,
+      "success": 160,
+      "safety": 0,
+      "timeout": 0,
+      "repaired": 0,
+      "regressed": 0,
+      "net_success": 0,
+      "mcnemar_p": 1.0
+    },
+    "N4": {
+      "n": 160,
+      "success": 154,
+      "safety": 6,
+      "timeout": 0,
+      "repaired": 1,
+      "regressed": 2,
+      "net_success": -1,
+      "mcnemar_p": 1.0
+    },
+    "N8": {
+      "n": 160,
+      "success": 156,
+      "safety": 2,
+      "timeout": 2,
+      "repaired": 1,
+      "regressed": 2,
+      "net_success": -1,
+      "mcnemar_p": 1.0
+    },
+    "N12": {
+      "n": 160,
+      "success": 158,
+      "safety": 2,
+      "timeout": 0,
+      "repaired": 1,
+      "regressed": 0,
+      "net_success": 1,
+      "mcnemar_p": 1.0
+    },
+    "N16": {
+      "n": 160,
+      "success": 159,
+      "safety": 1,
+      "timeout": 0,
+      "repaired": 1,
+      "regressed": 0,
+      "net_success": 1,
+      "mcnemar_p": 1.0
+    },
+    "BNC": {
+      "n": 160,
+      "success": 157,
+      "safety": 3,
+      "timeout": 0,
+      "repaired": 2,
+      "regressed": 1,
+      "net_success": 1,
+      "mcnemar_p": 1.0
+    },
+    "DSUB": {
+      "n": 160,
+      "success": 156,
+      "safety": 3,
+      "timeout": 1,
+      "repaired": 0,
+      "regressed": 4,
+      "net_success": -4,
+      "mcnemar_p": 0.125
+    },
+    "RJ45": {
+      "n": 160,
+      "success": 157,
+      "safety": 2,
+      "timeout": 1,
+      "repaired": 0,
+      "regressed": 0,
+      "net_success": 0,
+      "mcnemar_p": 1.0
+    },
+    "USB": {
+      "n": 160,
+      "success": 155,
+      "safety": 2,
+      "timeout": 3,
+      "repaired": 0,
+      "regressed": 5,
+      "net_success": -5,
+      "mcnemar_p": 0.0625
+    },
+    "WP": {
+      "n": 160,
+      "success": 158,
+      "safety": 2,
+      "timeout": 0,
+      "repaired": 0,
+      "regressed": 0,
+      "net_success": 0,
+      "mcnemar_p": 1.0
+    }
+  },
+  "never_routed_different_outcome_or_length": 31,
+  "routing": {
+    "actions": 15498,
+    "total": 159914,
+    "episodes": 1420
+  }
+}
