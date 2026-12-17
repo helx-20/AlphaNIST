@@ -1,0 +1,124 @@
+"""Fixed-compute weighted ensemble. Only copy or merge complete pre-action states."""
+from pathlib import Path
+import sys
+import numpy as np
+import torch
+from branch import observe, FIELDS
+from frozen_rollout import (BASE, ROOT, TASKS, digest, verify, TorchPolicy,
+                            env_config, BatchedAssemblyEnv)
+from step_model import StepRisk
+
+GROUPS=8
+WIDTH=16
+
+
+def resample(risk,w,first,coins):
+    """At most one split + one unbiased merge per independent group and tick."""
+    g,n=w.shape
+    index=np.arange(g*n).reshape(g,n)
+    after=w.copy()
+    used=np.zeros(g,bool)
+    for j in range(g):
+        if coins[j,0]>=.35:
+            continue
+        high=np.argmax(np.where(w[j]>=.5,risk[j],-1))
+        if w[j,high]<.5 or risk[j,high]<.5:
+            continue
+        low=np.flatnonzero((w[j]<=1)&(first[j]==first[j,high])&(risk[j]<risk[j,high]-.15))
+        if len(low)<2:
+            continue
+        a,b=low[np.argsort(risk[j,low])[:2]]
+        total=w[j,a]+w[j,b]
+        survivor=a if coins[j,1]*total<w[j,a] else b
+        index[j,a]=j*n+survivor
+        index[j,b]=j*n+high
+        after[j,a]=total
+        after[j,b]=after[j,high]=w[j,high]/2
+        used[j]=True
+    return index.ravel(),after,used
+
+
+@torch.inference_mode()
+def run(task,split,folder):
+    assert str(ROOT)=="frozen317"
+    name=task+("_we" if split else "_plain")+".npz"
+    dest=folder/name
+    path=ROOT/"extra"/(task+"_train.npz")
+    netpath=ROOT/"state_only.pt"
+    verify(BASE)
+    j=TASKS.index(task)
+    seed=701820+j
+    if dest.exists():
+        old=np.load(dest)
+        assert old["bank"]==digest(path) and old["net"]==digest(netpath) and old["seed"]==seed
+        return
+    policy=TorchPolicy(BASE,[task])
+    net=StepRisk(1110)
+    net.load_state_dict(torch.load(netpath,map_location="cpu",weights_only=True))
+    net.eval()
+    starts=np.load(path)["states"]
+    g,n=GROUPS,WIDTH
+    m=g*n
+    env=BatchedAssemblyEnv([task],np.zeros(m,int),env_config(policy.args,5))
+    horizon=env.horizon
+    assert horizon==375 and len(starts)==320
+    # Same innovation per slot and tick in both arms, independent across children.
+    noise=torch.randn(horizon,m,8,generator=torch.Generator().manual_seed(seed))
+    initial=np.random.default_rng(seed+100).integers(len(starts),size=(horizon+1,m))
+    coins=np.random.default_rng(seed+200).random((horizon,g,2))
+    rows=np.arange(m)
+    env.set_states(rows,starts[initial[0]])
+    w=np.ones((g,n))
+    birth=rows.copy()
+    first=np.ones(m,bool)
+    events=[]
+    splits=np.zeros(g,int)
+    ess=[]
+    try:
+        for t in range(horizon):
+            obs,dist=observe(policy,env)
+            if split:
+                risk=net(obs).softmax(1)[:,1].numpy().reshape(g,n)
+                idx,w,used=resample(risk,w,first.reshape(g,n),coins[t])
+                splits+=used
+                if used.any():
+                    for field in FIELDS:
+                        setattr(env,field,getattr(env,field)[idx].copy())
+                    birth,first=birth[idx],first[idx]
+                    assert np.array_equal(idx//n,rows//n)
+                    assert (w.sum(1)==n).all() and w.min()>=.25 and w.max()<=2
+                    # Clone distribution parameters, never clone the sampled action.
+                    act=dist.mean[idx]+noise[t]*dist.stddev[idx]
+                else:
+                    act=dist.mean+noise[t]*dist.stddev
+            else:
+                act=dist.mean+noise[t]*dist.stddev
+            ess.append(n/(w*w).sum(1))
+            _,done,info=env.step(act.numpy())
+            if done.any():
+                ix=rows[done]
+                events.append(np.column_stack((ix//n,birth[ix],first[ix],w.ravel()[ix],
+                              info["success"][ix],info["safety"][ix],info["timeout"][ix],
+                              info["unstable"][ix],env.t[ix],np.full(len(ix),t))))
+                # Keep slot mass for the next episode in this continuing process.
+                first[ix]=False
+                birth[ix]=(t+1)*m+ix
+                env.set_states(ix,starts[initial[t+1,ix]])
+    finally:
+        env.close()
+    assert not first.any()
+    events=np.concatenate(events)
+    assert (events[:,4:7].sum(1)==1).all()
+    assert np.all(np.bincount(events[:,0].astype(int),weights=events[:,2]*events[:,3],minlength=g)==n)
+    tmp=dest.with_suffix(".tmp.npz")
+    np.savez(tmp,events=events,splits=splits,ess=np.array(ess),width=n,horizon=horizon,
+             model=digest(BASE),bank=digest(path),net=digest(netpath),seed=seed)
+    tmp.replace(dest)
+    print(task,split,len(events),int(sum(1-events[:,4])),int(splits.sum()),flush=True)
+
+
+if __name__=="__main__":
+    folder=ROOT/"ensemble"
+    folder.mkdir(exist_ok=True)
+    for split in (False,True):
+        run(sys.argv[1],split,folder)
