@@ -35,7 +35,7 @@ def compact(env, keep):
 
 
 @torch.inference_mode()
-def roll(policy, task, states, seed, threads, record=None, gate=None):
+def roll(policy, task, states, seed, threads, record=None, gate=None, compact_record=None):
     n = len(states)
     cfg = env_config(policy.args, threads)
     env = BatchedAssemblyEnv([task], np.zeros(n, dtype=int), cfg)
@@ -55,6 +55,8 @@ def roll(policy, task, states, seed, threads, record=None, gate=None):
                 action = gate(rows,pts,f("proprio"),action,noise[t,rows])
             if record is not None:
                 record(rows,t,pts,f("proprio"),torch.from_numpy(action.numpy()))
+            if compact_record is not None:
+                compact_record(rows, t, obs, pts, action)
             _, done, info = env.step(action.numpy())
             if done.any():
                 ix = rows[done]
