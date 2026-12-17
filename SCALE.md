@@ -70,3 +70,50 @@ All-step AUC weights longer episodes more. A ranking improvement need not
 imply well-calibrated probabilities or better splitting efficiency. No policy
 weights were updated. The two training sizes differ in the number of optimizer
 steps. See scale_manifest.json, scale_results.json and scale_interval.json.
+
+## What changes when episodes count equally?
+
+Post-hoc checks with the same six fitted models. Use scale_breakdown.py
+with both diagnostic sets present. The old set contains only 39 failures
+(5 timeouts), so its estimates are especially sensitive to individual episodes.
+Each cause-specific AUC compares steps from that cause against successful
+episodes, excluding the other cause. Equal weighting gives every step weight
+1 / episode length, separately normalizing positive and negative samples.
+
+| Diagnostic set | Training episodes | All steps | Equal episodes | Safety | Timeout |
+|---|---:|---:|---:|---:|---:|
+| Old 3,200 | 12,800 | 0.691 | 0.706 | 0.631 | 0.720 |
+| Old 3,200 | 400,000 | 0.885 | 0.799 | 0.731 | 0.959 |
+| New 20,000 | 12,800 | 0.816 | 0.723 | 0.691 | 0.847 |
+| New 20,000 | 400,000 | 0.917 | 0.827 | 0.755 | 0.955 |
+
+For the same small models, changing diagnostic sets shifts all-step AUC by
+0.125 but equal-episode AUC by only 0.018. Both cause mix and within-cause
+ranking differ. On the new set 57 of 288 failures were timeouts, yet they
+supplied 21,375 of 26,523 positive steps (80.6%). Because both causes share
+the same negatives, their step shares times their respective AUC changes
+sum to the observed all-step change: +0.0875 from timeout and +0.0125 from
+safety. These are descriptive contributions. Equal-episode AUC still improves
+by 0.103, and safety-only positive vs success AUC improves by 0.065.
+
+## When is the score informative?
+
+Run scale_landmarks.py on the new set. Each active episode contributes one
+pre-action observation at each tick it reaches. Within-cell AUC uses only
+pairs in the same task and reset family, weighted by eligible pair count.
+Capture is the fraction of remaining failures in the global highest-scoring
+10% of active episodes (floor count, fractional ties), averaged over seeds.
+
+| Tick | Active | Fail later | Within-cell AUC small / large | Capture small / large |
+|---:|---:|---:|---:|---:|
+| 0 | 20,000 | 288 | 0.539 / 0.570 | 17.7% / 18.8% |
+| 10 | 16,844 | 204 | 0.567 / 0.592 | 19.1% / 25.3% |
+| 20 | 14,789 | 144 | 0.586 / 0.640 | 27.8% / 35.9% |
+| 40 | 10,021 | 90 | 0.683 / 0.793 | 48.1% / 61.5% |
+| 80 | 3,665 | 59 | 0.752 / 0.936 | 73.4% / 91.5% |
+
+The cohort changes with time. At tick 80 all 57 timeouts remain, leaving
+only two other failures. Late discrimination gives little evidence about
+early safety failures. At reset the large model's mean predicted risk
+(2.56%) exceeds the observed 1.44%. Evaluate ranking, calibration, and
+failure enrichment separately before relying on these scores for splitting.
