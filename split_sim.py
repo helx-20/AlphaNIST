@@ -39,7 +39,7 @@ def resample(risk,w,first,coins):
 
 
 @torch.inference_mode()
-def run(task,split,folder):
+def run(task,split,folder,seed_base=701820):
     assert str(ROOT)=="frozen317"
     name=task+("_we" if split else "_plain")+".npz"
     dest=folder/name
@@ -47,7 +47,7 @@ def run(task,split,folder):
     netpath=ROOT/"state_only.pt"
     verify(BASE)
     j=TASKS.index(task)
-    seed=701820+j
+    seed=seed_base+j
     if dest.exists():
         old=np.load(dest)
         assert old["bank"]==digest(path) and old["net"]==digest(netpath) and old["seed"]==seed
@@ -118,7 +118,8 @@ def run(task,split,folder):
 
 
 if __name__=="__main__":
-    folder=ROOT/"ensemble"
+    repeat="--repeat" in sys.argv
+    folder=ROOT/("ensemble_repeat" if repeat else "ensemble")
     folder.mkdir(exist_ok=True)
     for split in (False,True):
-        run(sys.argv[1],split,folder)
+        run(sys.argv[1],split,folder,811930 if repeat else 701820)

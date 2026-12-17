@@ -6,11 +6,11 @@ from frozen_rollout import ROOT, BASE, TASKS, digest
 from split_sim import GROUPS, WIDTH
 
 
-def read(arm):
+def read(arm,folder="ensemble",seed_base=701820):
     results=[]
     for j,task in enumerate(TASKS):
-        z=np.load(ROOT/"ensemble"/f"{task}_{arm}.npz")
-        assert z["seed"]==701820+j and z["model"]==digest(BASE)
+        z=np.load(ROOT/folder/f"{task}_{arm}.npz")
+        assert z["seed"]==seed_base+j and z["model"]==digest(BASE)
         assert z["bank"]==digest(ROOT/"extra"/(task+"_train.npz"))
         assert z["net"]==digest(ROOT/"state_only.pt")
         assert z["width"]==WIDTH and z["horizon"]==375
@@ -43,7 +43,8 @@ def read(arm):
 
 def describe(x):
     out={k:float(a.sum()) for k,a in x.items() if k!="mean_ess_fraction"}
-    out.update(steps=WIDTH*GROUPS*375*len(TASKS),roots=WIDTH*GROUPS*len(TASKS),
+    groups=x["first_fail"].size
+    out.update(steps=WIDTH*groups*375,roots=WIDTH*groups,
                mean_ess_fraction=float(x["mean_ess_fraction"].mean()))
     out.update(first_failure_estimate=out["first_weighted"]/out["roots"],
                weighted_failures_per_10k=10000*out["weighted_fail"]/out["steps"],
@@ -54,7 +55,8 @@ def describe(x):
 def paired(a,b):
     # Keep task strata fixed. Groups, not transitions, are the resampling units.
     rng=np.random.default_rng(339)
-    idx=rng.integers(GROUPS,size=(10000,len(TASKS),GROUPS))
+    n=a["first_fail"].shape[1]
+    idx=rng.integers(n,size=(10000,len(TASKS),n))
     rows=np.arange(len(TASKS))[None,:,None]
     result={}
     for k,scale in [("first_weighted",1/WIDTH),("weighted_fail",1e4/(375*WIDTH)),
