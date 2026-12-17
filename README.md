@@ -23,3 +23,19 @@ After building the R16 banks above, run `python test_pilot.py`, then `bash pilot
 - risk and risk_iw fit one BCE label per completed episode, attached to its reset entry. Success=0, timeout or safety failure=1. No last-four-step window or repeated labels proportional to length. Episodes may span PPO updates. Inputs are standardized reset qpos/qvel plus task and reset-family one-hot, only used by the sampler. CPU MLP 64/64. After each PPO update with at least 128 new completions, train 12 batches of 256 from the last 8192 outcomes. Starts uniform, then q=.2/M+.8*C/sum(C).
 - risk_iw uses the draw-time p/q on every transition, including the terminal one. The current and prefetched slots carry separate ratios. One mean normalization across the rollout, weighted advantage moments, clipped actor and critic losses. GAE, reward, observation normalization and adaptive KL remain upstream. Entropy uses a state-independent std. This is a self-normalized PPO approximation, not exact trajectory resampling or an unbiased failure-gradient estimator. risk uses the same sampler without correction. Only local vector slots support these two modes.
 - Log q bounds after refresh and raw max ratio and transition ESS fraction for the collected rollout. Prefetch delays the change. Resume starts new episodes and does not restore live slots. Evaluate sampled actions on the held-out bank (5 seeds x 32 trials), never select by on-training success. This is a smoke test, not evidence of convergence.
+
+### R16 pilot results (46a81ba)
+
+| Sampling | Successful / completed training episodes | Held-out wins / 160 | Held-out safety terminations / 160 |
+| --- | ---: | ---: | ---: |
+| uniform | 87 / 892 | 12 | 14 |
+| beta | 815 / 1618 | 23 | 7 |
+| risk | 94 / 928 | 18 | 21 |
+| risk_iw | 85 / 919 | 20 | 13 |
+
+Recompute with `python summarize.py`. Equal steps, different episode counts. In evaluation 11, 22, 18 and 20 wins respectively came from partial insertion. One near-mating win each for uniform and beta. None from loose, pickup or in-hand. Risk sampling remained close to uniform (minimum transition ESS fraction 0.997 in both risk arms, hypothetical in the unweighted arm). There is no demonstrated advantage over beta. The five evaluation seeds sample resets with replacement, not five training runs.
+
+### Shared 20-task integration test
+Run `bash build20.sh`, then `bash smoke20.sh beta` and `bash smoke20.sh risk_iw`. After each training completes, `python check20.py MODE` checks slot coverage and evaluates only 5 trials per task on a separate bank, using one seed. This small diagnostic is not the 3200-trial paper protocol. Train with 8 entries per family and task, evaluate from 4 per family and task. Each arm uses 128 environments for 40 iterations. Results are for wiring checks only.
+
+MuJoCo 3.12.0 raised `mjc_SDF: too many contact points` generating partial N4 resets at the upstream 80 initial search points (header mjMAXCONPAIR=50). N4 now uses 40 like other nuts, in both reset generation and rollout. This changes N4 collision search and may affect contact fidelity. The remaining 19 task settings are unchanged.

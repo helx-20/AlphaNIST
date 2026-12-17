@@ -63,7 +63,7 @@ class PhysicsConfig:
     finger_damping: float = 300.0
     bore_segments: int = 32
     rod_segments: int = 24
-    sdf_initpoints: int = 40      # MuJoCo SDF collision (nut/bolt threads); M4 uses 80
+    sdf_initpoints: int = 40      # MuJoCo SDF collision (nut/bolt threads); M4 also uses 40 to stay below mjMAXCONPAIR=50
     sdf_iterations: int = 10
     # per-family stiff contact physics ("gear+nut" etc.; empty = same physics for every task). At 2.5 ms
     # with a 5 ms contact time constant, impacts push gear teeth through each other and make nuts skip
@@ -72,7 +72,7 @@ class PhysicsConfig:
     fine_timestep: float = 0.0005
     fine_solref: str = "0.001 1"
     fine_solimp: str = "0.95 0.99 0.0001 0.5 2"
-    fine_sdf_initpoints: int = 0      # 0 = same as the coarse rule (40, M4 80)
+    fine_sdf_initpoints: int = 0      # 0 = same as the coarse rule (40 including M4)
     fine_sdf_iterations: int = 10
 
 
@@ -259,7 +259,7 @@ def build_xml(task_name: str, cfg: PhysicsConfig | None = None, visual: bool = F
         if fine and cfg.fine_sdf_initpoints > 0:
             opt.set("sdf_initpoints", str(cfg.fine_sdf_initpoints)); opt.set("sdf_iterations", str(cfg.fine_sdf_iterations))
         else:
-            opt.set("sdf_initpoints", str(max(80, cfg.sdf_initpoints) if task_name == "N4" else cfg.sdf_initpoints))
+            opt.set("sdf_initpoints", str(cfg.sdf_initpoints))
             opt.set("sdf_iterations", str(cfg.sdf_iterations))
     root.remove(root.find("keyframe"))
     if visual:
