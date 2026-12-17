@@ -7,6 +7,8 @@ from frozen_rollout import BASE, ROOT, TASKS, TorchPolicy, digest, verify
 from step_model import StepRisk, read_split, NEG_KEEP, metrics
 from split_curve import expanded
 
+DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+
 
 def read_shards(records):
     n=sum(r["steps"] for r in records)
@@ -32,18 +34,18 @@ def read_shards(records):
 
 
 def features(pts,x,j):
-    p,r,a,b,f,h=x.cuda().split([3,9,3,4,2,150],1)
-    return torch.cat([pts(j.cuda(),p,r.reshape(-1,3,3),a,b,f),h],1)
+    p,r,a,b,f,h=x.to(DEVICE).split([3,9,3,4,2,150],1)
+    return torch.cat([pts(j.to(DEVICE),p,r.reshape(-1,3,3),a,b,f),h],1)
 
 
 def moments(base,x,j,pts):
-    s=torch.zeros(1110,device="cuda",dtype=torch.float64)
+    s=torch.zeros(1110,device=DEVICE,dtype=torch.float64)
     ss=torch.zeros_like(s)
     def add(b):
         s.add_(b.sum(0,dtype=torch.float64))
         ss.add_(b.double().square().sum(0))
     for b in base.split(8192):
-        add(b.cuda())
+        add(b.to(DEVICE))
     if len(x):
         for u,v in zip(x.split(8192),j.split(8192)):
             add(features(pts,u,v))
@@ -53,7 +55,7 @@ def moments(base,x,j,pts):
 
 def train(base,x,j,y,pts,stats,seed,epochs=20):
     torch.manual_seed(seed)
-    net=StepRisk(1110).cuda()
+    net=StepRisk(1110).to(DEVICE)
     net.mu.copy_(stats[0])
     net.sd.copy_(stats[1])
     opt=torch.optim.Adam(net.parameters(),lr=.0005)
@@ -64,12 +66,12 @@ def train(base,x,j,y,pts,stats,seed,epochs=20):
         ids=ids[torch.randperm(len(ids))]
         for block in ids.split(8192):
             old=block<len(base)
-            buf=torch.empty((len(block),1110),device="cuda")
-            buf[old.cuda()]=base[block[old]].cuda()
+            buf=torch.empty((len(block),1110),device=DEVICE)
+            buf[old.to(DEVICE)]=base[block[old]].to(DEVICE)
             k=block[~old]-len(base)
             if len(k):
-                buf[(~old).cuda()]=features(pts,x[k],j[k])
-            for b,t in zip(buf.split(256),y[block].cuda().split(256)):
+                buf[(~old).to(DEVICE)]=features(pts,x[k],j[k])
+            for b,t in zip(buf.split(256),y[block].to(DEVICE).split(256)):
                 loss=torch.nn.functional.cross_entropy(net(b),t)
                 opt.zero_grad()
                 loss.backward()
@@ -86,7 +88,7 @@ def main():
     torch.backends.cuda.matmul.allow_tf32=False
     policy=TorchPolicy(BASE,TASKS)
     assert policy.remap.tolist()==list(range(20))
-    pts=policy.pts.to("cuda")
+    pts=policy.pts.to(DEVICE)
     a,y,e,t=read_split("train")
     b,z,f,u=expanded()
     base=torch.from_numpy(np.concatenate([a[:,:1110],b]))

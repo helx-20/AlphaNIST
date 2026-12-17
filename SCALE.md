@@ -39,3 +39,8 @@ over all training steps before thinning. Never select thresholds on the diagnost
 The approximate normal interval on the mean paired AUC difference uses
 episode-level influence sums with 100 fixed task/family strata. It conditions
 on the fitted models and assumes independent episodes within each stratum.
+
+If data transfer is slow, stage the original training data and all 660 shards
+together on the cluster and use scale_train.sh. The portable runtime hides GPUs,
+so both sizes run on CPU. Full audit is required before fitting. Device-specific
+floating-point results may differ. Never combine the two devices across arms.
