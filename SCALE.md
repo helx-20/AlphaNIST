@@ -44,3 +44,29 @@ If data transfer is slow, stage the original training data and all 660 shards
 together on the cluster and use scale_train.sh. The portable runtime hides GPUs,
 so both sizes run on CPU. Full audit is required before fitting. Device-specific
 floating-point results may differ. Never combine the two devices across arms.
+
+## Frozen evaluation results
+
+The 660 new shards passed scale_audit.py. Together with 12,800 earlier
+training episodes this gives 400,000 episodes (4,792 failures, 19,779,153 steps).
+The independent diagnostic set has 20,000 episodes (288 failures, 990,709
+steps). The simulation logs contained numerical warnings (5 local, 43 cluster
+warning lines). All saved features passed the finiteness checks. The warnings
+cannot be mapped to individual outcomes from these logs, and their effect is
+unknown. No episodes were removed based on warning or outcome.
+
+Both models used CPU training on the same node. Results are three-seed means.
+SD is the sample standard deviation of the three paired AUC differences.
+Intervals reflect diagnostic sampling conditional on the fitted models.
+
+| Steps | 12,800 | 400,000 | Difference | SD | Approx. 95% interval |
+|---|---:|---:|---:|---:|---:|
+| All | 0.8165 | 0.9165 | +0.1000 | 0.0093 | [0.0604, 0.1397] |
+| Initial | 0.5972 | 0.6746 | +0.0774 | 0.0096 | [0.0485, 0.1063] |
+| After initial, >10 left | 0.8195 | 0.9221 | +0.1026 | 0.0118 | [0.0594, 0.1458] |
+| Final 10 | 0.7978 | 0.9317 | +0.1339 | 0.0076 | [0.1102, 0.1576] |
+
+All-step AUC weights longer episodes more. A ranking improvement need not
+imply well-calibrated probabilities or better splitting efficiency. No policy
+weights were updated. The two training sizes differ in the number of optimizer
+steps. See scale_manifest.json, scale_results.json and scale_interval.json.
