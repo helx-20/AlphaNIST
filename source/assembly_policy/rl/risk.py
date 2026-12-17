@@ -35,6 +35,8 @@ class RiskSampler(ResetSampler):
             self.total += 1
 
     def refresh(self):
+        if getattr(self, "fixed", False):
+            return
         if self.total - self.fitted < 128:
             return
         self.fitted = self.total
@@ -47,6 +49,9 @@ class RiskSampler(ResetSampler):
             loss.backward()
             self.opt.step()
         self.bce = loss.item()
+        self.recompute()
+
+    def recompute(self):
         with torch.no_grad():
             risk = self.net(self.x).sigmoid().numpy().ravel().astype(float)
         self.q = self.floor / self.M + (1 - self.floor) * risk / max(risk.sum(), 1e-20)

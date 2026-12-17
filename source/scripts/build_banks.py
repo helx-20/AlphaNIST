@@ -32,7 +32,7 @@ def seed_for(*keys):
 
 def work(args):
     task, split, fam, worker, n, fine = args
-    g = ResetGenerator(task, PhysicsConfig(fine_families=fine), seed=seed_for("assemblenist_v1", task, split, fam, worker))
+    g = ResetGenerator(task, PhysicsConfig(fine_families=fine), seed=seed_for(os.environ.get("BANK_NAMESPACE", "assemblenist_v1"), task, split, fam, worker))
     t0 = time.time()
     S, tries = g.generate(fam, n)
     return fam, worker, S, np.asarray(g.levels), tries, time.time() - t0

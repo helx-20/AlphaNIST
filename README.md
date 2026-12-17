@@ -1,4 +1,6 @@
 # AlphaNIST RL pilot
+
+**Start with [WARM.md](WARM.md) for pretrained continuation.** The original short runs below are software tests only.
 Franka R16 rod insertion, MuJoCo. Upstream code in source/ from Tao Sun, https://github.com/suniique/assembly-nist commit eb5d15e004591d380c0d521da67e025ebee37703 (MIT, see source/LICENSE). Assets excluded, see source/THIRD_PARTY.md. This is an independent simulator, not the authors' Isaac Lab implementation.
 
 AlphaNIST https://arxiv.org/abs/2610.13354 reports 86.9% **evaluation** at 8K environments after 25K iterations across 20 tasks. Do not compare pilot training reset success to this figure. PPO uses 32 steps, 5 epochs and 4 minibatches. Success once at <1 mm without simultaneous safety failure, minus normalized control costs. This simulator clamps torques, terminates on velocity or numerical violations, and bootstraps timeouts. Disable the reproduction's extra late action-rate penalty for comparisons.
@@ -38,7 +40,7 @@ Recompute with `python summarize.py`. Equal steps, different episode counts. In 
 ### Shared 20-task integration test
 Run `bash build20.sh`, then `bash smoke20.sh beta` and `bash smoke20.sh risk_iw`. After each training completes, `python check20.py MODE` checks slot coverage and evaluates only 5 trials per task on a separate bank, using one seed. This small diagnostic is not the 3200-trial paper protocol. Train with 8 entries per family and task, evaluate from 4 per family and task. Each arm uses 128 environments for 40 iterations. Results are for wiring checks only.
 
-MuJoCo 3.12.0 raised `mjc_SDF: too many contact points` generating partial N4 resets at the upstream 80 initial search points (header mjMAXCONPAIR=50). N4 now uses 40 like other nuts, in both reset generation and rollout. This changes N4 collision search and may affect contact fidelity. The remaining 19 task settings are unchanged.
+MuJoCo 3.12.0 raised `mjc_SDF: too many contact points` generating partial N4 resets at the upstream 80 initial search points (header mjMAXCONPAIR=50). N4 now uses 40 like other nuts, during reset generation. Fine-step rollout overrides this setting with 20 points in both versions. This changes N4 reset generation and may affect contact fidelity. The remaining 19 task settings are unchanged.
 
 ### Interpreting the shared pilot
 Each arm trained a single policy for all 20 tasks. Both completed 163,840 control steps. Beta finished 450 episodes with 57 successes and visited 41.75% of the training entries. Risk with correction finished 440 episodes with 54 successes and visited 41.875%. All 20 tasks had completed episodes in each arm. The two sets of training outcomes were sampled differently.
