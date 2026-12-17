@@ -21,7 +21,7 @@ INFO_KEYS = ("success", "safety", "timeout", "d_asm", "cost", "unstable")
 
 
 class LocalVecEnv:
-    def __init__(self, task_names, n_envs, ecfg: EnvConfig, provider, t0=None):
+    def __init__(self, task_names, n_envs, ecfg: EnvConfig, provider, t0=None, ratio=None):
         # provider(k, finished_entries=None, outcomes=None) -> (entries, states, tasks); it records the
         # finished episodes' outcomes in the sampler before drawing k new entries.
         self.provider = provider
@@ -29,8 +29,11 @@ class LocalVecEnv:
         self.N, self.horizon = n_envs, self.env.horizon
         e, s, t = provider(n_envs)
         self.entry = e
+        self.ratio = ratio or (lambda e: np.ones(len(e)))
+        self.iw = self.ratio(e)
         self.env.set_states(np.arange(n_envs), s, t)
         self.next_entry, self.next_state, self.next_task = provider(n_envs)
+        self.next_iw = self.ratio(self.next_entry)
         if t0 is not None:
             self.env.t[:] = t0
 
@@ -47,8 +50,10 @@ class LocalVecEnv:
             o = self.env.observe()
             final_obs = {k: o[k][ids] for k in OBS_KEYS}
             self.env.set_states(ids, self.next_state[ids], self.next_task[ids])
+            self.iw[ids] = self.next_iw[ids]
             self.entry[ids] = self.next_entry[ids]
             e, s, t = self.provider(len(ids), finished, info["success"][ids])
+            self.next_iw[ids] = self.ratio(e)
             self.next_entry[ids], self.next_state[ids], self.next_task[ids] = e, s, t
         info["ep_len"] = ep_len
         info["valid"] = np.ones(self.N, bool)

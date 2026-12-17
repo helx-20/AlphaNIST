@@ -56,7 +56,9 @@ def parse(argv=None):
     ap.add_argument("--min-std", type=float, default=1e-3)
     ap.add_argument("--max-std", type=float, default=2.0)
     # reset bank and sampler
-    ap.add_argument("--sampler", default="beta", choices=["beta", "uniform"])
+    ap.add_argument("--sampler", default="beta", choices=["beta", "uniform", "risk", "risk_iw"])
+    ap.add_argument("--mix-floor", type=float, default=.2)
+    ap.add_argument("--full-clock", action="store_true", help="Start every initial episode at t=0")
     ap.add_argument("--eps-q", type=float, default=1e-4, help="beta sampler floor")
     ap.add_argument("--history", type=int, default=50, help="outcomes kept per bank entry (L)")
     ap.add_argument("--bank-per-family", type=int, default=640,
@@ -113,7 +115,14 @@ class Trainer:
         self.bank_S, self.bank_T, self.bank_F = load_banks(self.tasks, a.bank_dir, a.bank_per_family)
         print(f"[train] {len(self.tasks)} tasks, {len(self.bank_S)} reset-bank entries", flush=True)
         np.random.seed(a.seed); torch.manual_seed(a.seed)
-        self.sampler = ResetSampler(len(self.bank_S), a.sampler, a.eps_q, a.history, seed=a.seed)
+        self.risk = a.sampler in ("risk", "risk_iw")
+        if self.risk:
+            if a.remote_workers:
+                raise ValueError("Risk weights currently require local vector slots")
+            from .rl.risk import RiskSampler
+            self.sampler = RiskSampler(self.bank_S, self.bank_T, self.bank_F, a.seed, a.mix_floor)
+        else:
+            self.sampler = ResetSampler(len(self.bank_S), a.sampler, a.eps_q, a.history, seed=a.seed)
         self.pts = PointTables(self.tasks, a.n_part, a.n_fix, a.n_grip, device=self.dev)
         self.model = ActorCritic(self.pts.n_pts, init_std=a.init_std, max_std=a.max_std, min_std=a.min_std).to(self.dev)
         self.opt = torch.optim.Adam(self.model.parameters(), lr=a.lr)    # one optimizer for actor and critic
@@ -125,6 +134,8 @@ class Trainer:
         self._maybe_resume()
         horizon = int(round(self.ecfg.horizon_s / self.ecfg.control_dt))
         t0 = np.random.default_rng(a.seed + 7).integers(0, horizon, a.envs)   # desynchronized episode clocks
+        if a.full_clock or self.risk:
+            t0.fill(0)
         if a.remote_workers > 0:
             from .rl.remote import RemoteVecEnv
             fine = set(self.ecfg.fine_families.split("+"))
@@ -135,7 +146,12 @@ class Trainer:
                                     entry_key=self.bank_T * len(FAMILIES) + self.bank_F,
                                     n_keys=len(self.tasks) * len(FAMILIES))
         else:
-            self.env = LocalVecEnv(self.tasks, a.envs, self.ecfg, self._provider, t0)
+            self.env = LocalVecEnv(self.tasks, a.envs, self.ecfg, self._provider, t0, self._ratio)
+
+    def _ratio(self, e):
+        if self.risk:
+            return 1.0 / (self.sampler.M * self.sampler.q[e])
+        return np.ones(len(e))
 
     # ------------------------------------------------------------- helpers
     def _provider(self, k, finished=None, outcomes=None):
@@ -206,7 +222,11 @@ class Trainer:
         st = dict(done=0, success=0, safety=0, ep_len=[], fam_n=np.zeros(len(FAMILIES)), fam_s=np.zeros(len(FAMILIES)),
                   task_n=np.zeros(len(self.tasks)), task_s=np.zeros(len(self.tasks)), sim=0.0)
         self.model.eval()
+        draw_ratios = []
         for t in range(T):
+            if self.risk:
+                # Copy before step mutates slots, including on the terminal transition.
+                draw_ratios.append(self.env.iw.copy())
             ob = self._obs(self.env.observe())
             alive = torch.as_tensor(self.env.alive_mask(), device=self.dev)
             with torch.no_grad():
@@ -248,6 +268,8 @@ class Trainer:
         batch = {k: torch.stack(v) for k, v in buf.items()}
         batch.update(act=torch.stack(acts), logp=torch.stack(logps), val=torch.stack(vals), mu=torch.stack(mus),
                      rew=torch.stack(rews), done=torch.stack(dones).float(), valid=torch.stack(valids))
+        if self.risk:
+            batch["iw"] = torch.as_tensor(np.stack(draw_ratios), dtype=torch.float32, device=self.dev)
         adv = torch.zeros_like(batch["rew"]); gae = torch.zeros(N, device=self.dev)
         for t in reversed(range(T)):                         # GAE
             nv = last_v if t == T - 1 else batch["val"][t + 1]
@@ -269,7 +291,14 @@ class Trainer:
         keep = torch.nonzero(flat.pop("valid")).squeeze(1)  # drop transitions of lost/joining workers
         flat = {k: v[keep] for k, v in flat.items()}
         B = len(keep)
-        flat["adv"] = (flat["adv"] - flat["adv"].mean()) / (flat["adv"].std() + 1e-8)
+        if a.sampler == "risk_iw":
+            iw = flat["iw"] / flat["iw"].mean()
+            centered = flat["adv"] - (flat["adv"] * iw).mean()
+            flat["adv"] = centered / ((centered.square() * iw).mean().sqrt() + 1e-8)
+            flat["iw"] = iw
+        else:
+            flat["iw"] = torch.ones_like(flat["adv"])
+            flat["adv"] = (flat["adv"] - flat["adv"].mean()) / (flat["adv"].std() + 1e-8)
         mb = B // a.minibatches
         sigma_old = self.model.std().detach().clone()
         logs = dict(pi=0.0, vf=0.0, ent=0.0, kl=0.0)
@@ -293,10 +322,10 @@ class Trainer:
                         kl += w * (torch.log(sd_n / sigma_old) + (sigma_old ** 2 + (mu_o - mu_n) ** 2) / (2 * sd_n ** 2) - 0.5).sum(-1).mean()
                     ratio = torch.exp(logp - flat["logp"][cidx])
                     A = flat["adv"][cidx]
-                    pi_loss = -torch.min(ratio * A, ratio.clamp(1 - a.clip, 1 + a.clip) * A).mean()
+                    pi_loss = -(flat["iw"][cidx] * torch.min(ratio * A, ratio.clamp(1 - a.clip, 1 + a.clip) * A)).mean()
                     v_old, ret = flat["val"][cidx], flat["ret"][cidx]
                     v_clip = v_old + (v - v_old).clamp(-a.clip, a.clip)
-                    vf_loss = torch.max((v - ret) ** 2, (v_clip - ret) ** 2).mean()
+                    vf_loss = (flat["iw"][cidx] * torch.max((v - ret) ** 2, (v_clip - ret) ** 2)).mean()
                     (w * (pi_loss + a.vf_coef * vf_loss - a.ent * ent)).backward()
                     logs["pi"] += w * pi_loss.item(); logs["vf"] += w * vf_loss.item(); logs["ent"] += w * ent.item()
                 if kl.item() > 2.0 * a.desired_kl:                # adaptive-KL learning rate (rsl_rl schedule)
@@ -324,6 +353,12 @@ class Trainer:
                 raise SystemExit(3)
             t1 = time.time()
             losses = self.update(batch)
+            if self.risk:
+                self.sampler.refresh()
+                w = batch["iw"].flatten()
+                losses.update(finished=self.sampler.total, fitted=self.sampler.fitted, bce=self.sampler.bce,
+                              q_min=self.sampler.q.min(), q_max=self.sampler.q.max(),
+                              iw_max=w.max().item(), ess_frac=(w.mean()**2 / w.square().mean()).item())
             self.it += 1
             n_ep = max(st["done"], 1)
             rec = dict(it=self.it, transitions=self.transitions, fps=a.envs * a.steps / (time.time() - t0),
