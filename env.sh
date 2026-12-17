@@ -1,0 +1,2 @@
+source .venv/bin/activate
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=$PWD/source
