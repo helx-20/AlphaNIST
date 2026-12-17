@@ -1,0 +1,56 @@
+{
+  "nominal": {
+    "n": 3200,
+    "success": 3161,
+    "safety": 34,
+    "timeout": 5,
+    "repaired": 0,
+    "regressed": 0,
+    "net_success": 0,
+    "mcnemar_p": 1.0
+  },
+  "runs": {
+    "step": {
+      "sha": "3ea46f5505cee0a73768fb1519e9ac68df36514205799274acecb6c17aadcd1c",
+      "completed": 6649,
+      "transitions": 327680
+    },
+    "sharp": {
+      "sha": "431355cf2c9c17c51ac9dfabc0cdfc177587716f30c85ccaf4703c8c5f3cc097",
+      "completed": 6611,
+      "transitions": 327680
+    }
+  },
+  "pairs": {
+    "base_to_step": {
+      "n": 3200,
+      "success": 3163,
+      "safety": 33,
+      "timeout": 4,
+      "repaired": 23,
+      "regressed": 21,
+      "net_success": 2,
+      "mcnemar_p": 0.880395821280672
+    },
+    "base_to_sharp": {
+      "n": 3200,
+      "success": 3159,
+      "safety": 38,
+      "timeout": 3,
+      "repaired": 23,
+      "regressed": 25,
+      "net_success": -2,
+      "mcnemar_p": 0.8854334972865135
+    },
+    "step_to_sharp": {
+      "n": 3200,
+      "success": 3159,
+      "safety": 38,
+      "timeout": 3,
+      "repaired": 20,
+      "regressed": 24,
+      "net_success": -4,
+      "mcnemar_p": 0.651587827208914
+    }
+  }
+}
