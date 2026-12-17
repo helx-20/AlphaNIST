@@ -35,3 +35,23 @@ When merging masses a and b, keep the first state with probability a/(a+b) and g
 * The continuing-process metric is weighted failure events per 10,000 transitions. Its denominator is fixed. Dividing by the random number of completed episodes targets a different statistic.
 * Raw failure counts and distinct failed episode starts indicate training opportunities. A start ID refers to a slot and birth tick. Repeated draws of the same bank entry can have separate IDs. Siblings share a prefix and cannot be counted as independent trials.
 * The paired bootstrap resamples whole groups within each task. Variance ratios compare mean within-task group variances. Eight groups per task give limited precision. Weight ESS omits shared ancestry. No claim about unbiased PPO gradients follows from this simulation diagnostic.
+
+The attempt count is reconstructed from the saved seed and the 35% decision coins. A skipped attempt can reflect either no eligible high state or insufficient low states. This run does not log these two reasons separately.
+
+### Limits for future policy updates
+A merged-away prefix has no observed terminal return. Mass conservation does not give the missing prefix an individual return target. A future learner must retain lineage and explicitly define those targets. Possible designs include a value bootstrap at the merge boundary (subject to value approximation error) or an estimator with continuation probabilities along each sampled lineage. Split suffixes must contribute to a shared prefix without double counting. This experiment evaluates the frozen simulator only.
+
+## Data scale results
+
+The new 6,400 training episodes contributed 76 failures and 314,999 steps. The combined set contains 159 failed episodes. On the fixed 3,200-episode diagnostic set the state-only score improved most near termination. The first-frame improvement from 6,400 to 12,800 was small.
+
+| Episodes | All steps, mean ± seed SD | First frame | Noninitial, >10 steps left | Final 10 |
+|---:|---:|---:|---:|---:|
+| 1,600 | 0.467 ± 0.063 | 0.520 | 0.457 | 0.546 |
+| 3,200 | 0.581 ± 0.059 | 0.482 | 0.584 | 0.568 |
+| 6,400 | 0.643 ± 0.021 | 0.574 | 0.637 | 0.677 |
+| 12,800 | 0.692 ± 0.015 | 0.583 | 0.677 | 0.794 |
+
+[Fixed epochs](split_curve.json) use all positive steps and refreshed subsets of negatives. To control for training time, run python split_budget.py with env317.sh sourced. This comparison holds optimizer updates at 600 and batch size at 256. It concatenates shuffled passes before truncating to the update budget. [Matched updates](split_budget.json) give all-step AUC 0.648 vs 0.719, and noninitial early AUC 0.643 vs 0.706. These comparisons concern ranking, not probability calibration or learned policy success. They do not change the classifier already frozen for the ensemble comparison.
+
+[Paired uncertainty](curve_interval.json) resamples entire positive and negative episodes separately 5,000 times, using common bootstrap draws for every fit. AUC uses all eligible step comparisons with half credit for ties. The matched-budget mean gain of 0.071 has a 95% interval of −0.011 to 0.157. Only 24 failed episodes contribute noninitial frames with more than ten steps remaining. Intervals condition on the fitted models, preserve outcome counts and omit training-set and retraining uncertainty. More data looks promising, but the size of the gain remains uncertain.

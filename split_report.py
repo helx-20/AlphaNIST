@@ -16,6 +16,9 @@ def read(arm):
         assert z["width"]==WIDTH and z["horizon"]==375
         assert z["ess"].shape==(375,GROUPS)
         events=z["events"]
+        coins=np.random.default_rng(int(z["seed"])+200).random((375,GROUPS,2))
+        attempts=(coins[:,:,0]<.35).sum(0) if arm=="we" else np.zeros(GROUPS)
+        assert (z["splits"]<=attempts).all()
         by_group=[]
         for i in range(GROUPS):
             block=events[events[:,0]==i]
@@ -33,7 +36,7 @@ def read(arm):
                                  weighted_fail=float(w@fail),unstable=int(unstable.sum()),
                                  distinct_failed_starts=len(np.unique(parent[fail>0])),
                                  distinct_completed_starts=len(np.unique(parent)),
-                                 splits=int(z["splits"][i]),mean_ess_fraction=float(z["ess"][:,i].mean())))
+                                 attempts=int(attempts[i]),splits=int(z["splits"][i]),mean_ess_fraction=float(z["ess"][:,i].mean())))
         results.append(by_group)
     return {k:np.array([[group[k] for group in task] for task in results]) for k in results[0][0]}
 
