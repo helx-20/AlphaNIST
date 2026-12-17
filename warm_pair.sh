@@ -12,15 +12,18 @@ for split in ('train','eval'):
     print(split, o[:,:3].sum(0), 'N16', o[t==14,:3].sum(0))
 PY
 mkdir -p logs
-CUDA_VISIBLE_DEVICES=0 python warm.py beta >logs/warm-beta 2>&1 &
+CUDA_VISIBLE_DEVICES=0 python warm.py beta --threads 22 >logs/warm-beta 2>&1 &
 a=$!
-CUDA_VISIBLE_DEVICES=1 python warm.py risk_iw >logs/warm-risk_iw 2>&1 &
+CUDA_VISIBLE_DEVICES=1 python warm.py risk_iw --threads 22 >logs/warm-risk_iw 2>&1 &
 b=$!
+CUDA_VISIBLE_DEVICES=2 python warm.py uniform --threads 22 >logs/warm-uniform 2>&1 &
+c=$!
 rc=0
 wait "$a" || rc=1
 wait "$b" || rc=1
+wait "$c" || rc=1
 if [ "$rc" != 0 ]; then exit 1; fi
-for mode in beta risk_iw; do
+for mode in beta risk_iw uniform; do
   bash collect.sh "$mode" eval >"logs/warm-eval-$mode" 2>&1
 done
 echo FINISHED

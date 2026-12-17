@@ -1,5 +1,6 @@
 """Continue PPO from the verified nominal policy. One fixed risk model per round."""
 import argparse
+import mujoco
 import json
 import numpy as np
 import torch
@@ -13,6 +14,9 @@ from frozen_fit import dataset
 class WarmTrainer(Trainer):
     def _maybe_resume(self):
         # Called after model construction, before sampling any resets.
+        runtime = (str(ROOT), mujoco.__version__, np.__version__)
+        if runtime != ("frozen317", "3.17.0", "2.1.2"):
+            raise RuntimeError("Source env317.sh before continuation")
         state = verify(BASE)
         assert self.tasks == TASKS and state["it"] == 12500
         assert self.ecfg == env_config(state["args"], self.a.nthread)
@@ -27,6 +31,7 @@ class WarmTrainer(Trainer):
             assert np.array_equal(actual, expected)
         if self.risk:
             fitted = torch.load(ROOT / "risk.pt", weights_only=False, map_location="cpu")
+            assert fitted["runtime"] == runtime
             assert fitted["model_sha256"] == digest(BASE) and fitted["tasks"] == TASKS
             assert fitted["train_hashes"] == [digest(ROOT/"banks"/f"{task}_train.npz") for task in TASKS]
             self.sampler.load_state_dict(fitted["sampler"])
@@ -67,7 +72,7 @@ def prepare(mode, device, threads):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["beta", "risk_iw"])
+    ap.add_argument("mode", choices=["beta", "risk_iw", "uniform"])
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--threads", type=int, default=28)
     a = ap.parse_args()

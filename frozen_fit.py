@@ -1,5 +1,6 @@
 """Estimate entry-level failure risk using training resets only."""
 import json
+import mujoco
 import numpy as np
 import torch
 from scipy.stats import rankdata
@@ -71,7 +72,7 @@ def fit():
                   risk=rates(vy, pred), group=rates(vy, freq[vt*5+vf]),
                   constant_brier=float(np.mean((vy-y.mean())**2)),
                   q_max_min=float(sampler.q.max()/sampler.q.min()))
-    torch.save(dict(sampler=sampler.state_dict(), mean=mu, sd=sd, tasks=TASKS,
+    torch.save(dict(runtime=(str(ROOT), mujoco.__version__, np.__version__), sampler=sampler.state_dict(), mean=mu, sd=sd, tasks=TASKS,
                     train_hashes=[digest(ROOT/"banks"/f"{task}_train.npz") for task in TASKS],
                     model_sha256=digest(BASE)), ROOT/"risk.pt")
     (ROOT/"metrics.json").write_text(json.dumps(report, indent=2, allow_nan=False))
