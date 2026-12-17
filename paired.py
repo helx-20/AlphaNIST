@@ -17,7 +17,7 @@ def compare(nominal, candidate):
                 net_success=fixed-broken, mcnemar_p=binomtest(fixed, n).pvalue if n else 1.)
 
 
-def summary():
+def summary(method_only=False):
     assert str(ROOT) == "frozen317"
     s, t, f, _ = dataset("train")
     v, vt, vf, ref = dataset("eval")
@@ -32,7 +32,8 @@ def summary():
     report = dict(baseline=compare(ref, ref), criticality=json.loads((ROOT/"metrics.json").read_text()),
                   threshold=threshold, routed=int(gate.sum()), arms={})
     all_out = {}
-    for mode in ["beta","risk_iw","uniform"]:
+    modes = ["risk_iw"] if method_only else ["beta","risk_iw","uniform"]
+    for mode in modes:
         folder = Path("runs") / ("warm-"+mode)
         zero = torch.load(folder/"model_000000.pt", map_location="cpu", weights_only=True)
         nominal = torch.load(BASE, map_location="cpu", weights_only=True)
@@ -51,6 +52,11 @@ def summary():
             per_task={task:compare(ref[vt==i],out[vt==i]) for i,task in enumerate(TASKS)},
             model_sha256=digest(folder/"model_000040.pt"), completed=sum(r["episodes"] for r in rows),
             mean_kl=float(np.mean([r["kl"] for r in rows])))
+    if method_only:
+        Path("method_results.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
+        print("Threshold",threshold,"routed",int(gate.sum()))
+        print(report["arms"]["risk_iw"]["standalone"],report["arms"]["risk_iw"]["gated"])
+        return
     report["risk_vs_beta"] = compare(all_out["beta"],all_out["risk_iw"])
     report["risk_vs_uniform"] = compare(all_out["uniform"],all_out["risk_iw"])
     Path("paired_results.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
@@ -59,4 +65,7 @@ def summary():
 
 
 if __name__=="__main__":
-    summary()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--method-only",action="store_true")
+    summary(parser.parse_args().method_only)
