@@ -19,7 +19,7 @@ def checked(arm):
     assert state["transitions"]==327680 and state["it"]==40
     args=state["args"]
     assert args["initial_sha256"]==digest(BASE) and args["fresh_adam"]
-    assert args["sampler"]==(arm if arm in ("uniform","beta") else "uniform")
+    assert args["sampler"]==(arm if arm in ("uniform","beta") else ("risk_iw" if arm in ("risk_iw","state") else "uniform"))
     rows=list(map(json.loads,(run/"log.jsonl").read_text().splitlines()))
     assert len(rows)==40 and all(np.isfinite(row["kl"]) for row in rows)
     for task in TASKS:
@@ -38,7 +38,7 @@ def main():
     ref=dataset("eval")[3]
     outcomes={"base":ref}
     runs={}
-    for arm in (["step","sharp"] if primary else ["uniform","beta","step","sharp"]):
+    for arm in (["step","sharp"] if primary else ["uniform","beta","risk_iw","state"]):
         outcomes[arm],runs[arm]=checked(arm)
     pairs={}
     for i,(a,before) in enumerate(outcomes.items()):

@@ -51,3 +51,7 @@ Run bash branch_replay.sh after branch.sh has finished, then python branch_oof.p
 Of 857 pools (6,856 continuations), just 60 from 43 parents had both outcomes. Mean within-pool AUC was 0.532 for the full step model, 0.478 for the smaller matched original-step model, 0.446 for the branch-only model and 0.381 with added ranking loss. This pilot gives no evidence of improved generalization from branch-only fitting. Simulation instability warnings occurred. As upstream, resets detected through physics time discontinuities and nonfinite states count as safety failures. Do not interpret them as physical accidents.
 
 After both main evaluations run python compare_step.py --primary-only. After uniform and beta evaluation run python compare_step.py for all four standalone policies. A comparison from A to B counts repairs and regressions relative to A.
+
+The diagnostic command bash branch_repeat.sh reuses the 60 pools that had mixed outcomes on the initial draw. It holds the original eight actions fixed, changing only the suffix innovations in four additional repeats. Each stream remains shared across siblings. [Results](branch_repeat.json) describe these selected pools only, including a paired failure-rate difference that gives each pool equal weight. The original 60 pools were selected using outcomes, so these repeats are not a test of a learned policy.
+
+The --primary-only option to compare_step.py retains the historical comparison of the two action experiments. Its default now compares the environment-only runs in STATE.md.

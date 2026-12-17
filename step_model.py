@@ -10,11 +10,11 @@ NEG_KEEP = .01
 
 
 class StepRisk(nn.Module):
-    def __init__(self):
+    def __init__(self, dim=1118):
         super().__init__()
-        self.register_buffer("mu", torch.zeros(1118))
-        self.register_buffer("sd", torch.ones(1118))
-        self.net = nn.Sequential(nn.Linear(1118,256),nn.ReLU(),nn.Linear(256,256),nn.ReLU(),nn.Linear(256,2))
+        self.register_buffer("mu", torch.zeros(dim))
+        self.register_buffer("sd", torch.ones(dim))
+        self.net = nn.Sequential(nn.Linear(dim,256),nn.ReLU(),nn.Linear(256,256),nn.ReLU(),nn.Linear(256,2))
 
     def forward(self,x):
         return self.net(((x-self.mu)/self.sd).clamp(-10,10))

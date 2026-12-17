@@ -1,6 +1,6 @@
 # AlphaNIST RL pilot
 
-**Current experiment: [stepwise criticality](STEP.md)**. The reset-only predictor below is an earlier diagnostic.
+**Current experiment: [environment-only sampling](STATE.md)**. [Action experiments](STEP.md) are exploratory.
 
 **Start with [WARM.md](WARM.md) for pretrained continuation.** The original short runs below are software tests only.
 Franka R16 rod insertion, MuJoCo. Upstream code in source/ from Tao Sun, https://github.com/suniique/assembly-nist commit eb5d15e004591d380c0d521da67e025ebee37703 (MIT, see source/LICENSE). Assets excluded, see source/THIRD_PARTY.md. This is an independent simulator, not the authors' Isaac Lab implementation.

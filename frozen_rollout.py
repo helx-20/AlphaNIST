@@ -121,7 +121,7 @@ def collect(task, split, mode, threads):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["base", "beta", "risk_iw", "uniform", "step", "step_gate", "sharp", "sharp_gate"])
+    ap.add_argument("mode", choices=["base", "beta", "risk_iw", "uniform", "step", "step_gate", "sharp", "sharp_gate", "state"])
     ap.add_argument("split", choices=["train", "eval"])
     ap.add_argument("task", choices=TASKS)
     ap.add_argument("--threads", default=6, type=int)
