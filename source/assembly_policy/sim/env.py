@@ -95,6 +95,11 @@ class BatchedAssemblyEnv:
         self.nstate = mujoco.mj_stateSize(m0, STATE_SPEC)
         for tm in self.models:
             assert mujoco.mj_stateSize(tm.model, STATE_SPEC) == self.nstate and tm.model.nu == m0.nu
+        # Shared state features and reset bank require identical joint ordering.
+        for tm in self.models[1:]:
+            for name in ("arm_qpos", "arm_dof", "finger_qpos", "finger_dof", "part_qpos", "part_dof"):
+                if not np.array_equal(getattr(tm.idx, name), getattr(self.models[0].idx, name)):
+                    raise ValueError(f"Joint layout mismatch: {tm.name} {name}")
         self.idx = self.models[0].idx
         # physics substeps per control step, per task model (fine-feature tasks may use a smaller timestep)
         self.substeps_k = [int(round(self.ecfg.control_dt / tm.model.opt.timestep)) for tm in self.models]

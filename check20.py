@@ -34,6 +34,12 @@ def check(mode):
     res["mode"] = mode
     res["episodes_train"] = int(s["cnt"].sum())
     res["tasks_seen"] = 20
+    res["visited_fraction"] = rows[-1]["visited"]
+    if mode == "risk_iw":
+        res["proposal_max_min"] = float(sampler.q.max() / sampler.q.min())
+        res["min_rollout_ess_fraction"] = min(r["ess_frac"] for r in rows)
+        res["max_draw_weight"] = max(r["iw_max"] for r in rows)
+        res["labels_used_at_last_refresh"] = sampler.fitted
     (root / "quick_eval.json").write_text(json.dumps(res, indent=2))
     print(mode, res["overall"], flush=True)
 

@@ -39,3 +39,17 @@ Recompute with `python summarize.py`. Equal steps, different episode counts. In 
 Run `bash build20.sh`, then `bash smoke20.sh beta` and `bash smoke20.sh risk_iw`. After each training completes, `python check20.py MODE` checks slot coverage and evaluates only 5 trials per task on a separate bank, using one seed. This small diagnostic is not the 3200-trial paper protocol. Train with 8 entries per family and task, evaluate from 4 per family and task. Each arm uses 128 environments for 40 iterations. Results are for wiring checks only.
 
 MuJoCo 3.12.0 raised `mjc_SDF: too many contact points` generating partial N4 resets at the upstream 80 initial search points (header mjMAXCONPAIR=50). N4 now uses 40 like other nuts, in both reset generation and rollout. This changes N4 collision search and may affect contact fidelity. The remaining 19 task settings are unchanged.
+
+### Interpreting the shared pilot
+Each arm trained a single policy for all 20 tasks. Both completed 163,840 control steps. Beta finished 450 episodes with 57 successes and visited 41.75% of the training entries. Risk with correction finished 440 episodes with 54 successes and visited 41.875%. All 20 tasks had completed episodes in each arm. The two sets of training outcomes were sampled differently.
+
+Risk had 420 completed labels available at the last fit. Its final largest proposal probability was 4.17 times the smallest. Because of delayed starts and prefetched resets, the weights applied within the 40 iterations varied much less than this final proposal suggests. The largest raw ratio on a collected step was 1.42. Minimum within-rollout transition ESS divided by rollout size was 0.996. Repeated steps from an episode share a weight, so this is a concentration diagnostic, not an independent episode count. Metrics on the uncorrected risk arm of R16 describe hypothetical weights.
+
+The shared task state layout is checked when constructing the vector environment. For each joint group, qpos and velocity offsets must agree across all tasks. The evaluation uses the same layout as training. To regenerate portable results from the six completed run directories, run `python report.py`. The resulting `pilot_results.json` includes evaluation breakdowns and SHA-256 hashes of the local final policies. Training checkpoints and bank files are not tracked.
+
+| Shared policy | Held-out wins / 100 | Safety terminations / 100 | Partial wins / 18 | All other starts / 82 |
+| --- | ---: | ---: | ---: | ---: |
+| Beta | 8 | 16 | 8 | 0 |
+| Risk with p/q | 9 | 8 | 9 | 0 |
+
+Both policies saw the same evaluation resets. One extra win on a single run does not establish a gain. The next meaningful test is whether either policy learns beyond partially inserted starts, with more training steps and independent training seeds.
