@@ -63,3 +63,12 @@ The new 6,400 training episodes contributed 76 failures and 314,999 steps. The c
 Weighted failure events per 10,000 steps were 2.354 vs 2.174 (split minus ordinary −0.180, paired bootstrap interval −0.518 to +0.157). The first-episode estimates were 27/2,560 vs 18.25/2,560. Their difference of −0.342 percentage points had a bootstrap interval excluding zero. Only 17 of 160 paired groups differed on this endpoint. The policy was frozen in both arms. The observed difference is a diagnostic of estimator behavior, not an improvement in policy performance.
 
 For an independent randomization on the same bank, run bash split_repeat.sh then python split_check.py in env317. Seeds start at 811930 instead of 701820. This additional run was prompted by the first-episode discrepancy. The check includes a descriptive comparison between independent ordinary arms, a pooled estimate and an approximate t interval from within-task group differences. Pairing two independent ordinary arms by index does not make them share randomness. One such comparison cannot establish interval coverage. The pooled results are exploratory.
+
+### Independent repeat (811930)
+See split_check.json. First-episode weighted failure difference (split minus plain)
+was -0.093 pp in the repeat, -0.217 pp pooled (paired bootstrap 95% interval
+[-0.464,+0.042] pp). The first run's interval excluding zero did not replicate.
+Across 1.92M steps per arm, 483 vs 472 raw failures came from 463 vs 472
+distinct starts. Weighted failures per 10k steps differed by -0.164
+[-0.418,+0.103]. No clear enrichment or evidence of improved precision with
+this frozen 6,400-episode scorer. This does not establish equivalence.
