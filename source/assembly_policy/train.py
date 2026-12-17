@@ -222,6 +222,7 @@ class Trainer:
         st = dict(done=0, success=0, safety=0, ep_len=[], fam_n=np.zeros(len(FAMILIES)), fam_s=np.zeros(len(FAMILIES)),
                   task_n=np.zeros(len(self.tasks)), task_s=np.zeros(len(self.tasks)), sim=0.0)
         self.model.eval()
+        choice = getattr(self, "action_choice", None)
         draw_ratios = []
         for t in range(T):
             if self.risk:
@@ -233,7 +234,11 @@ class Trainer:
                 self.model.norm.update(ob["prop"][alive])
                 pts = self._points(ob)
                 dist = self.model.dist(pts, ob["prop"])
-                act = dist.sample()
+                if choice is None:
+                    act = dist.sample()
+                else:
+                    act, carried = choice.choose(dist, pts, ob["prop"])
+                    draw_ratios.append(carried)
                 logp = dist.log_prob(act).sum(-1)
                 v = self.model.value(pts, ob["prop"])
                 # smoothness term; the previous arm action is the newest proprio frame's columns 22..28
@@ -242,6 +247,8 @@ class Trainer:
             t1 = time.perf_counter()
             r, done, info, final_obs, finished = self.env.step(act.cpu().numpy())
             st["sim"] += time.perf_counter() - t1
+            if choice is not None:
+                choice.finish(done)
             valid = info["valid"]
             r = r.astype(np.float32) - np.where(valid, rate_pen, 0.0).astype(np.float32)
             ids = np.nonzero(done)[0]
@@ -270,6 +277,9 @@ class Trainer:
                      rew=torch.stack(rews), done=torch.stack(dones).float(), valid=torch.stack(valids))
         if self.risk:
             batch["iw"] = torch.as_tensor(np.stack(draw_ratios), dtype=torch.float32, device=self.dev)
+        if choice is not None:
+            from action_choice import segment_weights
+            batch["iw"] = segment_weights(torch.stack(draw_ratios), batch["done"])
         adv = torch.zeros_like(batch["rew"]); gae = torch.zeros(N, device=self.dev)
         for t in reversed(range(T)):                         # GAE
             nv = last_v if t == T - 1 else batch["val"][t + 1]
@@ -291,7 +301,7 @@ class Trainer:
         keep = torch.nonzero(flat.pop("valid")).squeeze(1)  # drop transitions of lost/joining workers
         flat = {k: v[keep] for k, v in flat.items()}
         B = len(keep)
-        if a.sampler == "risk_iw":
+        if a.sampler == "risk_iw" or hasattr(self, "action_choice"):
             iw = flat["iw"] / flat["iw"].mean()
             centered = flat["adv"] - (flat["adv"] * iw).mean()
             flat["adv"] = centered / ((centered.square() * iw).mean().sqrt() + 1e-8)
@@ -359,6 +369,12 @@ class Trainer:
                 losses.update(finished=self.sampler.total, fitted=self.sampler.fitted, bce=self.sampler.bce,
                               q_min=self.sampler.q.min(), q_max=self.sampler.q.max(),
                               iw_max=w.max().item(), ess_frac=(w.mean()**2 / w.square().mean()).item())
+            if hasattr(self, "action_choice"):
+                choice = self.action_choice
+                w = batch["iw"].flatten()
+                losses.update(choices=choice.total, avg_choice_ratio=choice.draw_sum/max(1,choice.total),
+                              avg_gap=choice.gap/max(1,choice.total), iw_max=w.max().item(),
+                              ess_frac=(w.mean()**2/w.square().mean()).item())
             self.it += 1
             n_ep = max(st["done"], 1)
             rec = dict(it=self.it, transitions=self.transitions, fps=a.envs * a.steps / (time.time() - t0),

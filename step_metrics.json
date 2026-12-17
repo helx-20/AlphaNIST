@@ -1,0 +1,42 @@
+{
+  "train": {
+    "steps": 315150,
+    "positive_steps": 4926,
+    "auc": 0.9886212781781643,
+    "brier": 0.006437888288621575,
+    "prevalence": 0.015630652070442647
+  },
+  "eval": {
+    "steps": 156506,
+    "positive_steps": 2784,
+    "auc": 0.6242748235469702,
+    "brier": 0.016047974240673474,
+    "prevalence": 0.017788455394681355
+  },
+  "threshold": 0.006346823647618294,
+  "train_episodes": 6400,
+  "eval_episodes": 3200,
+  "positive_train_episodes": 83,
+  "positive_eval_episodes": 39,
+  "first": {
+    "steps": 3200,
+    "positive_steps": 39,
+    "auc": 0.6095279812457921,
+    "brier": 0.016034151270761438,
+    "prevalence": 0.0121875
+  },
+  "terminal": {
+    "steps": 3200,
+    "positive_steps": 39,
+    "auc": 0.7357295240876386,
+    "brier": 0.011796319730694045,
+    "prevalence": 0.0121875
+  },
+  "at_least_10_steps_before_end": {
+    "steps": 127555,
+    "positive_steps": 2458,
+    "auc": 0.6105615532989199,
+    "brier": 0.01727012756706243,
+    "prevalence": 0.019270118772294304
+  }
+}

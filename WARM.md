@@ -1,5 +1,6 @@
 # Frozen policy and first continuation round
 
+See [STEP.md](STEP.md) for the current method. Use this page through base317.sh only for its setup.
 Use [AssembleNIST](https://github.com/suniique/assembly-nist/tree/eb5d15e004591d380c0d521da67e025ebee37703) as an independent implementation of AlphaNIST. Its best listed shared checkpoint is 12,500 iterations, 98.7% reported success. This is the *starting policy*. Earlier from-scratch smoke runs only checked software.
 
 ## Setup

@@ -1,0 +1,30 @@
+# Stepwise criticality on a pretrained AlphaNIST policy
+
+The question is whether selecting a risky **action** during PPO improves the original 20-task success rate. We use the independent MuJoCo implementation described in WARM.md. No extra forces, changed noise scale, or manual state changes. The earlier reset-only model is excluded from the primary result.
+
+## Reproduce
+Prepare a clean run following WARM.md through bash base317.sh, skipping warm_pair.sh. Then run in order from the repository root:
+
+    source env317.sh
+    bash steps_collect.sh
+    python step_model.py
+    python step_probe.py
+    python -m unittest test_choice test_pilot
+    python step_train.py
+    bash collect.sh step eval
+    bash collect.sh step_gate eval
+    python step_report.py
+
+Use the same MuJoCo 3.17 plugin throughout. The replay checks match the reference first-terminal status and length for every row. The checks on failure counts in step_model.py target this specific bank and runtime. Save outputs separately for independent replications.
+
+## Labels and observations
+All steps up to and including the terminal transition inherit that episode's failure bit (safety or timeout). The classifier sees 960 current point coordinates/features, five 30-component proprioceptive frames from the policy input and eight raw action components before execution. This preserves joint and command history available at decision time. No future frames or time-to-termination feature. The model is a standardized two-hidden-layer MLP (256 units each). Each of 20 epochs uses all positive steps and a fresh Bernoulli 1% sample of negative steps. Adjust posterior odds by 0.01 to compensate for subsampling. Calibration is empirical. Longer episodes contribute more steps.
+
+[Metrics](step_metrics.json) show substantial overfit. Training AUC is 0.989 on 83 failed episodes. Evaluation AUC is 0.624 on 39 failed episodes, dropping to 0.611 at least ten steps before termination. These are step-weighted metrics, with correlated observations. [Action probe](step_probe.json) scores eight independent alternatives per recorded observation without executing them. Replacing the actual score by their mean barely changes overall AUC. Of 3,200 frozen trajectories, 1,422 had an eligible pool after the first step. This estimates trigger frequency on the frozen trajectories only. Counterfactual outcomes remain unknown.
+
+## Training and evaluation
+Restore the 12,500-iteration model including critic and normalizer. Use fresh Adam at 1e-5 for 40 updates of 256 x 32 transitions, with uniform reset sampling. At each step draw eight independent actions from the current policy. Once per episode at most, after the first step, when any candidate reaches the training score 90th percentile, sample index i with probability q_i = 0.2/8 + 0.8 C_i / sum(C). Otherwise choose uniformly. Retain 1/(8 q_i) for the selected intervention through termination, propagating it back over the same episode's GAE segment in this batch. Reset on done. Actor and value losses use the ratio, advantage normalization uses relative weights. PPO log probabilities use the original Gaussian.
+
+For a fixed candidate pool the weighted expectation equals the uniform pool average. This identity does not guarantee unbiased PPO updates or monotonic improvement. Normalization, clipping, bootstrap and policy changes across batches matter. ESS is computed on transition weights and does not count independent episodes.
+
+Evaluate the final specialist and a separate closed-loop router on the same 3,200 stratified resets with the same indexed Gaussian draws as the frozen policy. No candidate selection at evaluation. The router checks the nominal proposal at every step and substitutes the specialist action using the same noise when the threshold is reached. Routing changes the policy. Report repairs and regressions separately. This single-seed evaluation bank was also used for simulator diagnostics.

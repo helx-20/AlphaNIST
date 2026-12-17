@@ -35,7 +35,7 @@ def compact(env, keep):
 
 
 @torch.inference_mode()
-def roll(policy, task, states, seed, threads):
+def roll(policy, task, states, seed, threads, record=None, gate=None):
     n = len(states)
     cfg = env_config(policy.args, threads)
     env = BatchedAssemblyEnv([task], np.zeros(n, dtype=int), cfg)
@@ -51,6 +51,10 @@ def roll(policy, task, states, seed, threads):
             pts = policy.pts(policy.remap[obs["task"]], f("tcp_p"), f("tcp_R"), f("part_p"), f("part_q"), f("finger"))
             d = policy.model.dist(pts, f("proprio"))
             action = d.mean + noise[t, rows] * d.stddev
+            if gate is not None:
+                action = gate(rows,pts,f("proprio"),action,noise[t,rows])
+            if record is not None:
+                record(rows,t,pts,f("proprio"),torch.from_numpy(action.numpy()))
             _, done, info = env.step(action.numpy())
             if done.any():
                 ix = rows[done]
@@ -67,7 +71,8 @@ def roll(policy, task, states, seed, threads):
 
 
 def collect(task, split, mode, threads):
-    path = BASE if mode == "base" else Path("runs") / ("warm-" + mode) / "model_000040.pt"
+    arm = "step" if mode == "step_gate" else mode
+    path = BASE if mode == "base" else Path("runs") / ("warm-" + arm) / "model_000040.pt"
     if mode == "base":
         state = verify(path)
     else:
@@ -90,16 +95,33 @@ def collect(task, split, mode, threads):
         if not key.startswith("critic."):
             assert torch.equal(value, state["model"][key]), key
     data = np.load(bank)
-    result = roll(policy, task, data["states"], seed, threads)
+    gate = None
+    extra = {}
+    if mode == "step_gate":
+        from action_choice import load_net
+        step, tau = load_net("cpu")
+        nominal = TorchPolicy(BASE,[task])
+        specialist = policy
+        policy = nominal
+        assert state["args"]["step_model"] == digest(ROOT/"step.pt")
+        assert state["args"]["threshold"] == tau
+        calls = np.zeros(len(data["states"]),dtype=int)
+        def gate(ids,pts,prop,action,noise):
+            high = step.score(torch.cat((pts,prop,action),1)) >= tau
+            calls[ids] += high.numpy()
+            alt = specialist.model.dist(pts,prop)
+            return torch.where(high[:,None],alt.mean+noise*alt.stddev,action)
+        extra = dict(calls=calls, threshold=tau, step_model=state["args"]["step_model"])
+    result = roll(policy, task, data["states"], seed, threads, gate=gate)
     tmp = out.with_suffix(".tmp.npz")
-    np.savez(tmp, outcomes=result, seed=seed, family=data["family"], bank=digest(bank), model=digest(path))
+    np.savez(tmp, outcomes=result, seed=seed, family=data["family"], bank=digest(bank), model=digest(path), **extra)
     tmp.replace(out)
     print(task, split, result[:, :3].sum(0).tolist(), round(time.time()-started, 1), flush=True)
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["base", "beta", "risk_iw", "uniform"])
+    ap.add_argument("mode", choices=["base", "beta", "risk_iw", "uniform", "step", "step_gate"])
     ap.add_argument("split", choices=["train", "eval"])
     ap.add_argument("task", choices=TASKS)
     ap.add_argument("--threads", default=6, type=int)
