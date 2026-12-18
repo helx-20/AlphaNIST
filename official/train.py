@@ -5,7 +5,7 @@ import warp as wp
 wp.config.enable_backward = False
 from rsl_rl.runners import OnPolicyRunner
 from isaaclab_rl.entrypoints import run_train_cli
-from guard import install
+from commit_guard import install
 
 factor = float(os.environ['NIST_CAP'])
 if factor not in (0., .6, .9):
@@ -16,8 +16,9 @@ def learn(self, **kwargs):
     cfg = self.env.unwrapped.cfg.events.reset_strategies.params
     assert 'solver_fault' in cfg['monitor_exclude_terms']
     print('CAP', factor, flush=True)
-    install(self, factor)
-    return original(self, **kwargs)
+    finish = install(self, factor)
+    original(self, **kwargs)
+    finish()
 OnPolicyRunner.learn = learn
 
 import gymnasium as gym
