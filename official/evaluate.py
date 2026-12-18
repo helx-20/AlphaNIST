@@ -1,4 +1,4 @@
-"""First episode per lane in official random-start play mode. No policy updates."""
+"""Official random-start diagnostic or paper-style frozen mixed bank. No policy updates."""
 import hashlib
 import json
 import os
@@ -19,12 +19,16 @@ factor = float(os.environ['NIST_CAP'])
 assert factor in (0.,.9)
 seed = int(os.environ.get('EVAL_SEED','7341'))
 n = int(os.environ.get('LANES','512'))
+mixed = os.environ.get('MIXED_BANK')
 make = gym.make
 
 def random_start(task, **kwargs):
     if task == 'IsaacContrib-NIST-Franka':
         cfg = kwargs['cfg']
-        cfg.play_mode()
+        if mixed:
+            cfg.episode_length_s = 15.
+        else:
+            cfg.play_mode()
         cfg.scene.num_envs = n
         cfg.events.reset_strategies.params['monitor_exclude_terms'] = ['solver_fault']
     return make(task, **kwargs)
@@ -38,6 +42,74 @@ def evaluate(self, **kwargs):
     actor.eval()
     cap = limits(env.device, factor) if factor else None
     variant = raw.event_manager.get_term_cfg('assembly_variants').func
+    if not mixed:
+        result = trial(env, actor, cap, variant, seed)
+    else:
+        assert n == 640 and int(env.max_episode_length) == 375
+        acc = raw.event_manager.get_term_cfg('reset_strategies').func
+        bank = Path(mixed)
+        info = dict(tasks=list(acc.variant_names), tags=list(acc.state_tag_names), assets=acc.reset_assets)
+        if not bank.exists():
+            state = acc.state_data.cpu()
+            cells = acc.state_cell_indices.cpu()
+            assert torch.isfinite(state).all() and (cells>=0).all()
+            with bank.open('xb') as stream:
+                torch.save(dict(info=info,state=state,cells=cells),stream)
+        frozen = torch.load(bank, weights_only=True, map_location=env.device)
+        assert frozen['info']==info
+        assert torch.isfinite(frozen['state']).all()
+        assert frozen['cells'].shape==acc.state_cell_indices.shape
+        counts = torch.bincount(frozen['cells'].long())
+        assert len(counts)==len(info['tags'])*20 and counts.min()>0
+        expected = os.getenv('BANK_SHA256')
+        if expected and expected != hashlib.sha256(bank.read_bytes()).hexdigest():
+            raise ValueError('Unexpected evaluation bank')
+        acc.state_data.copy_(frozen['state'])
+        acc.state_cell_indices.copy_(frozen['cells'])
+        assert len(info['tasks'])==20 and len(info['tags'])>1
+        result = dict(bank=hashlib.sha256(bank.read_bytes()).hexdigest(),info=info,trials=[])
+        reset = acc._sampler.reset
+        for k in range(5):
+            trial_seed = seed + k
+            slots = draw(acc.state_cell_indices.cpu(),trial_seed).to(env.device)
+            def force(*args, **kw):
+                return reset(*args,state_ids=slots,**kw)
+            acc._sampler.reset = force
+            try:
+                env.reset()
+            finally:
+                acc._sampler.reset = reset
+            assert torch.equal(acc.sampled_slots,slots)
+            assert torch.equal(variant.variant_ids.long(),torch.arange(20,device=env.device).repeat_interleave(32))
+            # Match variant_progress_context._update without mutating termination state.
+            import isaaclab.utils.math as math_utils
+            held = variant.apply("held_align", raw.scene["held_asset"])
+            fixed = variant.apply("assembled", raw.scene["fixed_asset"])
+            pos, quat = math_utils.subtract_frame_transforms(*fixed, *held)
+            rx, ry, _ = math_utils.euler_xyz_from_quat(quat)
+            tilt = math_utils.wrap_to_pi(rx).abs() + math_utils.wrap_to_pi(ry).abs()
+            start = torch.stack([pos[:,:2].norm(dim=1),pos[:,2],tilt],dim=1)
+            assert torch.isfinite(start).all()
+            row = trial(env, actor, cap, variant, trial_seed)
+            row['start_xy_z_tilt'] = start[row['lane']].tolist()
+            row['tag'] = (frozen['cells'][slots[row['lane']]]//20).tolist()
+            row['slots'] = slots[row['lane']].tolist()
+            result['trials'].append(row)
+    with output.open('x') as f:
+        json.dump(result,f,allow_nan=False)
+
+
+def draw(cells,seed):
+    g = torch.Generator().manual_seed(seed)
+    picks = []
+    for task in range(20):
+        pool = torch.where(cells % 20 == task)[0]
+        picks.append(pool[torch.randint(len(pool),(32,),generator=g)])
+    return torch.cat(picks)
+
+
+def trial(env,actor,cap,variant,seed):
+    raw = env.unwrapped
     initial = variant.variant_ids.clone()
     obs = env.get_observations()
     digest = hashlib.sha256()
@@ -60,9 +132,9 @@ def evaluate(self, **kwargs):
              factor=factor,initial=digest.hexdigest(), names=list(variant.variant_names),
              excluded=int((~keep).sum()),flags=flags[1:],lane=keep.nonzero().flatten().tolist(),
              task=initial[keep].tolist(), length=length[keep].tolist(),outcome=result[keep,1:].int().tolist())
-    with output.open('x') as f:
-        json.dump(d,f,allow_nan=False)
-    print('EVAL_DONE', int(keep.sum()),result[keep].sum(0).tolist())
+    print('EVAL_DONE', int(keep.sum()),result[keep].sum(0).tolist(),flush=True)
+    return d
+
 
 gym.make = random_start
 OnPolicyRunner.learn = evaluate
