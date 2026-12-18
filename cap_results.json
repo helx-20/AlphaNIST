@@ -1,0 +1,3884 @@
+{
+  "order": [
+    "success",
+    "overspeed_only",
+    "unstable",
+    "timeout"
+  ],
+  "unit_action_limit": [
+    3.624999999999999,
+    3.624999999999999,
+    3.624999999999999,
+    3.020833333333333,
+    4.474285714285713,
+    4.35,
+    4.605882352941176
+  ],
+  "archived_success_disagreements": 6,
+  "overall": {
+    "individual": [
+      {
+        "n": 19999,
+        "dropped": 1,
+        "counts": [
+          19712,
+          232,
+          0,
+          55
+        ],
+        "success": 0.9856492824641232
+      },
+      {
+        "n": 19995,
+        "dropped": 5,
+        "counts": [
+          19937,
+          20,
+          0,
+          38
+        ],
+        "success": 0.9970992748187046
+      },
+      {
+        "n": 20000,
+        "dropped": 0,
+        "counts": [
+          19946,
+          3,
+          0,
+          51
+        ],
+        "success": 0.9973
+      }
+    ],
+    "matched": [
+      {
+        "factor": null,
+        "n": 19994,
+        "counts": [
+          19707,
+          232,
+          0,
+          55
+        ],
+        "transitions": [
+          [
+            19707,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            232,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            55
+          ]
+        ],
+        "rescued": 0,
+        "lost": 0,
+        "clipped_episodes": 0,
+        "clipped_steps": 0,
+        "clipped_by_base": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "delta_pp": 0.0,
+        "paired_p": 1.0
+      },
+      {
+        "factor": 0.9,
+        "n": 19994,
+        "counts": [
+          19937,
+          20,
+          0,
+          37
+        ],
+        "transitions": [
+          [
+            19677,
+            7,
+            0,
+            23
+          ],
+          [
+            219,
+            13,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            41,
+            0,
+            0,
+            14
+          ]
+        ],
+        "rescued": 260,
+        "lost": 30,
+        "clipped_episodes": 17388,
+        "clipped_steps": 169450,
+        "clipped_by_base": [
+          17112,
+          226,
+          0,
+          50
+        ],
+        "delta_pp": 1.1503451035310592,
+        "paired_p": 6.739755267143201e-47
+      },
+      {
+        "factor": 0.6,
+        "n": 19994,
+        "counts": [
+          19941,
+          3,
+          0,
+          50
+        ],
+        "transitions": [
+          [
+            19663,
+            1,
+            0,
+            43
+          ],
+          [
+            230,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            48,
+            0,
+            0,
+            7
+          ]
+        ],
+        "rescued": 278,
+        "lost": 44,
+        "clipped_episodes": 19602,
+        "clipped_steps": 891617,
+        "clipped_by_base": [
+          19315,
+          232,
+          0,
+          55
+        ],
+        "delta_pp": 1.1703511053315996,
+        "paired_p": 1.064099962629283e-42
+      }
+    ],
+    "dropped": 6
+  },
+  "tasks": {
+    "R4": {
+      "individual": [
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            982,
+            8,
+            0,
+            10
+          ],
+          "success": 0.982
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            990,
+            1,
+            0,
+            9
+          ],
+          "success": 0.99
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            992,
+            0,
+            0,
+            8
+          ],
+          "success": 0.992
+        }
+      ],
+      "matched": [
+        {
+          "factor": null,
+          "n": 1000,
+          "counts": [
+            982,
+            8,
+            0,
+            10
+          ],
+          "transitions": [
+            [
+              982,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              8,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              10
+            ]
+          ],
+          "rescued": 0,
+          "lost": 0,
+          "clipped_episodes": 0,
+          "clipped_steps": 0,
+          "clipped_by_base": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "delta_pp": 0.0,
+          "paired_p": 1.0
+        },
+        {
+          "factor": 0.9,
+          "n": 1000,
+          "counts": [
+            990,
+            1,
+            0,
+            9
+          ],
+          "transitions": [
+            [
+              973,
+              1,
+              0,
+              8
+            ],
+            [
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              9,
+              0,
+              0,
+              1
+            ]
+          ],
+          "rescued": 17,
+          "lost": 9,
+          "clipped_episodes": 875,
+          "clipped_steps": 7287,
+          "clipped_by_base": [
+            858,
+            8,
+            0,
+            9
+          ],
+          "delta_pp": 0.8,
+          "paired_p": 0.16863754391670227
+        },
+        {
+          "factor": 0.6,
+          "n": 1000,
+          "counts": [
+            992,
+            0,
+            0,
+            8
+          ],
+          "transitions": [
+            [
+              974,
+              0,
+              0,
+              8
+            ],
+            [
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              10,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rescued": 18,
+          "lost": 8,
+          "clipped_episodes": 980,
+          "clipped_steps": 38796,
+          "clipped_by_base": [
+            962,
+            8,
+            0,
+            10
+          ],
+          "delta_pp": 1.0,
+          "paired_p": 0.07551869750022888
+        }
+      ],
+      "dropped": 0
+    },
+    "R8": {
+      "individual": [
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            987,
+            12,
+            0,
+            1
+          ],
+          "success": 0.987
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            994,
+            5,
+            0,
+            1
+          ],
+          "success": 0.994
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            996,
+            1,
+            0,
+            3
+          ],
+          "success": 0.996
+        }
+      ],
+      "matched": [
+        {
+          "factor": null,
+          "n": 1000,
+          "counts": [
+            987,
+            12,
+            0,
+            1
+          ],
+          "transitions": [
+            [
+              987,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              12,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "rescued": 0,
+          "lost": 0,
+          "clipped_episodes": 0,
+          "clipped_steps": 0,
+          "clipped_by_base": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "delta_pp": 0.0,
+          "paired_p": 1.0
+        },
+        {
+          "factor": 0.9,
+          "n": 1000,
+          "counts": [
+            994,
+            5,
+            0,
+            1
+          ],
+          "transitions": [
+            [
+              986,
+              1,
+              0,
+              0
+            ],
+            [
+              8,
+              4,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "rescued": 8,
+          "lost": 1,
+          "clipped_episodes": 785,
+          "clipped_steps": 5926,
+          "clipped_by_base": [
+            775,
+            9,
+            0,
+            1
+          ],
+          "delta_pp": 0.7,
+          "paired_p": 0.0390625
+        },
+        {
+          "factor": 0.6,
+          "n": 1000,
+          "counts": [
+            996,
+            1,
+            0,
+            3
+          ],
+          "transitions": [
+            [
+              985,
+              0,
+              0,
+              2
+            ],
+            [
+              11,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "rescued": 11,
+          "lost": 2,
+          "clipped_episodes": 925,
+          "clipped_steps": 26576,
+          "clipped_by_base": [
+            912,
+            12,
+            0,
+            1
+          ],
+          "delta_pp": 0.9,
+          "paired_p": 0.0224609375
+        }
+      ],
+      "dropped": 0
+    },
+    "R12": {
+      "individual": [
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            985,
+            12,
+            0,
+            3
+          ],
+          "success": 0.985
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            999,
+            0,
+            0,
+            1
+          ],
+          "success": 0.999
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            997,
+            0,
+            0,
+            3
+          ],
+          "success": 0.997
+        }
+      ],
+      "matched": [
+        {
+          "factor": null,
+          "n": 1000,
+          "counts": [
+            985,
+            12,
+            0,
+            3
+          ],
+          "transitions": [
+            [
+              985,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              12,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              3
+            ]
+          ],
+          "rescued": 0,
+          "lost": 0,
+          "clipped_episodes": 0,
+          "clipped_steps": 0,
+          "clipped_by_base": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "delta_pp": 0.0,
+          "paired_p": 1.0
+        },
+        {
+          "factor": 0.9,
+          "n": 1000,
+          "counts": [
+            999,
+            0,
+            0,
+            1
+          ],
+          "transitions": [
+            [
+              985,
+              0,
+              0,
+              0
+            ],
+            [
+              12,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              1
+            ]
+          ],
+          "rescued": 14,
+          "lost": 0,
+          "clipped_episodes": 790,
+          "clipped_steps": 5987,
+          "clipped_by_base": [
+            775,
+            12,
+            0,
+            3
+          ],
+          "delta_pp": 1.4,
+          "paired_p": 0.0001220703125
+        },
+        {
+          "factor": 0.6,
+          "n": 1000,
+          "counts": [
+            997,
+            0,
+            0,
+            3
+          ],
+          "transitions": [
+            [
+              982,
+              0,
+              0,
+              3
+            ],
+            [
+              12,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rescued": 15,
+          "lost": 3,
+          "clipped_episodes": 981,
+          "clipped_steps": 28039,
+          "clipped_by_base": [
+            966,
+            12,
+            0,
+            3
+          ],
+          "delta_pp": 1.2,
+          "paired_p": 0.007537841796875
+        }
+      ],
+      "dropped": 0
+    },
+    "R16": {
+      "individual": [
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            996,
+            4,
+            0,
+            0
+          ],
+          "success": 0.996
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            1000,
+            0,
+            0,
+            0
+          ],
+          "success": 1.0
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            1000,
+            0,
+            0,
+            0
+          ],
+          "success": 1.0
+        }
+      ],
+      "matched": [
+        {
+          "factor": null,
+          "n": 1000,
+          "counts": [
+            996,
+            4,
+            0,
+            0
+          ],
+          "transitions": [
+            [
+              996,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              4,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rescued": 0,
+          "lost": 0,
+          "clipped_episodes": 0,
+          "clipped_steps": 0,
+          "clipped_by_base": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "delta_pp": 0.0,
+          "paired_p": 1.0
+        },
+        {
+          "factor": 0.9,
+          "n": 1000,
+          "counts": [
+            1000,
+            0,
+            0,
+            0
+          ],
+          "transitions": [
+            [
+              996,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rescued": 4,
+          "lost": 0,
+          "clipped_episodes": 782,
+          "clipped_steps": 4455,
+          "clipped_by_base": [
+            778,
+            4,
+            0,
+            0
+          ],
+          "delta_pp": 0.4,
+          "paired_p": 0.125
+        },
+        {
+          "factor": 0.6,
+          "n": 1000,
+          "counts": [
+            1000,
+            0,
+            0,
+            0
+          ],
+          "transitions": [
+            [
+              996,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rescued": 4,
+          "lost": 0,
+          "clipped_episodes": 967,
+          "clipped_steps": 23434,
+          "clipped_by_base": [
+            963,
+            4,
+            0,
+            0
+          ],
+          "delta_pp": 0.4,
+          "paired_p": 0.125
+        }
+      ],
+      "dropped": 0
+    },
+    "P4": {
+      "individual": [
+        {
+          "n": 999,
+          "dropped": 1,
+          "counts": [
+            972,
+            6,
+            0,
+            21
+          ],
+          "success": 0.972972972972973
+        },
+        {
+          "n": 997,
+          "dropped": 3,
+          "counts": [
+            983,
+            1,
+            0,
+            13
+          ],
+          "success": 0.9859578736208626
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            982,
+            1,
+            0,
+            17
+          ],
+          "success": 0.982
+        }
+      ],
+      "matched": [
+        {
+          "factor": null,
+          "n": 996,
+          "counts": [
+            969,
+            6,
+            0,
+            21
+          ],
+          "transitions": [
+            [
+              969,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              6,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              21
+            ]
+          ],
+          "rescued": 0,
+          "lost": 0,
+          "clipped_episodes": 0,
+          "clipped_steps": 0,
+          "clipped_by_base": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "delta_pp": 0.0,
+          "paired_p": 1.0
+        },
+        {
+          "factor": 0.9,
+          "n": 996,
+          "counts": [
+            983,
+            1,
+            0,
+            12
+          ],
+          "transitions": [
+            [
+              961,
+              1,
+              0,
+              7
+            ],
+            [
+              6,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              16,
+              0,
+              0,
+              5
+            ]
+          ],
+          "rescued": 22,
+          "lost": 8,
+          "clipped_episodes": 906,
+          "clipped_steps": 7040,
+          "clipped_by_base": [
+            881,
+            6,
+            0,
+            19
+          ],
+          "delta_pp": 1.4056224899598393,
+          "paired_p": 0.016124801710247997
+        },
+        {
+          "factor": 0.6,
+          "n": 996,
+          "counts": [
+            979,
+            1,
+            0,
+            16
+          ],
+          "transitions": [
+            [
+              955,
+              1,
+              0,
+              13
+            ],
+            [
+              6,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              18,
+              0,
+              0,
+              3
+            ]
+          ],
+          "rescued": 24,
+          "lost": 14,
+          "clipped_episodes": 979,
+          "clipped_steps": 34684,
+          "clipped_by_base": [
+            952,
+            6,
+            0,
+            21
+          ],
+          "delta_pp": 1.0040160642570282,
+          "paired_p": 0.14330665429588407
+        }
+      ],
+      "dropped": 4
+    },
+    "P8": {
+      "individual": [
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            986,
+            13,
+            0,
+            1
+          ],
+          "success": 0.986
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            1000,
+            0,
+            0,
+            0
+          ],
+          "success": 1.0
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            999,
+            0,
+            0,
+            1
+          ],
+          "success": 0.999
+        }
+      ],
+      "matched": [
+        {
+          "factor": null,
+          "n": 1000,
+          "counts": [
+            986,
+            13,
+            0,
+            1
+          ],
+          "transitions": [
+            [
+              986,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              13,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "rescued": 0,
+          "lost": 0,
+          "clipped_episodes": 0,
+          "clipped_steps": 0,
+          "clipped_by_base": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "delta_pp": 0.0,
+          "paired_p": 1.0
+        },
+        {
+          "factor": 0.9,
+          "n": 1000,
+          "counts": [
+            1000,
+            0,
+            0,
+            0
+          ],
+          "transitions": [
+            [
+              986,
+              0,
+              0,
+              0
+            ],
+            [
+              13,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rescued": 14,
+          "lost": 0,
+          "clipped_episodes": 913,
+          "clipped_steps": 6252,
+          "clipped_by_base": [
+            899,
+            13,
+            0,
+            1
+          ],
+          "delta_pp": 1.4,
+          "paired_p": 0.0001220703125
+        },
+        {
+          "factor": 0.6,
+          "n": 1000,
+          "counts": [
+            999,
+            0,
+            0,
+            1
+          ],
+          "transitions": [
+            [
+              985,
+              0,
+              0,
+              1
+            ],
+            [
+              13,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rescued": 14,
+          "lost": 1,
+          "clipped_episodes": 982,
+          "clipped_steps": 37209,
+          "clipped_by_base": [
+            968,
+            13,
+            0,
+            1
+          ],
+          "delta_pp": 1.3,
+          "paired_p": 0.0009765625
+        }
+      ],
+      "dropped": 0
+    },
+    "P12": {
+      "individual": [
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            989,
+            11,
+            0,
+            0
+          ],
+          "success": 0.989
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            999,
+            0,
+            0,
+            1
+          ],
+          "success": 0.999
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            1000,
+            0,
+            0,
+            0
+          ],
+          "success": 1.0
+        }
+      ],
+      "matched": [
+        {
+          "factor": null,
+          "n": 1000,
+          "counts": [
+            989,
+            11,
+            0,
+            0
+          ],
+          "transitions": [
+            [
+              989,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              11,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rescued": 0,
+          "lost": 0,
+          "clipped_episodes": 0,
+          "clipped_steps": 0,
+          "clipped_by_base": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "delta_pp": 0.0,
+          "paired_p": 1.0
+        },
+        {
+          "factor": 0.9,
+          "n": 1000,
+          "counts": [
+            999,
+            0,
+            0,
+            1
+          ],
+          "transitions": [
+            [
+              988,
+              0,
+              0,
+              1
+            ],
+            [
+              11,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rescued": 11,
+          "lost": 1,
+          "clipped_episodes": 902,
+          "clipped_steps": 6925,
+          "clipped_by_base": [
+            891,
+            11,
+            0,
+            0
+          ],
+          "delta_pp": 1.0,
+          "paired_p": 0.00634765625
+        },
+        {
+          "factor": 0.6,
+          "n": 1000,
+          "counts": [
+            1000,
+            0,
+            0,
+            0
+          ],
+          "transitions": [
+            [
+              989,
+              0,
+              0,
+              0
+            ],
+            [
+              11,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rescued": 11,
+          "lost": 0,
+          "clipped_episodes": 983,
+          "clipped_steps": 31950,
+          "clipped_by_base": [
+            972,
+            11,
+            0,
+            0
+          ],
+          "delta_pp": 1.1,
+          "paired_p": 0.0009765625
+        }
+      ],
+      "dropped": 0
+    },
+    "P16": {
+      "individual": [
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            989,
+            10,
+            0,
+            1
+          ],
+          "success": 0.989
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            1000,
+            0,
+            0,
+            0
+          ],
+          "success": 1.0
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            1000,
+            0,
+            0,
+            0
+          ],
+          "success": 1.0
+        }
+      ],
+      "matched": [
+        {
+          "factor": null,
+          "n": 1000,
+          "counts": [
+            989,
+            10,
+            0,
+            1
+          ],
+          "transitions": [
+            [
+              989,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              10,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "rescued": 0,
+          "lost": 0,
+          "clipped_episodes": 0,
+          "clipped_steps": 0,
+          "clipped_by_base": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "delta_pp": 0.0,
+          "paired_p": 1.0
+        },
+        {
+          "factor": 0.9,
+          "n": 1000,
+          "counts": [
+            1000,
+            0,
+            0,
+            0
+          ],
+          "transitions": [
+            [
+              989,
+              0,
+              0,
+              0
+            ],
+            [
+              10,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rescued": 11,
+          "lost": 0,
+          "clipped_episodes": 875,
+          "clipped_steps": 7517,
+          "clipped_by_base": [
+            864,
+            10,
+            0,
+            1
+          ],
+          "delta_pp": 1.1,
+          "paired_p": 0.0009765625
+        },
+        {
+          "factor": 0.6,
+          "n": 1000,
+          "counts": [
+            1000,
+            0,
+            0,
+            0
+          ],
+          "transitions": [
+            [
+              989,
+              0,
+              0,
+              0
+            ],
+            [
+              10,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rescued": 11,
+          "lost": 0,
+          "clipped_episodes": 969,
+          "clipped_steps": 34189,
+          "clipped_by_base": [
+            958,
+            10,
+            0,
+            1
+          ],
+          "delta_pp": 1.1,
+          "paired_p": 0.0009765625
+        }
+      ],
+      "dropped": 0
+    },
+    "Gs": {
+      "individual": [
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            995,
+            5,
+            0,
+            0
+          ],
+          "success": 0.995
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            998,
+            0,
+            0,
+            2
+          ],
+          "success": 0.998
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            999,
+            0,
+            0,
+            1
+          ],
+          "success": 0.999
+        }
+      ],
+      "matched": [
+        {
+          "factor": null,
+          "n": 1000,
+          "counts": [
+            995,
+            5,
+            0,
+            0
+          ],
+          "transitions": [
+            [
+              995,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              5,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rescued": 0,
+          "lost": 0,
+          "clipped_episodes": 0,
+          "clipped_steps": 0,
+          "clipped_by_base": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "delta_pp": 0.0,
+          "paired_p": 1.0
+        },
+        {
+          "factor": 0.9,
+          "n": 1000,
+          "counts": [
+            998,
+            0,
+            0,
+            2
+          ],
+          "transitions": [
+            [
+              993,
+              0,
+              0,
+              2
+            ],
+            [
+              5,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rescued": 5,
+          "lost": 2,
+          "clipped_episodes": 816,
+          "clipped_steps": 4246,
+          "clipped_by_base": [
+            811,
+            5,
+            0,
+            0
+          ],
+          "delta_pp": 0.3,
+          "paired_p": 0.453125
+        },
+        {
+          "factor": 0.6,
+          "n": 1000,
+          "counts": [
+            999,
+            0,
+            0,
+            1
+          ],
+          "transitions": [
+            [
+              994,
+              0,
+              0,
+              1
+            ],
+            [
+              5,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rescued": 5,
+          "lost": 1,
+          "clipped_episodes": 980,
+          "clipped_steps": 30345,
+          "clipped_by_base": [
+            975,
+            5,
+            0,
+            0
+          ],
+          "delta_pp": 0.4,
+          "paired_p": 0.21875
+        }
+      ],
+      "dropped": 0
+    },
+    "Gm": {
+      "individual": [
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            991,
+            9,
+            0,
+            0
+          ],
+          "success": 0.991
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            998,
+            2,
+            0,
+            0
+          ],
+          "success": 0.998
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            1000,
+            0,
+            0,
+            0
+          ],
+          "success": 1.0
+        }
+      ],
+      "matched": [
+        {
+          "factor": null,
+          "n": 1000,
+          "counts": [
+            991,
+            9,
+            0,
+            0
+          ],
+          "transitions": [
+            [
+              991,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              9,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rescued": 0,
+          "lost": 0,
+          "clipped_episodes": 0,
+          "clipped_steps": 0,
+          "clipped_by_base": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "delta_pp": 0.0,
+          "paired_p": 1.0
+        },
+        {
+          "factor": 0.9,
+          "n": 1000,
+          "counts": [
+            998,
+            2,
+            0,
+            0
+          ],
+          "transitions": [
+            [
+              990,
+              1,
+              0,
+              0
+            ],
+            [
+              8,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rescued": 8,
+          "lost": 1,
+          "clipped_episodes": 850,
+          "clipped_steps": 4625,
+          "clipped_by_base": [
+            841,
+            9,
+            0,
+            0
+          ],
+          "delta_pp": 0.7,
+          "paired_p": 0.0390625
+        },
+        {
+          "factor": 0.6,
+          "n": 1000,
+          "counts": [
+            1000,
+            0,
+            0,
+            0
+          ],
+          "transitions": [
+            [
+              991,
+              0,
+              0,
+              0
+            ],
+            [
+              9,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rescued": 9,
+          "lost": 0,
+          "clipped_episodes": 984,
+          "clipped_steps": 26050,
+          "clipped_by_base": [
+            975,
+            9,
+            0,
+            0
+          ],
+          "delta_pp": 0.9,
+          "paired_p": 0.00390625
+        }
+      ],
+      "dropped": 0
+    },
+    "Gl": {
+      "individual": [
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            991,
+            8,
+            0,
+            1
+          ],
+          "success": 0.991
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            1000,
+            0,
+            0,
+            0
+          ],
+          "success": 1.0
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            1000,
+            0,
+            0,
+            0
+          ],
+          "success": 1.0
+        }
+      ],
+      "matched": [
+        {
+          "factor": null,
+          "n": 1000,
+          "counts": [
+            991,
+            8,
+            0,
+            1
+          ],
+          "transitions": [
+            [
+              991,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              8,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "rescued": 0,
+          "lost": 0,
+          "clipped_episodes": 0,
+          "clipped_steps": 0,
+          "clipped_by_base": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "delta_pp": 0.0,
+          "paired_p": 1.0
+        },
+        {
+          "factor": 0.9,
+          "n": 1000,
+          "counts": [
+            1000,
+            0,
+            0,
+            0
+          ],
+          "transitions": [
+            [
+              991,
+              0,
+              0,
+              0
+            ],
+            [
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rescued": 9,
+          "lost": 0,
+          "clipped_episodes": 820,
+          "clipped_steps": 4988,
+          "clipped_by_base": [
+            811,
+            8,
+            0,
+            1
+          ],
+          "delta_pp": 0.9,
+          "paired_p": 0.00390625
+        },
+        {
+          "factor": 0.6,
+          "n": 1000,
+          "counts": [
+            1000,
+            0,
+            0,
+            0
+          ],
+          "transitions": [
+            [
+              991,
+              0,
+              0,
+              0
+            ],
+            [
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rescued": 9,
+          "lost": 0,
+          "clipped_episodes": 981,
+          "clipped_steps": 28407,
+          "clipped_by_base": [
+            972,
+            8,
+            0,
+            1
+          ],
+          "delta_pp": 0.9,
+          "paired_p": 0.00390625
+        }
+      ],
+      "dropped": 0
+    },
+    "N4": {
+      "individual": [
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            968,
+            26,
+            0,
+            6
+          ],
+          "success": 0.968
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            997,
+            1,
+            0,
+            2
+          ],
+          "success": 0.997
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            995,
+            0,
+            0,
+            5
+          ],
+          "success": 0.995
+        }
+      ],
+      "matched": [
+        {
+          "factor": null,
+          "n": 1000,
+          "counts": [
+            968,
+            26,
+            0,
+            6
+          ],
+          "transitions": [
+            [
+              968,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              26,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              6
+            ]
+          ],
+          "rescued": 0,
+          "lost": 0,
+          "clipped_episodes": 0,
+          "clipped_steps": 0,
+          "clipped_by_base": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "delta_pp": 0.0,
+          "paired_p": 1.0
+        },
+        {
+          "factor": 0.9,
+          "n": 1000,
+          "counts": [
+            997,
+            1,
+            0,
+            2
+          ],
+          "transitions": [
+            [
+              968,
+              0,
+              0,
+              0
+            ],
+            [
+              25,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              0,
+              2
+            ]
+          ],
+          "rescued": 29,
+          "lost": 0,
+          "clipped_episodes": 1000,
+          "clipped_steps": 23178,
+          "clipped_by_base": [
+            968,
+            26,
+            0,
+            6
+          ],
+          "delta_pp": 2.9,
+          "paired_p": 3.725290298461914e-09
+        },
+        {
+          "factor": 0.6,
+          "n": 1000,
+          "counts": [
+            995,
+            0,
+            0,
+            5
+          ],
+          "transitions": [
+            [
+              965,
+              0,
+              0,
+              3
+            ],
+            [
+              26,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              0,
+              2
+            ]
+          ],
+          "rescued": 30,
+          "lost": 3,
+          "clipped_episodes": 1000,
+          "clipped_steps": 103277,
+          "clipped_by_base": [
+            968,
+            26,
+            0,
+            6
+          ],
+          "delta_pp": 2.7,
+          "paired_p": 1.4011748135089874e-06
+        }
+      ],
+      "dropped": 0
+    },
+    "N8": {
+      "individual": [
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            987,
+            10,
+            0,
+            3
+          ],
+          "success": 0.987
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            998,
+            1,
+            0,
+            1
+          ],
+          "success": 0.998
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            999,
+            0,
+            0,
+            1
+          ],
+          "success": 0.999
+        }
+      ],
+      "matched": [
+        {
+          "factor": null,
+          "n": 1000,
+          "counts": [
+            987,
+            10,
+            0,
+            3
+          ],
+          "transitions": [
+            [
+              987,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              10,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              3
+            ]
+          ],
+          "rescued": 0,
+          "lost": 0,
+          "clipped_episodes": 0,
+          "clipped_steps": 0,
+          "clipped_by_base": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "delta_pp": 0.0,
+          "paired_p": 1.0
+        },
+        {
+          "factor": 0.9,
+          "n": 1000,
+          "counts": [
+            998,
+            1,
+            0,
+            1
+          ],
+          "transitions": [
+            [
+              987,
+              0,
+              0,
+              0
+            ],
+            [
+              9,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              1
+            ]
+          ],
+          "rescued": 11,
+          "lost": 0,
+          "clipped_episodes": 998,
+          "clipped_steps": 24402,
+          "clipped_by_base": [
+            987,
+            9,
+            0,
+            2
+          ],
+          "delta_pp": 1.1,
+          "paired_p": 0.0009765625
+        },
+        {
+          "factor": 0.6,
+          "n": 1000,
+          "counts": [
+            999,
+            0,
+            0,
+            1
+          ],
+          "transitions": [
+            [
+              986,
+              0,
+              0,
+              1
+            ],
+            [
+              10,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rescued": 13,
+          "lost": 1,
+          "clipped_episodes": 1000,
+          "clipped_steps": 118273,
+          "clipped_by_base": [
+            987,
+            10,
+            0,
+            3
+          ],
+          "delta_pp": 1.2,
+          "paired_p": 0.0018310546875
+        }
+      ],
+      "dropped": 0
+    },
+    "N12": {
+      "individual": [
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            984,
+            16,
+            0,
+            0
+          ],
+          "success": 0.984
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            997,
+            3,
+            0,
+            0
+          ],
+          "success": 0.997
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            1000,
+            0,
+            0,
+            0
+          ],
+          "success": 1.0
+        }
+      ],
+      "matched": [
+        {
+          "factor": null,
+          "n": 1000,
+          "counts": [
+            984,
+            16,
+            0,
+            0
+          ],
+          "transitions": [
+            [
+              984,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              16,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rescued": 0,
+          "lost": 0,
+          "clipped_episodes": 0,
+          "clipped_steps": 0,
+          "clipped_by_base": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "delta_pp": 0.0,
+          "paired_p": 1.0
+        },
+        {
+          "factor": 0.9,
+          "n": 1000,
+          "counts": [
+            997,
+            3,
+            0,
+            0
+          ],
+          "transitions": [
+            [
+              983,
+              1,
+              0,
+              0
+            ],
+            [
+              14,
+              2,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rescued": 14,
+          "lost": 1,
+          "clipped_episodes": 986,
+          "clipped_steps": 12596,
+          "clipped_by_base": [
+            970,
+            16,
+            0,
+            0
+          ],
+          "delta_pp": 1.3,
+          "paired_p": 0.0009765625
+        },
+        {
+          "factor": 0.6,
+          "n": 1000,
+          "counts": [
+            1000,
+            0,
+            0,
+            0
+          ],
+          "transitions": [
+            [
+              984,
+              0,
+              0,
+              0
+            ],
+            [
+              16,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rescued": 16,
+          "lost": 0,
+          "clipped_episodes": 1000,
+          "clipped_steps": 75097,
+          "clipped_by_base": [
+            984,
+            16,
+            0,
+            0
+          ],
+          "delta_pp": 1.6,
+          "paired_p": 3.0517578125e-05
+        }
+      ],
+      "dropped": 0
+    },
+    "N16": {
+      "individual": [
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            989,
+            10,
+            0,
+            1
+          ],
+          "success": 0.989
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            1000,
+            0,
+            0,
+            0
+          ],
+          "success": 1.0
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            999,
+            0,
+            0,
+            1
+          ],
+          "success": 0.999
+        }
+      ],
+      "matched": [
+        {
+          "factor": null,
+          "n": 1000,
+          "counts": [
+            989,
+            10,
+            0,
+            1
+          ],
+          "transitions": [
+            [
+              989,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              10,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "rescued": 0,
+          "lost": 0,
+          "clipped_episodes": 0,
+          "clipped_steps": 0,
+          "clipped_by_base": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "delta_pp": 0.0,
+          "paired_p": 1.0
+        },
+        {
+          "factor": 0.9,
+          "n": 1000,
+          "counts": [
+            1000,
+            0,
+            0,
+            0
+          ],
+          "transitions": [
+            [
+              989,
+              0,
+              0,
+              0
+            ],
+            [
+              10,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rescued": 11,
+          "lost": 0,
+          "clipped_episodes": 989,
+          "clipped_steps": 11217,
+          "clipped_by_base": [
+            978,
+            10,
+            0,
+            1
+          ],
+          "delta_pp": 1.1,
+          "paired_p": 0.0009765625
+        },
+        {
+          "factor": 0.6,
+          "n": 1000,
+          "counts": [
+            999,
+            0,
+            0,
+            1
+          ],
+          "transitions": [
+            [
+              988,
+              0,
+              0,
+              1
+            ],
+            [
+              10,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rescued": 11,
+          "lost": 1,
+          "clipped_episodes": 1000,
+          "clipped_steps": 87765,
+          "clipped_by_base": [
+            989,
+            10,
+            0,
+            1
+          ],
+          "delta_pp": 1.0,
+          "paired_p": 0.00634765625
+        }
+      ],
+      "dropped": 0
+    },
+    "BNC": {
+      "individual": [
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            984,
+            13,
+            0,
+            3
+          ],
+          "success": 0.984
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            996,
+            1,
+            0,
+            3
+          ],
+          "success": 0.996
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            996,
+            0,
+            0,
+            4
+          ],
+          "success": 0.996
+        }
+      ],
+      "matched": [
+        {
+          "factor": null,
+          "n": 1000,
+          "counts": [
+            984,
+            13,
+            0,
+            3
+          ],
+          "transitions": [
+            [
+              984,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              13,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              3
+            ]
+          ],
+          "rescued": 0,
+          "lost": 0,
+          "clipped_episodes": 0,
+          "clipped_steps": 0,
+          "clipped_by_base": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "delta_pp": 0.0,
+          "paired_p": 1.0
+        },
+        {
+          "factor": 0.9,
+          "n": 1000,
+          "counts": [
+            996,
+            1,
+            0,
+            3
+          ],
+          "transitions": [
+            [
+              983,
+              0,
+              0,
+              1
+            ],
+            [
+              12,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              2
+            ]
+          ],
+          "rescued": 13,
+          "lost": 1,
+          "clipped_episodes": 765,
+          "clipped_steps": 4634,
+          "clipped_by_base": [
+            750,
+            13,
+            0,
+            2
+          ],
+          "delta_pp": 1.2,
+          "paired_p": 0.0018310546875
+        },
+        {
+          "factor": 0.6,
+          "n": 1000,
+          "counts": [
+            996,
+            0,
+            0,
+            4
+          ],
+          "transitions": [
+            [
+              981,
+              0,
+              0,
+              3
+            ],
+            [
+              13,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              1
+            ]
+          ],
+          "rescued": 15,
+          "lost": 3,
+          "clipped_episodes": 975,
+          "clipped_steps": 22110,
+          "clipped_by_base": [
+            959,
+            13,
+            0,
+            3
+          ],
+          "delta_pp": 1.2,
+          "paired_p": 0.007537841796875
+        }
+      ],
+      "dropped": 0
+    },
+    "DSUB": {
+      "individual": [
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            992,
+            8,
+            0,
+            0
+          ],
+          "success": 0.992
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            996,
+            3,
+            0,
+            1
+          ],
+          "success": 0.996
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            1000,
+            0,
+            0,
+            0
+          ],
+          "success": 1.0
+        }
+      ],
+      "matched": [
+        {
+          "factor": null,
+          "n": 1000,
+          "counts": [
+            992,
+            8,
+            0,
+            0
+          ],
+          "transitions": [
+            [
+              992,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              8,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rescued": 0,
+          "lost": 0,
+          "clipped_episodes": 0,
+          "clipped_steps": 0,
+          "clipped_by_base": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "delta_pp": 0.0,
+          "paired_p": 1.0
+        },
+        {
+          "factor": 0.9,
+          "n": 1000,
+          "counts": [
+            996,
+            3,
+            0,
+            1
+          ],
+          "transitions": [
+            [
+              990,
+              1,
+              0,
+              1
+            ],
+            [
+              6,
+              2,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rescued": 6,
+          "lost": 2,
+          "clipped_episodes": 767,
+          "clipped_steps": 4881,
+          "clipped_by_base": [
+            760,
+            7,
+            0,
+            0
+          ],
+          "delta_pp": 0.4,
+          "paired_p": 0.2890625
+        },
+        {
+          "factor": 0.6,
+          "n": 1000,
+          "counts": [
+            1000,
+            0,
+            0,
+            0
+          ],
+          "transitions": [
+            [
+              992,
+              0,
+              0,
+              0
+            ],
+            [
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rescued": 8,
+          "lost": 0,
+          "clipped_episodes": 958,
+          "clipped_steps": 29819,
+          "clipped_by_base": [
+            950,
+            8,
+            0,
+            0
+          ],
+          "delta_pp": 0.8,
+          "paired_p": 0.0078125
+        }
+      ],
+      "dropped": 0
+    },
+    "RJ45": {
+      "individual": [
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            980,
+            20,
+            0,
+            0
+          ],
+          "success": 0.98
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            1000,
+            0,
+            0,
+            0
+          ],
+          "success": 1.0
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            1000,
+            0,
+            0,
+            0
+          ],
+          "success": 1.0
+        }
+      ],
+      "matched": [
+        {
+          "factor": null,
+          "n": 1000,
+          "counts": [
+            980,
+            20,
+            0,
+            0
+          ],
+          "transitions": [
+            [
+              980,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              20,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rescued": 0,
+          "lost": 0,
+          "clipped_episodes": 0,
+          "clipped_steps": 0,
+          "clipped_by_base": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "delta_pp": 0.0,
+          "paired_p": 1.0
+        },
+        {
+          "factor": 0.9,
+          "n": 1000,
+          "counts": [
+            1000,
+            0,
+            0,
+            0
+          ],
+          "transitions": [
+            [
+              980,
+              0,
+              0,
+              0
+            ],
+            [
+              20,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rescued": 20,
+          "lost": 0,
+          "clipped_episodes": 796,
+          "clipped_steps": 6912,
+          "clipped_by_base": [
+            776,
+            20,
+            0,
+            0
+          ],
+          "delta_pp": 2.0,
+          "paired_p": 1.9073486328125e-06
+        },
+        {
+          "factor": 0.6,
+          "n": 1000,
+          "counts": [
+            1000,
+            0,
+            0,
+            0
+          ],
+          "transitions": [
+            [
+              980,
+              0,
+              0,
+              0
+            ],
+            [
+              20,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rescued": 20,
+          "lost": 0,
+          "clipped_episodes": 969,
+          "clipped_steps": 34849,
+          "clipped_by_base": [
+            949,
+            20,
+            0,
+            0
+          ],
+          "delta_pp": 2.0,
+          "paired_p": 1.9073486328125e-06
+        }
+      ],
+      "dropped": 0
+    },
+    "USB": {
+      "individual": [
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            982,
+            14,
+            0,
+            4
+          ],
+          "success": 0.982
+        },
+        {
+          "n": 998,
+          "dropped": 2,
+          "counts": [
+            994,
+            0,
+            0,
+            4
+          ],
+          "success": 0.9959919839679359
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            994,
+            0,
+            0,
+            6
+          ],
+          "success": 0.994
+        }
+      ],
+      "matched": [
+        {
+          "factor": null,
+          "n": 998,
+          "counts": [
+            980,
+            14,
+            0,
+            4
+          ],
+          "transitions": [
+            [
+              980,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              14,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              4
+            ]
+          ],
+          "rescued": 0,
+          "lost": 0,
+          "clipped_episodes": 0,
+          "clipped_steps": 0,
+          "clipped_by_base": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "delta_pp": 0.0,
+          "paired_p": 1.0
+        },
+        {
+          "factor": 0.9,
+          "n": 998,
+          "counts": [
+            994,
+            0,
+            0,
+            4
+          ],
+          "transitions": [
+            [
+              977,
+              0,
+              0,
+              3
+            ],
+            [
+              14,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              1
+            ]
+          ],
+          "rescued": 17,
+          "lost": 3,
+          "clipped_episodes": 974,
+          "clipped_steps": 9037,
+          "clipped_by_base": [
+            956,
+            14,
+            0,
+            4
+          ],
+          "delta_pp": 1.402805611222445,
+          "paired_p": 0.0025768280029296875
+        },
+        {
+          "factor": 0.6,
+          "n": 998,
+          "counts": [
+            992,
+            0,
+            0,
+            6
+          ],
+          "transitions": [
+            [
+              974,
+              0,
+              0,
+              6
+            ],
+            [
+              14,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rescued": 18,
+          "lost": 6,
+          "clipped_episodes": 998,
+          "clipped_steps": 42331,
+          "clipped_by_base": [
+            980,
+            14,
+            0,
+            4
+          ],
+          "delta_pp": 1.2024048096192386,
+          "paired_p": 0.022655844688415527
+        }
+      ],
+      "dropped": 2
+    },
+    "WP": {
+      "individual": [
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            983,
+            17,
+            0,
+            0
+          ],
+          "success": 0.983
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            998,
+            2,
+            0,
+            0
+          ],
+          "success": 0.998
+        },
+        {
+          "n": 1000,
+          "dropped": 0,
+          "counts": [
+            998,
+            1,
+            0,
+            1
+          ],
+          "success": 0.998
+        }
+      ],
+      "matched": [
+        {
+          "factor": null,
+          "n": 1000,
+          "counts": [
+            983,
+            17,
+            0,
+            0
+          ],
+          "transitions": [
+            [
+              983,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              17,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rescued": 0,
+          "lost": 0,
+          "clipped_episodes": 0,
+          "clipped_steps": 0,
+          "clipped_by_base": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "delta_pp": 0.0,
+          "paired_p": 1.0
+        },
+        {
+          "factor": 0.9,
+          "n": 1000,
+          "counts": [
+            998,
+            2,
+            0,
+            0
+          ],
+          "transitions": [
+            [
+              982,
+              1,
+              0,
+              0
+            ],
+            [
+              16,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rescued": 16,
+          "lost": 1,
+          "clipped_episodes": 799,
+          "clipped_steps": 7345,
+          "clipped_by_base": [
+            783,
+            16,
+            0,
+            0
+          ],
+          "delta_pp": 1.5,
+          "paired_p": 0.000274658203125
+        },
+        {
+          "factor": 0.6,
+          "n": 1000,
+          "counts": [
+            998,
+            1,
+            0,
+            1
+          ],
+          "transitions": [
+            [
+              982,
+              0,
+              0,
+              1
+            ],
+            [
+              16,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rescued": 16,
+          "lost": 1,
+          "clipped_episodes": 991,
+          "clipped_steps": 38417,
+          "clipped_by_base": [
+            974,
+            17,
+            0,
+            0
+          ],
+          "delta_pp": 1.5,
+          "paired_p": 0.000274658203125
+        }
+      ],
+      "dropped": 0
+    }
+  }
+}
