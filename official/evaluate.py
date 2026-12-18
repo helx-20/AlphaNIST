@@ -20,13 +20,20 @@ assert factor in (0.,.9)
 seed = int(os.environ.get('EVAL_SEED','7341'))
 n = int(os.environ.get('LANES','512'))
 mixed = os.environ.get('MIXED_BANK')
+gear = os.environ.get('NIST_REWARD') == 'gear-v0r'
+if gear and not mixed:
+    raise ValueError('Specify a distinct frozen mixed bank for gear')
 make = gym.make
 
 def random_start(task, **kwargs):
     if task == 'IsaacContrib-NIST-Franka':
         cfg = kwargs['cfg']
         if mixed:
-            cfg.episode_length_s = 15.
+            if gear:
+                from shaped import configure
+                configure(cfg)
+            else:
+                cfg.episode_length_s = 15.
         else:
             cfg.play_mode()
         cfg.scene.num_envs = n
@@ -45,7 +52,10 @@ def evaluate(self, **kwargs):
     if not mixed:
         result = trial(env, actor, cap, variant, seed)
     else:
-        assert n == 640 and int(env.max_episode_length) == 375
+        if gear:
+            assert int(env.max_episode_length)==350 and n in (512,1024,2048,4096)
+        else:
+            assert n == 640 and int(env.max_episode_length) == 375
         acc = raw.event_manager.get_term_cfg('reset_strategies').func
         bank = Path(mixed)
         info = dict(tasks=list(acc.variant_names), tags=list(acc.state_tag_names), assets=acc.reset_assets)
@@ -60,18 +70,25 @@ def evaluate(self, **kwargs):
         assert torch.isfinite(frozen['state']).all()
         assert frozen['cells'].shape==acc.state_cell_indices.shape
         counts = torch.bincount(frozen['cells'].long())
-        assert len(counts)==len(info['tags'])*20 and counts.min()>0
+        nt = 1 if gear else 20
+        assert len(counts)==len(info['tags'])*nt and counts.min()>0
         expected = os.getenv('BANK_SHA256')
         if expected and expected != hashlib.sha256(bank.read_bytes()).hexdigest():
             raise ValueError('Unexpected evaluation bank')
         acc.state_data.copy_(frozen['state'])
         acc.state_cell_indices.copy_(frozen['cells'])
-        assert len(info['tasks'])==20 and len(info['tags'])>1
+        assert len(info['tasks'])==nt and len(info['tags'])>1
+        if gear:
+            assert info['tasks']==['gear_mesh_large'] and len(info['tags'])==7
         result = dict(bank=hashlib.sha256(bank.read_bytes()).hexdigest(),info=info,trials=[])
         reset = acc._sampler.reset
-        for k in range(5):
+        for k in range(32768//n if gear else 5):
             trial_seed = seed + k
-            slots = draw(acc.state_cell_indices.cpu(),trial_seed).to(env.device)
+            if gear:
+                g = torch.Generator().manual_seed(trial_seed)
+                slots = torch.randint(len(frozen['cells']),(n,),generator=g).to(env.device)
+            else:
+                slots = draw(acc.state_cell_indices.cpu(),trial_seed).to(env.device)
             def force(*args, **kw):
                 return reset(*args,state_ids=slots,**kw)
             acc._sampler.reset = force
@@ -80,7 +97,10 @@ def evaluate(self, **kwargs):
             finally:
                 acc._sampler.reset = reset
             assert torch.equal(acc.sampled_slots,slots)
-            assert torch.equal(variant.variant_ids.long(),torch.arange(20,device=env.device).repeat_interleave(32))
+            if gear:
+                assert (variant.variant_ids==variant.variant_names.index('gear_mesh_large')).all()
+            else:
+                assert torch.equal(variant.variant_ids.long(),torch.arange(20,device=env.device).repeat_interleave(32))
             # Match variant_progress_context._update without mutating termination state.
             import isaaclab.utils.math as math_utils
             held = variant.apply("held_align", raw.scene["held_asset"])
@@ -92,7 +112,7 @@ def evaluate(self, **kwargs):
             assert torch.isfinite(start).all()
             row = trial(env, actor, cap, variant, trial_seed)
             row['start_xy_z_tilt'] = start[row['lane']].tolist()
-            row['tag'] = (frozen['cells'][slots[row['lane']]]//20).tolist()
+            row['tag'] = (frozen['cells'][slots[row['lane']]]//nt).tolist()
             row['slots'] = slots[row['lane']].tolist()
             result['trials'].append(row)
     with output.open('x') as f:
