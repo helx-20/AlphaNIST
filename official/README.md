@@ -30,3 +30,17 @@ World poses must remain float32 throughout capture, storage and replay. Do not u
 Use NIST_REWARD=gear-v0r with train.py, seed 42, 4096 lanes, and NIST_CAP=0 or 0.9. Unset NIST_REWARD for the prior 20-task binary run. Before reward integration, CPU test_shaped.py checks the s1 contribution including the 40 ms timestep. The two distance terms have weights 0.15 and 0.20. Success replaces shaping and pays 1.005. All other penalties, solver handling and termination conditions stay in place. A temporary view of the reset accumulator plans seven start labels for one assembly, with official adaptive sampling. Both live mesh IDs must match gear_mesh_large. The actual scene retains all geometry tables. The source experiments used 65,536 lanes. Their iteration counts are not performance predictions here. Do not use the 20-task evaluation aggregate to report this single-task baseline.
 
 For gear evaluation use evaluate.py with NIST_REWARD=gear-v0r, LANES=2048, MIXED_BANK set to a new gear-only file and EVAL_SEED=7341. Freeze and check its BANK_SHA256 for subsequent runs. Use gear_report.py instead of mixed_report.py. This setting uses 32,768 stochastic starts sampled uniformly with replacement from the seven-label bank at the training horizon (350 ticks). It does not imply the same number of unique starts. Exclude solver failures. Safety flags take precedence over success in reporting. Cross-check identical bank and slot draws across model/cap combinations. Training banks are generated separately and can differ despite matching seeds.
+
+### Five-task shared baseline
+
+Use NIST_REWARD=five, seed 42, 4096 lanes, NIST_CAP=0 or 0.9 in separate runs. The actor and critic are shared across the five tasks within each run. Reward terms are adapted from the supplied December 18 NIST recipes. The live reset cell selects the rate before reset, with both mesh IDs checked. No task indicator was added to the observations.
+
+|Column|Task|Recipe|Success before other costs|Added safety cost|
+|--|--|--|--|--|
+|0|large gear|v0r s1|1.005|0|
+|1|peg 16|v0 s4f|1.01|0.5|
+|2|peg 12|v4 s4f|1.01|0.5|
+|3|rod 8|v2 s4f|1.01|0.5|
+|4|RJ45|b0 W|1.00|0|
+
+The safety union covers speed, bounds, and assembly contact force. Timeout alone has no additional cost. Official penalties and solver exclusion still apply. FIVE_BANK gives counts by reset label and task. FIVE_WINDOW every 100 iterations reports per-task steps, completions, successes without safety, safety terminations and integrated custom reward excluding official costs. These are provisional training counters, not evaluation. Check test_five.py before use.

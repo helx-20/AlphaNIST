@@ -83,6 +83,9 @@ def install(runner, factor):
         totals, _ = check()
         if primary:
             print('AUDIT', ticks, totals.tolist(), 'lr', alg.learning_rate, flush=True)
+        if hasattr(raw, "_five_metrics") and ticks % 3200 == 0:
+            print("FIVE_WINDOW", ticks, raw._five_metrics.tolist(), flush=True)
+            raw._five_metrics.zero_()
         return update()
 
     @torch.inference_mode()
