@@ -19,11 +19,11 @@ def unpack(policy,task_id,x):
 
 
 def run(mode,idx,root,smoke=False):
-    assert 0 <= idx < 680
+    assert 0 <= idx < 1340
     j,i = idx % 20,idx // 20
     task = TASKS[j]
-    split = "train" if i<32 else ("diag" if i==32 else "valid")
-    n = 2 if smoke else (121 if i<32 else 200)
+    split = "train" if i<32 or i>=34 else ("diag" if i==32 else "valid")
+    n = 2 if smoke else (200 if i in (32,33) else (128 if i==66 else 121))
     namespace = ("smoke" if smoke else "scale400_v1")+f"_{i}"
     seed = (62000000 if smoke else 61000000)+idx
     d = Path(root)/("smoke" if smoke else "data")/str(idx)
