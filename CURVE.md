@@ -40,3 +40,10 @@ survivors. Intervals use the same diagnostic episodes across sizes and
 seeds, conditional on trained models, without multiple-comparison correction.
 The safety and episode-balanced gains hold across all three seeds.
 Check actual sampling yield before extrapolating further. No policy updates.
+
+Initial within-cell AUC averaged .5649 at 400k and .5780 at 800k.
+Of 100 cells, 83 contained both outcomes (56,122 comparable pairs).
+Per-seed changes were +.0041, +.0262 and +.0092. This exploratory
+comparison uses curve_initial.py and curve_initial.json, with checks
+against pooled initial AUC and all tick-10 metrics. The pooled interval
+above does not apply to within-cell AUC.
