@@ -21,15 +21,21 @@ seed = int(os.environ.get('EVAL_SEED','7341'))
 n = int(os.environ.get('LANES','512'))
 mixed = os.environ.get('MIXED_BANK')
 gear = os.environ.get('NIST_REWARD') == 'gear-v0r'
-if gear and not mixed:
-    raise ValueError('Specify a distinct frozen mixed bank for gear')
+five = os.environ.get('NIST_REWARD') == 'five'
+if five:
+    from five import TASKS
+if (gear or five) and not mixed:
+    raise ValueError('Specify a distinct frozen mixed bank for this task set')
 make = gym.make
 
 def random_start(task, **kwargs):
     if task == 'IsaacContrib-NIST-Franka':
         cfg = kwargs['cfg']
         if mixed:
-            if gear:
+            if five:
+                from five import configure
+                configure(cfg)
+            elif gear:
                 from shaped import configure
                 configure(cfg)
             else:
@@ -52,7 +58,9 @@ def evaluate(self, **kwargs):
     if not mixed:
         result = trial(env, actor, cap, variant, seed)
     else:
-        if gear:
+        if five:
+            assert int(env.max_episode_length)==350 and n in (640,1280,2560)
+        elif gear:
             assert int(env.max_episode_length)==350 and n in (512,1024,2048,4096)
         else:
             assert n == 640 and int(env.max_episode_length) == 375
@@ -70,7 +78,7 @@ def evaluate(self, **kwargs):
         assert torch.isfinite(frozen['state']).all()
         assert frozen['cells'].shape==acc.state_cell_indices.shape
         counts = torch.bincount(frozen['cells'].long())
-        nt = 1 if gear else 20
+        nt = 5 if five else (1 if gear else 20)
         assert len(counts)==len(info['tags'])*nt and counts.min()>0
         expected = os.getenv('BANK_SHA256')
         if expected and expected != hashlib.sha256(bank.read_bytes()).hexdigest():
@@ -78,17 +86,21 @@ def evaluate(self, **kwargs):
         acc.state_data.copy_(frozen['state'])
         acc.state_cell_indices.copy_(frozen['cells'])
         assert len(info['tasks'])==nt and len(info['tags'])>1
+        if five:
+            assert info['tasks']==list(TASKS) and len(info['tags'])==7
+            physical = [variant.variant_names.index(k) for k in TASKS]
         if gear:
             assert info['tasks']==['gear_mesh_large'] and len(info['tags'])==7
         result = dict(bank=hashlib.sha256(bank.read_bytes()).hexdigest(),info=info,trials=[])
         reset = acc._sampler.reset
-        for k in range(32768//n if gear else 5):
+        batches = 5*32768//n if five else (32768//n if gear else 5)
+        for k in range(batches):
             trial_seed = seed + k
             if gear:
                 g = torch.Generator().manual_seed(trial_seed)
                 slots = torch.randint(len(frozen['cells']),(n,),generator=g).to(env.device)
             else:
-                slots = draw(acc.state_cell_indices.cpu(),trial_seed).to(env.device)
+                slots = draw(acc.state_cell_indices.cpu(),trial_seed,nt,n//nt).to(env.device)
             def force(*args, **kw):
                 return reset(*args,state_ids=slots,**kw)
             acc._sampler.reset = force
@@ -97,7 +109,11 @@ def evaluate(self, **kwargs):
             finally:
                 acc._sampler.reset = reset
             assert torch.equal(acc.sampled_slots,slots)
-            if gear:
+            if five:
+                desired = torch.tensor(physical,device=env.device).repeat_interleave(n//5)
+                assert torch.equal(variant.variant_ids.long(),desired)
+                assert torch.equal(variant.held_asset.mesh_variant_ids.torch.long(),desired)
+            elif gear:
                 assert (variant.variant_ids==variant.variant_names.index('gear_mesh_large')).all()
             else:
                 assert torch.equal(variant.variant_ids.long(),torch.arange(20,device=env.device).repeat_interleave(32))
@@ -119,12 +135,12 @@ def evaluate(self, **kwargs):
         json.dump(result,f,allow_nan=False)
 
 
-def draw(cells,seed):
+def draw(cells,seed,nt,per_task):
     g = torch.Generator().manual_seed(seed)
     picks = []
-    for task in range(20):
-        pool = torch.where(cells % 20 == task)[0]
-        picks.append(pool[torch.randint(len(pool),(32,),generator=g)])
+    for task in range(nt):
+        pool = torch.where(cells % nt == task)[0]
+        picks.append(pool[torch.randint(len(pool),(per_task,),generator=g)])
     return torch.cat(picks)
 
 
