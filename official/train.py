@@ -1,0 +1,32 @@
+"""Run only the pinned Isaac Lab NIST task. CLI args follow --rl_library rsl_rl."""
+import os
+import sys
+import warp as wp
+wp.config.enable_backward = False
+from rsl_rl.runners import OnPolicyRunner
+from isaaclab_rl.entrypoints import run_train_cli
+from guard import install
+
+factor = float(os.environ['NIST_CAP'])
+if factor not in (0., .6, .9):
+    raise ValueError(factor)
+
+original = OnPolicyRunner.learn
+def learn(self, **kwargs):
+    cfg = self.env.unwrapped.cfg.events.reset_strategies.params
+    assert 'solver_fault' in cfg['monitor_exclude_terms']
+    print('CAP', factor, flush=True)
+    install(self, factor)
+    return original(self, **kwargs)
+OnPolicyRunner.learn = learn
+
+import gymnasium as gym
+make = gym.make
+def nist_make(task, **kwargs):
+    if task == 'IsaacContrib-NIST-Franka':
+        params = kwargs['cfg'].events.reset_strategies.params
+        params['monitor_exclude_terms'] = ['solver_fault']
+    return make(task, **kwargs)
+gym.make = nist_make
+args = ['--rl_library','rsl_rl','--task','IsaacContrib-NIST-Franka',*sys.argv[1:]]
+raise SystemExit(run_train_cli(args))
