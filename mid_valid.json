@@ -1,0 +1,233 @@
+{
+  "reset": {
+    "completed": 73477.0,
+    "failed": 1045.0,
+    "safety": 1017.0,
+    "timeout": 28.0,
+    "unstable": 5.0,
+    "distinct_failed_starts": 1045.0,
+    "distinct_completed_starts": 73477.0,
+    "attempts": 0.0,
+    "splits": 0.0,
+    "steps": 3840000,
+    "roots": 10240,
+    "mean_ess_fraction": 1.0,
+    "raw_failures_per_10k": 2.7213541666666665,
+    "raw_proportion": 0.014222137539638254,
+    "split_per_group_tick": 0.0,
+    "split_per_slot_step": 0.0
+  },
+  "mid": {
+    "completed": 55515.0,
+    "failed": 1343.0,
+    "safety": 1220.0,
+    "timeout": 123.0,
+    "unstable": 9.0,
+    "distinct_failed_starts": 1210.0,
+    "distinct_completed_starts": 47490.0,
+    "attempts": 83760.0,
+    "splits": 40852.0,
+    "steps": 3840000,
+    "roots": 10240,
+    "mean_ess_fraction": 0.7483891284801372,
+    "raw_failures_per_10k": 3.4973958333333335,
+    "raw_proportion": 0.024191659911735566,
+    "split_per_group_tick": 0.17021666666666666,
+    "split_per_slot_step": 0.010638541666666666
+  },
+  "failed_rows": {
+    "reset": 892,
+    "mid": 1010,
+    "shared": 362
+  },
+  "paired": {
+    "failed": {
+      "delta": 0.7760416666666666,
+      "paired_bootstrap95": [
+        0.5494791666666667,
+        1.0
+      ],
+      "variance_ratio": 1.4365743341118042
+    },
+    "distinct_failed_starts": {
+      "delta": 0.4296875,
+      "paired_bootstrap95": [
+        0.2291666666666666,
+        0.625
+      ],
+      "variance_ratio": 0.9594111212936413
+    },
+    "raw_proportion": {
+      "paired_bootstrap95": [
+        0.008550274054936368,
+        0.0113892798279087
+      ]
+    },
+    "safety_per10k": {
+      "paired_bootstrap95": [
+        0.31503906249999986,
+        0.731770833333333
+      ]
+    },
+    "timeout_per10k": {
+      "paired_bootstrap95": [
+        0.16145833333333331,
+        0.34114583333333337
+      ]
+    }
+  },
+  "repeats": [
+    [
+      {
+        "completed": 18343.0,
+        "failed": 250.0,
+        "safety": 243.0,
+        "timeout": 7.0,
+        "unstable": 0.0,
+        "distinct_failed_starts": 250.0,
+        "distinct_completed_starts": 18343.0,
+        "attempts": 0.0,
+        "splits": 0.0,
+        "steps": 960000,
+        "roots": 2560,
+        "mean_ess_fraction": 1.0,
+        "raw_failures_per_10k": 2.6041666666666665,
+        "raw_proportion": 0.013629177342855585,
+        "split_per_group_tick": 0.0,
+        "split_per_slot_step": 0.0
+      },
+      {
+        "completed": 13868.0,
+        "failed": 348.0,
+        "safety": 319.0,
+        "timeout": 29.0,
+        "unstable": 1.0,
+        "distinct_failed_starts": 310.0,
+        "distinct_completed_starts": 11831.0,
+        "attempts": 21148.0,
+        "splits": 10443.0,
+        "steps": 960000,
+        "roots": 2560,
+        "mean_ess_fraction": 0.7500699695105635,
+        "raw_failures_per_10k": 3.625,
+        "raw_proportion": 0.02509374098644361,
+        "split_per_group_tick": 0.17405,
+        "split_per_slot_step": 0.010878125
+      }
+    ],
+    [
+      {
+        "completed": 18363.0,
+        "failed": 230.0,
+        "safety": 223.0,
+        "timeout": 7.0,
+        "unstable": 1.0,
+        "distinct_failed_starts": 230.0,
+        "distinct_completed_starts": 18363.0,
+        "attempts": 0.0,
+        "splits": 0.0,
+        "steps": 960000,
+        "roots": 2560,
+        "mean_ess_fraction": 1.0,
+        "raw_failures_per_10k": 2.3958333333333335,
+        "raw_proportion": 0.01252518651636443,
+        "split_per_group_tick": 0.0,
+        "split_per_slot_step": 0.0
+      },
+      {
+        "completed": 13825.0,
+        "failed": 337.0,
+        "safety": 302.0,
+        "timeout": 35.0,
+        "unstable": 0.0,
+        "distinct_failed_starts": 304.0,
+        "distinct_completed_starts": 11799.0,
+        "attempts": 20816.0,
+        "splits": 10043.0,
+        "steps": 960000,
+        "roots": 2560,
+        "mean_ess_fraction": 0.7455724252567573,
+        "raw_failures_per_10k": 3.5104166666666665,
+        "raw_proportion": 0.02437613019891501,
+        "split_per_group_tick": 0.16738333333333333,
+        "split_per_slot_step": 0.010461458333333333
+      }
+    ],
+    [
+      {
+        "completed": 18373.0,
+        "failed": 272.0,
+        "safety": 266.0,
+        "timeout": 6.0,
+        "unstable": 1.0,
+        "distinct_failed_starts": 272.0,
+        "distinct_completed_starts": 18373.0,
+        "attempts": 0.0,
+        "splits": 0.0,
+        "steps": 960000,
+        "roots": 2560,
+        "mean_ess_fraction": 1.0,
+        "raw_failures_per_10k": 2.8333333333333335,
+        "raw_proportion": 0.014804332444347684,
+        "split_per_group_tick": 0.0,
+        "split_per_slot_step": 0.0
+      },
+      {
+        "completed": 13894.0,
+        "failed": 350.0,
+        "safety": 315.0,
+        "timeout": 35.0,
+        "unstable": 0.0,
+        "distinct_failed_starts": 316.0,
+        "distinct_completed_starts": 11899.0,
+        "attempts": 20913.0,
+        "splits": 10236.0,
+        "steps": 960000,
+        "roots": 2560,
+        "mean_ess_fraction": 0.7482595201711807,
+        "raw_failures_per_10k": 3.6458333333333335,
+        "raw_proportion": 0.025190729811429394,
+        "split_per_group_tick": 0.1706,
+        "split_per_slot_step": 0.0106625
+      }
+    ],
+    [
+      {
+        "completed": 18398.0,
+        "failed": 293.0,
+        "safety": 285.0,
+        "timeout": 8.0,
+        "unstable": 3.0,
+        "distinct_failed_starts": 293.0,
+        "distinct_completed_starts": 18398.0,
+        "attempts": 0.0,
+        "splits": 0.0,
+        "steps": 960000,
+        "roots": 2560,
+        "mean_ess_fraction": 1.0,
+        "raw_failures_per_10k": 3.0520833333333335,
+        "raw_proportion": 0.015925644091749104,
+        "split_per_group_tick": 0.0,
+        "split_per_slot_step": 0.0
+      },
+      {
+        "completed": 13928.0,
+        "failed": 308.0,
+        "safety": 284.0,
+        "timeout": 24.0,
+        "unstable": 8.0,
+        "distinct_failed_starts": 280.0,
+        "distinct_completed_starts": 11961.0,
+        "attempts": 20883.0,
+        "splits": 10130.0,
+        "steps": 960000,
+        "roots": 2560,
+        "mean_ess_fraction": 0.7496545989820476,
+        "raw_failures_per_10k": 3.2083333333333335,
+        "raw_proportion": 0.02211372774267662,
+        "split_per_group_tick": 0.16883333333333334,
+        "split_per_slot_step": 0.010552083333333333
+      }
+    ]
+  ]
+}
