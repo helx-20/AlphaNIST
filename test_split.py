@@ -28,6 +28,17 @@ class TestSplit(unittest.TestCase):
             np.testing.assert_allclose(new.sum(1),16)
             w=new
 
+    def test_mid_only(self):
+        risk=np.array([[1.,0.,.85,.2,.1]])
+        w=np.ones_like(risk)
+        for mask,want in [([0,0,0,0,0],False),([0,0,1,1,0],False),([0,0,1,1,1],True)]:
+            ok=np.array([mask],bool)
+            idx,new,used=resample(risk,w,w>0,np.zeros((1,2)),ok)
+            self.assertEqual(bool(used[0]),want)
+            self.assertTrue((idx[~ok[0]]==np.arange(5)[~ok[0]]).all())
+            self.assertTrue((new[~ok]==1).all())
+            self.assertEqual((idx==2).sum(),1+int(want))
+
     def test_no_contrast(self):
         w=np.ones((3,16))
         idx,new,used=resample(w,w,w>0,np.zeros((3,2)))

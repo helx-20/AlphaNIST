@@ -6,14 +6,18 @@ from frozen_rollout import ROOT, BASE, TASKS, digest
 from split_sim import GROUPS, WIDTH
 
 
-def read(arm,folder="ensemble",seed_base=701820,large=False):
+def read(arm,folder="ensemble",seed_base=701820,large=False,reset_risk=False):
     results=[]
     for j,task in enumerate(TASKS):
         z=np.load(ROOT/folder/f"{task}_{arm}.npz")
         assert z["seed"]==seed_base+j and z["model"]==digest(BASE)
         bank=Path("shards/data")/str(640+j)/(task+"_diag.npz") if large else ROOT/"extra"/(task+"_train.npz")
         assert z["bank"]==digest(bank)
-        assert z["net"]==digest(ROOT/("scale_400000_731.pt" if large else "state_only.pt"))
+        checkpoint="scale_400000_731.pt" if large else "state_only.pt"
+        if reset_risk:
+            assert large
+            checkpoint="loss_curve/800000_731.pt"
+        assert z["net"]==digest(ROOT/checkpoint)
         assert z["width"]==WIDTH and z["horizon"]==375
         assert z["ess"].shape==(375,GROUPS)
         events=z["events"]

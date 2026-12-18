@@ -12,19 +12,21 @@ GROUPS=8
 WIDTH=16
 
 
-def resample(risk,w,first,coins):
+def resample(risk,w,first,coins,eligible=None):
     """At most one split + one unbiased merge per independent group and tick."""
     g,n=w.shape
     index=np.arange(g*n).reshape(g,n)
     after=w.copy()
+    if eligible is None:
+        eligible=np.ones_like(first,bool)
     used=np.zeros(g,bool)
     for j in range(g):
         if coins[j,0]>=.35:
             continue
-        high=np.argmax(np.where(w[j]>=.5,risk[j],-1))
-        if w[j,high]<.5 or risk[j,high]<.5:
+        high=np.argmax(np.where(eligible[j]&(w[j]>=.5),risk[j],-1))
+        if not eligible[j,high] or w[j,high]<.5 or risk[j,high]<.5:
             continue
-        low=np.flatnonzero((w[j]<=1)&(first[j]==first[j,high])&(risk[j]<risk[j,high]-.15))
+        low=np.flatnonzero(eligible[j]&(w[j]<=1)&(first[j]==first[j,high])&(risk[j]<risk[j,high]-.15))
         if len(low)<2:
             continue
         a,b=low[np.argsort(risk[j,low])[:2]]
@@ -39,7 +41,7 @@ def resample(risk,w,first,coins):
 
 
 @torch.inference_mode()
-def run(task,split,folder,seed_base=701820,large=False):
+def run(task,split,folder,seed_base=701820,large=False,reset_risk=False):
     assert str(ROOT)=="frozen317"
     name=task+("_we" if split else "_plain")+".npz"
     dest=folder/name
@@ -48,6 +50,9 @@ def run(task,split,folder,seed_base=701820,large=False):
     if large:
         path=Path("shards/data")/str(640+TASKS.index(task))/(task+"_diag.npz")
         netpath=ROOT/"scale_400000_731.pt"
+    if reset_risk:
+        assert large
+        netpath=ROOT/"loss_curve"/"800000_731.pt"
     verify(BASE)
     j=TASKS.index(task)
     seed=seed_base+j
@@ -62,7 +67,10 @@ def run(task,split,folder,seed_base=701820,large=False):
         import json
         manifest=Path("scale_manifest.json")
         assert state["nominal"]==digest(BASE) and state["manifest"]==digest(manifest)
-        assert state["episodes"]==400000 and state["seed"]==731
+        if reset_risk:
+            assert state["extra"]==digest(Path("extra_manifest.json"))
+            assert state["valid"]==digest(Path("valid_manifest.json")) and state["epoch"]==9
+        assert state["episodes"]==(800000 if reset_risk else 400000) and state["seed"]==731
         assert digest(path)=={r["idx"]:r["bank"] for r in json.loads(manifest.read_text())}[640+j]
         state=state["model"]
     net.load_state_dict(state)
@@ -75,7 +83,22 @@ def run(task,split,folder,seed_base=701820,large=False):
     assert horizon==375 and len(starts)==(1000 if large else 320)
     # Same innovation per slot and tick in both arms, independent across children.
     noise=torch.randn(horizon,m,8,generator=torch.Generator().manual_seed(seed))
-    initial=np.random.default_rng(seed+100).integers(len(starts),size=(horizon+1,m))
+    rng=np.random.default_rng(seed+100)
+    meta={}
+    if reset_risk:
+        # Score the bank without stepping. Reinitialize all slots before rollout.
+        scores=[]
+        for a in range(0,len(starts),m):
+            env.set_states(np.arange(m),starts[np.arange(a,a+m)%len(starts)])
+            scores.append(net(observe(policy,env)[0]).softmax(1)[:,1].numpy())
+        c=np.concatenate(scores)[:len(starts)].astype(float)
+        v=np.exp(3*(c-c.max()))
+        q=.2/len(starts)+.8*v/v.sum()
+        assert np.isfinite(q).all() and np.isclose(q.sum(),1) and q.min()>=.2/len(starts)
+        initial=rng.choice(len(starts),size=(horizon+1,m),p=q)
+        meta=dict(q=q,score=c,initial=initial.astype(np.int16))
+    else:
+        initial=rng.integers(len(starts),size=(horizon+1,m))
     coins=np.random.default_rng(seed+200).random((horizon,g,2))
     rows=np.arange(m)
     env.set_states(rows,starts[initial[0]])
@@ -90,7 +113,12 @@ def run(task,split,folder,seed_base=701820,large=False):
             obs,dist=observe(policy,env)
             if split:
                 risk=net(obs).softmax(1)[:,1].numpy().reshape(g,n)
-                idx,w,used=resample(risk,w,first.reshape(g,n),coins[t])
+                eligible=(env.t>0).reshape(g,n) if reset_risk else None
+                idx,w,used=resample(risk,w,first.reshape(g,n),coins[t],eligible)
+                if reset_risk:
+                    changed=idx!=rows
+                    assert np.all(env.t[changed]>0) and np.all(env.t[idx[changed]]>0)
+                    assert t or not used.any()
                 splits+=used
                 if used.any():
                     for field in FIELDS:
@@ -123,7 +151,7 @@ def run(task,split,folder,seed_base=701820,large=False):
     assert np.all(np.bincount(events[:,0].astype(int),weights=events[:,2]*events[:,3],minlength=g)==n)
     tmp=dest.with_suffix(".tmp.npz")
     np.savez(tmp,events=events,splits=splits,ess=np.array(ess),width=n,horizon=horizon,
-             model=digest(BASE),bank=digest(path),net=digest(netpath),seed=seed)
+             model=digest(BASE),bank=digest(path),net=digest(netpath),seed=seed,**meta)
     tmp.replace(dest)
     print(task,split,len(events),int(sum(1-events[:,4])),int(splits.sum()),flush=True)
 
