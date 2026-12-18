@@ -42,11 +42,16 @@ def main():
             o=np.concatenate([a[len(a)*lo//100:len(a)*hi//100] for a,_ in groups])
             steps=int((o[:,:,3]-t).sum())
             mix=o[:,:,0].sum(1)==1
+            both=int((o[:,:,0].sum(1)==0).sum())
+            failed=int((1-o[:,:,0]).sum())
+            assert failed==mix.sum()+2*both
             counts=o[mix,:,1:3].sum((0,1))
             assert counts.sum()==mix.sum()
             if hi==10 and lo==0:
+                assert both==ref[i]["by_task"]["both_fail"]
                 assert int(mix.sum())==ref[i]["by_task"]["discordant"]
             bins.append(dict(rank=[lo,hi],pairs=len(o),steps=steps,mixed=int(mix.sum()),
+                             both_fail=both,failed=failed,failed_per10k=1e4*failed/steps,
                              safety=int(counts[0]),timeout=int(counts[1]),per10k=float(1e4*mix.sum()/steps)))
         result.append(dict(tick=t,moments=stats,bins=bins))
         print(t,stats.get('any'),[(b['mixed'],b['safety'],round(b['per10k'],2)) for b in bins])

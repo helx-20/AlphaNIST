@@ -53,3 +53,6 @@ cells weighted by survivor counts. Ratios can be noisy with rare double
 failures. The share refers to variation of conditional risks across states,
 not the fraction of terminal outcome variance one can predict. No claim of
 recoverability from observed features or of an optimal split time.
+
+Counting both failed children in double failures, top-decile failures per 10k suffix steps at ticks 0/10/20/40/80 are
+3.36 / 3.4 / 4.16 / 6.21 / 10.92. Shared prefixes make these correlated failures.
