@@ -26,14 +26,29 @@ def audit():
                 for k,z in enumerate((a,b)):
                     ev=z["events"]
                     assert np.all(ev[:,4:7].sum(1)==1)
-                    ids=ev[ev[:,4]==0,1].astype(int)
+                    ids=ev[(ev[:,4]==0)&(ev[:,7]==0),1].astype(int)
                     rows[k].update((task,int(r)) for r in draws.flat[ids])
     return dict(reset=len(rows[0]),mid=len(rows[1]),shared=len(rows[0]&rows[1]))
 
 
+def cleaned(arm,folder,seed):
+    x=read(arm,folder,seed,large=True,reset_risk=True)
+    for key in ("failed","safety","completed"):
+        x[key]-=x["unstable"]
+    for j,task in enumerate(TASKS):
+        with np.load(ROOT/folder/f"{task}_{arm}.npz") as z:
+            ev=z["events"]
+            assert np.all(ev[ev[:,7]==1,5]==1)
+            for g in range(x["completed"].shape[1]):
+                block=ev[(ev[:,0]==g)&(ev[:,7]==0)]
+                x["distinct_failed_starts"][j,g]=len(np.unique(block[block[:,4]==0,1]))
+                x["distinct_completed_starts"][j,g]=len(np.unique(block[:,1]))
+    return x
+
+
 def main():
     counts=audit()
-    arms=[[read(arm,*config(i),large=True,reset_risk=True) for i in range(REPEATS)] for arm in ("plain","we")]
+    arms=[[cleaned(arm,*config(i)) for i in range(REPEATS)] for arm in ("plain","we")]
     a,b=[{k:np.concatenate([r[k] for r in v],axis=1) for k in v[0]} for v in arms]
     # Slot weights correct splitting only, so omit nominal-weight interpretations.
     def raw(x):
@@ -42,7 +57,7 @@ def main():
     result=dict(reset=raw(a),mid=raw(b),failed_rows=counts,
                 paired={k:v for k,v in diff.items() if "weight" not in k},
                 repeats=[[raw(r) for r in pair] for pair in zip(*arms)])
-    Path("mid_results.json").write_text(json.dumps(result,indent=2,allow_nan=False)+"\n")
+    Path("mid_valid.json").write_text(json.dumps(result,indent=2,allow_nan=False)+"\n")
     print(result["reset"],result["mid"],result["paired"])
 
 

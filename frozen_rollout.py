@@ -35,7 +35,7 @@ def compact(env, keep):
 
 
 @torch.inference_mode()
-def roll(policy, task, states, seed, threads, record=None, gate=None, compact_record=None):
+def roll(policy, task, states, seed, threads, record=None, gate=None, compact_record=None, unstable=None):
     n = len(states)
     cfg = env_config(policy.args, threads)
     env = BatchedAssemblyEnv([task], np.zeros(n, dtype=int), cfg)
@@ -60,6 +60,8 @@ def roll(policy, task, states, seed, threads, record=None, gate=None, compact_re
             _, done, info = env.step(action.numpy())
             if done.any():
                 ix = rows[done]
+                if unstable is not None:
+                    unstable[ix] = info["unstable"][done]
                 labels[ix, :3] = np.stack([info[k][done] for k in ("success", "safety", "timeout")], axis=1)
                 labels[ix, 3] = t + 1
                 rows = rows[~done]
