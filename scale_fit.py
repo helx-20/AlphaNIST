@@ -53,7 +53,7 @@ def moments(base,x,j,pts):
     return (s/n).float(),((ss-s.square()/n)/(n-1)).clamp_min(1e-6).sqrt().float()
 
 
-def train(base,x,j,y,pts,stats,seed,epochs=20):
+def train(base,x,j,y,pts,stats,seed,epochs=20,observer=None):
     torch.manual_seed(seed)
     net=StepRisk(1110).to(DEVICE)
     net.mu.copy_(stats[0])
@@ -61,7 +61,10 @@ def train(base,x,j,y,pts,stats,seed,epochs=20):
     opt=torch.optim.Adam(net.parameters(),lr=.0005)
     pos,neg=torch.where(y==1)[0],torch.where(y==0)[0]
     assert len(y)==len(base)+len(x)
-    for _ in range(epochs):
+    import itertools
+    for epoch in (range(epochs) if epochs is not None else itertools.count()):
+        total=0.0
+        updates=0
         ids=torch.cat([pos,neg[torch.rand(len(neg))<NEG_KEEP]])
         ids=ids[torch.randperm(len(ids))]
         for block in ids.split(8192):
@@ -76,6 +79,11 @@ def train(base,x,j,y,pts,stats,seed,epochs=20):
                 opt.zero_grad()
                 loss.backward()
                 opt.step()
+                if observer is not None:
+                    total+=loss.item()*len(b)
+                    updates+=1
+        if observer is not None and observer(epoch+1,net,total/len(ids),updates,len(ids)):
+            break
     return net.eval().requires_grad_(False)
 
 
