@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 import torch
+import torch.distributed as dist
 from guard import limits, execute
 
 
@@ -9,8 +10,12 @@ def install(runner, factor):
     env, alg = runner.env, runner.alg
     raw = env.unwrapped
     step, save, update = env.step, runner.save, alg.update
-    if runner.is_distributed or env.clip_actions is not None:
-        raise RuntimeError('Expected a single GPU and no additional clipping')
+    multi = runner.is_distributed
+    if multi and not dist.is_initialized():
+        raise RuntimeError('Missing process group')
+    primary = not multi or dist.get_rank() == 0
+    if env.clip_actions is not None:
+        raise RuntimeError('Unexpected additional clipping')
     term = raw.termination_manager
     arm = raw.scene['robot'].actuators['panda_arm']
     action = raw.action_manager.get_term('arm_action')
@@ -25,6 +30,8 @@ def install(runner, factor):
     counts = torch.zeros(5, dtype=torch.long, device=env.device)
 
     def stage(path, infos=None):
+        if not primary:
+            raise RuntimeError('Only rank zero may stage a checkpoint')
         path = Path(path)
         if path in pending:
             return
@@ -36,15 +43,24 @@ def install(runner, factor):
         print('STAGED', path, ticks, flush=True)
 
     def check():
-        if counts[0].item():
+        # All ranks call this at every update and on each tail step, even
+        # though only rank zero has a SummaryWriter and stages files.
+        totals = counts.clone()
+        watermark = last.min()
+        if multi:
+            dist.all_reduce(totals, op=dist.ReduceOp.SUM)
+            dist.all_reduce(watermark, op=dist.ReduceOp.MIN)
+        if totals[0].item():
             raise RuntimeError('SOLVER_FAULT: discard all unverified updates and stop')
         if pending:
-            minimum = last.min().item()
+            minimum = watermark.item()
             for path,(temp, cutoff) in list(pending.items()):
                 if minimum >= cutoff:
                     os.replace(temp,path)
                     del pending[path]
                     print('VERIFIED',path,cutoff,ticks,flush=True)
+
+        return totals, watermark.item()
 
     def guarded(actions):
         nonlocal ticks
@@ -64,19 +80,27 @@ def install(runner, factor):
         return out
 
     def guarded_update():
-        check()
-        print('AUDIT', ticks, counts.tolist(), 'lr', alg.learning_rate, flush=True)
+        totals, _ = check()
+        if primary:
+            print('AUDIT', ticks, totals.tolist(), 'lr', alg.learning_rate, flush=True)
         return update()
 
     @torch.inference_mode()
     def finish():
-        if not pending:
+        cutoff = ticks
+        staged = torch.tensor(int(any(t == cutoff for _,t in pending.values())), device=env.device)
+        if multi:
+            dist.broadcast(staged, src=0)
+        if not staged.item():
             raise RuntimeError('Missing staged final checkpoint')
-        print('TRAIN_END',ticks,counts.tolist(),flush=True)
         obs = env.get_observations()
         for _ in range(int(env.max_episode_length)+1):
-            check()
-            if not pending:
+            totals, minimum = check()
+            if primary and ticks == cutoff:
+                print('TRAIN_END',ticks,totals.tolist(),flush=True)
+            if minimum >= cutoff:
+                if multi:
+                    dist.barrier()
                 return
             obs = guarded(alg.actor(obs, stochastic_output=True))[0]
         raise RuntimeError('Unresolved episode at horizon')
