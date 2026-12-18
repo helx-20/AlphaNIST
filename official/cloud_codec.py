@@ -10,6 +10,8 @@ def snapshot(term, include_tables=False):
     fixed, held, robot, bodies, ids, f, h, r, root, _ = term._kernel_inputs
     poses = torch.cat([wp.to_torch(f)[:, :1], wp.to_torch(h)[:, :1],
                        wp.to_torch(r), wp.to_torch(root)[:, None]], dim=1)
+    if poses.dtype != torch.float32:
+        raise ValueError("Capture requires float32 world poses")
     frame = (wp.to_torch(ids).clone(), poses)
     if not include_tables:
         return frame
@@ -25,6 +27,8 @@ def rotate(q, p):
 def _raw_cloud(tables, frame):
     fixed, held, robot, bodies = tables
     ids, poses = frame
+    if poses.dtype != torch.float32:
+        raise ValueError("Replay requires float32 world poses")
     ids = ids.long()
     if ids.ndim != 1 or poses.shape != (len(ids), poses.size(1), 7):
         raise ValueError('Expected flattened lane batches of xyz+xyzw transforms')

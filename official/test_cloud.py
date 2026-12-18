@@ -44,6 +44,12 @@ def main(path):
         print('max absolute error', (got-expected).abs().max().item())
         torch.testing.assert_close(got,expected,rtol=0,atol=5e-6)
         assert (expected < -2).any() and (expected > 2).any() and (expected.abs() < 2).any()
+        try:
+            restore(tables, (frame[0], frame[1].half()))
+        except ValueError as exc:
+            assert "float32" in str(exc)
+        else:
+            raise AssertionError("Accepted half-precision poses")
         observed = restore(tables,frame)
         assert observed.min() == -2 and observed.max() == 2
         torch.testing.assert_close(observed,expected.clip(-2,2),rtol=0,atol=5e-6)
