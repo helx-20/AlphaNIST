@@ -22,7 +22,7 @@ def rotate(q, p):
     return (2*w*w-1)*p + 2*xyz*(xyz*p).sum(-1, keepdim=True) + 2*w*torch.linalg.cross(xyz, p)
 
 
-def restore(tables, frame):
+def _raw_cloud(tables, frame):
     fixed, held, robot, bodies = tables
     ids, poses = frame
     ids = ids.long()
@@ -40,3 +40,8 @@ def restore(tables, frame):
     root = poses[:, -1:]
     inverse = torch.cat([-root[..., 3:6],root[..., 6:]], dim=-1)
     return rotate(inverse, points-root[..., :3]).flatten(1)
+
+
+def restore(tables, frame):
+    """Apply pinned PerceptionCfg.scene_point_cloud clip after the Warp transform."""
+    return _raw_cloud(tables, frame).clamp(-2.0, 2.0)

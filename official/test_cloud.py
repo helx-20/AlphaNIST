@@ -6,7 +6,7 @@ import tempfile
 import importlib.util
 import torch
 import warp as wp
-from cloud_codec import snapshot, restore
+from cloud_codec import snapshot, restore, _raw_cloud
 
 
 def main(path):
@@ -40,9 +40,13 @@ def main(path):
         expected = wp.to_torch(out).flatten(1)
         wp.to_torch(inputs[4]).zero_()
         wp.to_torch(inputs[7]).zero_()
-        got = restore(tables,frame)
+        got = _raw_cloud(tables,frame)
         print('max absolute error', (got-expected).abs().max().item())
         torch.testing.assert_close(got,expected,rtol=0,atol=5e-6)
+        assert (expected < -2).any() and (expected > 2).any() and (expected.abs() < 2).any()
+        observed = restore(tables,frame)
+        assert observed.min() == -2 and observed.max() == 2
+        torch.testing.assert_close(observed,expected.clip(-2,2),rtol=0,atol=5e-6)
 
 
 if __name__ == '__main__':
