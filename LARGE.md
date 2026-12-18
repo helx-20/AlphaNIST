@@ -32,3 +32,22 @@ The window censors later resets before timeout. Completed-branch proportions
 measure collection composition. Only first episodes have full horizons.
 Weighted first-episode group variance ratio 1.17 gives no evidence of variance
 reduction here. This is a sampling diagnostic without PPO updates.
+
+## Reset-bank coverage
+
+The original N16 output and complete aggregate JSON both matched the rerun
+byte for byte. Run large_rows.py after large_report.py to reconstruct the
+sampled bank row from the seed, birth slot and tick across all repeats.
+
+| Distinct (task, reset row) | Plain | Split | Shared |
+|---|---:|---:|---:|
+| Completed at least once | 19161 | 17941 | 17559 |
+| Failed at least once | 790 | 918 | 278 |
+| Safety | 769 | 880 | 258 |
+| Timeout | 23 | 47 | 16 |
+
+Failed row count rose 16.2% while overall completed row coverage fell.
+The 89 split timeouts came from 49 reset events across 47 rows and 12 tasks,
+with at most 7 per row. Thus 40 were additional timeout siblings. A row can
+have different outcomes across draws. Row diversity does not identify
+distinct failure mechanisms or independent observations.
