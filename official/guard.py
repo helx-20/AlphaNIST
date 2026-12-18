@@ -52,17 +52,34 @@ def install(runner, factor):
     q = EpisodeQueue()
     cap = limits(env.device, factor) if factor else None
     term = env.unwrapped.termination_manager
+    robot = env.unwrapped.scene['robot']
+    arm = robot.actuators['panda_arm']
+    action = env.unwrapped.action_manager.get_term('arm_action')
+    assert list(action._joint_names) == [f'panda_joint{i}' for i in range(1,8)]
+    vel = arm.actuator_velocity_limit
+    expected = limits(env.device, 1.)
+    runtime = vel * arm.damping / (arm.stiffness * action._scale)
+    torch.testing.assert_close(runtime, expected.expand_as(runtime))
+    if factor:
+        cap = runtime[0].clone() * factor
+    window = 0
     step, update = env.step, alg.update
     faults, clips = [], []
     def guarded(actions):
         sent = execute(actions, cap)
         clips.append((sent != actions).any(-1).sum())
         result = step(sent)
+        if window == 0 and not faults:
+            ids = term.get_term_cfg('abnormal').func._joint_ids
+            soft = robot.data.soft_joint_vel_limits.torch[:, ids]
+            print('SOFT', soft[0].tolist(), 'ACTUATOR', vel[0].tolist(), 'UNIT', runtime[0].tolist(), flush=True)
+            torch.testing.assert_close(soft, vel.expand_as(soft))
         faults.append(term.get_term('solver_fault').clone())
         return result
     env.step = guarded
 
     def filtered_update():
+        nonlocal window
         st = alg.storage
         T, N = st.dones.shape[:2]
         fault = torch.stack(faults)
@@ -75,6 +92,8 @@ def install(runner, factor):
                       actions=st.actions, actions_log_prob=st.actions_log_prob,
                       done=done, fault=fault,
                       stream=torch.arange(N, device=done.device).expand(T,N))
+        fields['birth'] = torch.full((T,N), window, device=done.device)
+        window += 1
         for i, p in enumerate(st.distribution_params):
             fields[f'p{i}'] = p
         ready, dropped = q.release(TensorDict(fields, batch_size=[T,N]).flatten(0,1))
@@ -93,6 +112,15 @@ def install(runner, factor):
         valid.distribution_params = tuple(ready[f'p{i}'].unsqueeze(0) for i in range(len(st.distribution_params)))
         adv = valid.returns - valid.values
         valid.advantages = adv if alg.normalize_advantage_per_mini_batch else (adv-adv.mean())/(adv.std()+1e-8)
+        with torch.inference_mode(), torch.random.fork_rng(devices=[torch.device(env.device).index or 0]):
+            # Probe a bounded subsample; restore RNG so telemetry cannot change sampling.
+            ix = torch.randperm(n, device=done.device)[:4096]
+            age = window - 1 - ready['birth'][ix]
+            alg.actor(ready['observations'][ix], stochastic_output=True)
+            old = tuple(p[0,ix] for p in valid.distribution_params)
+            kl = alg.actor.get_kl_divergence(old, alg.actor.output_distribution_params).reshape(-1)
+            print('AGE_KL', [(int(m.sum()),float(kl[m].mean()) if m.any() else None)
+                             for m in (age==0, age==1, age>=2)], 'lr',alg.learning_rate, flush=True)
         alg.storage = valid
         try:
             return update()
