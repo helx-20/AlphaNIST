@@ -2,7 +2,7 @@ from types import SimpleNamespace as NS
 from pathlib import Path
 import tempfile
 import torch
-from commit_guard import install
+from commit_guard import install, flush_window
 from guard import limits
 
 def test(fault, multi=False):
@@ -49,6 +49,14 @@ if __name__ == '__main__':
     multi = int(os.getenv('WORLD_SIZE','1'))==2
     if multi:
         torch.distributed.init_process_group('gloo')
+    with torch.inference_mode():
+        metrics = torch.ones(5,5,dtype=torch.float64)
+    assert metrics.is_inference() and not torch.is_inference_mode_enabled()
+    for tick in (3200,6400):
+        values = flush_window(metrics, tick, multi, not multi or torch.distributed.get_rank()==0)
+        assert (values == (2 if multi else 1)).all() and not metrics.any()
+        with torch.inference_mode():
+            metrics.add_(1)
     test(False,multi)
     test(True,multi)
     if multi:

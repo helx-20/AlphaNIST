@@ -6,6 +6,18 @@ import torch.distributed as dist
 from guard import limits, execute
 
 
+@torch.inference_mode()
+def flush_window(metrics, ticks, multi, primary):
+    # Rollout-created tensors must be mutated under inference mode.
+    values = metrics.clone()
+    if multi:
+        dist.all_reduce(values, op=dist.ReduceOp.SUM)
+    if primary:
+        print("FIVE_WINDOW", ticks, values.tolist(), flush=True)
+    metrics.zero_()
+    return values
+
+
 def install(runner, factor):
     env, alg = runner.env, runner.alg
     raw = env.unwrapped
@@ -84,8 +96,7 @@ def install(runner, factor):
         if primary:
             print('AUDIT', ticks, totals.tolist(), 'lr', alg.learning_rate, flush=True)
         if hasattr(raw, "_five_metrics") and ticks % 3200 == 0:
-            print("FIVE_WINDOW", ticks, raw._five_metrics.tolist(), flush=True)
-            raw._five_metrics.zero_()
+            flush_window(raw._five_metrics, ticks, multi, primary)
         return update()
 
     @torch.inference_mode()
