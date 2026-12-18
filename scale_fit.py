@@ -10,14 +10,14 @@ from split_curve import expanded
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
 
-def read_shards(records):
+def read_shards(records,clean=False):
     n=sum(r["steps"] for r in records)
     x=torch.empty((n,171))
     task=torch.empty(n,dtype=torch.long)
     labels,ticks,remain,episodes=[],[],[],[]
     offset=start=0
     for r in records:
-        path=Path("shards/data")/str(r["idx"])/"steps.npz"
+        path=(Path("shards/clean")/f"{r['idx']}.npz" if clean else Path("shards/data")/str(r["idx"])/"steps.npz")
         assert digest(path)==r["sha256"]
         with np.load(path) as z:
             e,t,o=z["episode"].astype(int),z["tick"],z["out"]
