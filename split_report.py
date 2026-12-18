@@ -6,13 +6,14 @@ from frozen_rollout import ROOT, BASE, TASKS, digest
 from split_sim import GROUPS, WIDTH
 
 
-def read(arm,folder="ensemble",seed_base=701820):
+def read(arm,folder="ensemble",seed_base=701820,large=False):
     results=[]
     for j,task in enumerate(TASKS):
         z=np.load(ROOT/folder/f"{task}_{arm}.npz")
         assert z["seed"]==seed_base+j and z["model"]==digest(BASE)
-        assert z["bank"]==digest(ROOT/"extra"/(task+"_train.npz"))
-        assert z["net"]==digest(ROOT/"state_only.pt")
+        bank=Path("shards/data")/str(640+j)/(task+"_diag.npz") if large else ROOT/"extra"/(task+"_train.npz")
+        assert z["bank"]==digest(bank)
+        assert z["net"]==digest(ROOT/("scale_400000_731.pt" if large else "state_only.pt"))
         assert z["width"]==WIDTH and z["horizon"]==375
         assert z["ess"].shape==(375,GROUPS)
         events=z["events"]
@@ -33,7 +34,7 @@ def read(arm,folder="ensemble",seed_base=701820):
             by_group.append(dict(first_fail=float(first@fail),first_done=float(first.sum()),
                                  first_weighted=float((first*w)@fail),completed=len(w),
                                  weighted_completed=float(w.sum()),failed=int(fail.sum()),
-                                 weighted_fail=float(w@fail),unstable=int(unstable.sum()),
+                                 weighted_fail=float(w@fail),safety=int(safety.sum()),timeout=int(timeout.sum()),unstable=int(unstable.sum()),
                                  distinct_failed_starts=len(np.unique(parent[fail>0])),
                                  distinct_completed_starts=len(np.unique(parent)),
                                  attempts=int(attempts[i]),splits=int(z["splits"][i]),mean_ess_fraction=float(z["ess"][:,i].mean())))

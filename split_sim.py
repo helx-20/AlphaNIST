@@ -39,12 +39,15 @@ def resample(risk,w,first,coins):
 
 
 @torch.inference_mode()
-def run(task,split,folder,seed_base=701820):
+def run(task,split,folder,seed_base=701820,large=False):
     assert str(ROOT)=="frozen317"
     name=task+("_we" if split else "_plain")+".npz"
     dest=folder/name
     path=ROOT/"extra"/(task+"_train.npz")
     netpath=ROOT/"state_only.pt"
+    if large:
+        path=Path("shards/data")/str(640+TASKS.index(task))/(task+"_diag.npz")
+        netpath=ROOT/"scale_400000_731.pt"
     verify(BASE)
     j=TASKS.index(task)
     seed=seed_base+j
@@ -54,14 +57,22 @@ def run(task,split,folder,seed_base=701820):
         return
     policy=TorchPolicy(BASE,[task])
     net=StepRisk(1110)
-    net.load_state_dict(torch.load(netpath,map_location="cpu",weights_only=True))
+    state=torch.load(netpath,map_location="cpu",weights_only=True)
+    if large:
+        import json
+        manifest=Path("scale_manifest.json")
+        assert state["nominal"]==digest(BASE) and state["manifest"]==digest(manifest)
+        assert state["episodes"]==400000 and state["seed"]==731
+        assert digest(path)=={r["idx"]:r["bank"] for r in json.loads(manifest.read_text())}[640+j]
+        state=state["model"]
+    net.load_state_dict(state)
     net.eval()
     starts=np.load(path)["states"]
     g,n=GROUPS,WIDTH
     m=g*n
-    env=BatchedAssemblyEnv([task],np.zeros(m,int),env_config(policy.args,5))
+    env=BatchedAssemblyEnv([task],np.zeros(m,int),env_config(policy.args,14 if large else 5))
     horizon=env.horizon
-    assert horizon==375 and len(starts)==320
+    assert horizon==375 and len(starts)==(1000 if large else 320)
     # Same innovation per slot and tick in both arms, independent across children.
     noise=torch.randn(horizon,m,8,generator=torch.Generator().manual_seed(seed))
     initial=np.random.default_rng(seed+100).integers(len(starts),size=(horizon+1,m))
