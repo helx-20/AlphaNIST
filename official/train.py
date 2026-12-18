@@ -25,6 +25,11 @@ import gymnasium as gym
 make = gym.make
 def nist_make(task, **kwargs):
     if task == 'IsaacContrib-NIST-Franka':
+        if os.getenv("NIST_REWARD"):
+            if os.environ["NIST_REWARD"] != "gear-v0r":
+                raise ValueError("Unknown reward")
+            from shaped import configure
+            configure(kwargs["cfg"])
         params = kwargs['cfg'].events.reset_strategies.params
         params['monitor_exclude_terms'] = ['solver_fault']
     return make(task, **kwargs)
