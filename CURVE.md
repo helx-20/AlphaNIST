@@ -10,3 +10,33 @@ Three training seeds per nested size. Use loss_job.sh indices 0–11 after valid
 |400000|7/6/5|.2881|.9307|.8443|.7729|.9688|
 
 The same 20k development diagnostic bank is used across sizes. Conditional on fitted models, stratified episode-clustered 95% intervals for the final AUC increment are [.0048,.0173] all steps, [-.0033,.0104] episode-balanced and [-.0096,.0071] safety. Long timeouts contribute disproportionately. Within task and reset family, mean tick-20 AUC rose from .645 to .662. No policy was updated. See curve_results.json for histories, paired differences and fixed-tick comparisons.
+
+## Extension to 800,000 episodes
+
+The additional 660 shards (indices 680–1339) passed the per-task
+reset deduplication, hash and label audit. They add 400,000 episodes,
+19,815,004 steps and 4,907 failures. Combined training data: 39,594,157
+steps, including 821,510 positive steps from 9,699 failed episodes.
+Validation and diagnostic banks are unchanged. All 12 prior rows matched
+the original report exactly. See extra_manifest.json and extended_results.json.
+
+| Metric | 400k | 800k | Paired change, conditional 95% interval |
+|---|---:|---:|---:|
+| Validation CE | .28811 | .28039 | |
+| All-step AUC | .93074 | .93349 | +.00275 [−.00132, .00682] |
+| Episode-balanced AUC | .84429 | .85535 | +.01106 [.00455, .01757] |
+| Safety vs success AUC | .77288 | .78310 | +.01022 [.00292, .01752] |
+| Timeout vs success AUC | .96876 | .96971 | +.00095 [−.00376, .00566] |
+| Initial state AUC | .67591 | .69017 | +.01426 [−.00011, .02862] |
+| Within-cell AUC, tick 10 | .6244 | .6215 | |
+| Within-cell AUC, tick 20 | .6617 | .6863 | |
+| Within-cell AUC, tick 40 | .8173 | .8159 | |
+
+Seeds 731/732/733 selected epochs 9/8/8 and stopped at 15/14/14.
+Updates to selection were 42,511/37,806/37,803 versus 16,297/13,983/11,657
+at 400k. Differences include optimization work and normalization changes.
+Within-cell AUC weights comparable pairs within task and reset family among
+survivors. Intervals use the same diagnostic episodes across sizes and
+seeds, conditional on trained models, without multiple-comparison correction.
+The safety and episode-balanced gains hold across all three seeds.
+Check actual sampling yield before extrapolating further. No policy updates.
