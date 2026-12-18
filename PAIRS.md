@@ -30,3 +30,26 @@ times. Among 13,507 pairs still live after five more steps, the median TCP
 distance was 6.43 mm and 4,012 exceeded 10 mm. Motion differences do not imply
 different outcomes. The risk sets and surviving cohorts change over time.
 This experiment does not measure net yield at fixed simulation cost.
+
+## Cost of discordance
+
+Run pair_yield.py after pair_task.py. Count both suffixes including their
+terminal steps, excluding prefix generation, screening and cloning. These
+are retrospective yields for the top decile within each task.
+
+| Tick | Suffix steps | Mixed per 10k | Safety | Timeout | Estimated within-cell variance share |
+|---:|---:|---:|---:|---:|---:|
+|0|264971|3.13|2.57|0.57|91.0%|
+|10|226196|2.70|2.08|0.62|93.2%|
+|20|202075|2.67|1.78|0.89|97.9%|
+|40|156167|2.24|1.54|0.70|97.7%|
+|80|69622|1.44|1.01|0.43|87.8%|
+
+Last column uses all surviving pairs grouped by task and reset family,
+excluding cells with fewer than two pairs (2 pairs at tick 40 and 6 at 80).
+The double-failure rate estimates E[p²]. Estimate the squared mean via
+cross-products of distinct pairs' mean outcomes, both overall and within
+cells weighted by survivor counts. Ratios can be noisy with rare double
+failures. The share refers to variation of conditional risks across states,
+not the fraction of terminal outcome variance one can predict. No claim of
+recoverability from observed features or of an optimal split time.
