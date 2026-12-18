@@ -13,10 +13,10 @@ from step_model import read_split,NEG_KEEP,metrics,infer
 
 
 def main(idx):
-    assert DEVICE=="cpu" and 0<=idx<12
+    assert DEVICE=="cpu" and 0<=idx<15
     torch.set_num_threads(6)
-    rounds=(3,7,15,32)[idx//3]
-    size=12800+12100*rounds
+    rounds=(3,7,15,32,32)[idx//3]
+    size=800000 if idx>=12 else 12800+12100*rounds
     seed=731+idx%3
     outdir=ROOT/"loss_curve"
     outdir.mkdir(exist_ok=True)
@@ -36,7 +36,16 @@ def main(idx):
     y0=np.concatenate([y,z])
     assert len(np.unique(np.concatenate([e,f])))==12800
     del a,b
-    x,j,y,_,_,ep=read_shards(rec[:rounds*20])
+    train_records=rec[:rounds*20]
+    extra_digest=None
+    if idx>=12:
+        path=Path("extra_manifest.json")
+        extra=json.loads(path.read_text())
+        assert [r["idx"] for r in extra]==list(range(680,1340))
+        train_records+=extra
+        extra_digest=digest(path)
+    assert all(r["split"]=="train" for r in train_records)
+    x,j,y,_,_,ep=read_shards(train_records)
     assert len(np.unique(ep))+12800==size
     labels=torch.from_numpy(np.concatenate([y0,y])).long()
     stats=moments(base,x,j,pts)
@@ -73,7 +82,7 @@ def main(idx):
     del val_x,x,j,base
     net.load_state_dict(best)
     torch.save(dict(model=best,seed=seed,episodes=size,epoch=best_epoch,nominal=digest(BASE),
-                    manifest=digest(manifest),valid=digest(valid),neg_keep=NEG_KEEP),name.with_suffix(".pt"))
+                    manifest=digest(manifest),extra=extra_digest,valid=digest(valid),neg_keep=NEG_KEEP),name.with_suffix(".pt"))
     d,k,dy,dt,left,de=read_shards(rec[640:])
     scores=torch.cat([net.score(features(pts,r,s)) for r,s in zip(d.split(8192),k.split(8192))]).numpy()
     assert np.isfinite(scores).all() and np.array_equal(de[dt==0],np.arange(20000))

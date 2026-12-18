@@ -25,7 +25,8 @@ def equal_influence(y,p,e):
     return value,np.bincount(e[order],weights=w*np.where(a,u,v),minlength=20000)
 
 
-def main():
+def main(extended=False):
+    sizes=SIZES+(800000,) if extended else SIZES
     folder=ROOT/"loss_curve"
     records={r["idx"]:r for r in json.loads(Path("scale_manifest.json").read_text())}
     parts=[]
@@ -43,7 +44,7 @@ def main():
     left=o[e,3]-t
     rows=[]
     weights={}
-    for size in SIZES:
+    for size in sizes:
         for seed in (731,732,733):
             name=folder/f"{size}_{seed}"
             row=json.loads(name.with_suffix(".json").read_text())
@@ -69,13 +70,14 @@ def main():
     changes={}
     for key in rows[0]["auc"]:
         d=[b["auc"][key]-a["auc"][key] for a,b in zip(rows[-6:-3],rows[-3:])]
-        w=np.mean([weights[400000,s][key]-weights[194300,s][key] for s in (731,732,733)],axis=0)
+        w=np.mean([weights[sizes[-1],s][key]-weights[sizes[-2],s][key] for s in (731,732,733)],axis=0)
         se=float(np.sqrt(200*np.var(w.reshape(100,200),axis=1,ddof=1).sum()))
         mu=float(np.mean(d))
         changes[key]=dict(delta=d,mean=mu,sd=float(np.std(d,ddof=1)),conditional95=[mu-1.96*se,mu+1.96*se])
-    Path("curve_results.json").write_text(json.dumps(dict(rows=rows,changes=changes),indent=1,allow_nan=False)+"\n")
+    Path("extended_results.json" if extended else "curve_results.json").write_text(json.dumps(dict(rows=rows,changes=changes),indent=1,allow_nan=False)+"\n")
     print(changes,flush=True)
 
 
 if __name__=="__main__":
-    main()
+    import sys
+    main("--extended" in sys.argv)
