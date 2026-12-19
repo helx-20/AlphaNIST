@@ -26,3 +26,14 @@ At 35,000 updates (4,587,520,000 steps), the normally trained model gained 1,036
 ## 15-second follow-up at 35,000 updates
 
 With the same uncapped training checkpoint and execution cap 0.9, 134,397 of 163,840 trials succeeded by step 350 in the longer run. Another 117 succeeded in steps 351–375, yielding 82.10% overall (+0.071 percentage points within the run). RJ45 gained only 3 successes, from 6,346 to 6,349 of 32,768 (19.38%). All 64 batches matched on initial observation hashes with the original 14-second run, but 3,387 success indicators differed at step 350. The net difference of 230 successes across runs includes 113 from this earlier drift. See horizon35.json for the per-task breakdown.
+
+## Official reward continuation
+
+The shared policy switched to the official reward after 36,401 updates. Training remained uncapped. All rows below use a 15-second horizon and a 0.9 execution cap on the same mixed bank. Each task has 32,768 valid trials per row. See five15_results.json for the corresponding hashes, task summaries and paired comparisons.
+
+| Total steps | Official updates since switch | Gear | Peg16 | Peg12 | Rod8 | RJ45 | Mean |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+|4,771,151,872|0|96.31%|98.62%|98.25%|98.61%|19.54%|82.26%|
+|4,902,223,872|1,000|96.68%|98.65%|98.18%|98.72%|19.61%|82.37%|
+
+The 1,000-update check gained 170 successes (+0.104 percentage points, paired 95% interval −0.028 to +0.235). This interval includes zero. For RJ45, near-assembled successes rose from 103 to 124 of 3,131. The five start types outside aligned and near-assembled still produced zero successes in 23,243 trials. These comparisons track progress and cannot isolate the effect of the reward switch from further training.
