@@ -54,3 +54,5 @@ Set `NIST_CONTINUE` to the absolute path of a published `model_N.pt` from the ma
     NIST_REWARD=five NIST_CAP=0.9 NIST_CONTINUE=/path/to/previous_five_4096_0.9/model_24999.pt python /path/to/official/train.py --seed 43 --num_envs 4096 --max_iterations 5000 --run_name five_4096_0.9
 
 For the uncapped run use `0` in the cap, source directory suffix and run name. Check the first AUDIT learning rate against that checkpoint's optimizer. Model 24999 contains 25,000 updates. This example runs indices 25000 through 29999 in a new directory. Environment state and adaptive reset statistics restart. AUDIT and FIVE_WINDOW ticks are local to the new run, so the first 3200-tick window covers updates 25001–25100.
+
+Single-GPU five-task runs log FIVE_SLOTS every 16,000 local ticks (500 updates). Each task row contains assigned slots, measured slots, slots with a full history, and the unweighted mean of measured slot rates (null if empty). These use the official monitor's success flags. Full histories can contain old outcomes. This snapshot does not restore previous reset statistics or replace frozen-bank evaluation.

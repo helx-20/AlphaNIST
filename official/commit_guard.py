@@ -97,6 +97,10 @@ def install(runner, factor):
             print('AUDIT', ticks, totals.tolist(), 'lr', alg.learning_rate, flush=True)
         if hasattr(raw, "_five_metrics") and ticks % 3200 == 0:
             flush_window(raw._five_metrics, ticks, multi, primary)
+            if not multi and ticks % 16000 == 0:
+                from slot_stats import snapshot
+                reset = raw.event_manager.get_term_cfg('reset_strategies').func
+                print('FIVE_SLOTS', ticks, snapshot(reset), flush=True)
         return update()
 
     @torch.inference_mode()
