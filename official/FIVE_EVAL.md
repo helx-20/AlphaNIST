@@ -1,0 +1,18 @@
+# Five-task fixed-bank evaluation
+
+Each update uses 4,096 environments × 32 steps. One shared policy per training condition uses the five task-specific rewards. Each evaluation draws 32,768 starts per task with replacement from the same 8,192-slot mixed bank, with stochastic actions and seeds 7341–7404. All 64 initial observation hashes matched across all six evaluations. No solver faults were excluded. Success requires completion without a safety failure.
+
+| Updates | Train cap | Execution cap | Mean success | Speed flags |
+|---:|---:|---:|---:|---:|
+|25,000|off|off|80.00%|1,301|
+|25,000|0.9|0.9|81.41%|33|
+|30,000|off|off|81.12%|1,111|
+|30,000|off|0.9|81.66%|7|
+|30,000|0.9|off|13.90%|140,375|
+|30,000|0.9|0.9|82.02%|27|
+
+Adding the output cap to the uncapped checkpoint yielded 888 extra successes (+0.542 percentage points, paired 95% interval +0.453 to +0.626). With capped execution, the capped training run gained another 596 (+0.364 points, +0.189 to +0.537). This comparison uses one run per condition. Intervals resample initial slots within each task and omit training seed variability. Removing the cap from the capped model severely degraded performance.
+
+For the uncapped model running with the cap, at least one of seven raw arm commands exceeded the 0.9 threshold on 3.91% of steps and the 1.0 threshold on 0.30%. These are command statistics along capped trajectories. The speed flags measure actual joint speed.
+
+In five7341_results.json, arm0 and arm1 use matching execution with training cap off and 0.9 respectively. Cross entries invert the execution setting. Index N denotes N+1 updates. See paired_five.py and five_report.py for aggregation. RJ45 remains near 19% with almost all successes from aligned starts.
