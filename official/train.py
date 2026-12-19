@@ -16,6 +16,11 @@ def learn(self, **kwargs):
     cfg = self.env.unwrapped.cfg.events.reset_strategies.params
     assert 'solver_fault' in cfg['monitor_exclude_terms']
     print('CAP', factor, flush=True)
+    if checkpoint := os.getenv("NIST_CONTINUE"):
+        if os.getenv("NIST_REWARD") != "five":
+            raise ValueError("Continuation currently supports five tasks only")
+        from continuation import restore
+        restore(self, checkpoint, factor)
     finish = install(self, factor)
     original(self, **kwargs)
     finish()
