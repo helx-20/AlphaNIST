@@ -25,6 +25,11 @@ def report(a,b):
             c['extra'] += int(u>350 and reason(s)=='success')
             c['total15'] += int(reason(s)=='success')
             c['early_changed'] += int((t<350 or u<350) and (t!=u or r!=s))
+            # Censor the longer run at tick 350, ignoring the timeout bit alone.
+            prefix = reason(s) if u<=350 else 'timeout'
+            c['boundary_changed'] += int(t==350 and u>=350 and reason(r)!=prefix)
+            c['prefix_outcome_changed'] += int(reason(r)!=prefix)
+            c['prefix_success_changed'] += int((reason(r)=='success') != (prefix=='success'))
             c['extended'] += int(u>350)
     for task,c in counts.items():
         assert c['prefix14']+c['extra']==c['total15']==long['tasks'][task]['success']
