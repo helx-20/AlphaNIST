@@ -46,3 +46,11 @@ Use NIST_REWARD=five, seed 42, 4096 lanes, NIST_CAP=0 or 0.9 in separate runs. T
 The safety union covers speed, bounds, and assembly contact force. Timeout alone has no additional cost. Official penalties and solver exclusion still apply. FIVE_BANK gives counts by reset label and task. FIVE_WINDOW every 100 iterations reports per-task steps, completions, successes without safety, safety terminations and integrated custom reward excluding official costs. These are provisional training counters, not evaluation. Check test_five.py before use.
 
 For five-task evaluation run evaluate.py with NIST_REWARD=five, LANES=2560, EVAL_SEED=7341 and a dedicated MIXED_BANK. Freeze its BANK_SHA256 for subsequent runs. Each of 64 batches draws 512 starts per task uniformly with replacement from the corresponding frozen slots. Use five_report.py to report each task (32,768 attempts before solver exclusions), plus the equal-weight mean of the five valid rates. Check the same slot draws and bank for all comparisons. This uses the attachment's 350-step training horizon. Safety takes precedence for evaluation and diagnostic counts. The training reward retains independent success and failure terms.
+
+### Continuing a verified five-task run
+
+Set `NIST_CONTINUE` to the absolute path of a published `model_N.pt` from the matching single-GPU run. Keep the same lane count and cap, use a fresh seed for each continuation (same new seed across arms), and pass **additional** iterations. For example, in the pinned runtime with the same Python launcher as training:
+
+    NIST_REWARD=five NIST_CAP=0.9 NIST_CONTINUE=/path/to/previous_five_4096_0.9/model_24999.pt python /path/to/official/train.py --seed 43 --num_envs 4096 --max_iterations 5000 --run_name five_4096_0.9
+
+For the uncapped run use `0` in the cap, source directory suffix and run name. Check the first AUDIT learning rate against that checkpoint's optimizer. Model 24999 contains 25,000 updates. This example runs indices 25000 through 29999 in a new directory. Environment state and adaptive reset statistics restart. AUDIT and FIVE_WINDOW ticks are local to the new run, so the first 3200-tick window covers updates 25001–25100.
