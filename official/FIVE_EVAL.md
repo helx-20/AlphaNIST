@@ -22,3 +22,7 @@ In five7341_results.json, arm0 and arm1 use matching execution with training cap
 Per-task speed, contact, bounds and timeout flags can overlap. Each paired count assigns a single outcome in priority order from speed to contact, bounds, success and finally timeout. For example, cross1 had 854 contact flags, of which 190 were classified as contact after accounting for speed.
 
 At 35,000 updates (4,587,520,000 steps), the normally trained model gained 1,036 successes with the 0.9 execution cap (+0.632 percentage points). Keeping that execution setting fixed across 30,000 and 35,000 updates gave 497 additional successes (+0.303 points, paired 95% interval +0.146 to +0.467). Task rates in order were 95.92%, 98.18%, 97.83%, 98.47% and 19.40%. RJ45 alone contributed 26,110 of 29,556 failures through timeout. The capped training branch has been discontinued.
+
+## 15-second follow-up at 35,000 updates
+
+With the same uncapped training checkpoint and execution cap 0.9, 134,397 of 163,840 trials succeeded by step 350 in the longer run. Another 117 succeeded in steps 351–375, yielding 82.10% overall (+0.071 percentage points within the run). RJ45 gained only 3 successes, from 6,346 to 6,349 of 32,768 (19.38%). All 64 batches matched on initial observation hashes with the original 14-second run, but 3,387 success indicators differed at step 350. The net difference of 230 successes across runs includes 113 from this earlier drift. See horizon35.json for the per-task breakdown.
