@@ -154,9 +154,13 @@ def trial(env,actor,cap,variant,seed):
     flags = ['solver_fault','abnormal','assembly_contact_force','oob','success','time_out']
     result = torch.zeros((n,len(flags)),dtype=torch.bool,device=env.device)
     length = torch.zeros(n,dtype=torch.long,device=env.device)
+    thresholds = torch.stack([limits(env.device, f) for f in (.9, 1.)])
+    exceed = torch.zeros((n,2), dtype=torch.long, device=env.device)
     torch.manual_seed(seed+50000)
     for t in range(int(env.max_episode_length)):
         a = actor(obs, stochastic_output=True)
+        # Compare raw arm commands before clipping, only through the first terminal action.
+        exceed.add_((a[:,None,:7].abs() > thresholds).any(-1) & (length[:,None] == 0))
         obs,_,done,_ = env.step(execute(a,cap))
         closed = (length==0) & done.bool()
         values = torch.stack([raw.termination_manager.get_term(k) for k in flags],1)
@@ -168,6 +172,7 @@ def trial(env,actor,cap,variant,seed):
              factor=factor,initial=digest.hexdigest(), names=list(variant.variant_names),
              excluded=int((~keep).sum()),flags=flags[1:],lane=keep.nonzero().flatten().tolist(),
              task=initial[keep].tolist(), length=length[keep].tolist(),outcome=result[keep,1:].int().tolist())
+    d['raw_over_09_10'] = exceed[keep].sum(0).tolist()
     print('EVAL_DONE', int(keep.sum()),result[keep].sum(0).tolist(),flush=True)
     return d
 
