@@ -36,6 +36,8 @@ def read(folder, model_hash):
     seeds=set()
     for row in data['trials']:
         seed=row['seed']
+        from five import TASKS
+        assert [row['names'][i] for i in (6,14,13,8,19)]==list(TASKS)
         assert seed not in seeds and row['sha']==model_hash and row['factor']==.9
         seeds.add(seed)
         d=load(folder/f'batch-{seed}.pt')
@@ -112,14 +114,32 @@ def fit(train,valid):
             return net.eval(),at,history
 
 
+def measures(a,b):
+    return dict(n=len(a),fail=int(a.sum()),auc=auc(a,b),
+                brier=float((a-b).square().mean()) if len(a) else None)
+
+
+def task_metrics(y,p,t,m):
+    from five import TASKS
+    out={}
+    for name,mask in [('start',t==0),('step20',t==20),('step40',t==40),('all',t>=0)]:
+        rows={}
+        for task,idx in zip(TASKS,(6,14,13,8,19),strict=True):
+            k=mask & (m==idx)
+            rows[task]=measures(y[k],p[k])
+        assert sum(r['n'] for r in rows.values())==int(mask.sum())
+        out[name]=rows
+    return out
+
+
 def report(net,split):
     x,y,t,m,_=split
     p=predict(net,x).softmax(1)[:,1]
     out={}
     for name,mask in [('all',t>=0),('start',t==0),('step20',t==20),('step40',t==40),('RJ45',m==19),('RJ45_start',(m==19)&(t==0))]:
         a,b=y[mask],p[mask]
-        out[name]=dict(n=len(a),fail=int(a.sum()),auc=auc(a,b),
-                       brier=float((a-b).square().mean()) if len(a) else None)
+        out[name]=measures(a,b)
+    out['within_task']=task_metrics(y,p,t,m)
     return out
 
 

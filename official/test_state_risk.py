@@ -18,3 +18,14 @@ assert auc(labels,torch.zeros(4))==.5
 assert auc(labels,labels.float())==1.
 assert auc(labels,1.-labels.float())==0.
 assert auc(labels*0,labels.float()) is None
+
+from state_risk import task_metrics
+m=torch.tensor([6,6,6,6,19,19,19,19])
+t=torch.tensor([0,20,0,20,0,20,0,20])
+y=labels.repeat(2)
+p=torch.cat((labels.float(),1-labels.float()))
+result=task_metrics(y,p,t,m)
+assert result['start']['gear_mesh_large']['auc']==1
+assert result['start']['rj45']['auc']==0
+assert result['start']['rj45']['fail']==1
+assert result['step40']['rj45']['auc'] is None
