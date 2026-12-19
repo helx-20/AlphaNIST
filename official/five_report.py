@@ -12,6 +12,7 @@ def summarize(data):
     trials = data['trials']
     assert len({(r['sha'],r['factor']) for r in trials})==1
     assert len({r['seed'] for r in trials})==len(trials)
+    groups = [Counter() for _ in range(7)]
     counts = {k:Counter() for k in TASKS}
     assert 32768 % len(trials)==0
     width = 32768//len(trials)
@@ -22,15 +23,21 @@ def summarize(data):
             assert 0<=lane<width*5 and 0<=tag<7 and 1<=t<=350 and len(y)==5 and any(y)
             name = TASKS[lane//width]
             assert r['names'][idx]==name
-            c = counts[name]
-            c['valid']+=1
-            c['success']+=int(y[3] and not any(y[:3]))
-            for key,i in [('speed',0),('contact',1),('bounds',2),('timeout',4)]:
-                c[key]+=y[i]
+            for c in ([counts[name], groups[tag]] if name == 'rj45' else [counts[name]]):
+                c['valid']+=1
+                c['success']+=int(y[3] and not any(y[:3]))
+                c['timeout_only']+=int(y[4] and not any(y[:4]))
+                for key,i in [('speed',0),('contact',1),('bounds',2),('timeout',4)]:
+                    c[key]+=y[i]
+    assert sum(groups,Counter()) == +counts['rj45']
+    by_start = [dict(tag=i, name=name, valid=c['valid'], success=c['success'],
+                     timeout_only=c['timeout_only'],
+                     rate=c['success']/c['valid'] if c['valid'] else None)
+                for i,(name,c) in enumerate(zip(data['info']['tags'],groups,strict=True))]
     for c in counts.values():
         c['excluded']=32768-c['valid']
         c['rate']=c['success']/c['valid']
-    return dict(tasks=counts,macro=mean(c['rate'] for c in counts.values()))
+    return dict(tasks=counts,rj45_by_start=by_start,macro=mean(c['rate'] for c in counts.values()))
 
 
 if __name__=='__main__':
