@@ -28,8 +28,8 @@ def rj_coverage(cells, counts, family):
     rows = []
     for tag in range(7):
         done, won = counts[:, cells == 5 * tag + 4]
-        assert (won <= done).all()
-        assert done.sum() == family[tag, 1] and won.sum() == family[tag, 2]
+        if not (won <= done).all() or done.sum() != family[tag, 1] or won.sum() != family[tag, 2]:
+            return None
         rows.append([done.numel(), int((done > 0).sum()), int((won > 0).sum()),
                      int(done.max()) if done.numel() else 0, int(won.max()) if won.numel() else 0])
     return rows

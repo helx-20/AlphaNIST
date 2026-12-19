@@ -10,3 +10,9 @@ family[0,1:3] = torch.tensor([5,3])
 family[6,1] = 1
 rows = rj_coverage(cells, counts, family)
 assert rows == [[4,3,2,3,2]] + [[0]*5]*5 + [[1,1,0,1,0]]
+family[0,1] += 1
+assert rj_coverage(cells, counts, family) is None
+family[0,1] -= 1
+counts[1,3] = 1
+family[0,2] += 1
+assert rj_coverage(cells, counts, family) is None

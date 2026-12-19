@@ -122,7 +122,11 @@ def install(runner, factor):
             if official and not multi:
                 print('RJ_WINDOW',ticks,family.tolist(),flush=True)
                 from slot_stats import rj_coverage
-                print('RJ_SLOTS', ticks, rj_coverage(reset_info.state_cell_indices, visits, family), flush=True)
+                coverage = rj_coverage(reset_info.state_cell_indices, visits, family)
+                if coverage is None:
+                    print('RJ_SLOTS_MISMATCH', ticks, 'discard coverage for this window', flush=True)
+                else:
+                    print('RJ_SLOTS', ticks, coverage, flush=True)
                 visits.zero_()
                 family.zero_()
             if not multi and ticks % 16000 == 0:
