@@ -126,7 +126,7 @@ def install(runner, factor):
                 if primary:
                     print('RJ_WINDOW', ticks, family.tolist(), flush=True)
                 if coverage is None:
-                    print('RJ_SLOTS_MISMATCH', ticks, 'discard coverage for this window', flush=True)
+                    print('RJ_SLOTS_MISMATCH', ticks, dist.get_rank() if multi else 0, 'discard coverage for this window', flush=True)
                 elif not multi:
                     print('RJ_SLOTS', ticks, coverage, flush=True)
                 visits.zero_()

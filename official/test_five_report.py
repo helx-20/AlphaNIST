@@ -9,6 +9,9 @@ def test_rj45():
            outcome=[[0,0,0,1,0]]*(n-3)+[[0,0,0,0,1],[1,0,0,1,0]])
     d=summarize(dict(info=dict(tasks=list(TASKS),tags=list('abcdefg')),
                      trials=[dict(r,seed=i) for i in range(64)]))
+    quick=summarize(dict(info=dict(tasks=list(TASKS),tags=list('abcdefg')),quick_per_task=4096,
+                         trials=[dict(r,seed=i) for i in range(8)]))
+    assert quick['tasks']['rj45']['excluded']==8 and quick['macro']==d['macro']
     g=d['rj45_by_start']
     assert g[0]['rate']==1 and g[1]['timeout_only']==64 and g[2]['rate']==0
     assert g[3]['rate'] is None and d['tasks']['rj45']['excluded']==64

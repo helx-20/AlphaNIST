@@ -118,6 +118,11 @@ def evaluate(self, **kwargs):
             result['horizon_steps'] = int(env.max_episode_length)
         reset = acc._sampler.reset
         batches = 5*32768//n if five else (32768//n if gear else 5)
+        if os.getenv("FIVE_QUICK") == "1":
+            if not five or capture_dir or n != 2560:
+                raise ValueError('Quick validation requires five tasks, 2560 lanes, no capture')
+            batches = 8
+            result['quick_per_task'] = 4096
         if capture_dir:
             batches = int(os.environ.get('CAPTURE_BATCHES','1'))
             if not 1 <= batches <= 64:

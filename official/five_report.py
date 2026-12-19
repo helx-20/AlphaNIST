@@ -16,8 +16,10 @@ def summarize(data):
     assert len({r['seed'] for r in trials})==len(trials)
     groups = [Counter() for _ in range(7)]
     counts = {k:Counter() for k in TASKS}
-    assert 32768 % len(trials)==0
-    width = 32768//len(trials)
+    total = data.get('quick_per_task',32768)
+    assert total == 32768 or (total == 4096 and len(trials) == 8)
+    assert total % len(trials)==0
+    width = total//len(trials)
     for r in trials:
         assert r['flags']==['abnormal','assembly_contact_force','oob','success','time_out']
         assert len(set(r['lane']))==len(r['lane'])==width*5-r['excluded']
@@ -37,7 +39,7 @@ def summarize(data):
                      rate=c['success']/c['valid'] if c['valid'] else None)
                 for i,(name,c) in enumerate(zip(data['info']['tags'],groups,strict=True))]
     for c in counts.values():
-        c['excluded']=32768-c['valid']
+        c['excluded']=total-c['valid']
         c['rate']=c['success']/c['valid']
     return dict(tasks=counts,rj45_by_start=by_start,macro=mean(c['rate'] for c in counts.values()))
 
