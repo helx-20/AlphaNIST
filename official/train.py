@@ -17,7 +17,7 @@ def learn(self, **kwargs):
     assert 'solver_fault' in cfg['monitor_exclude_terms']
     print('CAP', factor, flush=True)
     if checkpoint := os.getenv("NIST_CONTINUE"):
-        if os.getenv("NIST_REWARD") != "five":
+        if os.getenv("NIST_REWARD") not in ("five", "five-official"):
             raise ValueError("Continuation currently supports five tasks only")
         from continuation import restore
         restore(self, checkpoint, factor)
@@ -31,13 +31,16 @@ make = gym.make
 def nist_make(task, **kwargs):
     if task == 'IsaacContrib-NIST-Franka':
         if os.getenv("NIST_REWARD"):
-            if os.environ["NIST_REWARD"] == "five":
+            if os.environ["NIST_REWARD"] in ("five", "five-official"):
                 from five import configure
             elif os.environ["NIST_REWARD"] == "gear-v0r":
                 from shaped import configure
             else:
                 raise ValueError("Unknown reward")
-            configure(kwargs["cfg"])
+            if os.environ["NIST_REWARD"] == "five-official":
+                configure(kwargs["cfg"], official=True)
+            else:
+                configure(kwargs["cfg"])
         params = kwargs['cfg'].events.reset_strategies.params
         params['monitor_exclude_terms'] = ['solver_fault']
     return make(task, **kwargs)

@@ -72,7 +72,7 @@ def five_reward(env):
     return rate
 
 
-def configure(cfg):
+def configure(cfg, *, official=False):
     from isaaclab_tasks.contrib.nist.utils.variant_event_combinators import variant_reset_accumulator
     class FiveBank(variant_reset_accumulator):
         def _precollect(self,env,reset_term):
@@ -98,5 +98,9 @@ def configure(cfg):
             print('FIVE_BANK',TASKS,mesh.tolist(),counts.view(7,5).tolist(),flush=True)
     assert abs(cfg.sim.dt*cfg.decimation-.04)<1e-8 and cfg.rewards.success_reward.weight==25.
     cfg.events.reset_strategies.func = FiveBank
+    if official:
+        assert cfg.rewards.success_reward.func.__name__ == 'success_reward'
+        print('FIVE_OFFICIAL', cfg.rewards.success_reward, flush=True)
+        return
     cfg.rewards.success_reward.func = five_reward
     cfg.rewards.success_reward.weight = 1.

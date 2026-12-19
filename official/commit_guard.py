@@ -74,9 +74,17 @@ def install(runner, factor):
 
         return totals, watermark.item()
 
+    official = os.getenv('NIST_REWARD') == 'five-official'
+    if official:
+        reset_info = raw.event_manager.get_term_cfg('reset_strategies').func
+        raw._five_metrics = torch.zeros(5,5,device=env.device,dtype=torch.float64)
+        family = torch.zeros(7,5,device=env.device,dtype=torch.float64)
+
     def guarded(actions):
         nonlocal ticks
         sent = execute(actions,cap)
+        if official:
+            cells = reset_info.sampled_cells.long().clone()
         out = step(sent)
         ticks += 1
         if ticks == 1:
@@ -85,6 +93,13 @@ def install(runner, factor):
             torch.testing.assert_close(soft, vel.expand_as(soft))
             print('SOFT',soft[0].tolist(),flush=True)
         done = out[2].bool()
+        if official:
+            fail = term.get_term('abnormal') | term.get_term('assembly_contact_force') | term.get_term('oob')
+            success = term.get_term('success')
+            stats = torch.stack([torch.ones_like(done), done, success & ~fail, fail, success],1).float()
+            # Fifth column is the unpenalized binary success count under the official reward.
+            raw._five_metrics.add_(((cells%5)[:,None]==torch.arange(5,device=env.device)).float().T @ stats)
+            family.add_((cells[:,None]==(4+5*torch.arange(7,device=env.device))).float().T @ stats)
         last.masked_fill_(done,ticks)
         counts.add_(torch.stack([term.get_term('solver_fault').sum(), done.sum(),
                                  term.get_term('abnormal').sum(),term.get_term('success').sum(),
@@ -97,6 +112,9 @@ def install(runner, factor):
             print('AUDIT', ticks, totals.tolist(), 'lr', alg.learning_rate, flush=True)
         if hasattr(raw, "_five_metrics") and ticks % 3200 == 0:
             flush_window(raw._five_metrics, ticks, multi, primary)
+            if official and not multi:
+                print('RJ_WINDOW',ticks,family.tolist(),flush=True)
+                family.zero_()
             if not multi and ticks % 16000 == 0:
                 from slot_stats import snapshot
                 reset = raw.event_manager.get_term_cfg('reset_strategies').func
