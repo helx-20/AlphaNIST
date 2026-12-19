@@ -61,3 +61,18 @@ class Capture:
             torch.save(dict(**data, tables=tuple(t.cpu() for t in self.tables), bank=bank,
                             row=row, max_error=error),out)
         print('CAPTURE',dest,len(length),len(data['policy']),error,flush=True)
+
+
+def check_disjoint(candidate, reference):
+    """Compare actual slot content even if the serialization or slot order changed."""
+    def keys(bank):
+        state, cells = bank['state'].cpu(), bank['cells'].cpu()
+        assert state.dtype == torch.float32 and state.shape == (len(cells),72)
+        assert torch.isfinite(state).all()
+        # Ignore reset-family labels and normalize signed zero.
+        return {(int(cell)%5, row.tobytes()) for cell,row in zip(cells.tolist(),(state+0.).numpy(),strict=True)}
+    if candidate['info'] != reference['info']:
+        raise ValueError('Bank metadata mismatch')
+    overlap = keys(candidate) & keys(reference)
+    if overlap:
+        raise ValueError(f'{len(overlap)} exact task/state matches with evaluation bank')

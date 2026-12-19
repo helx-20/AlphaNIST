@@ -11,3 +11,13 @@ assert data['offsets'].tolist()==[0,1,4,6]
 assert data['policy'].flatten().tolist()==[0,10,11,12,20,21]
 assert data['step_failed'].tolist()==[False,True,True,True,True,True]
 assert data['failed'].tolist()==[False,True,True]
+
+from capture import check_disjoint
+ref = dict(info={},state=torch.zeros(2,72),cells=torch.tensor([0,1]))
+check_disjoint(dict(ref,state=torch.ones(2,72)),ref)
+try:
+    check_disjoint(dict(ref,cells=torch.tensor([6,5]),state=-ref['state']),ref)
+except ValueError as e:
+    assert '2 exact' in str(e)
+else:
+    raise AssertionError('Missed duplicates')

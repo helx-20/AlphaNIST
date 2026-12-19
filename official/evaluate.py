@@ -36,7 +36,6 @@ if capture_dir:
             and Path(mixed).resolve() == folder/'bank.pt'
             and output.resolve() == folder/'index.json'):
         raise ValueError('Capture requires a separate fresh bank and seed range on bulk storage')
-    folder.mkdir(parents=True,exist_ok=False)
 make = gym.make
 
 def random_start(task, **kwargs):
@@ -78,6 +77,14 @@ def evaluate(self, **kwargs):
         acc = raw.event_manager.get_term_cfg('reset_strategies').func
         bank = Path(mixed)
         info = dict(tasks=list(acc.variant_names), tags=list(acc.state_tag_names), assets=acc.reset_assets)
+        if capture_dir:
+            from capture import check_disjoint
+            reference = Path('/mnt/mnt1/linxuan/AlphaNIST/official/eval7341/five7341.pt')
+            if hashlib.sha256(reference.read_bytes()).hexdigest() != '7670e6803ee4b98f4b7dd194721669dc60af10136fa5a3920e7182c18e309bf8':
+                raise ValueError('Unexpected reference bank')
+            check_disjoint(dict(info=info,state=acc.state_data,cells=acc.state_cell_indices),
+                           torch.load(reference,weights_only=True,map_location='cpu'))
+            folder.mkdir(parents=True,exist_ok=False)
         if not bank.exists():
             state = acc.state_data.cpu()
             cells = acc.state_cell_indices.cpu()
