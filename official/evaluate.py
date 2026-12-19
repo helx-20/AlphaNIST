@@ -22,7 +22,10 @@ n = int(os.environ.get('LANES','512'))
 mixed = os.environ.get('MIXED_BANK')
 gear = os.environ.get('NIST_REWARD') == 'gear-v0r'
 five = os.environ.get('NIST_REWARD') == 'five'
+five_seconds = int(os.getenv('FIVE_SECONDS','14'))
 if five:
+    if five_seconds not in (14,15):
+        raise ValueError('Five-task evaluation accepts 14 or 15 seconds')
     from five import TASKS
 if (gear or five) and not mixed:
     raise ValueError('Specify a distinct frozen mixed bank for this task set')
@@ -45,6 +48,7 @@ def random_start(task, **kwargs):
             if five:
                 from five import configure
                 configure(cfg)
+                cfg.episode_length_s = float(five_seconds)
             elif gear:
                 from shaped import configure
                 configure(cfg)
@@ -69,7 +73,7 @@ def evaluate(self, **kwargs):
         result = trial(env, actor, cap, variant, seed)
     else:
         if five:
-            assert int(env.max_episode_length)==350 and n in (640,1280,2560)
+            assert int(env.max_episode_length)==25*five_seconds and n in (640,1280,2560)
         elif gear:
             assert int(env.max_episode_length)==350 and n in (512,1024,2048,4096)
         else:
@@ -110,6 +114,8 @@ def evaluate(self, **kwargs):
         if gear:
             assert info['tasks']==['gear_mesh_large'] and len(info['tags'])==7
         result = dict(bank=hashlib.sha256(bank.read_bytes()).hexdigest(),info=info,trials=[])
+        if five:
+            result['horizon_steps'] = int(env.max_episode_length)
         reset = acc._sampler.reset
         batches = 5*32768//n if five else (32768//n if gear else 5)
         if capture_dir:

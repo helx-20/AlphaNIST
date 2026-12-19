@@ -9,6 +9,8 @@ from five import TASKS
 
 def summarize(data):
     assert data['info']['tasks']==list(TASKS) and len(data['info']['tags'])==7
+    horizon = data.get('horizon_steps',350)
+    assert horizon in (350,375)
     trials = data['trials']
     assert len({(r['sha'],r['factor']) for r in trials})==1
     assert len({r['seed'] for r in trials})==len(trials)
@@ -20,7 +22,7 @@ def summarize(data):
         assert r['flags']==['abnormal','assembly_contact_force','oob','success','time_out']
         assert len(set(r['lane']))==len(r['lane'])==width*5-r['excluded']
         for lane,idx,tag,t,y in zip(r['lane'],r['task'],r['tag'],r['length'],r['outcome'],strict=True):
-            assert 0<=lane<width*5 and 0<=tag<7 and 1<=t<=350 and len(y)==5 and any(y)
+            assert 0<=lane<width*5 and 0<=tag<7 and 1<=t<=horizon and len(y)==5 and any(y)
             name = TASKS[lane//width]
             assert r['names'][idx]==name
             for c in ([counts[name], groups[tag]] if name == 'rj45' else [counts[name]]):
