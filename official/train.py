@@ -39,6 +39,9 @@ def nist_make(task, **kwargs):
                 raise ValueError("Unknown reward")
             if os.environ["NIST_REWARD"] == "five-official":
                 configure(kwargs["cfg"], official=True)
+                if os.getenv("NIST_RJ40") == "1":
+                    from priority import enable
+                    enable(kwargs["cfg"])
             else:
                 configure(kwargs["cfg"])
         params = kwargs['cfg'].events.reset_strategies.params

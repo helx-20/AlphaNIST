@@ -80,16 +80,14 @@ def install(runner, factor):
         raw._five_metrics = torch.zeros(5,5,device=env.device,dtype=torch.float64)
         family = torch.zeros(7,5,device=env.device,dtype=torch.float64)
 
-        if not multi:
-            visits = torch.zeros(2, reset_info.state_cell_indices.numel(), device=env.device, dtype=torch.long)
+        visits = torch.zeros(2, reset_info.state_cell_indices.numel(), device=env.device, dtype=torch.long)
 
     def guarded(actions):
         nonlocal ticks
         sent = execute(actions,cap)
         if official:
             cells = reset_info.sampled_cells.long().clone()
-            if not multi:
-                slots = reset_info.sampled_slots.long().clone()
+            slots = reset_info.sampled_slots.long().clone()
         out = step(sent)
         ticks += 1
         if ticks == 1:
@@ -104,8 +102,7 @@ def install(runner, factor):
             stats = torch.stack([torch.ones_like(done), done, success & ~fail, fail, success],1).float()
             # Fifth column is the unpenalized binary success count under the official reward.
             raw._five_metrics.add_(((cells%5)[:,None]==torch.arange(5,device=env.device)).float().T @ stats)
-            if not multi:
-                visits.scatter_add_(1, slots.expand(2, -1), torch.stack((done, success & ~fail)).long())
+            visits.scatter_add_(1, slots.expand(2, -1), torch.stack((done, success & ~fail)).long())
             family.add_((cells[:,None]==(4+5*torch.arange(7,device=env.device))).float().T @ stats)
         last.masked_fill_(done,ticks)
         counts.add_(torch.stack([term.get_term('solver_fault').sum(), done.sum(),
@@ -119,20 +116,28 @@ def install(runner, factor):
             print('AUDIT', ticks, totals.tolist(), 'lr', alg.learning_rate, flush=True)
         if hasattr(raw, "_five_metrics") and ticks % 3200 == 0:
             flush_window(raw._five_metrics, ticks, multi, primary)
-            if official and not multi:
-                print('RJ_WINDOW',ticks,family.tolist(),flush=True)
+            if official:
                 from slot_stats import rj_coverage
                 coverage = rj_coverage(reset_info.state_cell_indices, visits, family)
+                if multi:
+                    # Independent rank-local banks. Never combine slot IDs across ranks.
+                    print('RJ_LOCAL', dist.get_rank(), ticks, family.tolist(), coverage, flush=True)
+                    dist.all_reduce(family, op=dist.ReduceOp.SUM)
+                if primary:
+                    print('RJ_WINDOW', ticks, family.tolist(), flush=True)
                 if coverage is None:
                     print('RJ_SLOTS_MISMATCH', ticks, 'discard coverage for this window', flush=True)
-                else:
+                elif not multi:
                     print('RJ_SLOTS', ticks, coverage, flush=True)
                 visits.zero_()
                 family.zero_()
-            if not multi and ticks % 16000 == 0:
+            if ticks % 16000 == 0:
                 from slot_stats import snapshot
                 reset = raw.event_manager.get_term_cfg('reset_strategies').func
-                print('FIVE_SLOTS', ticks, snapshot(reset), flush=True)
+                if multi:
+                    print('FIVE_LOCAL', dist.get_rank(), ticks, snapshot(reset), flush=True)
+                else:
+                    print('FIVE_SLOTS', ticks, snapshot(reset), flush=True)
         return update()
 
     @torch.inference_mode()

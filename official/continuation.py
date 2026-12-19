@@ -1,4 +1,4 @@
-"""Continue a verified single-GPU five-task run with fresh environment state."""
+"""Continue a verified five-task run with fresh environment state."""
 from pathlib import Path
 import math
 
@@ -6,8 +6,16 @@ import math
 def restore(runner, checkpoint, factor):
     path = Path(checkpoint).resolve(strict=True)
     suffix = f"_five_{runner.env.num_envs}_{factor:g}"
-    if not path.parent.name.endswith(suffix) or runner.is_distributed:
-        raise ValueError(f'Expected single GPU run ending in {suffix}')
+    if runner.is_distributed:
+        import torch.distributed as dist
+        if not dist.is_initialized() or dist.get_world_size() != 2:
+            raise ValueError("Expected two synchronized ranks")
+        checkpoints = [None, None]
+        dist.all_gather_object(checkpoints, str(path))
+        if checkpoints[0] != checkpoints[1]:
+            raise ValueError("Different checkpoint paths across ranks")
+    if not path.parent.name.endswith(suffix):
+        raise ValueError(f'Expected run ending in {suffix}')
     if path.suffix != '.pt' or not path.stem.startswith('model_'):
         raise ValueError('Only published model_N.pt files are allowed')
     index = int(path.stem[6:])
