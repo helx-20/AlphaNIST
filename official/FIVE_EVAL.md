@@ -16,3 +16,5 @@ Adding the output cap to the uncapped checkpoint yielded 888 extra successes (+0
 For the uncapped model running with the cap, at least one of seven raw arm commands exceeded the 0.9 threshold on 3.91% of steps and the 1.0 threshold on 0.30%. These are command statistics along capped trajectories. The speed flags measure actual joint speed.
 
 In five7341_results.json, arm0 and arm1 use matching execution with training cap off and 0.9 respectively. Cross entries invert the execution setting. Index N denotes N+1 updates. See paired_five.py and five_report.py for aggregation. RJ45 remains near 19% with almost all successes from aligned starts.
+
+Per-task speed, contact, bounds and timeout flags can overlap. Each paired count assigns a single outcome in priority order from speed to contact, bounds, success and finally timeout. For example, cross1 had 854 contact flags, of which 190 were classified as contact after accounting for speed.
