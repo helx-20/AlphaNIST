@@ -26,6 +26,17 @@ if five:
     from five import TASKS
 if (gear or five) and not mixed:
     raise ValueError('Specify a distinct frozen mixed bank for this task set')
+capture_dir = os.getenv('CAPTURE_DIR')
+if capture_dir:
+    from capture import Capture
+    root = Path('/mnt/mnt1/linxuan/AlphaNIST/official/rollouts').resolve()
+    folder = Path(capture_dir).resolve()
+    if not (five and mixed and seed >= 100000 and os.path.ismount('/mnt/mnt1')
+            and folder.is_relative_to(root) and folder != root
+            and Path(mixed).resolve() == folder/'bank.pt'
+            and output.resolve() == folder/'index.json'):
+        raise ValueError('Capture requires a separate fresh bank and seed range on bulk storage')
+    folder.mkdir(parents=True,exist_ok=False)
 make = gym.make
 
 def random_start(task, **kwargs):
@@ -94,6 +105,10 @@ def evaluate(self, **kwargs):
         result = dict(bank=hashlib.sha256(bank.read_bytes()).hexdigest(),info=info,trials=[])
         reset = acc._sampler.reset
         batches = 5*32768//n if five else (32768//n if gear else 5)
+        if capture_dir:
+            batches = int(os.environ.get('CAPTURE_BATCHES','1'))
+            if not 1 <= batches <= 64:
+                raise ValueError('Expected 1 to 64 batches')
         for k in range(batches):
             trial_seed = seed + k
             if gear:
@@ -126,10 +141,14 @@ def evaluate(self, **kwargs):
             tilt = math_utils.wrap_to_pi(rx).abs() + math_utils.wrap_to_pi(ry).abs()
             start = torch.stack([pos[:,:2].norm(dim=1),pos[:,2],tilt],dim=1)
             assert torch.isfinite(start).all()
-            row = trial(env, actor, cap, variant, trial_seed)
+            recorder = Capture(raw) if capture_dir else None
+            row = trial(env, actor, cap, variant, trial_seed, recorder)
             row['start_xy_z_tilt'] = start[row['lane']].tolist()
             row['tag'] = (frozen['cells'][slots[row['lane']]]//nt).tolist()
             row['slots'] = slots[row['lane']].tolist()
+            if recorder is not None:
+                recorder.save(capture_dir,result['bank'],row)
+                del recorder
             result['trials'].append(row)
     with output.open('x') as f:
         json.dump(result,f,allow_nan=False)
@@ -144,7 +163,7 @@ def draw(cells,seed,nt,per_task):
     return torch.cat(picks)
 
 
-def trial(env,actor,cap,variant,seed):
+def trial(env,actor,cap,variant,seed,recorder=None):
     raw = env.unwrapped
     initial = variant.variant_ids.clone()
     obs = env.get_observations()
@@ -158,6 +177,8 @@ def trial(env,actor,cap,variant,seed):
     exceed = torch.zeros((n,2), dtype=torch.long, device=env.device)
     torch.manual_seed(seed+50000)
     for t in range(int(env.max_episode_length)):
+        if recorder is not None:
+            recorder.record(obs)
         a = actor(obs, stochastic_output=True)
         # Compare raw arm commands before clipping, only through the first terminal action.
         exceed.add_((a[:,None,:7].abs() > thresholds).any(-1) & (length[:,None] == 0))
