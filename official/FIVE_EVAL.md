@@ -36,7 +36,10 @@ The shared policy switched to the official reward after 36,401 updates. Training
 |4,771,151,872|0|96.31%|98.62%|98.25%|98.61%|19.54%|82.26%|
 |4,902,223,872|1,000|96.68%|98.65%|98.18%|98.72%|19.61%|82.37%|
 |5,033,295,872|2,000|97.46%|98.57%|98.33%|98.41%|19.80%|82.51%|
+|5,111,939,072|2,600|97.44%|98.56%|98.34%|98.64%|19.86%|82.57%|
 
 The 1,000-update check gained 170 successes (+0.104 percentage points, paired 95% interval −0.028 to +0.235). This interval includes zero. For RJ45, near-assembled successes rose from 103 to 124 of 3,131. The five start types outside aligned and near-assembled still produced zero successes in 23,243 trials. These comparisons track progress and cannot isolate the effect of the reward switch from further training.
 
 After 2,000 official updates, there were 411 more successes than at the switch (+0.251 percentage points, paired 95% interval +0.112 to +0.395). Gear accounted for 377 of the net increase. Of 6,489 RJ45 successes, 6,320 came from aligned starts, 168 from near-assembled starts and one from start_grasped. Contact failures across tasks fell from 2,303 to 1,939 while speed failures increased from zero to eight.
+
+At 2,600 updates the mean had gained 0.306 percentage points since the switch (paired 95% interval +0.166 to +0.445). The smaller difference from 2,000 updates was +0.056 points (−0.056 to +0.164). RJ45 successes included 16/3,131 grasped near goal and 10/2,947 already grasped. Neither group exceeded 1% on uniform evaluation despite high success among adaptively sampled training episodes.
