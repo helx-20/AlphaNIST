@@ -20,3 +20,16 @@ def snapshot(reset):
                      int((measured & (size == monitor.success_buf.shape[1])).sum()),
                      float(rates[measured].mean()) if count else None])
     return rows
+
+
+def rj_coverage(cells, counts, family):
+    """Per tag: available slots, completed on, succeeded on, top slot completions, successes."""
+    cells, counts, family = cells.cpu(), counts.cpu(), family.cpu()
+    rows = []
+    for tag in range(7):
+        done, won = counts[:, cells == 5 * tag + 4]
+        assert (won <= done).all()
+        assert done.sum() == family[tag, 1] and won.sum() == family[tag, 2]
+        rows.append([done.numel(), int((done > 0).sum()), int((won > 0).sum()),
+                     int(done.max()) if done.numel() else 0, int(won.max()) if won.numel() else 0])
+    return rows

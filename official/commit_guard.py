@@ -80,11 +80,16 @@ def install(runner, factor):
         raw._five_metrics = torch.zeros(5,5,device=env.device,dtype=torch.float64)
         family = torch.zeros(7,5,device=env.device,dtype=torch.float64)
 
+        if not multi:
+            visits = torch.zeros(2, reset_info.state_cell_indices.numel(), device=env.device, dtype=torch.long)
+
     def guarded(actions):
         nonlocal ticks
         sent = execute(actions,cap)
         if official:
             cells = reset_info.sampled_cells.long().clone()
+            if not multi:
+                slots = reset_info.sampled_slots.long().clone()
         out = step(sent)
         ticks += 1
         if ticks == 1:
@@ -99,6 +104,8 @@ def install(runner, factor):
             stats = torch.stack([torch.ones_like(done), done, success & ~fail, fail, success],1).float()
             # Fifth column is the unpenalized binary success count under the official reward.
             raw._five_metrics.add_(((cells%5)[:,None]==torch.arange(5,device=env.device)).float().T @ stats)
+            if not multi:
+                visits.scatter_add_(1, slots.expand(2, -1), torch.stack((done, success & ~fail)).long())
             family.add_((cells[:,None]==(4+5*torch.arange(7,device=env.device))).float().T @ stats)
         last.masked_fill_(done,ticks)
         counts.add_(torch.stack([term.get_term('solver_fault').sum(), done.sum(),
@@ -114,6 +121,9 @@ def install(runner, factor):
             flush_window(raw._five_metrics, ticks, multi, primary)
             if official and not multi:
                 print('RJ_WINDOW',ticks,family.tolist(),flush=True)
+                from slot_stats import rj_coverage
+                print('RJ_SLOTS', ticks, rj_coverage(reset_info.state_cell_indices, visits, family), flush=True)
+                visits.zero_()
                 family.zero_()
             if not multi and ticks % 16000 == 0:
                 from slot_stats import snapshot
