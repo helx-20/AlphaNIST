@@ -32,7 +32,9 @@ def run(root,models):
     stats={}
     results=[]
     assert 2<=len(models)<=3
-    for key,model in zip(['valid-47000','guided-48000','control-48000'],models):
+    end=int(models[1].stem.split('_')[-1])
+    assert end>47000 and end%1000==0
+    for key,model in zip(['valid-47000',f'guided-{end}',f'control-{end}'],models):
         digest=sha(model)
         assert model.name=='model_'+key.split('-')[1]+'.pt'
         data=json.loads((root/(key+'.json')).read_text())

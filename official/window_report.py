@@ -9,12 +9,15 @@ def report(log,mode):
     windows={}
     probes={}
     final=False
+    start=set()
     for line in log.read_text().splitlines():
         if line.startswith('RISK_START '):
             _,arm,seed,sha,n,mean,peak=line.split()
             assert mode==arm and int(n)==8192
             probes[int(seed)]=dict(sha=sha,mean=float(mean),peak=float(peak))
-        if line.startswith('VERIFIED ') and '/model_48000.pt 32000 ' in line:
+        if line.startswith('CONTINUE '):
+            start.add(int(Path(line.split()[1]).stem.split('_')[-1]))
+        if line.startswith('VERIFIED ') and len(start)==1 and f'/model_{min(start)+1000}.pt 32000 ' in line:
             final=True
         if line.startswith(('RISK_WINDOW ','RISK_SUPPORT ','RISK_DRAWS ','FIVE_WINDOW ')):
             key,t,data=line.split(' ',2)
