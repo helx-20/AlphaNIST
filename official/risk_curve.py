@@ -58,6 +58,7 @@ def analyze(prefix,reference=None,reps=5000):
         assert mask.sum()==4096
         _,draws[name]=resample(slots[mask],score[mask],y[mask],length[mask],rng,reps)
     draws['all']=sum(draws.values())
+    draws['nongear']=sum(draws[k] for k in TASKS[1:])
     return s,matrix[:4],draws
 
 
