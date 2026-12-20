@@ -70,3 +70,24 @@ All three continuations finished below the frozen start. Retain model_53000. Spl
 The largest training set contains 25,875,812 decision steps, with no solver exclusions. The best validation loss occurred within the first epoch at every scale. See curve53.json for the epoch curves and paired slot intervals. The comparison uses the same 20,480 diagnostic episodes at all sizes. These intervals exclude classifier seed and training bank variation.
 
 Doubling from 204,800 to 409,600 improved all-step ranking, but changed the projected reset yield by just +0.004 [−0.784, +0.668] per 10,000 steps. Excluding gear, the corresponding change was +0.290 [−0.573, +0.944]. RJ45 reset AUC moved from 0.561 to 0.556. Its projected yield rose from 3.52 to 3.83 with a paired difference of +0.30 [−0.83, +1.34]. The projection mixes uniform sampling and the highest decile equally within task. It cannot establish gains over adaptive training or measure the effect of mid-episode splits.
+
+## Ordinary continuation at matched simulation cost
+
+Both runs loaded model_53000 and its optimizer with the same initial learning rate (0.000050625), then restarted the reset statistics. Each used 262,144,000 steps, five PPO epochs and four minibatches per epoch. Neither recorded a solver fault.
+
+| GPUs | Steps per rollout | Rollouts | Optimizer steps | Completed episodes | Failures | Failures per 10k steps |
+|---|---:|---:|---:|---:|---:|---:|
+| 1 | 131,072 | 2,000 | 40,000 | 3,317,543 | 134,458 | 5.129 |
+| 2 | 262,144 | 1,000 | 20,000 | 3,249,152 | 128,458 | 4.900 |
+
+The dual run adds a second training seed and reset bank, doubles the global minibatch size and halves the number of optimizer steps. This comparison cannot isolate any one of these changes. Run `dual_report.py VALIDATION_DIR` alongside stable.path, controlStableA.log and dualStableA.log to reproduce dualCheck53.json.
+
+On validation bank 8741 (15 s, action cap 0.9, 3090, 4,096 episodes per task, zero exclusions), the dual run did not reproduce the single run's loss.
+
+| Model | Successes / 20,480 | Five-task mean | Change from start in pp (95% paired interval) | Contact force flags | RJ45 contact force flags |
+|---|---:|---:|---:|---:|---:|
+| Start 53,000 | 20,209 | 98.68% | — | 198 | 91 |
+| Single 55,000 | 20,082 | 98.06% | −0.62 [−0.88, −0.37] | 326 | 150 |
+| Dual 54,000 | 20,225 | 98.75% | +0.08 [−0.14, +0.29] | 199 | 85 |
+
+Dual gained 143 successes over single (+0.70 pp [0.44, 0.95]), including 70 on RJ45. Contact flags can overlap other outcomes. The paired slot intervals measure evaluation uncertainty for these checkpoints and exclude training variation. Use dual continuation as the matched reference for future dual runs.
