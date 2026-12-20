@@ -17,3 +17,19 @@ The split arm ranks active unit-weight lanes within task before each rollout aft
 The same-action probe copied 250 pairs across five tasks. Maximum immediate state discrepancy was 1.91e-6, with identical friction arrays and successful material restoration. No first-step termination disagreed. Eight pairs had different termination timing over five steps on the final probe. Treat the simulator copy as approximate. A 36-update smoke run verified model_53036 after all contributing episodes closed without solver faults.
 
 Run window_report.py --stable with guided, split and optionally ordinary logs in order.
+
+## Training counts at 55,000
+
+Each arm ran 262,144,000 environment steps from the frozen start, with zero solver faults. Both final checkpoints passed verification. The split arm performed 514,281 split operations. The table reports unweighted failure terminations per 10,000 actual steps, including timeouts and safety terminations. See windowsStableA.json for counts and 100-update windows.
+
+| Task | Initial resampling | Mid-episode split |
+|---|---:|---:|
+| Large gear | 6.83 | 11.56 |
+| 16 mm peg | 2.87 | 3.29 |
+| 12 mm peg | 2.58 | 2.76 |
+| 8 mm rod | 2.89 | 6.25 |
+| RJ45 | 4.71 | 5.53 |
+| Excluding large gear | 3.94 | 4.89 |
+| All | 4.12 | 5.30 |
+
+The split arm recorded 139,021 failures versus 108,067 (+28.6%). It recorded more in all 20 consecutive windows. These windows share a training history and descendants can share a prefix. PPO used 654,650 versus 614,455 failure-terminal appearances across five epochs after resampling (+6.5%). The two counts measure different things. The training catalog score summaries differed at startup even with the same seed. Support masks are local to each run.
