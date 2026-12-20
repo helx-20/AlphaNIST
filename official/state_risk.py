@@ -84,7 +84,7 @@ def predict(net,x):
     return torch.cat([net(b) for b in x.split(8192)])
 
 
-def fit(train,valid):
+def fit(train,valid,early=None):
     torch.manual_seed(731)
     net=Risk()
     x,y=train[:2]
@@ -96,13 +96,22 @@ def fit(train,valid):
     history=[]
     best=reference=float('inf')
     for epoch in itertools.count(1):
-        for i in torch.randperm(len(y)).split(2048):
+        batches=torch.randperm(len(y)).split(2048)
+        for step,i in enumerate(batches,1):
             loss=ce(net(x[i]),y[i])
             opt.zero_grad()
             loss.backward()
             opt.step()
+            if early is not None and epoch==1 and step%50==0 and step<len(batches):
+                v=float(ce(predict(net,valid[0]),valid[1]))
+                assert 0<=v<float('inf')
+                early[step]=v
+                if v<best:
+                    best,at,state=v,epoch,copy.deepcopy(net.state_dict())
         v=float(ce(predict(net,valid[0]),valid[1]))
         assert 0<=v<float('inf')
+        if early is not None and epoch==1:
+            early[step]=v
         history.append(v)
         print('VALID',epoch,v,flush=True)
         if v<best:
@@ -143,7 +152,7 @@ def report(net,split):
     return out
 
 
-def main(prefix,model):
+def main(prefix,model,refine=False):
     torch.set_num_threads(4)
     root=prefix.parent.parent
     folders=[prefix.with_name(prefix.name+'-'+k) for k in ('train','valid','diag')]
@@ -157,9 +166,13 @@ def main(prefix,model):
     train,valid,diag=[read(f,sha) for f in folders]
     for a,b in itertools.combinations((train,valid,diag),2):
         assert a[-1].isdisjoint(b[-1])
-    net,epoch,curve=fit(train,valid)
+    early={} if refine else None
+    net,epoch,curve=fit(train,valid,early)
     summary=dict(sha=sha,banks=[digest(f/'bank.pt') for f in folders],epoch=epoch,
                  seed=731,valid_ce=curve,diagnostic=report(net,diag))
+    if refine:
+        update=min(early,key=early.get) if epoch==1 else epoch*max(early)
+        summary.update(first_epoch_ce=early,best_update=update)
     with prefix.with_suffix('.pt').open('xb') as file:
         torch.save(dict(model=net.state_dict(),summary=summary),file)
     with prefix.with_suffix('.json').open('x') as file:
@@ -168,4 +181,6 @@ def main(prefix,model):
 
 
 if __name__=='__main__':
-    main(*map(Path,sys.argv[1:]))
+    if len(sys.argv)!=3 and not (len(sys.argv)==4 and sys.argv[3]=='--refine'):
+        sys.exit('state_risk.py PREFIX MODEL [--refine]')
+    main(Path(sys.argv[1]),Path(sys.argv[2]),len(sys.argv)==4)
