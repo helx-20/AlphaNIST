@@ -51,6 +51,7 @@ def report(log,mode,stable=False):
                 assert b['weighted_failed']==b['failed'] and b['weighted_steps']==b['steps']
             tasks.append(dict(steps=int(a[0]),done=int(a[1]),failed=int(b['failed']),
                               weighted_failed=b['weighted_failed'],weighted_steps=b['weighted_steps'],
+                              weight_sq=b['weighted_steps']**2/b['step_ess'] if b['steps'] else 0.,
                               outside=l,inside=h,draws=d))
         assert len(tasks)==5
         rows.append(tasks)
@@ -61,6 +62,10 @@ def report(log,mode,stable=False):
         counts['failed_terminal_appearances']=sum(r['draws'][1] for r in data)
         for group in ('outside','inside'):
             counts[group+'10k']=10000*sum(r[group][2] for r in data)/sum(r[group][0] for r in data)
+        if stable:
+            # Recover sum(w^2) before pooling, without averaging ESS ratios.
+            counts['relative_step_ess']=counts['weighted_steps']**2/(counts['steps']*sum(r['weight_sq'] for r in data))
+            assert 0<counts['relative_step_ess']<=1+1e-10
         return counts
     extra={}
     if stable:

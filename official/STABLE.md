@@ -33,3 +33,9 @@ Each arm ran 262,144,000 environment steps from the frozen start, with zero solv
 | All | 4.12 | 5.30 |
 
 The split arm recorded 139,021 failures versus 108,067 (+28.6%). It recorded more in all 20 consecutive windows. These windows share a training history and descendants can share a prefix. PPO used 654,650 versus 614,455 failure-terminal appearances across five epochs after resampling (+6.5%). The two counts measure different things. The training catalog score summaries differed at startup even with the same seed. Support masks are local to each run.
+
+## Paired validation
+
+On the same 20,480 validation episodes, success was 98.68% at the start, 97.61% after initial resampling and 98.27% after splitting. Split minus initial was +0.66 percentage points [0.38, 0.94]. Split minus start was −0.41 [−0.65, −0.17] and initial minus start was −1.07 [−1.34, −0.80]. Intervals resample matched slots within task. They do not cover training randomness or hardware variation. Initial resampling was evaluated on a 4090 and splitting on a 3090. See validationStableA.json.
+
+Pooled relative step ESS was 63.5% for initial resampling and 83.4% for splitting. This measures weight concentration before PPO draws and ignores dependence between steps or related branches.
