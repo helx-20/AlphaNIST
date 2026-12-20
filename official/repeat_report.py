@@ -37,7 +37,10 @@ def analyze(source,rerun,model,bank):
     rng=np.random.default_rng(52000)
     def counts(mask):
         f,n,s=map(lambda v:int(v[mask].sum()),(bad,total,steps))
-        return dict(records=int(mask.sum()),slots=len(set(slot[mask])),failed=f,valid=n,
+        _,ix=np.unique(slot[mask],return_inverse=True)
+        rates=np.bincount(ix,weights=bad[mask])/np.bincount(ix,weights=total[mask])
+        return dict(equal_slot_rate=float(rates.mean()),slots_with_failure=int((rates>0).sum()),
+                    records=int(mask.sum()),slots=len(set(slot[mask])),failed=f,valid=n,
                     excluded=int(mask.sum())*30-n,rate=f/n,steps=s,per10k=10000*f/s)
     def summarize(mask,draws):
         out={name:counts(mask&(group==g)) for g,name in enumerate(['success','failure'])}
@@ -45,17 +48,21 @@ def analyze(source,rerun,model,bank):
         out['interval_pp']=np.percentile(100*(draws[:,1]-draws[:,0]),[2.5,97.5]).tolist()
         return out
     out={}
-    pooled=np.zeros((5000,2))
+    pooled=np.zeros((5000,2,2))
     for t,name in enumerate(a['info']['tasks']):
         mask=(task==t)&(group>=0)
         ids,ix=np.unique(slot[mask],return_inverse=True)
-        x=np.zeros((len(ids),2,2))
-        np.add.at(x,(ix,group[mask]),np.stack([bad[mask],total[mask]],axis=1))
+        x=np.zeros((len(ids),2,3))
+        np.add.at(x,(ix,group[mask]),np.stack([bad[mask],total[mask],np.ones(len(ix))],axis=1))
         # Resample a slot jointly across both source groups, including overlaps.
         sums=np.concatenate([x[rng.integers(len(ids),size=(100,len(ids)))].sum(1) for _ in range(50)])
         draws=sums[:,:,0]/sums[:,:,1]
         out[name]=summarize(mask,draws)
-        pooled+=draws*mask.sum()/552
+        # Standardize to the original source record counts per task and group,
+        # then pool valid trials. Exclusions affect each group's denominator.
+        assert (sums[:,:,2]>0).all()
+        pooled+=sums[:,:,:2]/sums[:,:,2:]*x[:,:,2].sum(axis=0)[None,:,None]
+    pooled=pooled[:,:,0]/pooled[:,:,1]
     fail=group==1
     multiple=fail&(np.bincount(slot[fail],minlength=slot.max()+1)[slot]>1)
     assert fail.sum()==(group==0).sum()==276 and multiple.sum()==75
