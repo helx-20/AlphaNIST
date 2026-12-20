@@ -58,3 +58,15 @@ For each scale use PREFIX-train, PREFIX-valid and PREFIX-diag symlinks to the or
 | Mid-episode split | 20,125 | 98.27% | +0.21 [−0.05, 0.47] |
 
 All three continuations finished below the frozen start. Retain model_53000. Splitting produced 43 more successes than ordinary continuation on the same validation slots, with an interval spanning zero. Both ran validation on a 3090. All four evaluations had zero solver exclusions. Training used the original 40,960-episode classifier where needed. No result here measures the effect of a larger classifier. Run stable_report.py VALIDATION_DIR guided split control from the directory containing stable.path and the three training logs to regenerate the combined audit.
+
+## Learning curve results
+
+| Training episodes | Failures | Best update | Validation CE | Reset AUC | Step 20 AUC | Step 40 AUC | All-step AUC | Projected failures per 10k |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 40,960 | 604 | 600 | 0.09870 | 0.603 | 0.699 | 0.728 | 0.805 | 2.911 |
+| 204,800 | 2,636 | 1,750 | 0.08809 | 0.656 | 0.722 | 0.771 | 0.845 | 3.500 |
+| 409,600 | 5,372 | 3,450 | 0.07934 | 0.667 | 0.776 | 0.783 | 0.863 | 3.504 |
+
+The largest training set contains 25,875,812 decision steps, with no solver exclusions. The best validation loss occurred within the first epoch at every scale. See curve53.json for the epoch curves and paired slot intervals. The comparison uses the same 20,480 diagnostic episodes at all sizes. These intervals exclude classifier seed and training bank variation.
+
+Doubling from 204,800 to 409,600 improved all-step ranking, but changed the projected reset yield by just +0.004 [−0.784, +0.668] per 10,000 steps. Excluding gear, the corresponding change was +0.290 [−0.573, +0.944]. RJ45 reset AUC moved from 0.561 to 0.556. Its projected yield rose from 3.52 to 3.83 with a paired difference of +0.30 [−0.83, +1.34]. The projection mixes uniform sampling and the highest decile equally within task. It cannot establish gains over adaptive training or measure the effect of mid-episode splits.
