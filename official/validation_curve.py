@@ -1,4 +1,4 @@
-"""Audit uniform quick validation of the 42000..45000 continuation."""
+"""Audit uniform quick validation of the 42000 onward continuation."""
 import hashlib
 import json
 import sys
@@ -13,12 +13,15 @@ def sha(path):
 def curve(root, checkpoints):
     bank = sha(root / 'bank.pt')
     records = []
-    for k, model in zip(range(42000,45001,1000),checkpoints,strict=True):
+    assert len(checkpoints) >= 4
+    for i, model in enumerate(checkpoints):
+        k = 42000 + 1000*i
         assert model.name == f'model_{k}.pt'
         digest = sha(model)
         data = json.loads((root / f'valid-{k}.json').read_text())
         assert data['bank']==bank and data['horizon_steps']==375 and data['quick_per_task']==4096
         rows = data['trials']
+        assert len(rows) == 8
         for j,r in enumerate(rows):
             assert r['sha']==digest and r['factor']==.9 and r['seed']==8741+j
             assert r['model']==model.name and r['excluded']==0
