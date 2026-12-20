@@ -64,7 +64,7 @@ def main(prefix):
     tasks={}
     for key,idx in zip(TASKS,(6,14,13,8,19),strict=True):
         mask=m==idx
-        assert mask.sum()==2048
+        assert len(data["trials"]) in (4,8) and mask.sum()==512*len(data["trials"])
         tasks[key]=p[mask],y[mask],t[mask]
     print(json.dumps(project(tasks),allow_nan=False,indent=2))
 
