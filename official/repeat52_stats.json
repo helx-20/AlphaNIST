@@ -1,0 +1,249 @@
+{
+  "success_standardized_to_failure_mix": 0.01931723925170217,
+  "failure_only_slots": {
+    "equal_slot_rate": 0.142268305171531,
+    "slots_with_failure": 143,
+    "records": 260,
+    "slots": 217,
+    "failed": 1543,
+    "valid": 7800,
+    "excluded": 0,
+    "rate": 0.19782051282051283,
+    "steps": 780663,
+    "per10k": 19.765250818855254
+  },
+  "success_only_slots": {
+    "equal_slot_rate": 0.01254980079681275,
+    "slots_with_failure": 61,
+    "records": 262,
+    "slots": 251,
+    "failed": 99,
+    "valid": 7860,
+    "excluded": 0,
+    "rate": 0.012595419847328244,
+    "steps": 533271,
+    "per10k": 1.8564669745776539
+  },
+  "model": "8b73e3d610617ac042bbfd30abdb5254d79f1b2bb5203f1ff917e02af5252e39",
+  "bank": "3dab54f39b8247f86ef75a69f02b16b72c0799987c1f479ed7df41c41ce88f69",
+  "unique_batch_obs_hashes": 1,
+  "max_start_delta": [
+    5.774199962615967e-06,
+    1.4901161193847656e-08,
+    6.628036499023438e-05
+  ],
+  "shared_slots": 14,
+  "tasks": {
+    "gear_mesh_large": {
+      "success": {
+        "equal_slot_rate": 0.012711864406779662,
+        "slots_with_failure": 12,
+        "records": 62,
+        "slots": 59,
+        "failed": 23,
+        "valid": 1860,
+        "excluded": 0,
+        "rate": 0.012365591397849462,
+        "steps": 66111,
+        "per10k": 3.4789974436931828
+      },
+      "failure": {
+        "equal_slot_rate": 0.214520202020202,
+        "slots_with_failure": 36,
+        "records": 62,
+        "slots": 44,
+        "failed": 558,
+        "valid": 1860,
+        "excluded": 0,
+        "rate": 0.3,
+        "steps": 79756,
+        "per10k": 69.96338833441997
+      },
+      "difference_pp": 28.76344086021505,
+      "interval_pp": [
+        16.58946422789611,
+        41.52026874731453
+      ]
+    },
+    "peg_insert_16mm": {
+      "success": {
+        "equal_slot_rate": 0.002564102564102564,
+        "slots_with_failure": 3,
+        "records": 40,
+        "slots": 39,
+        "failed": 3,
+        "valid": 1200,
+        "excluded": 0,
+        "rate": 0.0025,
+        "steps": 76162,
+        "per10k": 0.39389721908563324
+      },
+      "failure": {
+        "equal_slot_rate": 0.128494623655914,
+        "slots_with_failure": 13,
+        "records": 40,
+        "slots": 31,
+        "failed": 293,
+        "valid": 1200,
+        "excluded": 0,
+        "rate": 0.24416666666666667,
+        "steps": 112793,
+        "per10k": 25.976789339763993
+      },
+      "difference_pp": 24.166666666666668,
+      "interval_pp": [
+        7.346779935987785,
+        37.40002305842245
+      ]
+    },
+    "peg_insert_12mm": {
+      "success": {
+        "equal_slot_rate": 0.005376344086021505,
+        "slots_with_failure": 4,
+        "records": 31,
+        "slots": 31,
+        "failed": 5,
+        "valid": 930,
+        "excluded": 0,
+        "rate": 0.005376344086021506,
+        "steps": 68286,
+        "per10k": 0.7322145095627215
+      },
+      "failure": {
+        "equal_slot_rate": 0.08735632183908046,
+        "slots_with_failure": 16,
+        "records": 31,
+        "slots": 29,
+        "failed": 99,
+        "valid": 930,
+        "excluded": 0,
+        "rate": 0.1064516129032258,
+        "steps": 108352,
+        "per10k": 9.136887182516244
+      },
+      "difference_pp": 10.10752688172043,
+      "interval_pp": [
+        4.270461309523809,
+        17.00004743833017
+      ]
+    },
+    "rod_insert_8mm": {
+      "success": {
+        "equal_slot_rate": 0.002272727272727273,
+        "slots_with_failure": 2,
+        "records": 24,
+        "slots": 22,
+        "failed": 2,
+        "valid": 720,
+        "excluded": 0,
+        "rate": 0.002777777777777778,
+        "steps": 39028,
+        "per10k": 0.5124525981346726
+      },
+      "failure": {
+        "equal_slot_rate": 0.05476190476190477,
+        "slots_with_failure": 9,
+        "records": 24,
+        "slots": 21,
+        "failed": 41,
+        "valid": 720,
+        "excluded": 0,
+        "rate": 0.05694444444444444,
+        "steps": 59724,
+        "per10k": 6.8649119282030675
+      },
+      "difference_pp": 5.416666666666667,
+      "interval_pp": [
+        2.076923076923077,
+        9.55864110393096
+      ]
+    },
+    "rj45": {
+      "success": {
+        "equal_slot_rate": 0.02675438596491228,
+        "slots_with_failure": 51,
+        "records": 119,
+        "slots": 114,
+        "failed": 95,
+        "valid": 3570,
+        "excluded": 0,
+        "rate": 0.02661064425770308,
+        "steps": 331465,
+        "per10k": 2.866064290347397
+      },
+      "failure": {
+        "equal_slot_rate": 0.13820754716981135,
+        "slots_with_failure": 80,
+        "records": 119,
+        "slots": 106,
+        "failed": 590,
+        "valid": 3570,
+        "excluded": 0,
+        "rate": 0.16526610644257703,
+        "steps": 475251,
+        "per10k": 12.414492552356544
+      },
+      "difference_pp": 13.865546218487395,
+      "interval_pp": [
+        8.674095929694191,
+        19.15951655324545
+      ]
+    }
+  },
+  "pooled": {
+    "success": {
+      "equal_slot_rate": 0.015534591194968556,
+      "slots_with_failure": 72,
+      "records": 276,
+      "slots": 265,
+      "failed": 128,
+      "valid": 8280,
+      "excluded": 0,
+      "rate": 0.015458937198067632,
+      "steps": 581052,
+      "per10k": 2.202900945182187
+    },
+    "failure": {
+      "equal_slot_rate": 0.13746993746993746,
+      "slots_with_failure": 154,
+      "records": 276,
+      "slots": 231,
+      "failed": 1581,
+      "valid": 8280,
+      "excluded": 0,
+      "rate": 0.19094202898550725,
+      "steps": 835876,
+      "per10k": 18.914288722250667
+    },
+    "difference_pp": 17.548309178743963,
+    "interval_pp": [
+      12.975910680303514,
+      21.742596610093532
+    ]
+  },
+  "single_failure": {
+    "equal_slot_rate": 0.10149253731343284,
+    "slots_with_failure": 125,
+    "records": 201,
+    "slots": 201,
+    "failed": 612,
+    "valid": 6030,
+    "excluded": 0,
+    "rate": 0.10149253731343283,
+    "steps": 609474,
+    "per10k": 10.041445574380532
+  },
+  "repeated_failure": {
+    "equal_slot_rate": 0.3785185185185185,
+    "slots_with_failure": 29,
+    "records": 75,
+    "slots": 30,
+    "failed": 969,
+    "valid": 2250,
+    "excluded": 0,
+    "rate": 0.43066666666666664,
+    "steps": 226402,
+    "per10k": 42.79997526523617
+  },
+  "all_excluded": 0
+}

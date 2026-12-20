@@ -66,7 +66,17 @@ def analyze(source,rerun,model,bank):
     fail=group==1
     multiple=fail&(np.bincount(slot[fail],minlength=slot.max()+1)[slot]>1)
     assert fail.sum()==(group==0).sum()==276 and multiple.sum()==75
-    return dict(model=sha,bank=digest,unique_batch_obs_hashes=len(seen),max_start_delta=delta.tolist(),
+    # Secondary check using the original failure mix over task and start type.
+    cells=task*7+tag
+    standard=0.
+    for cell in np.unique(cells[fail]):
+        ref=(cells==cell)&(group==0)
+        assert ref.any()
+        standard+=np.mean(cells[fail]==cell)*bad[ref].sum()/total[ref].sum()
+    shared=np.isin(slot,np.intersect1d(slot[fail],slot[group==0]))
+    return dict(success_standardized_to_failure_mix=float(standard),
+                failure_only_slots=counts(fail&~shared),success_only_slots=counts((group==0)&~shared),
+                model=sha,bank=digest,unique_batch_obs_hashes=len(seen),max_start_delta=delta.tolist(),
                 shared_slots=len(set(slot[fail])&set(slot[group==0])),tasks=out,
                 pooled=summarize(group>=0,pooled),single_failure=counts(fail&~multiple),
                 repeated_failure=counts(multiple),all_excluded=int((30-total).sum()))
