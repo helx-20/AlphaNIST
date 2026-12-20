@@ -39,3 +39,9 @@ The split arm recorded 139,021 failures versus 108,067 (+28.6%). It recorded mor
 On the same 20,480 validation episodes, success was 98.68% at the start, 97.61% after initial resampling and 98.27% after splitting. Split minus initial was +0.66 percentage points [0.38, 0.94]. Split minus start was −0.41 [−0.65, −0.17] and initial minus start was −1.07 [−1.34, −0.80]. Intervals resample matched slots within task. They do not cover training randomness or hardware variation. Initial resampling was evaluated on a 4090 and splitting on a 3090. See validationStableA.json.
 
 Pooled relative step ESS was 63.5% for initial resampling and 83.4% for splitting. This measures weight concentration before PPO draws and ignores dependence between steps or related branches.
+
+## Training size follow-up
+
+Freeze the 53,000 policy. Add nine independent training catalogs with 16 batches of 2,560 each, with starting seeds 411000 through 419000 in increments of 1000. The original training bank and the first four new banks target 204,800 episodes. All ten target 409,600 before solver-fault exclusions. Keep both held-out banks fixed. Each catalog samples slots with replacement within task. Repeated steps and repeated starts are dependent.
+
+For each scale use PREFIX-train, PREFIX-valid and PREFIX-diag symlinks to the original StableA folders. Run expand_risk.py PREFIX MODEL StableX1-train ... with extra directory names relative to the prefix parent. The fit checks exact state overlap between catalogs, disjoint random streams and policy digests. As in the original fit, select by validation cross-entropy, then report held-out results using reset_yield.py and slot_interval.py on PREFIX. Reusing these diagnostics supports a learning curve, not a new untouched test.

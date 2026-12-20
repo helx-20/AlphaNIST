@@ -74,8 +74,11 @@ def enable(env,prefix,checkpoint,mode):
         raise ValueError('classifier and initial policy mismatch')
     bank=dict(info=dict(tasks=list(acc.variant_names),tags=list(acc.state_tag_names),assets=acc.reset_assets),
               cells=acc.state_cell_indices,state=acc.state_data)
-    for ref in [root/'eval7341/five7341.pt',root/'validation8741/bank.pt']+[
-            prefix.with_name(prefix.name+'-'+k)/'bank.pt' for k in ('train','valid','diag')]:
+    catalogs=[prefix.with_name(prefix.name+'-'+k)/'bank.pt' for k in ('train','valid','diag')]
+    catalogs.extend(prefix.with_name(name)/'bank.pt' for name in data['summary'].get('extra_train',[]))
+    if [digest(ref) for ref in catalogs]!=data['summary']['banks']:
+        raise ValueError('Risk catalog digest mismatch')
+    for ref in [root/'eval7341/five7341.pt',root/'validation8741/bank.pt',*catalogs]:
         check_disjoint(bank,load(ref))
     rng=sampler._rng.numpy().copy()
     with torch.random.fork_rng(devices=[torch.cuda.current_device()]):
