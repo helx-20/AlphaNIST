@@ -120,3 +120,28 @@ Bank 8741, 15 seconds, cap 0.9, stochastic actions, eight matched batches, 4,096
 Splitting gained 67 successes over guided reset (+0.33 pp [0.08, 0.59]) but lost 53 relative to ordinary continuation, including 48 additional contact force flags. Its difference from the frozen start was −0.18 pp [−0.40, +0.04]. Neither method improved on ordinary continuation in this run. Intervals use 5,000 paired bootstrap draws of unique initial slots within each task, keeping repeated observations together. Each arm has one training trajectory, so these intervals do not cover training variability.
 
 Run `dual_scale.py VALIDATION_DIR` beside stable.path and the three dual training logs to reproduce [dualScale.json](dualScale.json).
+
+## Scaling from 409,600 to 819,200 episodes
+
+Doubling the data improved reset ranking, but did not reliably put more failures in the highest-scoring decile. The frozen 53,000 policy generated ten additional independent training banks on two 4090s (X11–20). The partial X10 bank was excluded. The combined 20 banks contain 819,200 episodes, 10,756 failures and 51,760,560 steps with zero solver exclusions. The validation and diagnostic banks stayed fixed. Each model used one training seed (731).
+
+| Training episodes | Best update | Validation CE | Reset AUC | All-step AUC | Projected reset failures per 10k |
+|---|---:|---:|---:|---:|---:|
+| 409,600 | 3,450 | 0.07934 | 0.667 | 0.863 | 3.504 |
+| 819,200 | 9,300 | 0.07519 | 0.728 | 0.869 | 3.444 |
+
+The reset projection mixes uniform and top-decile sampling equally within task. Its paired change was −0.061 [−0.562, +0.687] failures per 10,000 steps. Excluding gear, the change was +0.009 [−0.484, +0.781]. RJ45 reset AUC rose from 0.556 to 0.598.
+
+### Eventual failure among the highest-scoring 10%
+
+The shared diagnostic set has 305 failures in 20,480 episodes. At each pre-action age, rank the remaining episodes within each task, split cutoff ties fractionally and average the five selected failure rates equally. AUC pools tasks. Differences are new minus old in percentage points, with 95% paired intervals from 5,000 within-task initial-slot bootstrap draws, reselecting each decile. These intervals omit training variation.
+
+| Age | AUC old → new | Selected failure rate old → new | Difference in pp |
+|---:|---:|---:|---:|
+| 0 | 0.667 → 0.728 | 3.17% → 3.12% | −0.05 [−0.71, +1.01] |
+| 20 | 0.776 → 0.766 | 3.73% → 3.56% | −0.17 [−0.66, +0.62] |
+| 32 | 0.786 → 0.775 | 4.03% → 4.47% | +0.45 [−0.41, +1.22] |
+| 40 | 0.783 → 0.804 | 5.15% → 5.01% | −0.14 [−0.89, +0.58] |
+| 64 | 0.804 → 0.824 | 7.25% → 7.41% | +0.17 [−0.39, +0.75] |
+
+All five intervals include zero. Live splitting selects eligible states of mixed ages at rollout boundaries during policy updates. These fixed-age diagnostics cannot establish its failure yield or policy improvement. See [fit summary](risk53000x20.json), [four-scale curve](curve53x20.json) and [decile comparisons](tail53x20.json). Reproduce the last table with `risk_tail.py OLD_PREFIX NEW_PREFIX OUTPUT_JSON`.
