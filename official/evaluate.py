@@ -127,9 +127,22 @@ def evaluate(self, **kwargs):
             batches = int(os.environ.get('CAPTURE_BATCHES','1'))
             if not 1 <= batches <= 64:
                 raise ValueError('Expected 1 to 64 batches')
+        risk_prefix=os.getenv('RESET_TRIAL')
+        if risk_prefix:
+            from reset_trial import MODES, prepare, draw_reset
+            if not (five and factor==.9 and n==2560 and seed>=200000 and not capture_dir
+                    and os.getenv("FIVE_QUICK")!="1" and five_seconds==15):
+                raise ValueError('Require separate 15-second five-task reset diagnostic')
+            result['proposal'],weights=prepare(env,acc,frozen,model,risk_prefix,n)
+            result['proposal']['q']={name:q.tolist() for name,q in weights.items()}
+            batches=8*len(MODES)
         for k in range(batches):
             trial_seed = seed + k
-            if gear:
+            if risk_prefix:
+                trial_seed=seed+k//len(MODES)
+                mode=MODES[k%len(MODES)]
+                slots=draw_reset(frozen['cells'].cpu(),weights[mode],trial_seed,n//5).to(env.device)
+            elif gear:
                 g = torch.Generator().manual_seed(trial_seed)
                 slots = torch.randint(len(frozen['cells']),(n,),generator=g).to(env.device)
             else:
@@ -164,6 +177,10 @@ def evaluate(self, **kwargs):
             row['start_xy_z_tilt'] = start[row['lane']].tolist()
             row['tag'] = (frozen['cells'][slots[row['lane']]]//nt).tolist()
             row['slots'] = slots[row['lane']].tolist()
+            if risk_prefix:
+                row['mode']=mode
+                row['attempted_slots']=slots.tolist()
+                row['iw']=(weights['uniform']/weights[mode])[slots.cpu()[row['lane']]].tolist()
             if recorder is not None:
                 recorder.save(capture_dir,result['bank'],row)
                 del recorder
