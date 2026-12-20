@@ -20,17 +20,19 @@ Run window_report.py --stable with guided, split and optionally ordinary logs in
 
 ## Training counts at 55,000
 
-Each arm ran 262,144,000 environment steps from the frozen start, with zero solver faults. Both final checkpoints passed verification. The split arm performed 514,281 split operations. The table reports unweighted failure terminations per 10,000 actual steps, including timeouts and safety terminations. See windowsStableA.json for counts and 100-update windows.
+Each arm ran 262,144,000 environment steps from the frozen start, with zero solver faults. All three final checkpoints passed verification. The split arm performed 514,281 split operations. The table reports unweighted failure terminations per 10,000 actual steps, including timeouts and safety terminations. See windowsStableA.json for counts and 100-update windows.
 
-| Task | Initial resampling | Mid-episode split |
-|---|---:|---:|
-| Large gear | 6.83 | 11.56 |
-| 16 mm peg | 2.87 | 3.29 |
-| 12 mm peg | 2.58 | 2.76 |
-| 8 mm rod | 2.89 | 6.25 |
-| RJ45 | 4.71 | 5.53 |
-| Excluding large gear | 3.94 | 4.89 |
-| All | 4.12 | 5.30 |
+| Task | Ordinary | Initial resampling | Mid-episode split |
+|---|---:|---:|---:|
+| Large gear | 10.657 | 6.832 | 11.556 |
+| 16 mm peg | 3.769 | 2.871 | 3.290 |
+| 12 mm peg | 2.877 | 2.581 | 2.763 |
+| 8 mm rod | 3.982 | 2.888 | 6.251 |
+| RJ45 | 5.578 | 4.711 | 5.525 |
+| Excluding large gear | 4.699 | 3.939 | 4.893 |
+| All | 5.129 | 4.122 | 5.303 |
+
+Ordinary continuation used the adaptive reset sampler with the same task priorities. Relative to its 134,458 failures, splitting added 4,563 (+3.39%) and initial resampling lost 26,391 (−19.63%). Excluding gear the corresponding changes per 10,000 steps were +4.14% and −16.16%. The ordinary PPO generator visits every step five times, implying 672,290 failure-terminal appearances.
 
 The split arm recorded 139,021 failures versus 108,067 (+28.6%). It recorded more in all 20 consecutive windows. These windows share a training history and descendants can share a prefix. PPO used 654,650 versus 614,455 failure-terminal appearances across five epochs after resampling (+6.5%). The two counts measure different things. The training catalog score summaries differed at startup even with the same seed. Support masks are local to each run.
 
@@ -45,3 +47,14 @@ Pooled relative step ESS was 63.5% for initial resampling and 83.4% for splittin
 Freeze the 53,000 policy. Add nine independent training catalogs with 16 batches of 2,560 each, with starting seeds 411000 through 419000 in increments of 1000. The original training bank and the first four new banks target 204,800 episodes. All ten target 409,600 before solver-fault exclusions. Keep both held-out banks fixed. Each catalog samples slots with replacement within task. Repeated steps and repeated starts are dependent.
 
 For each scale use PREFIX-train, PREFIX-valid and PREFIX-diag symlinks to the original StableA folders. Run expand_risk.py PREFIX MODEL StableX1-train ... with extra directory names relative to the prefix parent. The fit checks exact state overlap between catalogs, disjoint random streams and policy digests. As in the original fit, select by validation cross-entropy, then report held-out results using reset_yield.py and slot_interval.py on PREFIX. Reusing these diagnostics supports a learning curve, not a new untouched test.
+
+## Ordinary continuation comparison
+
+| Policy | Successes / 20,480 | Macro success | Difference vs ordinary in percentage points (95% paired slot interval) |
+|---|---:|---:|---:|
+| Frozen start | 20,209 | 98.68% | +0.62 [0.37, 0.88] |
+| Ordinary | 20,082 | 98.06% | Reference |
+| Initial resampling | 19,990 | 97.61% | −0.45 [−0.74, −0.16] |
+| Mid-episode split | 20,125 | 98.27% | +0.21 [−0.05, 0.47] |
+
+All three continuations finished below the frozen start. Retain model_53000. Splitting produced 43 more successes than ordinary continuation on the same validation slots, with an interval spanning zero. Both ran validation on a 3090. All four evaluations had zero solver exclusions. Training used the original 40,960-episode classifier where needed. No result here measures the effect of a larger classifier. Run stable_report.py VALIDATION_DIR guided split control from the directory containing stable.path and the three training logs to regenerate the combined audit.
