@@ -25,7 +25,14 @@ def learn(self, **kwargs):
         if factor or not checkpoint or os.getenv("NIST_RJ40")!="1" or os.getenv("NIST_REWARD")!="five-official":
             raise ValueError("Risk comparison needs uncapped five-official RJ40 continuation")
         from risk_start import enable
-        enable(self.env,prefix,checkpoint,os.environ["NIST_RISK_MODE"])
+        mode=os.environ["NIST_RISK_MODE"]
+        reference=os.getenv("NIST_CONTROL_PROBE_MODEL")
+        if reference:
+            from pathlib import Path
+            if mode!='control' or Path(reference).name!=Path(checkpoint).name:
+                raise ValueError("Only the matched control may probe a different policy at the same iteration")
+            print("CONTROL_PROBE_REFERENCE", reference, flush=True)
+        enable(self.env,prefix,reference or checkpoint,mode)
     finish = install(self, factor)
     original(self, **kwargs)
     finish()
