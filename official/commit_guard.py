@@ -80,6 +80,8 @@ def install(runner, factor):
         raw._five_metrics = torch.zeros(5,5,device=env.device,dtype=torch.float64)
         family = torch.zeros(7,5,device=env.device,dtype=torch.float64)
 
+        from risk_window import RiskWindow
+        risk_window = RiskWindow(env.device)
         visits = torch.zeros(2, reset_info.state_cell_indices.numel(), device=env.device, dtype=torch.long)
 
     def guarded(actions):
@@ -88,6 +90,9 @@ def install(runner, factor):
         if official:
             cells = reset_info.sampled_cells.long().clone()
             slots = reset_info.sampled_slots.long().clone()
+            # Snapshot before auto-reset can overwrite completed lanes.
+            ratio = getattr(reset_info,'episode_ratio',None)
+            w = ratio.clone() if ratio is not None else torch.ones_like(cells,dtype=torch.float32)
         out = step(sent)
         ticks += 1
         if ticks == 1:
@@ -99,6 +104,7 @@ def install(runner, factor):
         if official:
             fail = term.get_term('abnormal') | term.get_term('assembly_contact_force') | term.get_term('oob')
             success = term.get_term('success')
+            risk_window.add(cells,w,done,success & ~fail)
             stats = torch.stack([torch.ones_like(done), done, success & ~fail, fail, success],1).float()
             # Fifth column is the unpenalized binary success count under the official reward.
             raw._five_metrics.add_(((cells%5)[:,None]==torch.arange(5,device=env.device)).float().T @ stats)
@@ -117,6 +123,7 @@ def install(runner, factor):
         if hasattr(raw, "_five_metrics") and ticks % 3200 == 0:
             flush_window(raw._five_metrics, ticks, multi, primary)
             if official:
+                risk_window.flush(ticks,multi,primary)
                 from slot_stats import rj_coverage
                 coverage = rj_coverage(reset_info.state_cell_indices, visits, family)
                 if multi:
