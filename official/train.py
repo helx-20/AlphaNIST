@@ -21,6 +21,11 @@ def learn(self, **kwargs):
             raise ValueError("Continuation currently supports five tasks only")
         from continuation import restore
         restore(self, checkpoint, factor)
+    if prefix := os.getenv("NIST_RISK_PREFIX"):
+        if factor or not checkpoint or os.getenv("NIST_RJ40")!="1" or os.getenv("NIST_REWARD")!="five-official":
+            raise ValueError("Risk comparison needs uncapped five-official RJ40 continuation")
+        from risk_start import enable
+        enable(self.env,prefix,checkpoint,os.environ["NIST_RISK_MODE"])
     finish = install(self, factor)
     original(self, **kwargs)
     finish()

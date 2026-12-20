@@ -1,0 +1,92 @@
+"""Score the rank-local catalog once, then modify only the reset proposal."""
+from pathlib import Path
+import torch
+from adaptive_reset import high_risk,mix,record
+from state_risk import Risk,digest,load,check_disjoint
+
+
+def probe(env,acc,net):
+    n=env.num_envs
+    sampler=acc._sampler
+    original=acc.sampled_slots.clone()
+    reset=sampler.reset
+    before=acc.monitor_success_rate.clone()
+    def force(ids):
+        # Mark prior slots unassigned so probes never register as outcomes.
+        acc.sampled_slots.fill_(-1)
+        sampler.reset=lambda **kw: reset(state_ids=ids,**kw)
+        try:
+            env.reset()
+        finally:
+            sampler.reset=reset
+        if not torch.equal(ids,acc.sampled_slots):
+            raise RuntimeError('incorrect forced reset')
+    parts=[]
+    for chunk in torch.arange(len(acc.state_cell_indices),device=env.device).split(n):
+        force(chunk[torch.arange(n,device=env.device)%len(chunk)])
+        obs=env.get_observations()
+        cloud=obs['perception'].reshape(n,768,3)[:,::16].flatten(1)
+        x=torch.cat((obs['policy'],cloud),1)
+        parts.append(net(x[:len(chunk)]).softmax(1)[:,1])
+    force(original)
+    torch.testing.assert_close(before,acc.monitor_success_rate,equal_nan=True,rtol=0,atol=0)
+    return torch.cat(parts)
+
+
+def attach(acc,tasks,high,view):
+    sampler=acc._sampler
+    score,=sampler._scores
+    base_score=score.score
+    reset=sampler.reset
+    ratios=torch.empty_like(high)
+    acc.episode_ratio=torch.ones_like(acc.sampled_slots,dtype=high.dtype)
+    def guided(metrics,out):
+        base_score(metrics,out)
+        base=view(out)
+        q,w=mix(base,tasks,high)
+        ratios.copy_(w)
+        base.copy_(q)
+    def sample(*,env_ids):
+        result=reset(env_ids=env_ids)
+        record(acc.episode_ratio,sampler.state_ids.torch,env_ids,ratios)
+        return result
+    score.score=guided
+    sampler.reset=sample
+
+
+@torch.no_grad()
+def enable(env,prefix,checkpoint,mode):
+    import warp as wp
+    from priority import PriorityScore
+    if mode not in ('guided','control'):
+        raise ValueError(mode)
+    raw=env.unwrapped
+    acc=raw.event_manager.get_term_cfg('reset_strategies').func
+    sampler=acc._sampler
+    score,=sampler._scores
+    if (not isinstance(score,PriorityScore) or sampler.cfg.uniform_weight!=0
+        or sampler._group_size!=len(acc.state_cell_indices) or score.cfg.weight<=0):
+        raise ValueError('expected a single positive priority score and one global catalog')
+    prefix=Path(prefix)
+    root=prefix.parent.parent
+    data=load(prefix.with_suffix('.pt'))
+    if data['summary']['sha']!=digest(Path(checkpoint)):
+        raise ValueError('classifier and initial policy mismatch')
+    bank=dict(info=dict(tasks=list(acc.variant_names),tags=list(acc.state_tag_names),assets=acc.reset_assets),
+              cells=acc.state_cell_indices,state=acc.state_data)
+    for ref in [root/'eval7341/five7341.pt',root/'validation8741/bank.pt']+[
+            prefix.with_name(prefix.name+'-'+k)/'bank.pt' for k in ('train','valid','diag')]:
+        check_disjoint(bank,load(ref))
+    rng=sampler._rng.numpy().copy()
+    with torch.random.fork_rng(devices=[torch.cuda.current_device()]):
+        net=Risk().to(env.device)
+        net.load_state_dict(data['model'])
+        scores=probe(env,acc,net.eval())
+    if not (rng==sampler._rng.numpy()).all():
+        raise RuntimeError('forced slot consumed sampler RNG')
+    tasks,high=high_risk(acc.state_cell_indices,scores)
+    print('RISK_START',mode,raw.cfg.seed,digest(prefix.with_suffix('.pt')),
+          len(high),scores.mean().item(),scores.max().item(),flush=True)
+    # Both arms retain the initial ordinary assignments, with unit weights.
+    if mode=='guided':
+        attach(acc,tasks,high,wp.to_torch)
