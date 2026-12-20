@@ -27,6 +27,8 @@ Among 201 slots with exactly one original failure, 125 failed again at least onc
 
 Failure history is informative under this frozen policy. Most attempts even from previously failed starts succeeded. The selected groups yielded 18.91 versus 2.20 failures per 10,000 first-episode steps. This retrospective contrast uses observed outcomes and cannot predict the gain of an initial-state classifier over adaptive training. Keep this evaluation bank separate from model fitting and sampling.
 
+Matching a bank slot fixes the stored asset poses, velocities and variants. The bank does not encode startup friction. Replay lanes may differ in material properties as well as policy noise.
+
 ## Reproduction
 
 Run evaluate.py with the original frozen bank and model, REPEAT_SOURCE pointing to valid-52000.json, LANES=1280, FIVE_SECONDS=15, EVAL_SEED=352000, NIST_CAP=0.9 and NIST_REWARD=five. Then run repeat_report.py with the source JSON, replay JSON, model and bank as positional arguments. See repeat52_stats.json for input hashes and counts.
