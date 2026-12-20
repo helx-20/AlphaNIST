@@ -136,9 +136,20 @@ def evaluate(self, **kwargs):
             result['proposal'],weights=prepare(env,acc,frozen,model,risk_prefix,n)
             result['proposal']['q']={name:q.tolist() for name,q in weights.items()}
             batches=8*len(MODES)
+        repeat_source=os.getenv('REPEAT_SOURCE')
+        if repeat_source:
+            from repeat_panel import panel
+            assert five and n==1280 and factor==.9 and five_seconds==15 and seed>=300000
+            assert not (risk_prefix or capture_dir or os.getenv("FIVE_QUICK"))
+            result['panel']=panel(repeat_source,result['bank'],hashlib.sha256(model.read_bytes()).hexdigest())
+            fixed_slots=torch.tensor([x[3] for x in result['panel']],device=env.device)
+            assert frozen['cells'][fixed_slots].tolist()==[5*x[4]+x[0] for x in result['panel']]
+            batches=30
         for k in range(batches):
             trial_seed = seed + k
-            if risk_prefix:
+            if repeat_source:
+                slots=fixed_slots
+            elif risk_prefix:
                 trial_seed=seed+k//len(MODES)
                 mode=MODES[k%len(MODES)]
                 slots=draw_reset(frozen['cells'].cpu(),weights[mode],trial_seed,n//5).to(env.device)
