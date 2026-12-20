@@ -91,6 +91,32 @@ def install(runner, factor):
             alg.storage.mini_batch_generator = draws.batches
         visits = torch.zeros(2, reset_info.state_cell_indices.numel(), device=env.device, dtype=torch.long)
 
+    splitter=None
+    if official and hasattr(reset_info,'split_net'):
+        if multi or alg.storage.num_transitions_per_env!=32:
+            raise ValueError('Expected single rank with 32-step rollouts')
+        from split_plan import plan,transfer
+        from clone_state import Clone
+        splitter=Clone(raw)
+        act=alg.act
+        coin=torch.Generator(device=env.device).manual_seed(int(raw.cfg.seed)+820000)
+        branches=0
+        def branch_act(obs):
+            nonlocal branches
+            if ticks>0 and ticks%32==0:
+                cloud=obs['perception'].reshape(env.num_envs,768,3)[:,::16].flatten(1)
+                scores=reset_info.split_net(torch.cat((obs['policy'],cloud),1)).softmax(1)[:,1]
+                weight=reset_info.episode_ratio
+                src,dst,keep=plan(reset_info.sampled_cells%5,raw.episode_length_buf,weight,scores,coin)
+                if len(src):
+                    splitter.copy(src,dst,obs)
+                    transfer(weight,last,src,dst,keep)
+                    branches+=len(src)
+                if ticks%3200==0 or ticks==32:
+                    print('SPLIT_TOTAL',ticks,branches,flush=True)
+            return act(obs)
+        alg.act=branch_act
+
     tail = False
     def guarded(actions):
         nonlocal ticks
@@ -120,6 +146,9 @@ def install(runner, factor):
             raw._five_metrics.add_(((cells%5)[:,None]==torch.arange(5,device=env.device)).float().T @ stats)
             visits.scatter_add_(1, slots.expand(2, -1), torch.stack((done, success & ~fail)).long())
             family.add_((cells[:,None]==(4+5*torch.arange(7,device=env.device))).float().T @ stats)
+        if splitter is not None:
+            splitter.restore(done)
+            reset_info.episode_ratio.masked_fill_(done,1.)
         last.masked_fill_(done,ticks)
         counts.add_(torch.stack([term.get_term('solver_fault').sum(), done.sum(),
                                  term.get_term('abnormal').sum(),term.get_term('success').sum(),
@@ -165,6 +194,8 @@ def install(runner, factor):
         nonlocal tail
         tail = True
         cutoff = ticks
+        if splitter is not None:
+            print("SPLIT_FINAL",ticks,branches,flush=True)
         staged = torch.tensor(int(any(t == cutoff for _,t in pending.values())), device=env.device)
         if multi:
             dist.broadcast(staged, src=0)

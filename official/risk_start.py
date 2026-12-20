@@ -58,7 +58,7 @@ def attach(acc,tasks,high,view):
 def enable(env,prefix,checkpoint,mode):
     import warp as wp
     from priority import PriorityScore
-    if mode not in ('guided','control'):
+    if mode not in ('guided','control','split'):
         raise ValueError(mode)
     raw=env.unwrapped
     acc=raw.event_manager.get_term_cfg('reset_strategies').func
@@ -89,5 +89,8 @@ def enable(env,prefix,checkpoint,mode):
           len(high),scores.mean().item(),scores.max().item(),flush=True)
     # Both arms retain the initial ordinary assignments, with unit weights.
     acc.risk_support=high>0
+    if mode=='split':
+        acc.split_net=net.eval()
+        acc.episode_ratio=torch.ones_like(acc.sampled_slots,dtype=torch.float32)
     if mode=='guided':
         attach(acc,tasks,high,wp.to_torch)
