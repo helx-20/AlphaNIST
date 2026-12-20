@@ -228,6 +228,9 @@ def trial(env,actor,cap,variant,seed,recorder=None):
              factor=factor,initial=digest.hexdigest(), names=list(variant.variant_names),
              excluded=int((~keep).sum()),flags=flags[1:],lane=keep.nonzero().flatten().tolist(),
              task=initial[keep].tolist(), length=length[keep].tolist(),outcome=result[keep,1:].int().tolist())
+    if os.getenv('RESET_TRIAL'):
+        # Charge terminated solver-fault lanes without retaining their outcomes.
+        d['charged_steps']=length.reshape(5,-1).sum(1).tolist()
     d['raw_over_09_10'] = exceed[keep].sum(0).tolist()
     print('EVAL_DONE', int(keep.sum()),result[keep].sum(0).tolist(),flush=True)
     return d
