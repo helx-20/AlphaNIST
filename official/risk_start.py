@@ -88,5 +88,6 @@ def enable(env,prefix,checkpoint,mode):
     print('RISK_START',mode,raw.cfg.seed,digest(prefix.with_suffix('.pt')),
           len(high),scores.mean().item(),scores.max().item(),flush=True)
     # Both arms retain the initial ordinary assignments, with unit weights.
+    acc.risk_support=high>0
     if mode=='guided':
         attach(acc,tasks,high,wp.to_torch)

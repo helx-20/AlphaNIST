@@ -81,7 +81,7 @@ def install(runner, factor):
         family = torch.zeros(7,5,device=env.device,dtype=torch.float64)
 
         from risk_window import RiskWindow
-        risk_window = RiskWindow(env.device)
+        risk_window = RiskWindow(env.device,getattr(reset_info,'risk_support',None))
         draws = None
         if hasattr(reset_info,'episode_ratio'):
             from risk_draw import RiskDraw
@@ -112,7 +112,7 @@ def install(runner, factor):
         if official:
             fail = term.get_term('abnormal') | term.get_term('assembly_contact_force') | term.get_term('oob')
             success = term.get_term('success')
-            risk_window.add(cells,w,done,success & ~fail)
+            risk_window.add(cells,w,done,success & ~fail,slots)
             if draws is not None and not tail:
                 draws.record(cells,w,done & ~(success & ~fail))
             stats = torch.stack([torch.ones_like(done), done, success & ~fail, fail, success],1).float()

@@ -12,3 +12,10 @@ assert r[4]['step_ess']==2 and r[4]['done_ess']==1 and r[4]['raw10k']==5000
 a.flush(3200,False,False)
 assert not a.sums.any() and a.minimum.isinf().all()
 print('PASS')
+support=torch.tensor([False,True,True,False])
+a=RiskWindow('cpu',support)
+a.add(torch.tensor([0,5,9,4]),torch.ones(4),torch.tensor([True,True,False,True]),
+      torch.tensor([False,True,False,False]),torch.tensor([0,1,2,3]))
+assert a.groups[[0,4,5,9]].tolist()==[[1,1,1],[1,1,1],[1,1,0],[1,0,0]]
+a.flush(3200,False,True)
+assert not a.groups.any()
