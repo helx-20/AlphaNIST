@@ -24,7 +24,9 @@ def report(log,mode):
             row=windows.setdefault(int(t),{})
             assert key not in row
             row[key]=literal_eval(data)
-    assert final and sorted(probes)==[54,55] and sorted(windows)==list(range(3200,32001,3200))
+    assert len(start)==1 and min(start)>=47000 and min(start)%1000==0
+    seed=54+2*((min(start)-47000)//1000)
+    assert final and sorted(probes)==[seed,seed+1] and sorted(windows)==list(range(3200,32001,3200))
     rows=[]
     for t,x in sorted(windows.items()):
         raw=x['FIVE_WINDOW']
