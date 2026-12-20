@@ -91,3 +91,32 @@ On validation bank 8741 (15 s, action cap 0.9, 3090, 4,096 episodes per task, ze
 | Dual 54,000 | 20,225 | 98.75% | +0.08 [−0.14, +0.29] | 199 | 85 |
 
 Dual gained 143 successes over single (+0.70 pp [0.44, 0.95]), including 70 on RJ45. Contact flags can overlap other outcomes. The paired slot intervals measure evaluation uncertainty for these checkpoints and exclude training variation. Use dual continuation as the matched reference for future dual runs.
+
+## Dual GPU comparison with 409,600 classifier training episodes
+
+Each continuation starts from model_53000 with its optimizer, fresh adaptive statistics, seeds 66/67, the official binary reward and uncapped actions. Each runs 1,000 updates on two 4090s (262,144,000 simulator steps). The guided reset and mid-episode split runs both use StableScale10 (47576493). The ordinary run only logged scores from the original classifier, so its high-score pool has different membership. The classifier data collection and fitting costs are separate from these PPO budgets.
+
+| Method | Completed episodes | Raw failures | Failures per 10k steps | Failure terminal appearances over five PPO epochs |
+|---|---:|---:|---:|---:|
+| Ordinary | 3,249,152 | 128,458 | 4.900 | 642,290 |
+| Guided reset | 3,446,676 | 97,659 | 3.725 | 547,335 |
+| Mid-episode split | 2,763,159 | 128,729 | 4.911 | 595,895 |
+
+All three finished without solver faults. The two ranks produced 258,540 and 259,387 splits. Splitting gained only 271 failures (+0.21%) over ordinary continuation. Gear contributed 9,234 fewer failures and the other four tasks together contributed 9,505 more. Excluding gear, the pooled rate rose from 4.074 to 4.447 per 10k steps. The last column counts repeated uses of terminal steps after minibatch sampling. It does not measure gradient contribution.
+
+Guided reset collected 24.0% fewer failures. Within that run the top-decile pool produced fewer failures per step than its complement in all ten 100-update windows (4.36 vs 5.65 per 10k in the first and 3.22 vs 5.40 in the last). The adaptive sampler could also draw from the top decile, and policy updates occurred within each window. These numbers cannot identify which proposal generated a failure or establish frozen-policy ranking quality.
+
+### Fixed-bank evaluation
+
+Bank 8741, 15 seconds, cap 0.9, stochastic actions, eight matched batches, 4,096 episodes per task. All checkpoints had matching initial observation digests, slot assignments and evaluation seeds, with zero exclusions.
+
+| Method | Successes / 20,480 | Five-task mean | Difference vs ordinary in pp (95% paired interval) |
+|---|---:|---:|---:|
+| Frozen start | 20,209 | 98.68% | −0.08 [−0.29, +0.14] |
+| Ordinary | 20,225 | 98.75% | — |
+| Guided reset | 20,105 | 98.17% | −0.59 [−0.84, −0.33] |
+| Mid-episode split | 20,172 | 98.50% | −0.26 [−0.48, −0.03] |
+
+Splitting gained 67 successes over guided reset (+0.33 pp [0.08, 0.59]) but lost 53 relative to ordinary continuation, including 48 additional contact force flags. Its difference from the frozen start was −0.18 pp [−0.40, +0.04]. Neither method improved on ordinary continuation in this run. Intervals use 5,000 paired bootstrap draws of unique initial slots within each task, keeping repeated observations together. Each arm has one training trajectory, so these intervals do not cover training variability.
+
+Run `dual_scale.py VALIDATION_DIR` beside stable.path and the three dual training logs to reproduce [dualScale.json](dualScale.json).
