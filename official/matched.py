@@ -31,10 +31,14 @@ def run(root,models):
     bank=sha(root/'bank.pt')
     stats={}
     results=[]
-    assert 2<=len(models)<=3
+    assert 2<=len(models)<=5
     end=int(models[1].stem.split('_')[-1])
     assert end>47000 and end%1000==0
-    for key,model in zip(['valid-47000',f'guided-{end}',f'control-{end}'],models):
+    keys=['valid-47000',f'guided-{end}',f'control-{end}']
+    if len(models)>3:
+        assert end>=49000
+        keys.extend([f'guided-{end-1000}',f'control-{end-1000}'])
+    for key,model in zip(keys,models):
         digest=sha(model)
         assert model.name=='model_'+key.split('-')[1]+'.pt'
         data=json.loads((root/(key+'.json')).read_text())
@@ -58,9 +62,13 @@ def run(root,models):
         stats[key]=dict(sha=digest,**summary)
         results.append(success)
     pairs=dict(guided_minus_start=compare(results[0],results[1],slots))
-    if len(results)==3:
+    if len(results)>=3:
         pairs.update(control_minus_start=compare(results[0],results[2],slots),
                      guided_minus_control=compare(results[2],results[1],slots))
+    if len(results)>3:
+        pairs['guided_round']=compare(results[3],results[1],slots)
+    if len(results)>4:
+        pairs['control_round']=compare(results[4],results[2],slots)
     return dict(bank=bank,stats=stats,pairs=pairs)
 
 
