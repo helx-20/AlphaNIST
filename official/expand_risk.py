@@ -12,6 +12,7 @@ def collect(folders, model_hash, root):
     hashes=[]
     used=set()
     records=[]
+    steps=0
     for f in folders:
         bank=load(f/'bank.pt')
         for ref in refs:
@@ -19,6 +20,8 @@ def collect(folders, model_hash, root):
         refs.append(bank)
         hashes.append(digest(f/'bank.pt'))
         rows=json.loads((f/'index.json').read_text())['trials']
+        if f.name.endswith('-train'):
+            steps+=sum(sum(r['length']) for r in rows)
         seeds=[r['seed'] for r in rows]
         expected=16 if f.name.endswith('-train') else 8
         assert len(seeds)==expected and len(set(seeds))==expected
@@ -27,17 +30,26 @@ def collect(folders, model_hash, root):
         used.update(streams)
         records.append(dict(folder=f.name,episodes=sum(len(r['lane']) for r in rows),
                             excluded=sum(r['excluded'] for r in rows),seeds=seeds))
-    train=[]
+    # Fill once in the same folder/row order as torch.cat. The 20-bank
+    # feature tensor alone occupies about 57 GiB.
+    X=torch.empty((steps,294),dtype=torch.float32)
+    Y=torch.empty(steps,dtype=torch.long)
+    offset=0
     counts={k:[0,0,0,0] for k in TASKS}
     for f in [folders[0],*folders[3:]]:
         x,y,t,m,_=read(f,model_hash)
-        train.append((x,y))
+        assert x.dtype==X.dtype and y.dtype==Y.dtype and x.shape==(len(y),294)
+        end=offset+len(y)
+        X[offset:end].copy_(x)
+        Y[offset:end].copy_(y)
+        offset=end
         for task,idx in zip(TASKS,(6,14,13,8,19),strict=True):
             mask=m==idx
             a=mask & (t==0)
             for j,v in enumerate((a.sum(),y[a].sum(),mask.sum(),y[mask].sum())):
                 counts[task][j]+=int(v)
-    X,Y=(torch.cat(parts) for parts in zip(*train))
+        del x,y,t,m
+    assert offset==steps
     assert sum(v[0] for v in counts.values())==sum(r['episodes'] for r in [records[0],*records[3:]])
     assert sum(v[2] for v in counts.values())==len(Y)
     return (X,Y),hashes,records,counts
@@ -54,6 +66,7 @@ def main(prefix, model, extra):
     valid=read(folders[1],sha)
     early={}
     net,epoch,curve=fit(train,valid,early)
+    del train,valid
     update=min(early,key=early.get) if epoch==1 else epoch*max(early)
     diag=read(folders[2],sha)
     summary=dict(sha=sha,banks=hashes,extra_train=extra,records=records,
