@@ -7,7 +7,7 @@ from matched import audit, compare, sha
 from window_report import report
 
 
-def training(log, start, ranks):
+def training(log, start, ranks, mode='control', details=False):
     ticks=64000//ranks
     lines=log.read_text().splitlines()
     resolved=[x.split() for x in lines if x.startswith('CONTINUE ')]
@@ -20,7 +20,7 @@ def training(log, start, ranks):
     assert counts[0]==0
     model,=[Path(x.split()[1]) for x in lines if x.startswith('VERIFIED ') and int(x.split()[2])==ticks]
     assert model.name==f'model_{53000+ticks//32}.pt'
-    result=report(log,'control',stable=ranks==1)
+    result=report(log,mode,stable=ranks==1,details=details)
     assert result['all']['steps']==262144000 and result['all']['done']==counts[1]
     result.update(updates=ticks//32,ranks=ranks,initial_lr=float(resolved[0][5]),solver_faults=counts[0])
     return model,result

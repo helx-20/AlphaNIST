@@ -18,6 +18,16 @@ def flush_window(metrics, ticks, multi, primary):
     return values
 
 
+@torch.inference_mode()
+def split_totals(branches, device, multi):
+    # Slot IDs and clone state stay local to each simulator.
+    counts = torch.zeros(dist.get_world_size() if multi else 1, device=device, dtype=torch.long)
+    counts[dist.get_rank() if multi else 0] = branches
+    if multi:
+        dist.all_reduce(counts)
+    return counts.tolist()
+
+
 def install(runner, factor):
     env, alg = runner.env, runner.alg
     raw = env.unwrapped
@@ -93,8 +103,8 @@ def install(runner, factor):
 
     splitter=None
     if official and hasattr(reset_info,'split_net'):
-        if multi or alg.storage.num_transitions_per_env!=32:
-            raise ValueError('Expected single rank with 32-step rollouts')
+        if alg.storage.num_transitions_per_env!=32:
+            raise ValueError('Expected 32-step rollouts')
         from split_plan import plan,transfer
         from clone_state import Clone
         splitter=Clone(raw)
@@ -113,7 +123,9 @@ def install(runner, factor):
                     transfer(weight,last,src,dst,keep)
                     branches+=len(src)
                 if ticks%3200==0 or ticks==32:
-                    print('SPLIT_TOTAL',ticks,branches,flush=True)
+                    by_rank = split_totals(branches, env.device, multi)
+                    if primary:
+                        print("SPLIT_TOTAL", ticks, sum(by_rank), by_rank, flush=True)
             return act(obs)
         alg.act=branch_act
 
@@ -195,7 +207,9 @@ def install(runner, factor):
         tail = True
         cutoff = ticks
         if splitter is not None:
-            print("SPLIT_FINAL",ticks,branches,flush=True)
+            by_rank = split_totals(branches, env.device, multi)
+            if primary:
+                print("SPLIT_FINAL", ticks, sum(by_rank), by_rank, flush=True)
         staged = torch.tensor(int(any(t == cutoff for _,t in pending.values())), device=env.device)
         if multi:
             dist.broadcast(staged, src=0)

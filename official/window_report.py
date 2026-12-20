@@ -5,7 +5,7 @@ import json
 import sys
 
 
-def report(log,mode,stable=False):
+def report(log,mode,stable=False,details=False):
     updates,lanes=(2000,4096) if stable else (1000,8192)
     split_count=None
     windows={}
@@ -62,13 +62,13 @@ def report(log,mode,stable=False):
         counts['failed_terminal_appearances']=sum(r['draws'][1] for r in data)
         for group in ('outside','inside'):
             counts[group+'10k']=10000*sum(r[group][2] for r in data)/sum(r[group][0] for r in data)
-        if stable:
+        if stable or details:
             # Recover sum(w^2) before pooling, without averaging ESS ratios.
             counts['relative_step_ess']=counts['weighted_steps']**2/(counts['steps']*sum(r['weight_sq'] for r in data))
             assert 0<counts['relative_step_ess']<=1+1e-10
         return counts
     extra={}
-    if stable:
+    if stable or details:
         extra['nongear']=pooled([r for window in rows for r in window[1:]])
         if mode=='split':
             assert split_count and split_count>0

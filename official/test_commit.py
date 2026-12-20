@@ -2,7 +2,7 @@ from types import SimpleNamespace as NS
 from pathlib import Path
 import tempfile
 import torch
-from commit_guard import install, flush_window
+from commit_guard import install, flush_window, split_totals
 from guard import limits
 
 def test(fault, multi=False):
@@ -57,6 +57,8 @@ if __name__ == '__main__':
         assert (values == (2 if multi else 1)).all() and not metrics.any()
         with torch.inference_mode():
             metrics.add_(1)
+    rank = torch.distributed.get_rank() if multi else 0
+    assert split_totals(7 + rank, 'cpu', multi) == ([7, 8] if multi else [7])
     test(False,multi)
     test(True,multi)
     if multi:
