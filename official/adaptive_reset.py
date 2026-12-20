@@ -23,6 +23,7 @@ def high_risk(cells, scores):
 
 def mix(base,tasks,high):
     """Positive unnormalized scores after task balancing. Cache ratios at draw time."""
+    torch._assert_async(((base>0)&torch.isfinite(base)).all(),"invalid base score")
     mass=base.new_zeros(5).scatter_add_(0,tasks,base)
     proposed=.5*base+.5*mass[tasks]*high
     return proposed,base/proposed

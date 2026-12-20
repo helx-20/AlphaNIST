@@ -1,0 +1,67 @@
+"""Rank-local systematic resampling of feedforward steps after GAE."""
+import torch
+import torch.distributed as dist
+
+
+def indices(weight, generator):
+    n=weight.numel()
+    order=torch.randperm(n,device=weight.device)
+    cdf=weight.reshape(-1)[order].double().cumsum(0)
+    # Use a separate stream for the offset. Equal weights recover randperm exactly.
+    offset=torch.rand((),device=weight.device,dtype=torch.float64,generator=generator)
+    grid=(torch.arange(n,device=weight.device,dtype=torch.float64)+offset)*(cdf[-1]/n)
+    return order[torch.searchsorted(cdf,grid,right=True).clamp_max(n-1)]
+
+
+class RiskDraw:
+    def __init__(self,storage,seed):
+        self.st=storage
+        shape=(storage.num_transitions_per_env,storage.num_envs)
+        self.weights=torch.empty(shape,device=storage.device)
+        self.tasks=torch.empty_like(self.weights,dtype=torch.long)
+        self.failed=torch.empty_like(self.weights,dtype=torch.bool)
+        self.counts=torch.zeros((5,2),device=storage.device,dtype=torch.long)
+        self.gen=torch.Generator(device=storage.device).manual_seed(seed)
+        self.cursor=0
+        self.total=0
+
+    def record(self,cells,w,failed):
+        i=self.cursor
+        self.weights[i].copy_(w)
+        self.tasks[i].copy_(cells%5)
+        self.failed[i].copy_(failed)
+        self.cursor+=1
+
+    def batches(self,num_mini_batches,num_epochs=8):
+        s=self.st
+        n=self.weights.numel()
+        assert s.training_type=='rl' and self.cursor==s.num_transitions_per_env
+        assert 1<=num_mini_batches<=n
+        idx=indices(self.weights,self.gen)
+        tasks=self.tasks.flatten()[idx]
+        fail=self.failed.flatten()[idx].long()
+        self.counts.index_add_(0,tasks,torch.stack((torch.ones_like(fail),fail),1)*num_epochs)
+        # Match the installed runner: reuse one index sequence across all epochs.
+        fields=dict(observations=s.observations,actions=s.actions,values=s.values,
+                    advantages=s.advantages,returns=s.returns,old_actions_log_prob=s.actions_log_prob)
+        flat={name:x.flatten(0,1) for name,x in fields.items()}
+        params=[x.flatten(0,1) for x in s.distribution_params]
+        for _ in range(num_epochs):
+            for j in range(num_mini_batches):
+                sel=idx[j*n//num_mini_batches:(j+1)*n//num_mini_batches]
+                yield s.Batch(**{name:x[sel] for name,x in flat.items()},
+                              old_distribution_params=tuple(x[sel] for x in params))
+        self.cursor=0
+        self.total+=n*num_epochs
+
+    def finish_update(self,ticks,multi,primary):
+        if self.cursor:
+            raise RuntimeError('PPO did not consume weighted minibatches')
+        if ticks%3200==0:
+            if multi:
+                dist.all_reduce(self.counts)
+            assert self.counts[:,0].sum().item()==self.total*(dist.get_world_size() if multi else 1)
+            if primary:
+                print('RISK_DRAWS',ticks,self.counts.tolist(),flush=True)
+            self.counts.zero_()
+            self.total=0

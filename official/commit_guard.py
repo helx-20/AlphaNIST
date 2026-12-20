@@ -82,8 +82,16 @@ def install(runner, factor):
 
         from risk_window import RiskWindow
         risk_window = RiskWindow(env.device)
+        draws = None
+        if hasattr(reset_info,'episode_ratio'):
+            from risk_draw import RiskDraw
+            if alg.actor.is_recurrent or alg.critic.is_recurrent:
+                raise ValueError('Risk draws require feedforward policies')
+            draws = RiskDraw(alg.storage, int(raw.cfg.seed)+910000)
+            alg.storage.mini_batch_generator = draws.batches
         visits = torch.zeros(2, reset_info.state_cell_indices.numel(), device=env.device, dtype=torch.long)
 
+    tail = False
     def guarded(actions):
         nonlocal ticks
         sent = execute(actions,cap)
@@ -105,6 +113,8 @@ def install(runner, factor):
             fail = term.get_term('abnormal') | term.get_term('assembly_contact_force') | term.get_term('oob')
             success = term.get_term('success')
             risk_window.add(cells,w,done,success & ~fail)
+            if draws is not None and not tail:
+                draws.record(cells,w,done & ~(success & ~fail))
             stats = torch.stack([torch.ones_like(done), done, success & ~fail, fail, success],1).float()
             # Fifth column is the unpenalized binary success count under the official reward.
             raw._five_metrics.add_(((cells%5)[:,None]==torch.arange(5,device=env.device)).float().T @ stats)
@@ -145,10 +155,15 @@ def install(runner, factor):
                     print('FIVE_LOCAL', dist.get_rank(), ticks, snapshot(reset), flush=True)
                 else:
                     print('FIVE_SLOTS', ticks, snapshot(reset), flush=True)
-        return update()
+        result = update()
+        if official and draws is not None:
+            draws.finish_update(ticks,multi,primary)
+        return result
 
     @torch.inference_mode()
     def finish():
+        nonlocal tail
+        tail = True
         cutoff = ticks
         staged = torch.tensor(int(any(t == cutoff for _,t in pending.values())), device=env.device)
         if multi:
