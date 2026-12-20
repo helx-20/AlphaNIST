@@ -1,0 +1,534 @@
+{
+  "model": "156bcc98babacae34a5a4d0e595814572fd2e8d9fc61be37cfc221a2e632b62e",
+  "risk": "c1533994c63b8613897bb90da465924c5f5a4315ab4b5f55e964030b184c07b3",
+  "bank": "f205cafbf95d8087952f6be215b5557714fa298c7bec004afd50caa5058010e0",
+  "seeds": [
+    220000,
+    220001,
+    220002,
+    220003,
+    220004,
+    220005,
+    220006,
+    220007
+  ],
+  "failed_by_seed": [
+    [
+      126,
+      116,
+      112,
+      107,
+      99,
+      89,
+      115,
+      125
+    ],
+    [
+      133,
+      171,
+      142,
+      147,
+      155,
+      145,
+      145,
+      139
+    ],
+    [
+      180,
+      185,
+      183,
+      154,
+      207,
+      195,
+      202,
+      183
+    ]
+  ],
+  "modes": [
+    "uniform",
+    "beta3",
+    "top10_mix"
+  ],
+  "summary": {
+    "all": {
+      "uniform": {
+        "valid": 20480,
+        "excluded": 0,
+        "failed": 889,
+        "valid_steps": 1604155,
+        "charged_steps": 1604155,
+        "sim_steps": 7680000,
+        "failure_rate": 0.043408203125,
+        "per10k_valid": 5.5418584862435365,
+        "per10k_charged": 5.5418584862435365,
+        "per10k_sim": 1.1575520833333333,
+        "iw_mean": 1.0,
+        "iw_ess": 20480.0,
+        "iw_failure_rate": 0.043408203125,
+        "iw_failure_per_attempt": 0.043408203125
+      },
+      "beta3": {
+        "valid": 20480,
+        "excluded": 0,
+        "failed": 1177,
+        "valid_steps": 1695342,
+        "charged_steps": 1695342,
+        "sim_steps": 7680000,
+        "failure_rate": 0.057470703125,
+        "per10k_valid": 6.942552004256369,
+        "per10k_charged": 6.942552004256369,
+        "per10k_sim": 1.5325520833333333,
+        "iw_mean": 0.9999078856573819,
+        "iw_ess": 19014.783942502458,
+        "iw_failure_rate": 0.042331525924889916,
+        "iw_failure_per_attempt": 0.04232762658420732,
+        "failed_diff": 288,
+        "failed_diff_seed_interval": [
+          188.0,
+          383.0
+        ],
+        "per10k_charged_diff": 1.4006935180128322,
+        "per10k_charged_diff_seed_interval": [
+          0.7383168892455328,
+          2.0097758385497446
+        ],
+        "iw_failure_rate_diff": -0.0010766772001100863,
+        "iw_failure_rate_diff_seed_interval": [
+          -0.0065735515738054185,
+          0.0043510086918087665
+        ]
+      },
+      "top10_mix": {
+        "valid": 20480,
+        "excluded": 0,
+        "failed": 1489,
+        "valid_steps": 1752411,
+        "charged_steps": 1752411,
+        "sim_steps": 7680000,
+        "failure_rate": 0.072705078125,
+        "per10k_valid": 8.496865176034618,
+        "per10k_charged": 8.496865176034618,
+        "per10k_sim": 1.9388020833333333,
+        "iw_mean": 0.9962506627063565,
+        "iw_ess": 11229.987199867212,
+        "iw_failure_rate": 0.04275570773859713,
+        "iw_failure_per_attempt": 0.04259540216905669,
+        "failed_diff": 600,
+        "failed_diff_seed_interval": [
+          484.0,
+          726.0
+        ],
+        "per10k_charged_diff": 2.955006689791081,
+        "per10k_charged_diff_seed_interval": [
+          2.2549028593946905,
+          3.710078598567917
+        ],
+        "iw_failure_rate_diff": -0.000652495386402871,
+        "iw_failure_rate_diff_seed_interval": [
+          -0.00613605331523525,
+          0.005406926495359817
+        ]
+      }
+    },
+    "gear_mesh_large": {
+      "uniform": {
+        "valid": 4096,
+        "excluded": 0,
+        "failed": 105,
+        "valid_steps": 150425,
+        "charged_steps": 150425,
+        "sim_steps": 1536000,
+        "failure_rate": 0.025634765625,
+        "per10k_valid": 6.980222702343361,
+        "per10k_charged": 6.980222702343361,
+        "per10k_sim": 0.68359375,
+        "iw_mean": 1.0,
+        "iw_ess": 4096.0,
+        "iw_failure_rate": 0.025634765625,
+        "iw_failure_per_attempt": 0.025634765625
+      },
+      "beta3": {
+        "valid": 4096,
+        "excluded": 0,
+        "failed": 82,
+        "valid_steps": 148345,
+        "charged_steps": 148345,
+        "sim_steps": 1536000,
+        "failure_rate": 0.02001953125,
+        "per10k_valid": 5.52765512824834,
+        "per10k_charged": 5.52765512824834,
+        "per10k_sim": 0.5338541666666666,
+        "iw_mean": 1.0004383410186721,
+        "iw_ess": 4033.1777026676723,
+        "iw_failure_rate": 0.019914208339114108,
+        "iw_failure_per_attempt": 0.019922937553483525,
+        "failed_diff": -23,
+        "failed_diff_seed_interval": [
+          -50.0,
+          3.0
+        ],
+        "per10k_charged_diff": -1.4525675740950206,
+        "per10k_charged_diff_seed_interval": [
+          -3.3650409828142482,
+          0.3455153391677023
+        ],
+        "iw_failure_rate_diff": -0.0057205572858858925,
+        "iw_failure_rate_diff_seed_interval": [
+          -0.01213567016730115,
+          0.0003374670191984946
+        ]
+      },
+      "top10_mix": {
+        "valid": 4096,
+        "excluded": 0,
+        "failed": 110,
+        "valid_steps": 163758,
+        "charged_steps": 163758,
+        "sim_steps": 1536000,
+        "failure_rate": 0.02685546875,
+        "per10k_valid": 6.717229081937981,
+        "per10k_charged": 6.717229081937981,
+        "per10k_sim": 0.7161458333333334,
+        "iw_mean": 0.9878690215857789,
+        "iw_ess": 2230.8212199703394,
+        "iw_failure_rate": 0.02606029736973059,
+        "iw_failure_per_attempt": 0.025744160464870207,
+        "failed_diff": 5,
+        "failed_diff_seed_interval": [
+          -15.0,
+          31.0
+        ],
+        "per10k_charged_diff": -0.2629936204053793,
+        "per10k_charged_diff_seed_interval": [
+          -1.540735303426814,
+          1.2831257286396598
+        ],
+        "iw_failure_rate_diff": 0.0004255317447305895,
+        "iw_failure_rate_diff_seed_interval": [
+          -0.004551290360567634,
+          0.006156648985885867
+        ]
+      }
+    },
+    "peg_insert_16mm": {
+      "uniform": {
+        "valid": 4096,
+        "excluded": 0,
+        "failed": 50,
+        "valid_steps": 285438,
+        "charged_steps": 285438,
+        "sim_steps": 1536000,
+        "failure_rate": 0.01220703125,
+        "per10k_valid": 1.751693887989686,
+        "per10k_charged": 1.751693887989686,
+        "per10k_sim": 0.3255208333333333,
+        "iw_mean": 1.0,
+        "iw_ess": 4096.0,
+        "iw_failure_rate": 0.01220703125,
+        "iw_failure_per_attempt": 0.01220703125
+      },
+      "beta3": {
+        "valid": 4096,
+        "excluded": 0,
+        "failed": 60,
+        "valid_steps": 267097,
+        "charged_steps": 267097,
+        "sim_steps": 1536000,
+        "failure_rate": 0.0146484375,
+        "per10k_valid": 2.2463749124849772,
+        "per10k_charged": 2.2463749124849772,
+        "per10k_sim": 0.390625,
+        "iw_mean": 1.0007053396692127,
+        "iw_ess": 3857.3542719432935,
+        "iw_failure_rate": 0.013705033346922474,
+        "iw_failure_per_attempt": 0.013714700050609941,
+        "failed_diff": 10,
+        "failed_diff_seed_interval": [
+          -8.0,
+          34.0
+        ],
+        "per10k_charged_diff": 0.4946810244952913,
+        "per10k_charged_diff_seed_interval": [
+          -0.1125721383635073,
+          1.3143226527418452
+        ],
+        "iw_failure_rate_diff": 0.0014980020969224735,
+        "iw_failure_rate_diff_seed_interval": [
+          -0.003205017565872216,
+          0.007822259642506185
+        ]
+      },
+      "top10_mix": {
+        "valid": 4096,
+        "excluded": 0,
+        "failed": 78,
+        "valid_steps": 227651,
+        "charged_steps": 227651,
+        "sim_steps": 1536000,
+        "failure_rate": 0.01904296875,
+        "per10k_valid": 3.426297270822443,
+        "per10k_charged": 3.426297270822443,
+        "per10k_sim": 0.5078125,
+        "iw_mean": 0.9977502049927114,
+        "iw_ess": 2248.8775674677536,
+        "iw_failure_rate": 0.015928465154556332,
+        "iw_failure_per_attempt": 0.01589262937317784,
+        "failed_diff": 28,
+        "failed_diff_seed_interval": [
+          5.0,
+          54.0
+        ],
+        "per10k_charged_diff": 1.6746033828327571,
+        "per10k_charged_diff_seed_interval": [
+          0.7622583875380093,
+          2.77957016822823
+        ],
+        "iw_failure_rate_diff": 0.0037214339045563323,
+        "iw_failure_rate_diff_seed_interval": [
+          -0.0051769694156748565,
+          0.012830808549201973
+        ]
+      }
+    },
+    "peg_insert_12mm": {
+      "uniform": {
+        "valid": 4096,
+        "excluded": 0,
+        "failed": 68,
+        "valid_steps": 303399,
+        "charged_steps": 303399,
+        "sim_steps": 1536000,
+        "failure_rate": 0.0166015625,
+        "per10k_valid": 2.241273043088474,
+        "per10k_charged": 2.241273043088474,
+        "per10k_sim": 0.4427083333333333,
+        "iw_mean": 1.0,
+        "iw_ess": 4096.0,
+        "iw_failure_rate": 0.0166015625,
+        "iw_failure_per_attempt": 0.0166015625
+      },
+      "beta3": {
+        "valid": 4096,
+        "excluded": 0,
+        "failed": 59,
+        "valid_steps": 305432,
+        "charged_steps": 305432,
+        "sim_steps": 1536000,
+        "failure_rate": 0.014404296875,
+        "per10k_valid": 1.9316901961811468,
+        "per10k_charged": 1.9316901961811468,
+        "per10k_sim": 0.3841145833333333,
+        "iw_mean": 1.0025092910859474,
+        "iw_ess": 4064.5784624605662,
+        "iw_failure_rate": 0.013878286863798151,
+        "iw_failure_per_attempt": 0.013913111525313701,
+        "failed_diff": -9,
+        "failed_diff_seed_interval": [
+          -35.0,
+          17.0
+        ],
+        "per10k_charged_diff": -0.3095828469073274,
+        "per10k_charged_diff_seed_interval": [
+          -1.1132682701380414,
+          0.5340298776260829
+        ],
+        "iw_failure_rate_diff": -0.002723275636201849,
+        "iw_failure_rate_diff_seed_interval": [
+          -0.009044490265041009,
+          0.0038011793806440905
+        ]
+      },
+      "top10_mix": {
+        "valid": 4096,
+        "excluded": 0,
+        "failed": 72,
+        "valid_steps": 292257,
+        "charged_steps": 292257,
+        "sim_steps": 1536000,
+        "failure_rate": 0.017578125,
+        "per10k_valid": 2.4635851322637268,
+        "per10k_charged": 2.4635851322637268,
+        "per10k_sim": 0.46875,
+        "iw_mean": 1.0107949176565876,
+        "iw_ess": 2271.7862360442814,
+        "iw_failure_rate": 0.011061494480729503,
+        "iw_failure_per_attempt": 0.011180902402807776,
+        "failed_diff": 4,
+        "failed_diff_seed_interval": [
+          -24.0,
+          38.0
+        ],
+        "per10k_charged_diff": 0.22231208917525258,
+        "per10k_charged_diff_seed_interval": [
+          -0.7211629772410654,
+          1.3366860553574367
+        ],
+        "iw_failure_rate_diff": -0.005540068019270497,
+        "iw_failure_rate_diff_seed_interval": [
+          -0.011681089368278335,
+          0.0016304583995507393
+        ]
+      }
+    },
+    "rod_insert_8mm": {
+      "uniform": {
+        "valid": 4096,
+        "excluded": 0,
+        "failed": 51,
+        "valid_steps": 255758,
+        "charged_steps": 255758,
+        "sim_steps": 1536000,
+        "failure_rate": 0.012451171875,
+        "per10k_valid": 1.9940725216806512,
+        "per10k_charged": 1.9940725216806512,
+        "per10k_sim": 0.33203125,
+        "iw_mean": 1.0,
+        "iw_ess": 4096.0,
+        "iw_failure_rate": 0.012451171875,
+        "iw_failure_per_attempt": 0.012451171875
+      },
+      "beta3": {
+        "valid": 4096,
+        "excluded": 0,
+        "failed": 50,
+        "valid_steps": 253788,
+        "charged_steps": 253788,
+        "sim_steps": 1536000,
+        "failure_rate": 0.01220703125,
+        "per10k_valid": 1.970148312764985,
+        "per10k_charged": 1.970148312764985,
+        "per10k_sim": 0.3255208333333333,
+        "iw_mean": 0.9990242484359895,
+        "iw_ess": 4076.1161707526344,
+        "iw_failure_rate": 0.01218508360037842,
+        "iw_failure_per_attempt": 0.012173193985997751,
+        "failed_diff": -1,
+        "failed_diff_seed_interval": [
+          -16.0,
+          14.0
+        ],
+        "per10k_charged_diff": -0.023924208915666156,
+        "per10k_charged_diff_seed_interval": [
+          -0.6071598776471713,
+          0.5525419886463966
+        ],
+        "iw_failure_rate_diff": -0.0002660882746215801,
+        "iw_failure_rate_diff_seed_interval": [
+          -0.004013771308094818,
+          0.0034538867840186705
+        ]
+      },
+      "top10_mix": {
+        "valid": 4096,
+        "excluded": 0,
+        "failed": 73,
+        "valid_steps": 295407,
+        "charged_steps": 295407,
+        "sim_steps": 1536000,
+        "failure_rate": 0.017822265625,
+        "per10k_valid": 2.471166898550136,
+        "per10k_charged": 2.471166898550136,
+        "per10k_sim": 0.4752604166666667,
+        "iw_mean": 0.9903646539452279,
+        "iw_ess": 2235.9386786029404,
+        "iw_failure_rate": 0.014929986278529803,
+        "iw_failure_per_attempt": 0.014786130694143168,
+        "failed_diff": 22,
+        "failed_diff_seed_interval": [
+          2.0,
+          42.0
+        ],
+        "per10k_charged_diff": 0.47709437686948464,
+        "per10k_charged_diff_seed_interval": [
+          -0.14755998028992356,
+          1.1066480331325534
+        ],
+        "iw_failure_rate_diff": 0.0024788144035298026,
+        "iw_failure_rate_diff_seed_interval": [
+          -0.0018193460218527795,
+          0.006901491310370228
+        ]
+      }
+    },
+    "rj45": {
+      "uniform": {
+        "valid": 4096,
+        "excluded": 0,
+        "failed": 615,
+        "valid_steps": 609135,
+        "charged_steps": 609135,
+        "sim_steps": 1536000,
+        "failure_rate": 0.150146484375,
+        "per10k_valid": 10.096284074958753,
+        "per10k_charged": 10.096284074958753,
+        "per10k_sim": 4.00390625,
+        "iw_mean": 1.0,
+        "iw_ess": 4096.0,
+        "iw_failure_rate": 0.150146484375,
+        "iw_failure_per_attempt": 0.150146484375
+      },
+      "beta3": {
+        "valid": 4096,
+        "excluded": 0,
+        "failed": 926,
+        "valid_steps": 720680,
+        "charged_steps": 720680,
+        "sim_steps": 1536000,
+        "failure_rate": 0.22607421875,
+        "per10k_valid": 12.848975967142144,
+        "per10k_charged": 12.848975967142144,
+        "per10k_sim": 6.028645833333333,
+        "iw_mean": 0.9968622080770875,
+        "iw_ess": 3158.3695297431727,
+        "iw_failure_rate": 0.15239236533870504,
+        "iw_failure_per_attempt": 0.1519141898056317,
+        "failed_diff": 311,
+        "failed_diff_seed_interval": [
+          250.0,
+          371.0
+        ],
+        "per10k_charged_diff": 2.7526918921833907,
+        "per10k_charged_diff_seed_interval": [
+          1.6059343309205463,
+          3.830124309431633
+        ],
+        "iw_failure_rate_diff": 0.002245880963705038,
+        "iw_failure_rate_diff_seed_interval": [
+          -0.014411516666277574,
+          0.019622755737151408
+        ]
+      },
+      "top10_mix": {
+        "valid": 4096,
+        "excluded": 0,
+        "failed": 1156,
+        "valid_steps": 773338,
+        "charged_steps": 773338,
+        "sim_steps": 1536000,
+        "failure_rate": 0.2822265625,
+        "per10k_valid": 14.948185657500343,
+        "per10k_charged": 14.948185657500343,
+        "per10k_sim": 7.526041666666667,
+        "iw_mean": 0.9944745153514771,
+        "iw_ess": 2242.5961569601996,
+        "iw_failure_rate": 0.14618090827486435,
+        "iw_failure_per_attempt": 0.14537318791028445,
+        "failed_diff": 541,
+        "failed_diff_seed_interval": [
+          444.0,
+          643.0
+        ],
+        "per10k_charged_diff": 4.85190158254159,
+        "per10k_charged_diff_seed_interval": [
+          3.505707747865414,
+          6.233855050385235
+        ],
+        "iw_failure_rate_diff": -0.003965576100135648,
+        "iw_failure_rate_diff_seed_interval": [
+          -0.024429570726472092,
+          0.023214515968414215
+        ]
+      }
+    }
+  }
+}
