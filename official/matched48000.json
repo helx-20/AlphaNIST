@@ -1,0 +1,897 @@
+{
+  "bank": "3dab54f39b8247f86ef75a69f02b16b72c0799987c1f479ed7df41c41ce88f69",
+  "stats": {
+    "valid-47000": {
+      "sha": "885269d87906a2ae13398c1a543c9f7400f7c98e5027be8f08ea8f669ed5d2cf",
+      "tasks": {
+        "gear_mesh_large": {
+          "valid": 4096,
+          "success": 4049,
+          "timeout_only": 2,
+          "speed": 0,
+          "contact": 42,
+          "bounds": 3,
+          "timeout": 2,
+          "excluded": 0,
+          "rate": 0.988525390625
+        },
+        "peg_insert_16mm": {
+          "valid": 4096,
+          "success": 4040,
+          "timeout_only": 16,
+          "speed": 0,
+          "contact": 36,
+          "bounds": 4,
+          "timeout": 16,
+          "excluded": 0,
+          "rate": 0.986328125
+        },
+        "peg_insert_12mm": {
+          "valid": 4096,
+          "success": 4038,
+          "timeout_only": 11,
+          "speed": 0,
+          "contact": 46,
+          "bounds": 1,
+          "timeout": 11,
+          "excluded": 0,
+          "rate": 0.98583984375
+        },
+        "rod_insert_8mm": {
+          "valid": 4096,
+          "success": 4059,
+          "timeout_only": 2,
+          "speed": 0,
+          "contact": 35,
+          "bounds": 0,
+          "timeout": 2,
+          "excluded": 0,
+          "rate": 0.990966796875
+        },
+        "rj45": {
+          "valid": 4096,
+          "success": 3856,
+          "timeout_only": 94,
+          "speed": 0,
+          "contact": 142,
+          "bounds": 4,
+          "timeout": 95,
+          "excluded": 0,
+          "rate": 0.94140625
+        }
+      },
+      "rj45_by_start": [
+        {
+          "tag": 0,
+          "name": "start_random",
+          "valid": 980,
+          "success": 907,
+          "timeout_only": 33,
+          "rate": 0.9255102040816326
+        },
+        {
+          "tag": 1,
+          "name": "start_assembled",
+          "valid": 773,
+          "success": 771,
+          "timeout_only": 1,
+          "rate": 0.9974126778783958
+        },
+        {
+          "tag": 2,
+          "name": "start_near_assembled",
+          "valid": 409,
+          "success": 355,
+          "timeout_only": 13,
+          "rate": 0.8679706601466992
+        },
+        {
+          "tag": 3,
+          "name": "start_pick",
+          "valid": 332,
+          "success": 308,
+          "timeout_only": 10,
+          "rate": 0.927710843373494
+        },
+        {
+          "tag": 4,
+          "name": "grasped_near_goal",
+          "valid": 320,
+          "success": 308,
+          "timeout_only": 1,
+          "rate": 0.9625
+        },
+        {
+          "tag": 5,
+          "name": "start_grasped",
+          "valid": 388,
+          "success": 371,
+          "timeout_only": 3,
+          "rate": 0.9561855670103093
+        },
+        {
+          "tag": 6,
+          "name": "start_near_grasped",
+          "valid": 894,
+          "success": 836,
+          "timeout_only": 33,
+          "rate": 0.9351230425055929
+        }
+      ],
+      "macro": 0.97861328125
+    },
+    "guided-49000": {
+      "sha": "fc84097b4b2b5295e12fd48cfe3dc5626352a92cdde9047ca34c69899059d82a",
+      "tasks": {
+        "gear_mesh_large": {
+          "valid": 4096,
+          "success": 4010,
+          "timeout_only": 4,
+          "speed": 0,
+          "contact": 80,
+          "bounds": 2,
+          "timeout": 4,
+          "excluded": 0,
+          "rate": 0.97900390625
+        },
+        "peg_insert_16mm": {
+          "valid": 4096,
+          "success": 4037,
+          "timeout_only": 17,
+          "speed": 0,
+          "contact": 38,
+          "bounds": 4,
+          "timeout": 17,
+          "excluded": 0,
+          "rate": 0.985595703125
+        },
+        "peg_insert_12mm": {
+          "valid": 4096,
+          "success": 4039,
+          "timeout_only": 15,
+          "speed": 0,
+          "contact": 42,
+          "bounds": 0,
+          "timeout": 15,
+          "excluded": 0,
+          "rate": 0.986083984375
+        },
+        "rod_insert_8mm": {
+          "valid": 4096,
+          "success": 4038,
+          "timeout_only": 12,
+          "speed": 0,
+          "contact": 44,
+          "bounds": 2,
+          "timeout": 12,
+          "excluded": 0,
+          "rate": 0.98583984375
+        },
+        "rj45": {
+          "valid": 4096,
+          "success": 3904,
+          "timeout_only": 73,
+          "speed": 0,
+          "contact": 116,
+          "bounds": 3,
+          "timeout": 75,
+          "excluded": 0,
+          "rate": 0.953125
+        }
+      },
+      "rj45_by_start": [
+        {
+          "tag": 0,
+          "name": "start_random",
+          "valid": 980,
+          "success": 933,
+          "timeout_only": 24,
+          "rate": 0.9520408163265306
+        },
+        {
+          "tag": 1,
+          "name": "start_assembled",
+          "valid": 773,
+          "success": 769,
+          "timeout_only": 1,
+          "rate": 0.9948253557567918
+        },
+        {
+          "tag": 2,
+          "name": "start_near_assembled",
+          "valid": 409,
+          "success": 350,
+          "timeout_only": 18,
+          "rate": 0.8557457212713936
+        },
+        {
+          "tag": 3,
+          "name": "start_pick",
+          "valid": 332,
+          "success": 322,
+          "timeout_only": 3,
+          "rate": 0.9698795180722891
+        },
+        {
+          "tag": 4,
+          "name": "grasped_near_goal",
+          "valid": 320,
+          "success": 311,
+          "timeout_only": 2,
+          "rate": 0.971875
+        },
+        {
+          "tag": 5,
+          "name": "start_grasped",
+          "valid": 388,
+          "success": 371,
+          "timeout_only": 5,
+          "rate": 0.9561855670103093
+        },
+        {
+          "tag": 6,
+          "name": "start_near_grasped",
+          "valid": 894,
+          "success": 848,
+          "timeout_only": 20,
+          "rate": 0.9485458612975392
+        }
+      ],
+      "macro": 0.9779296875
+    },
+    "control-49000": {
+      "sha": "3f22ba01dbef5b7198d3a89cfa2c2a0108a13ac623d2533530f55b1f2c3d7532",
+      "tasks": {
+        "gear_mesh_large": {
+          "valid": 4096,
+          "success": 4034,
+          "timeout_only": 6,
+          "speed": 0,
+          "contact": 54,
+          "bounds": 2,
+          "timeout": 6,
+          "excluded": 0,
+          "rate": 0.98486328125
+        },
+        "peg_insert_16mm": {
+          "valid": 4096,
+          "success": 4047,
+          "timeout_only": 6,
+          "speed": 0,
+          "contact": 39,
+          "bounds": 4,
+          "timeout": 6,
+          "excluded": 0,
+          "rate": 0.988037109375
+        },
+        "peg_insert_12mm": {
+          "valid": 4096,
+          "success": 4060,
+          "timeout_only": 13,
+          "speed": 0,
+          "contact": 22,
+          "bounds": 1,
+          "timeout": 13,
+          "excluded": 0,
+          "rate": 0.9912109375
+        },
+        "rod_insert_8mm": {
+          "valid": 4096,
+          "success": 4071,
+          "timeout_only": 6,
+          "speed": 0,
+          "contact": 19,
+          "bounds": 0,
+          "timeout": 6,
+          "excluded": 0,
+          "rate": 0.993896484375
+        },
+        "rj45": {
+          "valid": 4096,
+          "success": 3925,
+          "timeout_only": 63,
+          "speed": 0,
+          "contact": 107,
+          "bounds": 1,
+          "timeout": 63,
+          "excluded": 0,
+          "rate": 0.958251953125
+        }
+      },
+      "rj45_by_start": [
+        {
+          "tag": 0,
+          "name": "start_random",
+          "valid": 980,
+          "success": 934,
+          "timeout_only": 28,
+          "rate": 0.9530612244897959
+        },
+        {
+          "tag": 1,
+          "name": "start_assembled",
+          "valid": 773,
+          "success": 770,
+          "timeout_only": 0,
+          "rate": 0.9961190168175937
+        },
+        {
+          "tag": 2,
+          "name": "start_near_assembled",
+          "valid": 409,
+          "success": 377,
+          "timeout_only": 5,
+          "rate": 0.921760391198044
+        },
+        {
+          "tag": 3,
+          "name": "start_pick",
+          "valid": 332,
+          "success": 310,
+          "timeout_only": 6,
+          "rate": 0.9337349397590361
+        },
+        {
+          "tag": 4,
+          "name": "grasped_near_goal",
+          "valid": 320,
+          "success": 310,
+          "timeout_only": 3,
+          "rate": 0.96875
+        },
+        {
+          "tag": 5,
+          "name": "start_grasped",
+          "valid": 388,
+          "success": 376,
+          "timeout_only": 3,
+          "rate": 0.9690721649484536
+        },
+        {
+          "tag": 6,
+          "name": "start_near_grasped",
+          "valid": 894,
+          "success": 848,
+          "timeout_only": 18,
+          "rate": 0.9485458612975392
+        }
+      ],
+      "macro": 0.983251953125
+    },
+    "guided-48000": {
+      "sha": "33576a6d4f96744529ce5b610d30785c6a79c8611d46cb7d80cf488f624e9bac",
+      "tasks": {
+        "gear_mesh_large": {
+          "valid": 4096,
+          "success": 4031,
+          "timeout_only": 5,
+          "speed": 0,
+          "contact": 56,
+          "bounds": 4,
+          "timeout": 5,
+          "excluded": 0,
+          "rate": 0.984130859375
+        },
+        "peg_insert_16mm": {
+          "valid": 4096,
+          "success": 4033,
+          "timeout_only": 21,
+          "speed": 0,
+          "contact": 36,
+          "bounds": 6,
+          "timeout": 21,
+          "excluded": 0,
+          "rate": 0.984619140625
+        },
+        "peg_insert_12mm": {
+          "valid": 4096,
+          "success": 4060,
+          "timeout_only": 9,
+          "speed": 0,
+          "contact": 26,
+          "bounds": 1,
+          "timeout": 9,
+          "excluded": 0,
+          "rate": 0.9912109375
+        },
+        "rod_insert_8mm": {
+          "valid": 4096,
+          "success": 4060,
+          "timeout_only": 6,
+          "speed": 0,
+          "contact": 28,
+          "bounds": 2,
+          "timeout": 6,
+          "excluded": 0,
+          "rate": 0.9912109375
+        },
+        "rj45": {
+          "valid": 4096,
+          "success": 3889,
+          "timeout_only": 89,
+          "speed": 0,
+          "contact": 113,
+          "bounds": 5,
+          "timeout": 89,
+          "excluded": 0,
+          "rate": 0.949462890625
+        }
+      },
+      "rj45_by_start": [
+        {
+          "tag": 0,
+          "name": "start_random",
+          "valid": 980,
+          "success": 919,
+          "timeout_only": 35,
+          "rate": 0.9377551020408164
+        },
+        {
+          "tag": 1,
+          "name": "start_assembled",
+          "valid": 773,
+          "success": 771,
+          "timeout_only": 1,
+          "rate": 0.9974126778783958
+        },
+        {
+          "tag": 2,
+          "name": "start_near_assembled",
+          "valid": 409,
+          "success": 357,
+          "timeout_only": 16,
+          "rate": 0.8728606356968215
+        },
+        {
+          "tag": 3,
+          "name": "start_pick",
+          "valid": 332,
+          "success": 321,
+          "timeout_only": 4,
+          "rate": 0.9668674698795181
+        },
+        {
+          "tag": 4,
+          "name": "grasped_near_goal",
+          "valid": 320,
+          "success": 309,
+          "timeout_only": 3,
+          "rate": 0.965625
+        },
+        {
+          "tag": 5,
+          "name": "start_grasped",
+          "valid": 388,
+          "success": 371,
+          "timeout_only": 5,
+          "rate": 0.9561855670103093
+        },
+        {
+          "tag": 6,
+          "name": "start_near_grasped",
+          "valid": 894,
+          "success": 841,
+          "timeout_only": 25,
+          "rate": 0.9407158836689038
+        }
+      ],
+      "macro": 0.980126953125
+    },
+    "control-48000": {
+      "sha": "473993741885b0cf40acd0800a9dc22b8545df7a0dd59ccbd4156eef74e40b58",
+      "tasks": {
+        "gear_mesh_large": {
+          "valid": 4096,
+          "success": 4027,
+          "timeout_only": 8,
+          "speed": 0,
+          "contact": 58,
+          "bounds": 3,
+          "timeout": 8,
+          "excluded": 0,
+          "rate": 0.983154296875
+        },
+        "peg_insert_16mm": {
+          "valid": 4096,
+          "success": 4055,
+          "timeout_only": 9,
+          "speed": 0,
+          "contact": 30,
+          "bounds": 2,
+          "timeout": 9,
+          "excluded": 0,
+          "rate": 0.989990234375
+        },
+        "peg_insert_12mm": {
+          "valid": 4096,
+          "success": 4053,
+          "timeout_only": 8,
+          "speed": 0,
+          "contact": 32,
+          "bounds": 3,
+          "timeout": 8,
+          "excluded": 0,
+          "rate": 0.989501953125
+        },
+        "rod_insert_8mm": {
+          "valid": 4096,
+          "success": 4063,
+          "timeout_only": 1,
+          "speed": 0,
+          "contact": 31,
+          "bounds": 1,
+          "timeout": 1,
+          "excluded": 0,
+          "rate": 0.991943359375
+        },
+        "rj45": {
+          "valid": 4096,
+          "success": 3908,
+          "timeout_only": 71,
+          "speed": 0,
+          "contact": 114,
+          "bounds": 3,
+          "timeout": 73,
+          "excluded": 0,
+          "rate": 0.9541015625
+        }
+      },
+      "rj45_by_start": [
+        {
+          "tag": 0,
+          "name": "start_random",
+          "valid": 980,
+          "success": 926,
+          "timeout_only": 21,
+          "rate": 0.9448979591836735
+        },
+        {
+          "tag": 1,
+          "name": "start_assembled",
+          "valid": 773,
+          "success": 771,
+          "timeout_only": 1,
+          "rate": 0.9974126778783958
+        },
+        {
+          "tag": 2,
+          "name": "start_near_assembled",
+          "valid": 409,
+          "success": 361,
+          "timeout_only": 9,
+          "rate": 0.882640586797066
+        },
+        {
+          "tag": 3,
+          "name": "start_pick",
+          "valid": 332,
+          "success": 319,
+          "timeout_only": 9,
+          "rate": 0.9608433734939759
+        },
+        {
+          "tag": 4,
+          "name": "grasped_near_goal",
+          "valid": 320,
+          "success": 309,
+          "timeout_only": 2,
+          "rate": 0.965625
+        },
+        {
+          "tag": 5,
+          "name": "start_grasped",
+          "valid": 388,
+          "success": 372,
+          "timeout_only": 5,
+          "rate": 0.9587628865979382
+        },
+        {
+          "tag": 6,
+          "name": "start_near_grasped",
+          "valid": 894,
+          "success": 850,
+          "timeout_only": 24,
+          "rate": 0.9507829977628636
+        }
+      ],
+      "macro": 0.98173828125
+    }
+  },
+  "pairs": {
+    "guided_minus_start": {
+      "gear_mesh_large": {
+        "gained": 38,
+        "lost": 77,
+        "slots": 1482,
+        "pp": -0.9521484375,
+        "interval": [
+          -1.5216690477266746,
+          -0.3861819415863592
+        ]
+      },
+      "peg_insert_16mm": {
+        "gained": 46,
+        "lost": 49,
+        "slots": 1439,
+        "pp": -0.0732421875,
+        "interval": [
+          -0.6448917122603057,
+          0.456752769749518
+        ]
+      },
+      "peg_insert_12mm": {
+        "gained": 42,
+        "lost": 41,
+        "slots": 1496,
+        "pp": 0.0244140625,
+        "interval": [
+          -0.4618573065964307,
+          0.5166242571516622
+        ]
+      },
+      "rod_insert_8mm": {
+        "gained": 27,
+        "lost": 48,
+        "slots": 1525,
+        "pp": -0.5126953125,
+        "interval": [
+          -0.9544333065521589,
+          -0.09887959567726569
+        ]
+      },
+      "rj45": {
+        "gained": 215,
+        "lost": 167,
+        "slots": 1532,
+        "pp": 1.171875,
+        "interval": [
+          0.21887026496607037,
+          2.1411804731790025
+        ]
+      },
+      "macro": {
+        "pp": -0.068359375,
+        "interval": [
+          -0.3503847931042525,
+          0.20953306980816147
+        ]
+      }
+    },
+    "control_minus_start": {
+      "gear_mesh_large": {
+        "gained": 36,
+        "lost": 51,
+        "slots": 1482,
+        "pp": -0.3662109375,
+        "interval": [
+          -0.8150513397911703,
+          0.07215094017307683
+        ]
+      },
+      "peg_insert_16mm": {
+        "gained": 43,
+        "lost": 36,
+        "slots": 1439,
+        "pp": 0.1708984375,
+        "interval": [
+          -0.3164827503045519,
+          0.6569783799858602
+        ]
+      },
+      "peg_insert_12mm": {
+        "gained": 52,
+        "lost": 30,
+        "slots": 1496,
+        "pp": 0.537109375,
+        "interval": [
+          0.07331333519140397,
+          1.029923802636231
+        ]
+      },
+      "rod_insert_8mm": {
+        "gained": 29,
+        "lost": 17,
+        "slots": 1525,
+        "pp": 0.29296875,
+        "interval": [
+          -0.07416977119398833,
+          0.7173849922648781
+        ]
+      },
+      "rj45": {
+        "gained": 211,
+        "lost": 142,
+        "slots": 1532,
+        "pp": 1.6845703125,
+        "interval": [
+          0.8023048444445154,
+          2.5622910846571876
+        ]
+      },
+      "macro": {
+        "pp": 0.4638671875,
+        "interval": [
+          0.20542976019946874,
+          0.7141177991088853
+        ]
+      }
+    },
+    "guided_minus_control": {
+      "gear_mesh_large": {
+        "gained": 52,
+        "lost": 76,
+        "slots": 1482,
+        "pp": -0.5859375,
+        "interval": [
+          -1.1934418554224604,
+          0.0
+        ]
+      },
+      "peg_insert_16mm": {
+        "gained": 39,
+        "lost": 49,
+        "slots": 1439,
+        "pp": -0.244140625,
+        "interval": [
+          -0.7572241804154927,
+          0.24372410431391664
+        ]
+      },
+      "peg_insert_12mm": {
+        "gained": 30,
+        "lost": 51,
+        "slots": 1496,
+        "pp": -0.5126953125,
+        "interval": [
+          -0.9978461645958027,
+          -0.04825032294771491
+        ]
+      },
+      "rod_insert_8mm": {
+        "gained": 17,
+        "lost": 50,
+        "slots": 1525,
+        "pp": -0.8056640625,
+        "interval": [
+          -1.2479351410172506,
+          -0.4008470841101932
+        ]
+      },
+      "rj45": {
+        "gained": 154,
+        "lost": 175,
+        "slots": 1532,
+        "pp": -0.5126953125,
+        "interval": [
+          -1.4202000759976077,
+          0.3957491821786464
+        ]
+      },
+      "macro": {
+        "pp": -0.5322265625,
+        "interval": [
+          -0.8120074797543955,
+          -0.258726330188891
+        ]
+      }
+    },
+    "guided_round": {
+      "gear_mesh_large": {
+        "gained": 46,
+        "lost": 67,
+        "slots": 1482,
+        "pp": -0.5126953125,
+        "interval": [
+          -1.0476520748131475,
+          0.0
+        ]
+      },
+      "peg_insert_16mm": {
+        "gained": 48,
+        "lost": 44,
+        "slots": 1439,
+        "pp": 0.09765625,
+        "interval": [
+          -0.3892967724400595,
+          0.5555656272661348
+        ]
+      },
+      "peg_insert_12mm": {
+        "gained": 25,
+        "lost": 46,
+        "slots": 1496,
+        "pp": -0.5126953125,
+        "interval": [
+          -0.9615503206709423,
+          -0.09696676205150785
+        ]
+      },
+      "rod_insert_8mm": {
+        "gained": 31,
+        "lost": 53,
+        "slots": 1525,
+        "pp": -0.537109375,
+        "interval": [
+          -1.081625886733209,
+          -0.04898179359364359
+        ]
+      },
+      "rj45": {
+        "gained": 179,
+        "lost": 164,
+        "slots": 1532,
+        "pp": 0.3662109375,
+        "interval": [
+          -0.5352150043575074,
+          1.2836733281896544
+        ]
+      },
+      "macro": {
+        "pp": -0.2197265625,
+        "interval": [
+          -0.4879545745405707,
+          0.04924814134076276
+        ]
+      }
+    },
+    "control_round": {
+      "gear_mesh_large": {
+        "gained": 56,
+        "lost": 49,
+        "slots": 1482,
+        "pp": 0.1708984375,
+        "interval": [
+          -0.35154488647458765,
+          0.7039531247758785
+        ]
+      },
+      "peg_insert_16mm": {
+        "gained": 32,
+        "lost": 40,
+        "slots": 1439,
+        "pp": -0.1953125,
+        "interval": [
+          -0.6590631481722417,
+          0.29623047435047467
+        ]
+      },
+      "peg_insert_12mm": {
+        "gained": 37,
+        "lost": 30,
+        "slots": 1496,
+        "pp": 0.1708984375,
+        "interval": [
+          -0.24531927070558418,
+          0.5885310055488147
+        ]
+      },
+      "rod_insert_8mm": {
+        "gained": 30,
+        "lost": 22,
+        "slots": 1525,
+        "pp": 0.1953125,
+        "interval": [
+          -0.19208260227167792,
+          0.5804210484530918
+        ]
+      },
+      "rj45": {
+        "gained": 169,
+        "lost": 152,
+        "slots": 1532,
+        "pp": 0.4150390625,
+        "interval": [
+          -0.4891591536172913,
+          1.3007462852649443
+        ]
+      },
+      "macro": {
+        "pp": 0.1513671875,
+        "interval": [
+          -0.10759344884885258,
+          0.40128986910412534
+        ]
+      }
+    }
+  }
+}
