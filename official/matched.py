@@ -27,18 +27,11 @@ def compare(a,b,slots):
     return out
 
 
-def run(root,models):
+def audit(root,models,keys):
     bank=sha(root/'bank.pt')
     stats={}
     results=[]
-    assert 2<=len(models)<=5
-    end=int(models[1].stem.split('_')[-1])
-    assert end>47000 and end%1000==0
-    keys=['valid-47000',f'guided-{end}',f'control-{end}']
-    if len(models)>3:
-        assert end>=49000
-        keys.extend([f'guided-{end-1000}',f'control-{end-1000}'])
-    for key,model in zip(keys,models):
+    for key,model in zip(keys,models,strict=True):
         digest=sha(model)
         assert model.name=='model_'+key.split('-')[1]+'.pt'
         data=json.loads((root/(key+'.json')).read_text())
@@ -61,6 +54,35 @@ def run(root,models):
         assert success.sum(1).tolist()==[v['success'] for v in summary['tasks'].values()]
         stats[key]=dict(sha=digest,**summary)
         results.append(success)
+    return bank,stats,results,slots
+
+
+def baseline(root,models):
+    assert len(models)>=2
+    keys=[]
+    for j,model in enumerate(models):
+        k=47000+1000*j
+        assert model.name==f'model_{k}.pt'
+        prefix='control' if k in (48000,49000) else 'valid'
+        keys.append(f'{prefix}-{k}')
+    bank,stats,results,slots=audit(root,models,keys)
+    pairs={}
+    for i,key in enumerate(keys):
+        stats[key]['steps']=42001*131072+(5000+1000*i)*262144
+        for j in range(max(0,i-3),i):
+            pairs[key+'_minus_'+keys[j]]=compare(results[j],results[i],slots)
+    return dict(bank=bank,stats=stats,pairs=pairs)
+
+
+def run(root,models):
+    assert 2<=len(models)<=5
+    end=int(models[1].stem.split('_')[-1])
+    assert end>47000 and end%1000==0
+    keys=['valid-47000',f'guided-{end}',f'control-{end}']
+    if len(models)>3:
+        assert end>=49000
+        keys.extend([f'guided-{end-1000}',f'control-{end-1000}'])
+    bank,stats,results,slots=audit(root,models,keys[:len(models)])
     pairs=dict(guided_minus_start=compare(results[0],results[1],slots))
     if len(results)>=3:
         pairs.update(control_minus_start=compare(results[0],results[2],slots),
@@ -73,4 +95,6 @@ def run(root,models):
 
 
 if __name__=='__main__':
-    print(json.dumps(run(Path(sys.argv[1]),list(map(Path,sys.argv[2:]))),indent=2,allow_nan=False))
+    fn=baseline if sys.argv[1]=='--baseline' else run
+    args=sys.argv[2:] if fn is baseline else sys.argv[1:]
+    print(json.dumps(fn(Path(args[0]),list(map(Path,args[1:]))),indent=2,allow_nan=False))
