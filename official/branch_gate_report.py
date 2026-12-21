@@ -29,6 +29,30 @@ def contrast(counts):
     return out
 
 
+def slot_sensitivity(slots,unsafe):
+    """Resample entire initial slots, including their repeated starts across all arms."""
+    unique,ix=np.unique(slots,return_inverse=True)
+    arm=np.tile(np.repeat(np.arange(3),PER_TASK),ROUNDS*5)
+    assert arm.shape==ix.shape
+    flat=3*ix+arm
+    n=len(unique)
+    counts=np.bincount(flat,minlength=3*n).reshape(n,3)*COPIES
+    events=np.bincount(flat,weights=unsafe.sum(1),minlength=3*n).reshape(n,3)
+    assert (counts.sum(0)==ROUNDS*5*PER_TASK*COPIES).all()
+    rng=np.random.default_rng(19720)
+    ratios=[]
+    for _ in range(50):
+        picks=rng.integers(0,n,size=(100,n))
+        num=events[picks].sum(1)
+        den=counts[picks].sum(1)
+        use=(num[:,0]>0)&(den>0).all(1)
+        rate=num[use]/den[use]
+        ratios.append(rate[:,1:]/rate[:,0:1])
+    ratios=np.concatenate(ratios)
+    return dict(slots=n,resamples=len(ratios),
+                intervals={k:np.percentile(ratios[:,j],[2.5,97.5]).tolist() for j,k in enumerate(ARMS[1:])})
+
+
 def report(data,cells):
     cfg=data['cfg']
     assert cfg['arms']==list(ARMS) and cfg['flags']==list(FLAGS)
@@ -90,6 +114,7 @@ def report(data,cells):
                          per_10000_steps=float(10000*count.sum()/d['steps']))
         arms[key]=d
     return dict(config=cfg,arms=arms,contrasts={k:contrast(outcomes[k]) for k in ('safety','within5')},
+                safety_by_slot=slot_sensitivity(slot.numpy(),unsafe.numpy()),
                 max_error=float(data['error'].max()),ticks=data['ticks'],signature=data['signature'])
 
 

@@ -48,6 +48,11 @@ def test():
     ratio=contrast(testcounts)
     assert ratio['equal']['interval']==[2,2] and ratio['equal']['ratio_at_least_two']
     assert ratio['safety']['interval']==[1.5,1.5] and not ratio['safety']['ratio_at_least_two']
+    from branch_gate_report import slot_sensitivity
+    slots=np.tile(np.arange(20),96*5*3)
+    unsafe=np.tile(np.repeat([[1,0],[0,1],[1,1]],20,axis=0),(96*5,1))
+    alt=slot_sensitivity(slots,unsafe)
+    assert alt['intervals']=={'safety':[1.,1.],'equal':[2.,2.]}
     print('PASS')
 
 
