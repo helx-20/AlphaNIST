@@ -31,3 +31,30 @@ The primary series are the equal-task success rate and the same-budget differenc
 Keep both arms running through 6,000 updates regardless of an early validation decline. Average the 5,000 and 6,000 points and subtract the average of the 3,000 and 4,000 points. Apply this contrast to the split success rate and to its advantage over ordinary. If both changes are within ±0.2 percentage points, mark the curve provisionally level. If either improves by more than 0.2 points, plan another 2,000 updates per arm. Otherwise record continued decline. This scheduling rule does not test equivalence or prove convergence. A rising advantage can result from a falling ordinary curve. Report the absolute rates as well.
 
 The [curve script](light_curve.py) reports a decision only after both arms have at least six paired observations. The [training audit](light_report.py) verifies the optimizer, catalogs, per-weight counts, replacement records and actual failure coefficients. The earlier 36-update checks use separate seeds 966 and 967 and are excluded from the production budget.
+
+## Reproduction
+
+Use the pinned Isaac Lab simulator with the [two-worker setup](JOINT.md#reproduction). Keep raw logs, validation records, classifier weights and policy checkpoints outside the repository. From the log directory, set `a` to this source folder and `root` to the bulk data directory containing target20, rollouts and validation8741.
+
+1. Set `NIST_REWARD=five-official`, `NIST_CAP=0`, `NIST_LIGHT=1`, `NIST_PPO_REDUCTION=loss`, `NIST_CONTINUE` to the verified 53,000 policy and `NIST_RISK_PREFIX` to the StableScale20 prefix for the catalog diagnostic. Leave the RJ45 quota override, combined reset proposal, half-run option and alternative probe policy unset.
+2. Use a fresh `target20/longCheck` for 36 updates with seeds 966 and 967. Copy the rank catalogs from checkA. For production use a fresh `target20/longRun`, the runA catalogs for workers 66 and 67 and 6,000 updates. Set `NIST_TARGET_DIR` to the appropriate directory. Both arms of the same length share only the immutable catalogs. They retain their own draw and coverage records.
+3. Use `NIST_RISK_MODE=control` for ordinary, with the split classifier and split audit unset. For limited splitting set `NIST_RISK_MODE=tree`, `NIST_BRANCH_CAUSE` to StableEqual20.pt and `NIST_SPLIT_AUDIT` to the training directory’s tree-36 or tree-6000 prefix. The scalar output used for splits is the three-class model’s safety probability.
+4. Run the [trainer](train.py) with two synchronized workers of 4,096 environments. The short log stems are `smokeLongControlA` and `smokeLongLightA`. The production stems are `LongControlStableA` and `LongLightStableA`. Use the same 53,000 checkpoint for all four initializations.
+5. Follow the [fixed evaluation protocol](README.md#evaluation-protocols) for each verified checkpoint at 54,000 through 59,000 in increments of 1,000. Write results with the production stem and checkpoint number separated by a hyphen. The log stem adds the prefix `quick-`. Do not run the training sampler or update optimizer parameters during evaluation.
+
+Run the following checks with CPU execution.
+
+    export CUDA_VISIBLE_DEVICES=""
+    ./pyfast "$a/test_light_split.py"
+    ./pyfast "$a/test_branch_transition.py"
+    ./pyfast "$a/test_weighted_ppo.py"
+    ./pyfast "$a/test_light_report.py"
+    ./pyfast "$a/test_light_curve.py"
+    ./pyfast "$a/light_report.py" "$root/target20" control 36 > lWarmC.json
+    ./pyfast "$a/light_report.py" "$root/target20" tree 36 > lWarmT.json
+    ./pyfast "$a/light_report.py" "$root/target20" control 6000 > lMainC.json
+    ./pyfast "$a/light_report.py" "$root/target20" tree 6000 > lMainT.json
+    ./pyfast "$a/light_curve.py" "$root/validation8741" 6 6 > longCurve.json
+    ./pyfast "$a/light_plot.py" longCurve.json longCurve.png
+
+The last two arguments to the curve script give the numbers of evaluated 1,000-update points for the split and ordinary arms, respectively. For a partial review use the available prefixes. The zero point always comes from the verified starting policy.
