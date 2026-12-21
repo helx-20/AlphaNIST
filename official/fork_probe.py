@@ -173,7 +173,10 @@ def probe(self, **kwargs):
         assert not os.getenv('FORK_UNIFORM_REFERENCE') and not harvest and not calibration
         assert folder.name=='rank53' and factor==0.
     if calibration:
-        assert not os.getenv('FORK_UNIFORM_REFERENCE') and not harvest and folder.name=='calibration53'
+        assert not os.getenv('FORK_UNIFORM_REFERENCE') and not harvest
+        assert folder.name in ('calibration53','calibrationRepeat53')
+        if folder.name=='calibrationRepeat53':
+            assert os.getenv('FORK_TARGET_BASE')=='1' and not os.getenv('NIST_BRANCH_CAUSE')
     if harvest:
         assert not os.getenv('FORK_UNIFORM_REFERENCE') and folder.name=='harvest53'
     if reference:

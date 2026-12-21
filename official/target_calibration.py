@@ -104,6 +104,19 @@ def run(clone,actor,net,step,cool,folder,cfg,cap,branch=None,branch_sha=None):
     cells=clone.acc.state_cell_indices
     scores=probe(clone.env,clone.acc,net)
     _,high=high_risk(cells,scores)
+    run_seed=cfg['seed']
+    if folder.name=='calibrationRepeat53':
+        from state_risk import load
+        from matched import sha
+        assert branch is None and branch_sha is None
+        source=folder.with_name('calibration53')/'control.pt'
+        prior=load(source)
+        assert prior['cfg']==cfg and torch.equal(cells.cpu(),prior['cells'])
+        # Copy the original proposal exactly, even if probing varies slightly.
+        high=prior['high'].to(cells.device)
+        run_seed+=100000
+        cfg.update(reference_cohort=sha(source),run_seed=run_seed,draw_seed=run_seed+27000,
+                   coin_seed=run_seed+28000,actor_seed=run_seed+24000)
     sig=None
     if branch is not None:
         assert branch_sha and branch_sha!=cfg['classifier']
@@ -118,7 +131,7 @@ def run(clone,actor,net,step,cool,folder,cfg,cap,branch=None,branch_sha=None):
         else:
             cool()
             scorer=branch if mode=='tree' else net
-            result=one(clone,actor,scorer,step,cool,cfg['seed'],mode,high,cap,cfg['horizon'],PER_TASK)
+            result=one(clone,actor,scorer,step,cool,run_seed,mode,high,cap,cfg['horizon'],PER_TASK)
             data=dict(cfg=cfg,cells=cells.cpu(),mode=mode,score_sha=score_sha,high=high.cpu(),**result)
             with path.open('xb') as f:
                 torch.save(data,f)

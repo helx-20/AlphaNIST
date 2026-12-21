@@ -131,13 +131,29 @@ def compare(a,b,pairs,aligned):
                 ticket_pair_se_pp=sd,approximate_range_pp=[mean-1.96*sd,mean+1.96*sd])
 
 
+def repeat_check(previous,a,reference):
+    assert a['mode']==previous['mode'] and a['mode'] in ('control','guided')
+    old=previous['cfg']
+    seed=old['seed']+100000
+    assert a['cfg']==dict(old,run_seed=seed,reference_cohort=reference,
+                          draw_seed=seed+27000,coin_seed=seed+28000,actor_seed=seed+24000)
+    for k in ('cells','p','q','high'):
+        assert torch.equal(a[k],previous[k])
+    assert not torch.equal(a['issued'][:1024],previous['issued'][:1024])
+
+
 def run(folder):
     arms={}
     diff={}
-    for tag in MODES:
+    repeat=folder.name=='calibrationRepeat53'
+    for tag in (('control','guided') if repeat else MODES):
         path=folder/f'{tag}.pt'
         a=torch.load(path,map_location='cpu',weights_only=True)
         assert a['mode']==tag
+        if repeat:
+            ref_dir=folder.with_name('calibration53')
+            previous=torch.load(ref_dir/f'{tag}.pt',map_location='cpu',weights_only=True)
+            repeat_check(previous,a,sha(ref_dir/'control.pt'))
         if tag=='tree':
             assert a['score_sha']==sha(folder.parent.parent/'rollouts/StableCause20.pt')
         else:

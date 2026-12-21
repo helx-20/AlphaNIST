@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace as Obj
 import torch
 from target_calibration import MODES,one
-from target_calibration_report import check,run
+from target_calibration_report import check,run,repeat_check
 from matched import sha
 from adaptive_reset import high_risk
 
@@ -85,6 +85,25 @@ def test(folder):
     for row in r['differences'].values():
         assert row['safety']['failure_difference_pp']==row['failure_difference_pp']
         assert row['timeout']['failure_difference_pp']==0
+    repeat=folder.with_name('calibrationRepeat53')
+    repeat.mkdir()
+    seed=cfg['seed']+100000
+    reference=sha(folder/'control.pt')
+    other=dict(cfg,run_seed=seed,reference_cohort=reference,draw_seed=seed+27000,
+               coin_seed=seed+28000,actor_seed=seed+24000)
+    for mode in ('control','guided'):
+        source=torch.load(folder/f'{mode}.pt',weights_only=True)
+        trace=one(clone,actor,net,step,lambda:None,seed,mode,high,torch.ones(7)*.99,375,k)
+        trial=dict(cfg=other,mode=mode,cells=cells,score_sha=source['score_sha'],high=high,**trace)
+        torch.save(trial,repeat/f'{mode}.pt')
+        try:
+            repeat_check(source,dict(trial,issued=source['issued']),reference)
+        except AssertionError:
+            pass
+        else:
+            raise RuntimeError('reused draw accepted')
+    report=run(repeat)
+    assert list(report['arms'])==['control','guided']
     for a in r['arms'].values():
         assert abs(a['overall']['estimated_failure']-.1)<.03
 
