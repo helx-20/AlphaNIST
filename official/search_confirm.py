@@ -66,9 +66,14 @@ def validate_records(screen,curve):
         assert short[a]['success']==long[b]['success']
 
 
-def save_plan(root,choices,screen_file,curve_file):
+def save_plan(root,choices,screen_file,curve_file,*,first_file=None):
     data={'curve':curve_file.read_bytes(),'screen':screen_file.read_bytes()}
-    validate_records(json.loads(data['screen']),json.loads(data['curve']))
+    curve=json.loads(data['curve'])
+    validate_records(json.loads(data['screen']),curve)
+    assert (first_file is not None)==(choices['wave']==2)
+    if first_file is not None:
+        data['original_screen']=first_file.read_bytes()
+        validate_records(json.loads(data['original_screen']),curve)
     lock=root/'search45'/f"wave{choices['wave']}"
     lock.mkdir(mode=0o700,parents=True,exist_ok=False)
     for k,payload in data.items():
@@ -94,6 +99,7 @@ def locked(root,stamp,wave=1):
         assert p['classifier']==SAFETY and p['method'] in ('split','mean','repeat')
         assert p['first_seeds']==[70,72]
     else:
+        assert p['original_screen']==digest(folder/'original_screen.json')
         assert p['classifier'] is None and p['first_seeds']==[74,76]
         assert p['method']=='history' and p['updates']==1000 and p['net']>0
         assert p['control']=='ordinary' and p['entropy']==0.
@@ -270,7 +276,7 @@ def freeze_history(root,history_file,screen_file,curve_file):
         assert prior['plan']['screen']==choices['original_screen']
         assert prior['plan']['curve']==digest(saved)
         choices['original_curve']=digest(saved)
-    save_plan(root,choices,history_file,curve_file)
+    save_plan(root,choices,history_file,curve_file,first_file=screen_file)
 
 
 if __name__=='__main__':

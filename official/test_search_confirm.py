@@ -129,6 +129,17 @@ def followup():
         rejects(lambda:freeze_history(root,h,s,c))
         assert not (root/'search45').exists()
         h.write_text(json.dumps(fresh))
+        for arm in ('split','mean'):
+            old=deepcopy(base)
+            row=old['evaluation']['models'][arm]
+            if arm=='split':
+                del row['record']
+            else:
+                row['record']='q'*64
+            s.write_text(json.dumps(old))
+            rejects(lambda:freeze_history(root,h,s,c))
+            assert not (root/'search45').exists()
+        s.write_text(json.dumps(base))
         freeze_history(root,h,s,c)
         stamp=digest(root/'search45/wave2/choice.json')
         folder,choice,ts=locked(root,stamp,2)
@@ -137,6 +148,9 @@ def followup():
         assert ts['c2'].seeds==(76,77) and ts['m2'].folder(root)!=ts['c2'].folder(root)
         assert ts['m2'].reference(root)==ts['c2'].folder(root)
         rejects(lambda:freeze_history(root,h,s,c))
+        assert digest(s)==digest(folder/'original_screen.json')==choice['original_screen']
+        (folder/'original_screen.json').write_text('{}')
+        rejects(lambda:locked(root,stamp,2))
 
 
 def state():
