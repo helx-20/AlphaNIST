@@ -37,6 +37,14 @@ def plan(task,age,weight,score,generator):
         room=len(pool)//2-(demand.cumsum(0)-demand)
         cap=torch.minimum(demand,room)
         fan=torch.where(cap>=7,8,torch.where(cap>=3,4,torch.where(cap>=1,2,1))).long()
+        # The first clipped request leaves at most three spare pairs (6 - 3).
+        # Grant remainders to the next highest requests without oversubscription.
+        for _ in range(3):
+            spare=len(pool)//2-(fan-1).sum()
+            next_request=(fan>1).sum()
+            more=torch.minimum(demand,spare)
+            extra=torch.where(more>=3,4,torch.where(more>=1,2,1))
+            fan=torch.where(a==next_request,extra,fan)
         groups.append((high[fan>1],tier[fan>1],fan[fan>1],pool))
     src,tier,fan=(torch.cat(col) for col in list(zip(*groups))[:3])
     owner=torch.arange(len(src),device=task.device).repeat_interleave(fan-1)

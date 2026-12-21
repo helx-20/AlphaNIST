@@ -47,6 +47,18 @@ def test_plan():
         assert len(z.src)==int(expected>0)
         if expected:
             assert int(z.fan[0])==expected
+    for n_units,want in [(10,[4,2,2]),(12,[4,4]),(13,[4,4]),(16,[8,2])]:
+        u.fill_(.5)
+        u[:n_units]=1.
+        z=plan(task[:100]*0,age[:100],u,scores[:100],gen)
+        assert z.fan.tolist()==want and len(z.dst)==n_units//2
+    # A high request of seven with six available pairs can leave three
+    # further binary splits when the next candidates all have weight 1/8.
+    u.fill_(.125)
+    u[:12]=1.
+    u[-1]=1.
+    z=plan(task[:100]*0,age[:100],u,scores[:100],gen)
+    assert z.fan.tolist()==[4,2,2,2]
     # Both members of every adjacent low pair can survive.
     keep=torch.stack([plan(task,age,torch.ones(500),scores,gen).keep for _ in range(80)])
     assert (keep.min(0).values!=keep.max(0).values).all()

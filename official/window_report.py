@@ -14,7 +14,7 @@ def report(log,mode,stable=False,details=False):
     start=set()
     for line in log.read_text().splitlines():
         if line.startswith('SPLIT_FINAL '):
-            assert mode=='split' and int(line.split()[1])==updates*32
+            assert mode in ('split','tree') and int(line.split()[1])==updates*32
             split_count=int(line.split()[2])
         if line.startswith('RISK_START '):
             _,arm,seed,sha,n,mean,peak=line.split()
