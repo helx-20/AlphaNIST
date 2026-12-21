@@ -212,6 +212,11 @@ def draw(cells,seed,nt,per_task):
 def trial(env,actor,cap,variant,seed,recorder=None):
     raw = env.unwrapped
     initial = variant.variant_ids.clone()
+    observer=None
+    if os.getenv('NIST_ACTION_TAIL')=='1':
+        from action_tail import ActionTail
+        assert os.getenv('FIVE_QUICK')=='1' and cap is not None and factor==.9 and recorder is None
+        observer=ActionTail.from_start(cap,n)
     probe = None
     if os.getenv('NIST_VALUE_AUDIT')=='1':
         from value_probe import ValueProbe
@@ -242,6 +247,8 @@ def trial(env,actor,cap,variant,seed,recorder=None):
         if probe is not None:
             probe.record(t,obs,length)
         a = actor(obs, stochastic_output=True)
+        if observer is not None:
+            observer.add(a,actor,length==0)
         # Compare raw arm commands before clipping, only through the first terminal action.
         exceed.add_((a[:,None,:7].abs() > thresholds).any(-1) & (length[:,None] == 0))
         obs,_,done,_ = env.step(execute(a,cap))
@@ -259,6 +266,8 @@ def trial(env,actor,cap,variant,seed,recorder=None):
         # Charge terminated solver-fault lanes without retaining their outcomes.
         d['charged_steps']=length.reshape(5,-1).sum(1).tolist()
     d['raw_over_09_10'] = exceed[keep].sum(0).tolist()
+    if observer is not None:
+        d['action_tail']=observer.finish(keep,length,d['raw_over_09_10'][0])
     if probe is not None:
         d['critic_by_age'] = probe.finish(model,keep.nonzero().flatten(),length)
     print('EVAL_DONE', int(keep.sum()),result[keep].sum(0).tolist(),flush=True)

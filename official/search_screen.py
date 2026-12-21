@@ -4,12 +4,14 @@ import json
 import sys
 import numpy as np
 from five import TASKS
+from action_tail import aggregate
+from guard import limits
 from joint_compare import verified
 from light_report import START,STEPS
 from search_trial import Trial
 from search_scoring import audit,contrasts,SCREEN
 from search_training import run as training,pair
-from state_risk import digest
+from state_risk import digest,load
 
 
 def select(net):
@@ -43,6 +45,11 @@ def screen(root):
         assert sum(s.startswith('EVAL_DONE 2560 ') for s in lines)==8
         models[name]=(key,model)
     summary,y,slots=audit(bank,8741,models)
+    baseline=load(start)['actor_state_dict']['distribution.std_param'].flatten()[:7].tolist()
+    tails={}
+    for key,r in results.items():
+        data=json.loads((bank/(models[key][0]+'.json')).read_text())
+        tails[key]=aggregate(data['trials'],baseline,r['model']['std'][:7],limits('cpu',.9).tolist())
     diffs={}
     for a in results:
         for b in ('start','ordinary_default','ordinary','split'):
@@ -57,7 +64,7 @@ def screen(root):
         gap['lost']=int((z==-1).sum())
         assert abs(100.*z.mean()-gap['macro']['pp'])<1.e-11
     return dict(tasks=list(TASKS),updates=1000,steps=1000*STEPS,selection_only=True,
-                training=results,evaluation=summary,paired=paired,net=net,nomination=select(net))
+                training=results,evaluation=summary,action_tails=tails,paired=paired,net=net,nomination=select(net))
 
 
 if __name__=='__main__':
