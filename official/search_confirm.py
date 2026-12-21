@@ -46,6 +46,10 @@ def freeze(root,screen_file,curve_file):
     if choices is None:
         raise ValueError('Neither screen qualifies for replication')
     choices.update(screen=digest(screen_file),curve=digest(curve_file))
+    save_plan(root,choices)
+
+
+def save_plan(root,choices):
     lock=root/'search45'/f"wave{choices['wave']}"
     lock.mkdir(mode=0o700,parents=True,exist_ok=False)
     with (lock/'choice.json').open('x') as out:
@@ -53,17 +57,25 @@ def freeze(root,screen_file,curve_file):
     print('SEARCH_FROZEN',choices['method'],choices['updates'],digest(lock/'choice.json'))
 
 
-def locked(root,stamp):
-    folder=root/'search45'/'wave1'
+def locked(root,stamp,wave=1):
+    assert wave in (1,2)
+    folder=root/'search45'/f'wave{wave}'
     lock=folder/'choice.json'
     assert len(stamp)==64 and digest(lock)==stamp
     p=json.loads(lock.read_text())
-    assert p['start']==START and p['classifier']==SAFETY and p['wave']==1
-    assert p['first_seeds']==[70,72] and p['evaluation_seeds']==[2451000+i*100 for i in range(4)]
+    assert p['start']==START and p['wave']==wave
+    if wave==1:
+        assert p['classifier']==SAFETY and p['method'] in ('split','mean','repeat')
+        assert p['first_seeds']==[70,72]
+    else:
+        assert p['classifier'] is None and p['first_seeds']==[74,76]
+        assert p['method']=='history' and p['updates']==1000 and p['net']>0
+        assert p['control']=='ordinary' and p['entropy']==0.
+    assert p['evaluation_seeds']==[2450000+wave*1000+i*100 for i in range(4)]
     trials={}
     for i,s in enumerate(p['first_seeds'],1):
         t=Trial(p['method'],s,p['updates'])
-        assert t.arm=='tree' and p['entropy']==t.entropy and p['control']==t.control.name
+        assert t!=t.control and p['entropy']==t.entropy and p['control']==t.control.name
         trials['c'+str(i)]=t.control
         trials['m'+str(i)]=t
     return folder,p,trials
@@ -90,8 +102,19 @@ def references(root,trials):
     target=root/'target20'
     paths.extend(target/'runA'/f'catalog-{s}.pt' for s in (66,67))
     for t in trials.values():
-        if t.arm=='control':
+        if t==t.control:
             paths.extend(t.folder(target)/f'catalog-{s}.pt' for s in t.seeds)
+    paths.extend(target/'checkA'/f'catalog-{s}.pt' for s in (966,967))
+    fresh=target/'valueReplay/live-968/catalog-968.pt'
+    if fresh.is_file():
+        paths.append(fresh)
+    if trials['m1'].name=='history':
+        prior=root/'search45/wave1'
+        if prior.is_dir():
+            _,p,ts=locked(root,digest(prior/'choice.json'))
+            paths.extend(prior/str(s)/'bank.pt' for s in p['evaluation_seeds'])
+            for t in (ts['c1'],ts['c2']):
+                paths.extend(t.folder(target)/f'catalog-{s}.pt' for s in t.seeds)
     return paths
 
 
@@ -125,7 +148,7 @@ def trained(root,trials):
         model=verified(Path(t.stem+'.log'),53000+t.updates)
         report=training(target,t)
         assert report['model']['sha']==digest(model)
-        if t.arm=='control':
+        if t==t.control:
             for seed in t.seeds:
                 b=load(t.folder(target)/f'catalog-{seed}.pt')
                 for other in banks:
@@ -139,8 +162,8 @@ def trained(root,trials):
     return out,reports
 
 
-def run(root,stamp):
-    folder,p,trials=locked(root,stamp)
+def run(root,stamp,wave=1):
+    folder,p,trials=locked(root,stamp,wave)
     records=[]
     samples=[]
     slots=[]
@@ -161,11 +184,53 @@ def run(root,stamp):
                 evaluations=records,result=result)
 
 
+def history_plan(history,screen,curve,prior):
+    """An ordinary shared control is permitted in screening only."""
+    assert history['selection_only'] and history['updates']==1000
+    assert history['evaluation']['bank']==SCREEN and curve['decision']['status']!='rising'
+    first=plan(screen,curve)
+    if first is not None:
+        assert prior is not None and all(prior['plan'][k]==v for k,v in first.items())
+        assert prior['result']['passed'] is False
+    else:
+        assert prior is None
+    m=history['evaluation']['models']
+    for k in ('ordinary','ordinary_default','start'):
+        assert m[k]==screen['evaluation']['models'][k]
+    net=m['history']['success']-m['ordinary']['success']
+    assert history['net']=={'history':net}
+    assert history['nomination']==('history' if net>0 else None)
+    if net<=0:
+        return None
+    return dict(wave=2,method='history',control='ordinary',updates=1000,entropy=0.,
+                start=START,classifier=None,first_seeds=[74,76],net=net,
+                evaluation_seeds=[2452000+i*100 for i in range(4)])
+
+
+def freeze_history(root,history_file,screen_file,curve_file):
+    previous=root/'search45/wave1/choice.json'
+    # Recompute any previous confirmation and log its digest before opening more data.
+    prior=run(root,digest(previous)) if previous.is_file() else None
+    hist,first,curve=[json.loads(p.read_text()) for p in (history_file,screen_file,curve_file)]
+    choices=history_plan(hist,first,curve,prior)
+    if choices is None:
+        raise ValueError('History does not qualify for replication')
+    choices.update(screen=digest(history_file),original_screen=digest(screen_file),curve=digest(curve_file),
+                   previous=digest(previous) if prior is not None else None)
+    if prior is not None:
+        assert prior['plan']['screen']==choices['original_screen']
+        assert prior['plan']['curve']==choices['curve']
+    save_plan(root,choices)
+
+
 if __name__=='__main__':
     root=Path(sys.argv[1])
     if sys.argv[2]=='freeze':
         freeze(root,Path(sys.argv[3]),Path(sys.argv[4]))
-    elif sys.argv[2]=='score':
-        print(json.dumps(run(root,sys.argv[3]),allow_nan=False,indent=2))
+    elif sys.argv[2]=='history':
+        freeze_history(root,Path(sys.argv[3]),Path(sys.argv[4]),Path(sys.argv[5]))
+    elif sys.argv[2] in ('score','score-history'):
+        wave=1 if sys.argv[2]=='score' else 2
+        print(json.dumps(run(root,sys.argv[3],wave),allow_nan=False,indent=2))
     else:
         raise ValueError('Expected freeze or score')

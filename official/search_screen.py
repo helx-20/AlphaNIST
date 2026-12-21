@@ -22,7 +22,7 @@ def select(net):
     return 'split' if net['split']>=net['mean'] else 'mean'
 
 
-def screen(root):
+def screen(root,*,history=False):
     bank=root/'validation8741'
     assert digest(bank/'bank.pt')==SCREEN
     start=Path(Path('stable.path').read_text().strip())
@@ -30,7 +30,8 @@ def screen(root):
     old=verified(Path('LongControlStableA.log'),54000)
     models={'start':('valid-53000',start),'ordinary_default':('LongControlStableA-54000',old)}
     results={}
-    for name in ('ordinary','split','mean'):
+    methods=('ordinary','history') if history else ('ordinary','split','mean')
+    for name in methods:
         t=Trial(name,66,1000)
         row=training(root/'target20',t)
         assert row['total']['steps']==1000*STEPS
@@ -52,20 +53,25 @@ def screen(root):
         tails[key]=aggregate(data['trials'],baseline,r['model']['std'][:7],limits('cpu',.9).tolist())
     diffs={}
     for a in results:
-        for b in ('start','ordinary_default','ordinary','split'):
+        for b in models:
             if a==b:
                 break
             diffs[a+'_minus_'+b]=y[a]-y[b]
     paired=contrasts(np.stack(list(diffs.values()),axis=-1)[None],slots[None],list(diffs))
-    net={k:int(diffs[k+'_minus_ordinary'].sum()) for k in ('split','mean')}
+    net={k:int(diffs[k+'_minus_ordinary'].sum()) for k in methods[1:]}
+    if history:
+        pick='history' if net['history']>0 else None
+    else:
+        pick=select(net)
     for k,z in diffs.items():
         gap=paired[k]
         gap['won']=int((z==1).sum())
         gap['lost']=int((z==-1).sum())
         assert abs(100.*z.mean()-gap['macro']['pp'])<1.e-11
     return dict(tasks=list(TASKS),updates=1000,steps=1000*STEPS,selection_only=True,
-                training=results,evaluation=summary,action_tails=tails,paired=paired,net=net,nomination=select(net))
+                training=results,evaluation=summary,action_tails=tails,paired=paired,net=net,nomination=pick)
 
 
 if __name__=='__main__':
-    print(json.dumps(screen(Path(sys.argv[1])),allow_nan=False,indent=2))
+    assert sys.argv[2:] in ([],['history'])
+    print(json.dumps(screen(Path(sys.argv[1]),history=bool(sys.argv[2:])),allow_nan=False,indent=2))
