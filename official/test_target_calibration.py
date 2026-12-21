@@ -79,6 +79,12 @@ def test(folder):
     assert r['arms']['tree']['overall']['dropped']>0
     assert r['arms']['tree']['overall']['branched']>0
     assert r['arms']['guided']['overall']['relative_start_ess']<.6
+    assert r['arms']['guided']['overall']['roulette_survivors']==0
+    assert r['arms']['guided']['overall']['weight_two']>0
+    assert r['arms']['tree']['overall']['roulette_survivors']>0
+    for row in r['differences'].values():
+        assert row['safety']['failure_difference_pp']==row['failure_difference_pp']
+        assert row['timeout']['failure_difference_pp']==0
     for a in r['arms'].values():
         assert abs(a['overall']['estimated_failure']-.1)<.03
 

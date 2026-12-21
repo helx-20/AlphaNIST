@@ -28,6 +28,22 @@ The main estimate is Σ F_i / 40,960. Also report Σ F_i / Σ M_i, the unweighte
 
 Approximate ranges for changes in failure rate pair draw indices within task, sum both contributions of a roulette pair when present, and combine task standard errors with equal weight. They are descriptive. Repeated slots, shared simulation dynamics, adaptive ranking and training randomness are outside this calculation. In the guided arm a given draw index can map to a different slot.
 
+### Fixed-start results
+
+The [frozen audit](calibration53.json) follows 40,960 original starts in each arm. Each arm uses a different number of simulator steps to finish all follow-up, so these counts measure outcomes per enrolled start. Only the training runs below use equal step budgets.
+
+| Arm | Raw failed terminals | Safety / timeout | Failed starts | Failing slots | Weighted failures / 40,960 | Difference from ordinary, pp (approx. 95% range) |
+|---|---:|---:|---:|---:|---:|---:|
+| Ordinary | 542 | 403 / 139 | 542 | 396 | 1.323% | — |
+| Safety-based recursion | 1,098 | 706 / 392 | 691 | 497 | 1.397% | +0.073 [−0.082, +0.229] |
+| Guided reset | 855 | 643 / 212 | 855 | 415 | 1.471% | +0.148 [−0.039, +0.335] |
+
+On the recursive arm 12,006 enrolled starts were discarded and 11,987 were retained at double weight. A roulette pair can straddle the enrollment boundary. Every terminal matched its assigned initial slot. The measured terminal mass per enrolled start was 1.0000, 0.9995 and 0.9939 for ordinary, recursive and guided respectively. With the realized mass as denominator, the corresponding failure estimates were 1.323%, 1.397% and 1.480%. Agreement of the weight ledger and overlap with zero in the overall differences cannot establish equivalence.
+
+The original high-score group comprised 4,028 of 40,960 ordinary starts and contained 109 of 542 failures, including 81 of 403 safety failures. Guided sampling raised its frequency to 55.33%. Its weighted contribution per start was 10.06%. The ordinary, recursive and guided failure-only effective sample sizes were 542, 444 and 362 by terminal, 542, 427 and 362 by original start, and 255, 246 and 202 by initial slot.
+
+For safety failures alone, the estimated change from ordinary was +0.098 pp [−0.037, +0.233] with recursion and +0.207 pp [+0.039, +0.375] with guided resets. This last comparison is exploratory. The high group's weighted safety counts were 81 and 79.75 for ordinary and guided, while the remaining group contributed 322 and 408. This motivates an independent change of draw and action seeds while retaining the proposal. The intervals above do not correct for examining several outcomes.
+
 ## Training and validation
 
 Each arm continues the same model and optimizer at update 53,000. Use two 4090 workers, seeds 66 and 67, 4,096 lanes per worker, 1,000 updates and 32 actions per update. The primary collection comparison counts raw failure terminals in exactly 262,144,000 training steps before PPO resampling. Count distinct failing slots separately from failed descendant trajectories and unique terminal transitions used by PPO. The same slot can generate many unrelated episodes.

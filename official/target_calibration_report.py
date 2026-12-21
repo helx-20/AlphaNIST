@@ -11,7 +11,7 @@ from target_reset import probabilities
 from target_calibration import MODES,selection
 
 
-def check(a):
+def check(a,*,by_cause=False):
     cfg=a['cfg']
     tag=a['mode']
     k=cfg['per_task']
@@ -82,7 +82,8 @@ def check(a):
                 for name,terminal,total in [('any',failure,gain),('safety',safety,loss),
                                              ('timeout',failure-safety,gain-loss)]}
         # For a fixed number of accepted starts, a killed root contributes zero.
-        return dict(starts=n,failure_weights=losses,high_group=rates,dropped=int((mass[z]==0).sum()),kept_twice=int((mass[z]==2).sum()),
+        return dict(starts=n,failure_weights=losses,high_group=rates,dropped=int((mass[z]==0).sum()),weight_two=int((mass[z]==2).sum()),
+                    roulette_survivors=int((mass[z]==2).sum()) if tag=='tree' else 0,
                     leaves=int(m.sum()),branched=int((leaves[z]>1).sum()),
                     failed_leaves=int(raw[z].sum()),failed_roots=int((raw[z]>0).sum()),
                     raw_leaf_fraction=float(raw[z].sum()/m.sum()),weighted_failures=float(f.sum()),
@@ -104,7 +105,8 @@ def check(a):
               expected_high_share=float(p.numpy()@score))
     # Rows are tasks and columns follow the within-task draw order. The simulation can induce dependence through the shared split pool.
     aligned=np.stack([np.where(cohort&(task.numpy()==j))[0] for j in range(5)])
-    return data,gain[aligned],mass[aligned],aligned
+    ordinary=data,gain[aligned],mass[aligned],aligned
+    return (*ordinary,loss[aligned]) if by_cause else ordinary
 
 
 def compare(a,b,pairs,aligned):
@@ -140,18 +142,25 @@ def run(folder):
             assert a['score_sha']==sha(folder.parent.parent/'rollouts/StableCause20.pt')
         else:
             assert a['score_sha']==(a['cfg']['classifier'] if tag=='guided' else None)
-        stats,gain,mass,ids=check(a)
+        stats,gain,mass,ids,safety=check(a,by_cause=True)
         arms[tag]=dict(stats,digest=sha(path),score_sha=a['score_sha'])
         if tag=='control':
             ref=a
             target=ids
             base=gain
+            base_safety=safety
         else:
             assert a['cfg']==ref['cfg'] and torch.equal(a['cells'],ref['cells'])
             assert torch.equal(a['high'],ref['high']) and np.array_equal(ids,target)
             if tag=='tree':
                 assert a['signature']==ref['signature'] and torch.equal(a['issued'],ref['issued'])
-            diff[tag+'_minus_control']=compare(base,gain,a['pairs'].numpy(),ids)
+            pairs=a['pairs'].numpy()
+            row=compare(base,gain,pairs,ids)
+            row['safety']=compare(base_safety,safety,pairs,ids)
+            row['timeout']=compare(base-base_safety,gain-safety,pairs,ids)
+            assert np.isclose(row['failure_difference_pp'],row['safety']['failure_difference_pp']+
+                              row['timeout']['failure_difference_pp'])
+            diff[tag+'_minus_control']=row
     return dict(config=ref['cfg'],arms=arms,differences=diff)
 
 
