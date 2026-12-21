@@ -222,7 +222,12 @@ def trial(env,actor,cap,variant,seed,recorder=None):
     thresholds = torch.stack([limits(env.device, f) for f in (.9, 1.)])
     exceed = torch.zeros((n,2), dtype=torch.long, device=env.device)
     torch.manual_seed(seed+50000)
+    pause=os.getenv('NIST_EVAL_COOL')=='1'
+    if pause:
+        from device_cooling import cool
     for t in range(int(env.max_episode_length)):
+        if pause and t%64==0:
+            cool()
         if recorder is not None:
             recorder.record(obs)
         a = actor(obs, stochastic_output=True)

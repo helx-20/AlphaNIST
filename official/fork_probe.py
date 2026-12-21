@@ -1,8 +1,7 @@
 """Counterfactual forks from just before a failure. Frozen actor, no PPO updates."""
 import json
 import os
-import subprocess
-import time
+from device_cooling import cool, temperature
 from pathlib import Path
 import warp as wp
 wp.config.enable_backward = False
@@ -44,27 +43,6 @@ def build(task, **kwargs):
         cfg.episode_length_s = horizon / 25
         cfg.events.reset_strategies.params['monitor_exclude_terms'] = ['solver_fault']
     return make(task, **kwargs)
-
-
-def temperature():
-    device = os.environ['CUDA_VISIBLE_DEVICES']
-    assert device.isdigit()
-    return int(subprocess.check_output(['nvidia-smi','-i',device,
-              '--query-gpu=temperature.gpu','--format=csv,noheader,nounits']))
-
-
-def cool():
-    temp = temperature()
-    if temp < 84:
-        return temp
-    print('COOLING', temp, flush=True)
-    for _ in range(24):
-        time.sleep(5)
-        temp = temperature()
-        if temp <= 75:
-            print('RESUME',temp,flush=True)
-            return temp
-    raise RuntimeError('Device remains hot, resume later from the saved batches')
 
 
 def step(env, sent):
