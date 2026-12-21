@@ -31,6 +31,55 @@ def at_cut(log,ticks):
     return filtered,SimpleNamespace(read_text=lambda:'\n'.join(filtered))
 
 
+def first_rollout(lines,done,success,rows,reduction):
+    """Both runs use the same start model. They need not collect identical first rollouts."""
+    trace,=[literal_eval(s.split(' ',2)[2])[0] for s in lines if s.startswith('RISK_TRACE 3200 ')]
+    first=np.concatenate([x[x[:,0]<4096*32] for x in rows])
+    assert len(rows)==2 and len(first)==trace[0]
+    assert (first[:,3]==1).all()  # timeout is impossible by tick 32
+    hits=np.ones(len(first)) if reduction=='loss' else first[:,6]
+    assert hits.sum()*5==trace[1] and (hits>0).sum()==trace[2]
+    simultaneous=int(len(first)+success-done)
+    assert 0<=simultaneous<=min(success,len(first))
+    return dict(steps=8192*32,done=int(done),safety=len(first),success_flag=int(success),
+                simultaneous=simultaneous,used=int(trace[2]),appearances=int(hits.sum()))
+
+
+def check_draws(lines,rows,updates,reduction,coverage):
+    """Reconcile each PPO trace and sum one-rollout expectations given its input."""
+    traces=[(int(s.split()[1]),literal_eval(s.split(' ',2)[2]))
+            for s in lines if s.startswith('RISK_TRACE ')]
+    assert [t for t,_ in traces]==list(range(3200,updates*32+1,3200))
+    trace=np.array([a for _,a in traces])
+    assert trace.shape==(updates//100,100,4)
+    trace=trace.reshape(updates,4)
+    data=np.concatenate(rows)
+    index=(data[:,0]//(4096*32)).astype(np.int64)
+    assert ((index>=0)&(index<updates)).all() and reduction in ('loss','draw')
+    normalized=data[:,5]
+    draws=data[:,6]
+    ones=np.ones(len(data))
+    used,expected=(ones,ones) if reduction=='loss' else (draws,normalized)
+    def per_update(x):
+        return np.bincount(index,weights=x,minlength=updates)
+    assert np.array_equal(per_update(ones),trace[:,0])
+    assert np.array_equal(per_update(used)*5,trace[:,1])
+    assert np.array_equal(per_update(used>0),trace[:,2])
+    np.testing.assert_allclose(per_update(expected),trace[:,3],rtol=1e-10,atol=1e-10)
+    # A random offset on a unit grid hits an interval of length a with
+    # probability min(1, a). Selection events for different rows can depend
+    # on each other. Only linearity of expectation is required here.
+    for key,mask in [('any',index>=0),('safety',data[:,3]==1),('timeout',data[:,3]==0)]:
+        v=coverage[key]
+        a=normalized[mask]
+        m=draws[mask]
+        assert len(a)==v['raw'] and (m>0).sum()==v['draw_hits'] and m.sum()==v['draw_total']
+        np.testing.assert_allclose(a.sum(),v['normalized_mass'],rtol=1e-10)
+        v['expected_distinct_draw']=float(np.minimum(a,1.).sum())
+    np.testing.assert_allclose(coverage['any']['expected_distinct_draw'],
+                               sum(coverage[k]['expected_distinct_draw'] for k in ('safety','timeout')))
+
+
 def forest(folder,planned,ticks,seeds,lines,ledger,training):
     a,=[s for s in lines if s.startswith(f'JOINT_COUNTS {ticks} ')]
     left,right=a.split(' ',2)[2].split('] [')
@@ -147,6 +196,9 @@ def analyze(log,root,planned,updates,reduction):
             for k in ('steps','weighted_steps','completed'):
                 v=sum(g[k] for g in values.values())
                 np.testing.assert_allclose(v,ref['done' if k=='completed' else k],rtol=1e-10)
+        rows=[load(folder/f'coverage-tree-{s}.pt')['rows'].numpy() for s in seeds]
+        check_draws(lines,rows,updates,reduction,e['coverage'])
+        result['first_rollout']=first_rollout(lines,limits[0,1],limits[0,3],rows,reduction)
         total_weight=sum(k['weighted_steps'] for k in e['safety_support'].values())
         np.testing.assert_allclose(total_weight,row['all']['weighted_steps'],rtol=1e-10)
     result['exposure']=e

@@ -7,8 +7,47 @@ from test_tree_split import simulate
 from tree_report import rank_check
 from window_report import report
 from draw_report import summarize
-from joint_report import at_cut
+from joint_report import at_cut,first_rollout,check_draws
 from fresh_joint import analyze,design
+
+
+def test_first():
+    a=np.array([[0,0,0,1,.5,.6,0],[4096*32,0,2,1,2,2,2]],float)
+    b=np.array([[4096*32-1,1,1,1,2,2,2]],float)
+    trace=['RISK_TRACE 3200 [[2,10,1,2.6]]']
+    p=first_rollout(trace,5,4,[a,b],'draw')
+    assert p['simultaneous']==1 and p['safety']==2 and p['used']==1 and p['appearances']==2
+    q=first_rollout(['RISK_TRACE 3200 [[2,10,2,2]]'],5,3,[a,b],'loss')
+    assert q['used']==2 and q['simultaneous']==0
+    try:
+        first_rollout(trace,5,3,[a,b],'loss')
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError('Wrong first draw accepted')
+
+
+def test_draws():
+    rows=[np.array([[0,1,2,1,.3,.3,0],[4096*32,3,4,1,1.7,1.7,2]],float),
+          np.array([[4096*32*99,5,6,0,1,1,1]],float)]
+    def values(n,h,total,w):
+        return dict(raw=n,draw_hits=h,draw_total=total,normalized_mass=w)
+    coverage=dict(any=values(3,2,3,3.),safety=values(2,1,2,2.),timeout=values(1,1,1,1.))
+    def run(t,mode):
+        check_draws(['RISK_TRACE 3200 '+str(t)],rows,100,mode,coverage)
+    trace=[[1,0,0,.3],[1,10,1,1.7]]+[[0,0,0,0]]*97+[[1,5,1,1]]
+    run(trace,'draw')
+    assert coverage['any']['expected_distinct_draw']==2.3
+    assert coverage['safety']['expected_distinct_draw']==1.3
+    assert coverage['timeout']['expected_distinct_draw']==1.
+    run([[1,5,1,1]]*2+trace[2:],'loss')
+    # Swapping two updates preserves the run totals and breaks the trace.
+    try:
+        run([trace[1],trace[0]]+trace[2:],'draw')
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError('misaligned update accepted')
 
 
 def test_mass(d):
@@ -69,6 +108,8 @@ def test_logs(log):
 
 if __name__=='__main__':
     torch.set_num_threads(1)
+    test_first()
+    test_draws()
     with TemporaryDirectory() as tmp:
         test_mass(Path(tmp))
         test_logs(Path(tmp)/'train')
