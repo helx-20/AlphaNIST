@@ -38,6 +38,20 @@ Run `balanced_report.py VALIDATION_DIR control split` from the directory contain
 
 For the independent replay use a single visible GPU, `MODEL` set to the frozen start, a new `FORK_DIR` under the bulk balanced20 directory, `FORK_SEED=512500`, `WARMUP=700`, `FORK_TICKS=640`, `LANES=2560`, `NIST_CAP=0` and `FORK_ROLLING=1`. Run `fork_probe.py`, then `fork_report.py FORK_DIR`. The rolling replay fills available lanes every 16 steps, checking that ongoing trials retain their state and solver warm start. Each new group gets 32 destinations. Only the first 30 stochastic continuations count for each group. The two extra destinations for controls are ignored. Raw states, action sequences, weights and simulator assets stay outside Git.
 
+## What the classifier learned from
+
+The 819,200 training episodes contain 10,756 failures. Assigning the final label to every decision gives long episodes more training examples. Among 1,230,294 positive steps, 789,750 (64.19%) come from 2,106 timeouts, which account for 19.58% of failed episodes. Only 39,916 positives (3.24%) fall in the last five decisions of the 8,650 safety failures. This counts all available decisions for failures shorter than five. The fraction rises to 10.85% in the last 20 decisions. Safety failure here means an abnormal joint velocity, excessive contact force or an out-of-bounds termination, including when success also fired.
+
+| Task | Timeouts among failures | Timeout share of positive steps | Final five steps of safety failures among positive steps |
+|---|---:|---:|---:|
+| Large gear | 2.90% | 39.50% | 15.25% |
+| 16 mm peg | 23.21% | 68.93% | 2.87% |
+| 12 mm peg | 27.28% | 71.69% | 2.40% |
+| 8 mm rod | 24.11% | 74.29% | 2.95% |
+| RJ45 | 23.28% | 61.35% | 2.53% |
+
+This is a count of the labels available to the classifier. It does not measure gradient influence or establish the effect of changing labels. Run `failure_labels.py PREFIX` with StableScale20 to reproduce [failureLabels20.json](failureLabels20.json). The count audit matches episodes, failures, steps and failed steps against the model metadata for every task.
+
 ## Timing on held-out trajectories
 
 A source can be high risk and still be many steps from its terminal outcome. For a controlled comparison, score the exact same 20,480 frozen diagnostic episodes with both classifiers. They contain 249 safety failures and 56 other failures by timeout. Use the separate 20,480-episode classifier validation catalog to set two fixed thresholds within each task over active, non-reset decision steps. Approximate the selected and discarded groups using the top 10% and bottom 20%, respectively. Repeat with thresholds at 1% and 2%. The tables use the larger classifier unless stated otherwise.

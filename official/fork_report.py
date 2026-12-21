@@ -150,17 +150,24 @@ def quality(data):
         total = int((lengths*v).sum())
         out = dict(states=len(p),valid=int(v.sum()),failed=int(f.sum()),steps=total,
                    failed_by_lead=int(early[use].sum()),mean=float(p.mean()),
+                   safety=int((y['flags'][use,:30,1:4].any(2)&v).sum()),
                    raw10k=10000*int(f.sum())/total,
                    at_least_90pct=int((p>=.9).sum()),all_30=int((f.sum(1)==30).sum()),
                    zero=int((p==0).sum()),median=float(np.median(p)))
         if interval:
             out['slot_interval']=ci(bootstrap(slot[use],p)[:,0])
-            out['distinct_slots']=int(len(np.unique(slot[use])))
+            groups,g=np.unique(slot[use],return_inverse=True)
+            frequency=np.bincount(g)
+            out['distinct_slots']=len(groups)
+            out['largest_slot_records']=int(frequency.max())
+            out['equal_slot_mean']=float(np.mean(np.bincount(g,weights=p)/frequency))
+            out['single_record_slots']=int((frequency==1).sum())
         return out
 
-    def paired(k):
-        i = np.where(src & (lead == k))[0]
-        j = np.where(~src & (lead == k))[0]
+    def paired(k,which=None):
+        eligible=np.ones_like(src) if which is None else which[rid]
+        i = np.where(src & (lead == k) & eligible)[0]
+        j = np.where(~src & (lead == k) & eligible)[0]
         if not len(j):
             return None
         by_id = dict(zip(rid[i],i))
@@ -198,12 +205,19 @@ def quality(data):
             all=summary(use,True),active=summary(use & (x['age']>0)),
             common=summary(use & (rows['length'][rid]>=20),True),
             safety=summary(use & hazard[rid],True),
+            common_safety=summary(use & hazard[rid] & (rows['length'][rid]>=20),True),
             timeout=summary(use & ~hazard[rid],True),
+            safety_active=summary(use & hazard[rid] & (x['age']>0),True),
+            by_cause_safety={name:summary(use & rows['flags'][rid,t]) for t,name in
+                             [(1,'abnormal'),(2,'contact'),(3,'oob')]},
+            safety_top=summary(use & hazard[rid] & x['top']),
+            safety_below=summary(use & hazard[rid] & ~x['top'] & (x['age']>0)),
             top_decile=summary(use & x['top']),remaining=summary(use & ~x['top'] & (x['age']>0)),
             by_task={name:summary(use & (x['cell']%5==t)) for t,name in enumerate(tasks)},
             by_age={str(lo)+'-'+str(hi-1):summary(use & (x['age']>=lo) & (x['age']<hi))
                     for lo,hi in ((0,1),(1,32),(32,100),(100,300),(300,375))},
-            matched=paired(k),replayed_actions=parity(use,k),
+            matched=paired(k),matched_safety=paired(k,hazard),matched_timeout=paired(k,~hazard),
+            replayed_actions=parity(use,k),replayed_safety=parity(use & hazard[rid],k),
             age_min_p10_p50_p90_max=dist(x['age'][use]),
             risk_min_p10_p50_p90_max=dist(x['score'][use]))
     base['leads']=by_lead
@@ -218,6 +232,7 @@ def quality(data):
                 assert (eligible | ~hit).all()
                 out[k][p]=dict(eligible=int(eligible.sum()),hit=int(hit.sum()))
         return out
+    base['terminal_flag_counts'] = dict(zip(FLAGS, map(int,rows['flags'].sum(0))))
     base['coverage'] = {key:coverage(sel) for key,sel in [
         ('all',np.ones_like(hazard)),('safety',hazard),('timeout',~hazard),
         *[(t,rows['cell']%5==j) for j,t in enumerate(tasks)]]}
@@ -230,6 +245,11 @@ def quality(data):
     if len(a):
         base['common_5_minus_20'] = dict(states=len(a),difference=float(np.mean(per[a]-per[c])),
                                            interval=ci(bootstrap(slot[a],per[a]-per[c])[:,0]))
+    use=hazard[rid[a]]
+    if use.any():
+        diff=per[a[use]]-per[c[use]]
+        base['common_safety_5_minus_20']=dict(states=len(diff),difference=float(diff.mean()),
+                                             interval=ci(bootstrap(slot[a[use]],diff)[:,0]))
     return base
 
 
