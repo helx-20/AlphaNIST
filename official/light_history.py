@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 from five import TASKS
 from light_curve import details, info, decision
-from matched import audit
+from matched import audit,sha
 
 
 def bootstrap(matrix,slots):
@@ -87,7 +87,7 @@ def run(bank,curve):
     hashes={}
     for (arm,j),key,y,policy in zip(labels,keys,ys,meta,strict=True):
         saved=curve['models'][arm+str(j) if j else arm]
-        assert saved['key']==key
+        assert saved['key']==key and saved['record']==sha(bank/(key+'.json'))
         src=json.loads((bank/(key+'.json')).read_text())
         data=details(src['trials'],stats[key],policy,y)
         assert all(saved[field]==v for field,v in data.items())

@@ -2,7 +2,7 @@
 import numpy as np
 from matched import compare
 from search_screen import select
-from search_scoring import contrasts,decide,confirmation
+from search_scoring import contrasts,decide,confirmation,completion
 
 
 def same_samples():
@@ -34,6 +34,24 @@ def strata():
     assert not opposite['passed']
     yes=confirmation(dict(start=z,c1=z,m1=d,c2=z,m2=d),slots)
     assert yes['passed'] and yes['net_success']==[36864,36864]
+    assert yes['switches'][0][0]=={'won':8192,'lost':2048,'net':6144}
+    assert yes['omit_one_table_pp'][0]==50.
+    assert opposite['omit_one_table_pp']==[0.]*4
+
+
+def times():
+    clean=np.ones((8,2560),dtype=bool)
+    length=np.repeat([100,101,201,350,351],512)[None].repeat(8,0)
+    clean[:2,2048:]=False
+    c=completion(clean,length)
+    assert c['100']==[4096,0,0,0,0] and c['200']==[4096,4096,0,0,0]
+    assert c['350']==[4096,4096,4096,4096,0] and c['375'][-1]==3072
+    length[1,1]=376
+    try:
+        completion(clean,length)
+    except AssertionError:
+        return
+    raise AssertionError('accepted a trial beyond the evaluation horizon')
 
 
 def choices():
@@ -48,6 +66,7 @@ def choices():
 
 if __name__=='__main__':
     same_samples()
+    times()
     strata()
     choices()
     print('SEARCH_SCORING_OK')

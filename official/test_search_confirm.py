@@ -2,6 +2,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import json
+from copy import deepcopy
 import torch
 
 from search_confirm import SCREEN,freeze,keys,locked,plan,digest,history_plan,freeze_history
@@ -45,6 +46,10 @@ def candidates():
         assert trials['m1'].seeds==(70,71) and trials['c2'].seeds==(72,73)
         assert trials['c2'].arm=='control' and trials['m2'].name=='mean'
         rejects(lambda:freeze(root,s,c))
+        c.write_text('{}')
+        assert locked(root,stamp)[1]['curve']==digest(path.parent/'curve.json')
+        (path.parent/'curve.json').write_text('{}')
+        rejects(lambda:locked(root,stamp))
         path.write_text('{}')
         rejects(lambda:locked(root,stamp))
 
@@ -69,6 +74,21 @@ def followup():
     prior['result']['passed']=False
     assert history_plan(fresh,won,curve,prior)['first_seeds']==[74,76]
     rejects(lambda:history_plan(fresh,base,curve,prior))
+    # First choice was frozen while the 6k trajectory was still rising.
+    early=deepcopy(curve)
+    early['decision']['status']='rising'
+    for name in ['start',*[f'{arm}{i}' for arm in ('tree','control') for i in range(1,7)]]:
+        z=early['models'].setdefault(name,dict(success=20100))
+        z.update(record='a'*64,telemetry={'sha':'b'*64},key=name,steps=1,by_task=[4020]*5,safety=[],timeout=[])
+    late=deepcopy(early)
+    late.update(decision=dict(status='level',points=8),compared=[None]*8)
+    late['models'].update(tree8=dict(success=20102),control8=dict(success=20100))
+    assert history_plan(fresh,won,late,prior,early)['method']=='history'
+    late['models']['tree2']['record']='c'*64
+    rejects(lambda:history_plan(fresh,won,late,prior,early))
+    late['models']['tree2']['record']='a'*64
+    late['models']['control6']['telemetry']['sha']='d'*64
+    rejects(lambda:history_plan(fresh,won,late,prior,early))
     wrong=make(10,True)
     wrong['evaluation']['models']['ordinary']['success']=20201
     rejects(lambda:history_plan(wrong,base,curve,None))

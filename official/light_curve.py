@@ -101,7 +101,7 @@ def run(root,nt,nc):
         name=arm if not k else arm+str(k)
         trials=json.loads((root/(tag+'.json')).read_text())['trials']
         row=details(trials,stats[tag],meta,ok)
-        row.update(key=tag,updates=1000*k,steps=STEPS*1000*k)
+        row.update(key=tag,record=sha(root/(tag+'.json')),updates=1000*k,steps=STEPS*1000*k)
         if k:
             row['vs_start']=compare(ys[0],ok,slots)
             if k>1:

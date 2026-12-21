@@ -27,6 +27,16 @@ def batch(a):
     return x.reshape(8,5,512).transpose(1,0,2).reshape(5,4096)
 
 
+def completion(clean,length):
+    """Report early completions on the same full validation trajectories."""
+    assert clean.dtype==np.bool_ and clean.shape==length.shape==(8,2560)
+    assert length.dtype.kind in 'iu' and (length>=1).all() and (length<=375).all()
+    out={str(t):batch(clean&(length<=t)).sum(1).tolist() for t in (100,200,350,375)}
+    assert (np.diff(list(out.values()),axis=0)>=0).all()
+    assert sum(out['375'])==int(clean.sum())
+    return out
+
+
 def audit(folder,seed,models):
     """Map stable labels to (evaluation file stem, verified checkpoint path)."""
     path=folder/'bank.pt'
@@ -78,7 +88,7 @@ def audit(folder,seed,models):
         assert counts['actions']==int(length.sum())
         result[name]=dict(sha=sha,record=digest(q),success=int(y.sum()),macro=float(y.mean()),
                           by_task=by,safety=batch(unsafe).sum(1).tolist(),timeout=batch(timeout).sum(1).tolist(),
-                          actions=counts['actions'],over_cap=counts['over_09'],
+                          completed_by=completion(clean,length),actions=counts['actions'],over_cap=counts['over_09'],
                           common_limit_rate=counts['over_09']/counts['actions'],
                           mean_success_steps=float(length[clean].mean()))
     slots=batch(ids)
@@ -142,5 +152,15 @@ def confirmation(ys,slots):
     assert abs(avg['pp']-100*sum(net)/(slots.size*2))<1e-10
     counts={k:dict(success=int(x.sum()),macro=float(x.mean()),
                    by_task=x.sum((0,2)).astype(int).tolist()) for k,x in y.items()}
+    blocks=[]
+    for i in range(4):
+        arms=[]
+        for delta in (a,b):
+            won,lost=(int((delta[i]==s).sum()) for s in (1,-1))
+            arms.append(dict(won=won,lost=lost,net=won-lost))
+        blocks.append(arms)
+    assert [sum(r[j]['net'] for r in blocks) for j in range(2)]==net
+    omit=[100.*(sum(net)-sum(v['net'] for v in row))/(slots.size*1.5) for row in blocks]
+    assert abs(float(np.mean(omit))-avg['pp'])<1.e-10
     return dict(trials_per_model=slots.size,net_success=net,models=counts,contrasts=gap,
-                passed=decide(net,avg['interval']))
+                switches=blocks,omit_one_table_pp=omit,passed=decide(net,avg['interval']))

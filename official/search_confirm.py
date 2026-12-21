@@ -46,12 +46,17 @@ def freeze(root,screen_file,curve_file):
     if choices is None:
         raise ValueError('Neither screen qualifies for replication')
     choices.update(screen=digest(screen_file),curve=digest(curve_file))
-    save_plan(root,choices)
+    save_plan(root,choices,screen_file,curve_file)
 
 
-def save_plan(root,choices):
+def save_plan(root,choices,screen_file,curve_file):
     lock=root/'search45'/f"wave{choices['wave']}"
     lock.mkdir(mode=0o700,parents=True,exist_ok=False)
+    for k,path in [('screen',screen_file),('curve',curve_file)]:
+        copy=lock/(k+'.json')
+        with copy.open('xb') as f:
+            f.write(path.read_bytes())
+        assert digest(copy)==choices[k]
     with (lock/'choice.json').open('x') as out:
         print(json.dumps(choices,allow_nan=False,indent=2),file=out)
     print('SEARCH_FROZEN',choices['method'],choices['updates'],digest(lock/'choice.json'))
@@ -64,6 +69,8 @@ def locked(root,stamp,wave=1):
     assert len(stamp)==64 and digest(lock)==stamp
     p=json.loads(lock.read_text())
     assert p['start']==START and p['wave']==wave
+    for k in ('screen','curve'):
+        assert p[k]==digest(folder/(k+'.json'))
     if wave==1:
         assert p['classifier']==SAFETY and p['method'] in ('split','mean','repeat')
         assert p['first_seeds']==[70,72]
@@ -184,11 +191,32 @@ def run(root,stamp,wave=1):
                 evaluations=records,result=result)
 
 
-def history_plan(history,screen,curve,prior):
+def check_prefix(original,final):
+    """A later extension must retain every earlier policy and paired validation record."""
+    assert original['bank']==final['bank']==SCREEN
+    n,m=len(original['compared']),len(final['compared'])
+    assert n==original['decision']['points'] and m==final['decision']['points']
+    assert n>=6 and m>=n and n%2==m%2==0
+    if n==m:
+        assert original==final
+        return
+    assert original['decision']['status']=='rising'
+    for name in ['start',*[f'{a}{i}' for i in range(1,n+1) for a in ('control','tree')]]:
+        left,right=original['models'][name],final['models'][name]
+        assert left['telemetry']['sha']==right['telemetry']['sha']
+        assert len(left['record'])==64 and left['record']==right['record']
+        for k in ('success','by_task','key','safety','timeout','steps'):
+            assert left[k]==right[k]
+
+
+def history_plan(history,screen,curve,prior,original=None):
     """An ordinary shared control is permitted in screening only."""
     assert history['selection_only'] and history['updates']==1000
     assert history['evaluation']['bank']==SCREEN and curve['decision']['status']!='rising'
-    first=plan(screen,curve)
+    if original is not None:
+        assert prior is not None
+        check_prefix(original,curve)
+    first=plan(screen,original if original is not None else curve)
     if first is not None:
         assert prior is not None and all(prior['plan'][k]==v for k,v in first.items())
         assert prior['result']['passed'] is False
@@ -212,15 +240,18 @@ def freeze_history(root,history_file,screen_file,curve_file):
     # Recompute any previous confirmation and log its digest before opening more data.
     prior=run(root,digest(previous)) if previous.is_file() else None
     hist,first,curve=[json.loads(p.read_text()) for p in (history_file,screen_file,curve_file)]
-    choices=history_plan(hist,first,curve,prior)
+    saved=previous.parent/'curve.json'
+    original=json.loads(saved.read_text()) if prior is not None else None
+    choices=history_plan(hist,first,curve,prior,original)
     if choices is None:
         raise ValueError('History does not qualify for replication')
     choices.update(screen=digest(history_file),original_screen=digest(screen_file),curve=digest(curve_file),
                    previous=digest(previous) if prior is not None else None)
     if prior is not None:
         assert prior['plan']['screen']==choices['original_screen']
-        assert prior['plan']['curve']==choices['curve']
-    save_plan(root,choices)
+        assert prior['plan']['curve']==digest(saved)
+        choices['original_curve']=digest(saved)
+    save_plan(root,choices,history_file,curve_file)
 
 
 if __name__=='__main__':
