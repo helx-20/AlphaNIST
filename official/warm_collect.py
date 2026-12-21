@@ -10,7 +10,7 @@ import torch
 from rsl_rl.runners import OnPolicyRunner
 from isaaclab_rl.entrypoints import run_train_cli
 
-from device_cooling import cool
+from device_cooling import replay_pause
 from five import configure, TASKS
 from fork_state import ForkState
 from frozen_harvest import begin
@@ -73,8 +73,8 @@ def collect(self,**kwargs):
     features=torch.empty(max_ticks,env.num_envs,WIDTH,dtype=torch.float32,device='cpu')
     closed=torch.zeros((),device=env.device,dtype=torch.long)
     for tick in range(max_ticks):
-        if tick%8==0:
-            temp=cool(trigger=81,resume=72,seconds=2)
+        if tick%4==0:
+            temp=replay_pause(tick)
         idx=ticket.clone()
         old_age=age.long().clone()
         slot=acc.sampled_slots.long().clone()
@@ -108,7 +108,7 @@ def collect(self,**kwargs):
     assert bank['material']==fingerprint([clone.mu,clone.friction])
     meta=dict(rank=rank,source=BASE,catalog=digest(catalog(root,rank)),k=k,lanes=env.num_envs,
               seed=seed,ticks=tick+1,horizon=HORIZON,cap=0.,signature=sig,flags=list(FLAGS),
-              material=bank['material'],sampler=sampler.audit(),solver=0,actor_frozen=True)
+              material=bank['material'],sampler=sampler.audit(),solver=0,actor_frozen=True,cooling='16/4')
     summary=pack(folder,stream,features[:tick+1],k,bank['cells'],meta)
     print('WARM_PACKED',rank,tick+1,summary,flush=True)
 

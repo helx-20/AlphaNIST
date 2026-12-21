@@ -32,3 +32,11 @@ def evaluation_pause(step,extra_margin=False):
         return cool(resume=73,seconds=2) if extra_margin else cool()
     if extra_margin and step%8==0:
         return cool(trigger=88,resume=73,seconds=2)
+
+
+def replay_pause(step):
+    """Frequent high-temperature checks between uncapped replay actions."""
+    if step%16==0:
+        return cool(trigger=81,resume=73,seconds=2)
+    if step%4==0:
+        return cool(trigger=87,resume=73,seconds=2)

@@ -23,6 +23,10 @@ def test():
             else:
                 raise AssertionError('hot device accepted')
             assert [a.args for a in wait.call_args_list]==[(delay,)]*(120//delay)
+    with patch.object(dc,'temperature',side_effect=[81,75,73,86,87,73,85,80]) as probe, patch.object(dc.time,'sleep') as wait:
+        out=[dc.replay_pause(t) for t in range(17)]
+        assert out[::4]==[73,86,73,85,80] and all(x is None for i,x in enumerate(out) if i%4)
+        assert probe.call_count==8 and [a.args for a in wait.call_args_list]==[(2,)]*3
     assert random.getstate()==state
     print('COOLING_OK')
 
