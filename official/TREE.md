@@ -26,6 +26,12 @@ Each worker writes one private segment table. A source, each extra copy and each
 
 Each sidecar also stores compact per-slot counts on its own worker. These distinguish excess contact on the first action, contact through action five, all failures through action five, and all terminal failures. Age counts from the original episode reset, including after branching. The three slot groups are descendants, untouched unit-weight steps and retained low-score lanes. The audit cross-checks their totals by task against the independent weight buckets. Within the new comparison a slot ID can be compared across arms on the same worker, after checking catalog hashes. Each worker has its own catalog. A single slot can generate many distinct trajectories.
 
+### Failure causes on related leaves
+
+A per-segment safety flag distinguishes a safety failure at the horizon from a timeout without safety flags. On older short runs with no segment flag, the audit can recover the causes only if the number of failures before the horizon exactly matches the independent safety counter for both descendants and survivors. Otherwise it stops.
+
+Within one branching root let S count safety failures and T count other timeouts. The number of additional failures after counting the first one is max(S − 1, 0) + max(T − 1, 0) + 1{S > 0 and T > 0}. This splits the extra count into repeated safety failures, repeated timeouts and one extra event for each root that exhibited both causes. Descendants can disagree on the outcome. Sharing an initial prefix does not imply identical behavior.
+
 ## Reproduction
 
 Use [the target-distribution settings](TARGET.md) with `NIST_RISK_MODE=tree` and a fresh `NIST_SPLIT_AUDIT` prefix ending in `tree-1000` inside the shared training directory. Run `test_tree_split.py` and `test_tree_report.py` for CPU checks. For a 36-update smoke test use a separate directory and prefix ending in `tree-36` and seed 966. Inspect that run with `tree_report.py LOG PREFIX 1152`. It checks the segment tables before a full 100-update window is available. Production uses seed 66, 1,000 updates and the usual 20,480-episode paired validation.

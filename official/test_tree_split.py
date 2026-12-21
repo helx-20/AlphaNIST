@@ -93,8 +93,9 @@ def simulate(prefix,rank,n=500,ticks=1280,block=None):
         age+=1
         done=(age>=350)|(torch.rand(n,generator=gen)<.02)
         fail=done & (torch.rand(n,generator=gen)<.1)
-        audit.add(tick+1,task,weight,done,fail)
-        audit.slots.add(slots,task,weight,age-1,done,fail,fail,fail)
+        safety=fail & ((age<350)|(slots%2==0))
+        audit.add(tick+1,task,weight,done,fail,safety)
+        audit.slots.add(slots,task,weight,age-1,done,fail,safety,safety)
         slots[done]=torch.where(done)[0]
         age[done]=0
         scores[done]=torch.rand(int(done.sum()),generator=gen)

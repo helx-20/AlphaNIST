@@ -193,10 +193,13 @@ def install(runner, factor):
                              fail,term.get_term('assembly_contact_force'))
         if splitter is not None:
             if not tail:
-                audit.add(ticks,cells%5,w,done,done & ~(success & ~fail))
+                failure=done & ~(success & ~fail)
                 if tree:
+                    audit.add(ticks,cells%5,w,done,failure,fail)
                     audit.slots.add(slots,cells%5,w,tree_age,done,done & ~(success & ~fail),
                                     fail,term.get_term('assembly_contact_force'))
+                else:
+                    audit.add(ticks,cells%5,w,done,failure)
             splitter.restore(done)
             reset_info.episode_ratio.masked_fill_(done,1.)
         last.masked_fill_(done,ticks)

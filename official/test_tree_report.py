@@ -53,6 +53,18 @@ def test(root):
     assert report['weights']['all']['steps']==8192*ticks
     p=root/'tree-0.pt'
     data=torch.load(p,weights_only=True)
+    bc=q['branch_causes']
+    assert bc['repeat_safety']+bc['repeat_timeout']+bc['with_both_causes']==q['extra_failures_on_same_root']
+    ix=torch.where(data['safety'])[0][0]
+    data['safety'][ix]=False
+    torch.save(data,p)
+    try:
+        check(log,prefix,ticks,block)
+    except AssertionError:
+        pass
+    else:
+        raise RuntimeError('Lost safety flag was accepted')
+    data['safety'][ix]=True
     ix=torch.where(data['rows'][:,4]>0)[0][0]
     data['rows'][ix,4]=0
     torch.save(data,p)

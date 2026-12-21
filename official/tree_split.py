@@ -73,6 +73,7 @@ class TreeAudit:
         self.prefix=prefix
         self.ids=torch.zeros(n,dtype=torch.long,device=device)
         self.end=torch.zeros(1,dtype=torch.long,device=device)
+        self.safety=torch.zeros_like(self.end)
         self.n=0
         self.rows=[]
         self.bucket=torch.zeros((len(WEIGHTS)*5,3),device=device,dtype=torch.long)
@@ -96,6 +97,7 @@ class TreeAudit:
         if hi>=len(self.end):
             size=max(hi+1,2*len(self.end),4096)
             self.end=torch.cat((self.end,self.end.new_zeros(size-len(self.end))))
+            self.safety=torch.cat((self.safety,self.safety.new_zeros(size-len(self.safety))))
         # A negative code is the tick at which this *segment* splits again.
         # The episode continues, and every descendant retains its parent's clock.
         self.end[old[old>0]]=-tick
@@ -123,13 +125,14 @@ class TreeAudit:
         torch._assert_async((w[ids]==self.rows[-1][:,3]).all(),'split weight mismatch')
         self.pre_mass=None
 
-    def add(self,tick,task,w,done,failed):
+    def add(self,tick,task,w,done,failed,safety):
         # Powers of two from 1/16 through 2 yield integer levels 0..5.
         level=torch.log2(w).long()+4
         torch._assert_async(((level>=0)&(level<len(WEIGHTS))).all(),'invalid level')
         torch._assert_async(((self.levels[level]==w) & ((w==1)==(self.ids==0))).all(),'invalid lineage')
         self.bucket.index_add_(0,task+5*level,torch.stack((torch.ones_like(done),done,failed),1).long())
         self.end.scatter_add_(0,self.ids,done.long()*(2*tick)+failed.long())
+        self.safety.scatter_add_(0,self.ids,(safety & done).long())
         self.ids.masked_fill_(done,0)
 
     @torch.inference_mode()
@@ -147,7 +150,9 @@ class TreeAudit:
         end=self.end[1:self.n+1].cpu()
         assert rows.shape==(self.n,len(FIELDS)) and len(end)==self.n
         assert int((end==0).sum())==int((self.ids>0).sum())
+        safety=self.safety[1:self.n+1].cpu()
+        assert ((safety==0)|((safety==1)&(end>0)&(end%2==1))).all()
         with dest.open('xb') as stream:
-            torch.save(dict(ticks=tick,rank=rank,fields=list(FIELDS),rows=rows,end=end,
+            torch.save(dict(ticks=tick,rank=rank,fields=list(FIELDS),rows=rows,end=end,safety=safety.bool(),
                             slot_totals=self.slots.data() if self.slots is not None else None),stream)
         print('TREE_EVENTS',rank,self.n,int((end<0).sum()),int((end==0).sum()),flush=True)

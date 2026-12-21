@@ -21,6 +21,53 @@ def group(z):
                 by_weight={str(w):rate(a) for w,a in zip(WEIGHTS,z,strict=True)})
 
 
+def causes(data,root,task,branch,src,repeat,failed,closed,age,duration,weight):
+    """Count each terminal, then deduplicate either by reset or by (reset, cause)."""
+    groups=data['slot_totals']['counts'].numpy().sum(1)
+    safety=failed & (age+duration<350)
+    if 'safety' in data:
+        flags=data['safety'].numpy()
+        assert flags.dtype==bool and flags.shape==failed.shape
+        assert (flags<=failed).all() and (safety<=flags).all()
+        safety=flags
+    # Legacy sidecars are usable only when the independent safety totals prove
+    # that no failure exactly at the horizon was a safety failure.
+    assert groups[0,3]==safety[branch].sum() and groups[2,3]==safety[~branch].sum()
+    timeout=failed & ~safety
+    assert np.all((age+duration)[timeout]==350)
+    first=np.flatnonzero(src & ~repeat)
+    def count(mask):
+        return np.bincount(root[branch&mask],minlength=len(root))[first]
+    sf=count(safety)
+    to=count(timeout)
+    ok=count(closed & ~failed)
+    alive=count(data['end'].numpy()==0)
+    assert ((sf+to+ok+alive>=2)&(sf+to+ok+alive<=16)).all()
+    assert int(sf.sum()+to.sum())==int(failed[branch].sum())
+    def group_stats(selected):
+        s,t,r,a=sf[selected],to[selected],ok[selected],alive[selected]
+        both=(s>0)&(t>0)
+        return dict(roots=len(s),with_safety=int((s>0).sum()),with_timeout=int((t>0).sum()),
+                    with_both_causes=int(both.sum()),with_failure_and_success=int(((s+t>0)&(r>0)).sum()),
+                    all_timeout_complete=int(((t>0)&(s+r+a==0)).sum()),
+                    all_safety_complete=int(((s>0)&(t+r+a==0)).sum()),
+                    timeout_leaves_all_timeout_roots=int(t[s+r+a==0].sum()),
+                    failures=int((s+t).sum()),safety=int(s.sum()),timeout=int(t.sum()),
+                    repeat_safety=int(np.maximum(s-1,0).sum()),repeat_timeout=int(np.maximum(t-1,0).sum()),
+                    censored_roots=int((a>0).sum()))
+    def total(mask):
+        return dict(safety=int(safety[mask].sum()),timeout=int(timeout[mask].sum()),
+                    weighted_safety=float(weight[mask&safety].astype(float).sum()),
+                    weighted_timeout=float(weight[mask&timeout].astype(float).sum()))
+    z=group_stats(np.ones(len(first),dtype=bool))
+    assert z['failures']-int(((sf+to)>0).sum())==z['repeat_timeout']+z['repeat_safety']+z['with_both_causes']
+    return dict(method='recorded' if 'safety' in data else 'reconstructed_and_checked',
+                all=z,by_task=[group_stats(task[first]==j) for j in range(5)],
+                branch=total(branch),survivor=total(~branch),
+                ordinary=dict(safety=int(groups[1,3]),timeout=int(groups[1,2]-groups[1,3])),
+                by_children={str(m):group_stats(sf+to+ok+alive==m) for m in range(2,17)})
+
+
 def rank_check(path,rank,ticks,block=3200):
     data=torch.load(path,map_location='cpu',weights_only=True)
     assert data['rank']==rank and data['ticks']==ticks and data['fields']==list(FIELDS)
@@ -121,6 +168,7 @@ def rank_check(path,rank,ticks,block=3200):
         total=np.sum(buckets,axis=0)
         assert np.array_equal(by_group[0],total[:4].sum(0))
         assert np.array_equal(by_group[2],total[5])
+        out['causes']=causes(data,root,task,branch,src,repeat,failed,closed,age,duration,weight)
         out['slot_totals']=summary_slots
         out['ordinary_slots_by_task']=by_group[1].tolist()
     return np.stack(buckets),out
@@ -147,6 +195,11 @@ def check(log,prefix,ticks=32000,block=3200):
     for k in ('actual_fan','requested_fan'):
         agg[k]={i:sum(r[k][i] for r in reports) for i in (2,4,8)}
     assert all('slot_totals' in r for r in reports)
+    tally=[r['causes']['all'] for r in reports]
+    agg['branch_causes']={k:sum(q[k] for q in tally) for k in tally[0]}
+    bc=agg['branch_causes']
+    assert bc['repeat_timeout']+bc['repeat_safety']+bc['with_both_causes']==agg['extra_failures_on_same_root']
+    assert bc['failures']==agg['failed_leaves']
     slot_rows=[r['slot_totals']['all'] for r in reports]
     agg['distinct_failed_slots']=sum(a['failed_slots'] for a in slot_rows)
     agg['first_contact_failures']=sum(a['contact_on_first'] for a in slot_rows)
