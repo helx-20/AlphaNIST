@@ -11,15 +11,24 @@ def temperature():
               '--query-gpu=temperature.gpu','--format=csv,noheader,nounits']))
 
 
-def cool():
+def cool(*,trigger=84,resume=75,seconds=5):
+    assert 0<resume<trigger and seconds in (2,5)
     temp = temperature()
-    if temp < 84:
+    if temp < trigger:
         return temp
     print('COOLING', temp, flush=True)
-    for _ in range(24):
-        time.sleep(5)
+    for _ in range(120//seconds):
+        time.sleep(seconds)
         temp = temperature()
-        if temp <= 75:
+        if temp <= resume:
             print('RESUME',temp,flush=True)
             return temp
     raise RuntimeError('Device remains hot after 120 seconds')
+
+
+def evaluation_pause(step,extra_margin=False):
+    """Default cadence, or closer monitoring with a cooler restart on a busy host."""
+    if step%32==0:
+        return cool(resume=73,seconds=2) if extra_margin else cool()
+    if extra_margin and step%8==0:
+        return cool(trigger=88,resume=73,seconds=2)

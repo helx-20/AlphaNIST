@@ -230,10 +230,13 @@ def trial(env,actor,cap,variant,seed,recorder=None):
     torch.manual_seed(seed+50000)
     pause=os.getenv('NIST_EVAL_COOL')=='1'
     if pause:
-        from device_cooling import cool
+        from device_cooling import evaluation_pause
+        margin=os.getenv('NIST_EVAL_MARGIN')=='1'
+        if margin:
+            print('EVAL_MARGIN',seed,flush=True)
     for t in range(int(env.max_episode_length)):
-        if pause and t%32==0:
-            cool()
+        if pause:
+            evaluation_pause(t,margin)
         if recorder is not None:
             recorder.record(obs)
         if probe is not None:
