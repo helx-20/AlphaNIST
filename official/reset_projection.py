@@ -83,6 +83,13 @@ def project(cells,slots,age,unsafe,timeout,highs):
                     continue
                 stats=by_failure(slots.numpy(),y.numpy(),dict(raw_ratio=m,second_ratio=1/m))
                 stats['raw_per_step_ratio']=stats['raw_ratio']['mean']/cost
+                # Independent complete starts only. Compare the variance of
+                # the unnormalized importance estimate of E_p[Y] at equal
+                # expected steps, using Var_q(wY)=mu*R-mu**2.
+                mu=float(y.double().mean())
+                second=stats['second_ratio']['mean']
+                stats['cost_times_second_ratio']=cost*second
+                stats['iid_variance_ratio_at_equal_cost']=cost*(second-mu)/(1-mu) if mu<1 else None
                 row[cause]=stats
             proposals[key]=row
         result['models'][model]=dict(high=chosen,proposals=proposals)

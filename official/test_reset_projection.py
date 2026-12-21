@@ -29,6 +29,12 @@ def test():
         assert abs(row['safety']['raw_ratio']['mean']-(f+g)/2)<1e-9
         assert abs(row['safety']['second_ratio']['mean']-(1/f+1/g)/2)<1e-9
         assert abs(row['safety']['raw_per_step_ratio']-(f+g)*11/(2*(2*f+9*g)))<1e-9
+        r=(1/f+1/g)/2
+        cost=(2*f+9*g)/11
+        assert abs(row['safety']['cost_times_second_ratio']-r*cost)<1e-9
+        assert abs(row['safety']['iid_variance_ratio_at_equal_cost']-cost*(r-.2)/.8)<1e-9
+        flat=result['models']['binary']['proposals'][tag]
+        assert abs(flat['any']['iid_variance_ratio_at_equal_cost']-1)<1e-9
         assert abs(row['any']['second_ratio']['mean']-(1/f+2/g)/3)<1e-9
         assert abs(row['timeout']['second_ratio']['mean']-1/g)<1e-9
         assert abs(result['models']['binary']['proposals'][tag]['any']['raw_per_step_ratio']-1)<1e-9
