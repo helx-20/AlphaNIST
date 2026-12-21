@@ -29,6 +29,14 @@ def read(folder):
     order = x['age'].argsort(descending=True,stable=True)
     parts = list(order.split(n//32))
     extra = {}
+    if cfg.get('source_sampler')=='uniform_within_task':
+        c=panel['draw_counts']
+        tasks=panel['bank']['cells']%5
+        assert c.shape==tasks.shape and (c>=torch.bincount(rows['slot'].long(),minlength=len(c))).all()
+        assert c.sum()>=n+panel['counts'][:,1].sum()
+        extra['uniform_draws_including_warmup']=dict(total=int(c.sum()),
+            by_task=[int(c[tasks==t].sum()) for t in range(5)],distinct_slots=int((c>0).sum()),
+            max_per_slot=int(c.max()),focus={i:int(c[i]) for i in cfg['sensitivity_slots']})
     h = hashlib.sha256()
     if (folder/'rolling.pt').exists():
         assert not any(folder.glob('fork-*.pt'))
@@ -66,6 +74,9 @@ def read(folder):
                 exact_flags_and_time=int((exact & valid).sum()),
                 failed_by_lead=int((outcomes(flags)[1] & (a['length']>0) & valid).sum()),
                 still_active=int((valid & (a['length']==0)).sum()),
+                earlier_end=int((valid & (a['length']>0) & (a['length']<k)).sum()),
+                safety_states=int((valid & ref[:,1:4].any(1)).sum()),
+                exact_safety=int((valid & ref[:,1:4].any(1) & exact).sum()),
                 immediate_max_abs_error=float(a['initial_error'][use].max()) if use.any() else None)
         count=None
     else:
@@ -111,17 +122,23 @@ def ci(a):
     return np.percentile(a,[2.5,97.5],axis=0).tolist()
 
 
-def bootstrap(slots, v):
-    # Resample the original slot, retaining all repetitions and matched controls.
+def cluster_stats(slots, values, paired=False):
+    """Use identical source-slot bootstrap draws for both estimands."""
+    assert len(slots)==len(values)>0 and values.ndim==slots.ndim==1
     u,index = np.unique(slots,return_inverse=True)
-    sums = np.stack([np.bincount(index,weights=c) for c in np.atleast_2d(v)],1)
+    sums = np.bincount(index,weights=values)
     counts = np.bincount(index)
+    means = sums / counts
     gen = np.random.default_rng(53000)
-    draws = []
+    record, equal = [], []
     for _ in range(50):
         pick = gen.integers(0,len(u),size=(100,len(u)))
-        draws.append(sums[pick].sum(1)/counts[pick].sum(1)[:,None])
-    return np.concatenate(draws,axis=0)
+        record.append(sums[pick].sum(1)/counts[pick].sum(1))
+        equal.append(means[pick].mean(1))
+    name='equal_slot_difference' if paired else 'equal_slot_mean'
+    return {name:float(means.mean()),'equal_slot_interval':ci(np.concatenate(equal)),
+            'record_interval':ci(np.concatenate(record)), 'distinct_slots':len(u),
+            'largest_slot_records':int(counts.max()),'single_record_slots':int((counts==1).sum())}
 
 
 def dist(x):
@@ -142,7 +159,7 @@ def quality(data):
     assert (hazard | rows['flags'][:,5]).all()
 
     def summary(use, interval=False):
-        if not np.any(use):
+        if not len(per[use]):
             return None
         v,f = valid[use],failed[use]
         lengths = y['length'][use,:30]
@@ -155,13 +172,7 @@ def quality(data):
                    at_least_90pct=int((p>=.9).sum()),all_30=int((f.sum(1)==30).sum()),
                    zero=int((p==0).sum()),median=float(np.median(p)))
         if interval:
-            out['slot_interval']=ci(bootstrap(slot[use],p)[:,0])
-            groups,g=np.unique(slot[use],return_inverse=True)
-            frequency=np.bincount(g)
-            out['distinct_slots']=len(groups)
-            out['largest_slot_records']=int(frequency.max())
-            out['equal_slot_mean']=float(np.mean(np.bincount(g,weights=p)/frequency))
-            out['single_record_slots']=int((frequency==1).sum())
+            out.update(cluster_stats(slot[use],p))
         return out
 
     def paired(k,which=None):
@@ -175,7 +186,7 @@ def quality(data):
         assert np.array_equal(x['age'][m],x['age'][j])
         delta = per[m]-per[j]
         return dict(source=summary(m),other=summary(j),difference=float(delta.mean()),
-                    interval=ci(bootstrap(slot[m],delta)[:,0]),
+                    **cluster_stats(slot[m],delta,paired=True),
                     same_slot=int((x['slot'][m]==x['slot'][j]).sum()))
 
     def parity(use,k):
@@ -196,6 +207,22 @@ def quality(data):
                     earlier_end=int(((t<k)&valid).sum()),still_active=int(((t>k)&valid).sum()),
                     preaction_max_abs_state_error_min_p10_p50_p90_max=path)
 
+    # The two highest-frequency gear slots in the adaptive reference panel.
+    # Use these exact slot IDs in both production streams on that catalog.
+    focus = base['config'].get('sensitivity_slots')
+    if focus is None:
+        gear = rows['slot'][rows['cell']%5==0]
+        ids,counts=np.unique(gear,return_counts=True)
+        focus=ids[np.argsort(-counts,kind='stable')[:2]].tolist()
+    base['sensitivity_slots']={}
+    for idx in focus:
+        sel=rows['slot']==idx
+        base['sensitivity_slots'][idx]=dict(failures=int(sel.sum()),first_step=int((sel & (rows['length']==1)).sum()),
+            median_length=float(np.median(rows['length'][sel])) if sel.any() else None,
+            terminal_flag_counts=dict(zip(FLAGS,map(int,rows['flags'][sel].sum(0)))))
+    exclusions = [(str(idx),rows['slot']!=idx) for idx in focus]
+    if len(focus)>1:
+        exclusions.append(('both',~np.isin(rows['slot'],focus)))
     by_lead = {}
     for k in LEADS:
         use = src & (lead==k)
@@ -203,6 +230,8 @@ def quality(data):
             continue
         by_lead[k]=dict(
             all=summary(use,True),active=summary(use & (x['age']>0)),
+            excluding={key:dict(all=summary(use & sel[rid]),safety=summary(use & sel[rid] & hazard[rid]))
+                       for key,sel in exclusions},
             common=summary(use & (rows['length'][rid]>=20),True),
             safety=summary(use & hazard[rid],True),
             common_safety=summary(use & hazard[rid] & (rows['length'][rid]>=20),True),
@@ -235,6 +264,7 @@ def quality(data):
     base['terminal_flag_counts'] = dict(zip(FLAGS, map(int,rows['flags'].sum(0))))
     base['coverage'] = {key:coverage(sel) for key,sel in [
         ('all',np.ones_like(hazard)),('safety',hazard),('timeout',~hazard),
+        *[('excluding_'+key,sel) for key,sel in exclusions],
         *[(t,rows['cell']%5==j) for j,t in enumerate(tasks)]]}
     common=[]
     for k in LEADS:
@@ -244,12 +274,12 @@ def quality(data):
     assert np.array_equal(rid[a],rid[b]) and np.array_equal(rid[a],rid[c])
     if len(a):
         base['common_5_minus_20'] = dict(states=len(a),difference=float(np.mean(per[a]-per[c])),
-                                           interval=ci(bootstrap(slot[a],per[a]-per[c])[:,0]))
+                                           **cluster_stats(slot[a],per[a]-per[c],paired=True))
     use=hazard[rid[a]]
     if use.any():
         diff=per[a[use]]-per[c[use]]
         base['common_safety_5_minus_20']=dict(states=len(diff),difference=float(diff.mean()),
-                                             interval=ci(bootstrap(slot[a[use]],diff)[:,0]))
+                                             **cluster_stats(slot[a[use]],diff,paired=True))
     return base
 
 

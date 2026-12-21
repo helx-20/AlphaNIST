@@ -1,4 +1,5 @@
 """Counterfactual forks from just before a failure. Frozen actor, no PPO updates."""
+import json
 import os
 import subprocess
 import time
@@ -186,6 +187,24 @@ def probe(self, **kwargs):
     assert type(score) is BalancedVariantScore and score.cfg.num_variants == 5 and score.cfg.num_labels == 7
     assert acc._sampler.cfg.uniform_weight == 0 and list(acc.variant_names)==list(TASKS)
     info = dict(tasks=list(acc.variant_names), tags=list(acc.state_tag_names), assets=acc.reset_assets)
+    reference = os.getenv('FORK_UNIFORM_REFERENCE')
+    if reference:
+        ref = Path(reference).resolve(strict=True)
+        assert ref.is_relative_to(root/'balanced20') and ref.parent!=folder.resolve()
+        assert warmup>=horizon and os.getenv('FORK_ROLLING')=='1'
+        previous=load(ref)
+        assert previous['cfg']==cfg
+        cfg.update(source_sampler='uniform_within_task', reference_panel=digest(ref))
+        from gear_check import groups
+        cfg['sensitivity_slots']=[r['slot'] for r in groups(previous,n,seed+100000)[2]]
+        assert previous['bank']['info']==info
+        acc.state_data.copy_(previous['bank']['state'])
+        acc.state_cell_indices.copy_(previous['bank']['cells'])
+        x=previous['states']
+        cfg['matching_material_rows']=int(((clone.mu[x['lane']]==x['mu']).all(1)
+            & (clone.friction[x['lane']]==x['friction']).flatten(1).all(1)).sum())
+        cfg['reference_rows']=len(x['lane'])
+        del previous,x
     path = folder/'panel.pt'
     if not path.exists():
         bank = dict(info=info, state=acc.state_data.cpu(), cells=acc.state_cell_indices.cpu())
@@ -196,7 +215,19 @@ def probe(self, **kwargs):
         for p in refs:
             check_disjoint(bank,load(p))
         print('SOURCE',cfg,len(refs),flush=True)
-        panel = collect(clone,actor,net,cap)
+        if reference:
+            from uniform_fork import UniformStarts
+            draw=UniformStarts(acc.state_cell_indices,n,seed+40000)
+            original=draw.attach(acc)
+            try:
+                acc.sampled_slots.fill_(-1)
+                env.reset()
+                panel=collect(clone,actor,net,cap)
+                panel['draw_counts']=draw.counts.cpu()
+            finally:
+                acc._sampler.reset=original
+        else:
+            panel = collect(clone,actor,net,cap)
         save(path,dict(**panel,cfg=cfg,bank=bank))
         del panel
     panel = load(path)
@@ -224,6 +255,15 @@ def probe(self, **kwargs):
             print('FINISH',name,len(data['length']),float(data['initial_error'].max()),temperature(),flush=True)
         clone.restore(torch.ones_like(clone.lanes,dtype=torch.bool))
         assert torch.equal(clone.orig_mu,clone.mu) and torch.equal(clone.orig_friction,clone.friction)
+        if reference and os.getenv('FORK_GEAR_CHECK')=='1':
+            from gear_check import check
+            dest=folder/'gear.json'
+            if not dest.exists():
+                result=check(clone,actor,load(ref),step,seed+100000)
+                result['reference_panel']=cfg['reference_panel']
+                with dest.open('x') as stream:
+                    json.dump(result,stream,allow_nan=False,indent=2)
+            print('GEAR_CHECK',dest,flush=True)
         print('FORK_COMPLETE',len(states['id']),flush=True)
         return
     order = states['age'].argsort(descending=True,stable=True)

@@ -116,11 +116,36 @@ def pairs(log, prefix, expected):
             use[idx[order[:round(frac*len(idx))]]]=True
         return summary(use)
 
+    def conditional(mask):
+        # Limit eligibility using the split time alone. This preserves failures
+        # whose sibling requires the full remaining episode to reach a result.
+        valid=mask & (ticks+350-age<=32000)
+        assert closed[valid,:2].all()
+        def event(sel,k):
+            n=int(sel.sum())
+            if n==0:
+                return dict(sources=0)
+            y=failed[sel,1]
+            t=steps[sel,1]
+            return dict(sources=n,copy_failed=int(y.sum()),copy_failure_rate=float(y.mean()),
+                        copy_failed_by_k=int((y & (t<=k)).sum()),
+                        copy_failed_before_horizon=int((y & (t+age[sel]<350)).sum()),
+                        copy_median_remaining=float(np.median(t)))
+        out={'sources_with_full_followup':int(valid.sum())}
+        for k in (5,10,20):
+            near=valid & failed[:,0] & (steps[:,0]<=k)
+            early=near & (steps[:,0]+age<350)
+            out[k]=dict(within=event(near,k),exact=event(near & (steps[:,0]==k),k),
+                        before_horizon=event(early,k),exact_before_horizon=event(early & (steps[:,0]==k),k),
+                        horizon=event(near & ~early,k),
+                        not_failed_by_k=event(valid & ~near,k))
+        return out
+
     out=dict(ranks=ranks,sidecar_sha=[sha(p) for p in paths],
              weights=partition(total.sum(1)),
              by_task={key:partition(total[:,j]) for j,key in enumerate(TASKS)},
              by_window=[partition(b.sum(1)) for b in buckets],
-             all_pairs=summary(task>=0),
+             all_pairs=summary(task>=0),near_failure=conditional(task>=0),
              by_task_pairs={key:summary(task==j) for j,key in enumerate(TASKS)},
              by_age_pairs={f'{a}-{b-1}':summary((age>=a)&(age<b))
                            for a,b in ((1,11),(11,33),(33,101),(101,301),(301,350))},

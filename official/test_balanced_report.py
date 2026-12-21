@@ -14,9 +14,11 @@ def test(root):
         for i in range(10):
             t=3168+3200*i
             task=(rank+i)%5
-            events.append([t,task,20,30,50,.47,.02,.01])
+            age=345 if i==2 else 20
+            events.append([t,task,age,30,50,.47,.02,.01])
             record=[]
-            for j,duration in enumerate((32,33,16)):
+            durations={0:(5,4,16),1:(5,15,16),2:(5,5,16),3:(10,20,16)}.get(i,(32,33,16))
+            for j,duration in enumerate(durations):
                 end=t+duration
                 fail=(j==0 or (j==1 and i%2==0))
                 b=0 if j<2 else 2
@@ -49,8 +51,16 @@ def test(root):
     assert r['weights']['all']['steps']==262144000
     assert r['all_pairs']['src_fail_by_copy_fail']==[[0,0],[8,10]]
     assert r['all_pairs']['settled_pairs']==18
-    assert r['weights']['branch']['steps']==20*32+18*33+2*32
+    assert r['weights']['branch']['steps']==2*((5+4)+(5+15)+(5+5)+(10+20)+5*65+64)
     assert r['weights']['branch']['failed']==30
+    assert r['near_failure']['sources_with_full_followup']==18
+    near=r['near_failure']
+    assert near[5]['within']['sources']==6 and near[5]['within']['copy_failed_by_k']==4
+    assert near[5]['before_horizon']['sources']==4 and near[5]['horizon']['sources']==2
+    assert near[5]['exact']['copy_failed_before_horizon']==2
+    assert near[10]['exact']['sources']==2 and near[10]['exact']['copy_failed']==0
+    assert near[10]['not_failed_by_k']['copy_failed']==6
+    assert near[20]['exact']==dict(sources=0)
     assert r['survivor']['failed']==0
     # Corrupt a single status while keeping the aggregate log unchanged.
     data=torch.load(root/'pairs-1.pt',weights_only=True)
