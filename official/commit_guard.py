@@ -49,6 +49,10 @@ def install(runner, factor):
     runtime = vel * arm.damping / (arm.stiffness * action._scale)
     torch.testing.assert_close(runtime, limits(env.device, 1.).expand_as(runtime))
     cap = runtime[0].clone()*factor if factor else None
+    observer=None
+    if warm_sha:
+        from warm_monitor import Tracker
+        observer=Tracker(raw.cfg.seed,runtime[0]*.9)
     diagnostics=None
     if os.getenv('NIST_SEARCH'):
         from search_trial import Diagnostics
@@ -333,7 +337,11 @@ def install(runner, factor):
                     print('FIVE_SLOTS', ticks, snapshot(reset), flush=True)
         if diagnostics is not None:
             diagnostics.flush(ticks)
+        if observer is not None:
+            observer.collect(alg.storage)
         result = update()
+        if observer is not None:
+            observer.after(ticks,alg.actor,result)
         if official and draws is not None:
             draws.finish_update(ticks,multi,primary)
         if midpoint and ticks==32000:
