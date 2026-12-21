@@ -1,0 +1,144 @@
+"""Show success rates next to paired changes, separately for screening and replication."""
+import argparse
+import json
+from pathlib import Path
+
+import matplotlib as mpl
+mpl.use('Agg')
+from matplotlib import pyplot as plt
+from matplotlib.ticker import MaxNLocator
+import numpy as np
+
+
+def entries(data,zh):
+    def label(a,b):
+        return b if zh else a
+    names=dict(ordinary=label('Ordinary PPO','普通 PPO'),
+               split=label('Safety splits','安全分裂'),
+               mean=label('Averaged branches','分支回报取均值'),
+               history=label('Adaptive resets','按开局历史重采样'),
+               repeat=label('Long safety splits','安全分裂长训'))
+    rows=[]
+    if data.get('selection_only'):
+        d=data['evaluation']['models']
+        assert data['updates']==1000 and data['steps']==262144000
+        selected=('history',) if 'history' in data['net'] else ('split','mean')
+        assert set(data['net'])==set(selected)
+        for k in ('ordinary',*selected):
+            a=d[k]
+            assert a['success']==sum(a['by_task'])==round(a['macro']*20480)
+            unsafe,late=sum(a['safety']),sum(a['timeout'])
+            assert a['success']+unsafe+late==20480
+            gap=None if k=='ordinary' else data['paired'][k+'_minus_ordinary']['macro']
+            if gap:
+                diff=a['success']-d['ordinary']['success']
+                assert diff==data['net'][k] and abs(diff*100/20480-gap['pp'])<1.e-10
+            rows.append((names[k],[f"{a['macro']:.3%}",str(unsafe),str(late)],gap))
+        title=label('Does resampling improve success at equal step counts?',
+                    '训练步数相同，重采样能提高成功率吗？')
+        sub=label('Screening   /   1,000 updates per run   /   No entropy bonus   /   20,480 matched trials per model',
+                  '候选筛选     每组续训 1,000 次（2.62 亿步），熵系数为零，每个模型评测同样的 20,480 局')
+        header=[label('Method','方法'),label('Success','成功率'),label('Unsafe','安全失败'),label('Timeout','超时')]
+        foot=label('Each row uses one training run. A positive result here requires independent replication.',
+                   '每行只有一次训练。筛选集上的正收益需要用新的训练种子和初态库复核。')
+    else:
+        d=data['result']
+        p=data['plan']
+        denom=d['trials_per_model']
+        assert denom==81920 and len(p['first_seeds'])==2 and len(data['evaluations'])==4
+        abs_rates=[]
+        for j,seed in enumerate(p['first_seeds'],1):
+            rate=[d['models'][c+str(j)]['success']/denom for c in ('c','m')]
+            abs_rates.append(rate)
+            net=d['net_success'][j-1]
+            assert net==round((rate[1]-rate[0])*denom)
+            gap=d['contrasts']['pair'+str(j)]['macro']
+            assert abs(gap['pp']-100*net/denom)<1.e-10
+            rows.append((label(f'Seeds {seed} / {seed+1}',f'种子 {seed} / {seed+1}'),
+                         [f'{v:.3%}' for v in rate]+[f'{net:+,}'],gap))
+        avg=np.mean(abs_rates,axis=0)
+        gap=d['contrasts']['pooled']['macro']
+        assert abs(gap['pp']-100*(avg[1]-avg[0]))<1.e-10
+        assert d['passed']==(min(d['net_success'])>0 and gap['interval'][0]>0)
+        rows.append((label('Average','两组平均'),[f'{v:.3%}' for v in avg]+[f"{np.mean(d['net_success']):+,.1f}"],gap))
+        title=label('Independent replication of the selected sampler','重采样方法的独立复核')
+        sub=label(f"{names[p['method']]}   /   {p['updates']:,} updates per run   /   Four new initial-state tables   /   81,920 trials per model",
+                  f"{names[p['method']]}     每组续训 {p['updates']:,} 次，用 4 个新初态库，每个模型评测 81,920 局")
+        header=[label('Seeds','训练种子'),label('Ordinary','普通组'),label('Method','方法组'),label('Net wins','净增局数')]
+        foot=label('A pass requires both pairs to improve and the lower endpoint for the average to exceed zero.',
+                   '通过条件为两组都提高成功率，且两组平均增幅的区间下限大于零。')
+    return title,sub,header,rows,foot
+
+
+def draw(data,dest,zh=False,*,preview=False):
+    title,sub,header,rows,foot=entries(data,zh)
+    label=lambda a,b:b if zh else a
+    ink='#172d39'
+    slate='#46616e'
+    faint='#d7e2e6'
+    accent='#106969'
+    warn='#ae541e'
+    mpl.rcParams.update({'font.family':'Noto Sans CJK JP' if zh else 'DejaVu Sans',
+                         'text.color':ink,'font.size':11,'axes.unicode_minus':False})
+    fig=plt.figure(figsize=(13,5.45),facecolor='white')
+    def put(x,y,s,**kw):
+        fig.text(x,y,s,va='center',**kw)
+    put(.035,.910,title,fontsize=21,weight='bold')
+    put(.035,.822,sub,color=slate,fontsize=11)
+    count=len(rows)
+    high,low=.677,.263
+    h=(high-low)/count
+    x=[.036,.293,.390,.476]
+    for i,(v,xx) in enumerate(zip(header,x)):
+        put(xx,.725,v,ha='right' if i else 'left',color=slate,weight='bold',fontsize=10.7)
+    put(.524,.725,label('Change vs ordinary PPO (percentage points)','相对普通组的变化（百分点）'),
+        weight='bold',color=slate,fontsize=10.7)
+    limits=[r[2]['interval']+[r[2]['pp']] for r in rows if r[2]]
+    lo,hi=min(0.,float(np.min(limits))),max(0.,float(np.max(limits)))
+    span=max(.1,hi-lo)
+    ax=fig.add_axes([.523,low,.322,high-low])
+    ax.set_xlim(lo-span*.11,hi+span*.11)
+    ax.set_ylim(0,count)
+    ax.set_yticks([])
+    ax.xaxis.set_major_locator(MaxNLocator(nbins=5,steps=[1,2,2.5,5,10]))
+    ax.tick_params(axis='x',length=0,pad=4,labelsize=10,colors=slate)
+    ax.spines[:].set_visible(False)
+    ax.set_facecolor('none')
+    ax.grid(axis='x',color=faint,lw=.75,zorder=0)
+    ax.axvline(0,color=ink,lw=1.25,zorder=2)
+    for j in range(count+1):
+        fig.add_artist(mpl.lines.Line2D([.035,.963],[high-h*j]*2,transform=fig.transFigure,color=faint,lw=.85))
+    for j,(name,cols,gap) in enumerate(rows):
+        y=high-h*(j+.5)
+        bold=not data.get('selection_only') and j==count-1
+        for i,(xx,txt) in enumerate(zip(x,[name,*cols])):
+            put(xx,y,txt,fontsize=12,weight='bold' if bold or i in (0,1) else 'normal',
+                ha='right' if i else 'left')
+        k=count-j-.5
+        if gap is None:
+            ax.plot([0],[k],'s',color=slate,ms=6)
+            put(.96,y,label('Reference','基准'),ha='right',color=slate,fontsize=10.5)
+            continue
+        left,right=gap['interval']
+        pp=gap['pp']
+        color=accent if pp>0 else warn if pp<0 else slate
+        ax.hlines(k,left,right,lw=2,color=color,zorder=3)
+        ax.vlines([left,right],k-.072,k+.072,color=color,lw=1.6,zorder=3)
+        ax.scatter([pp],[k],s=82 if bold else 66,c=color,edgecolor='white',linewidth=1.25,zorder=4)
+        put(.96,y,f'{pp:+.3f}',ha='right',color=color,fontsize=13,weight='bold')
+    put(.035,.127,foot,color=slate,fontsize=10.5)
+    put(.035,.068,label('Bars show paired 95% intervals over starting slots. They exclude variation across training runs.',
+                        '误差线为按初态槽配对重抽的 95% 区间，不包含重新训练带来的波动。'),color=slate,fontsize=10.5)
+    if preview:
+        put(.96,.92,'TEST DATA',ha='right',fontsize=11,color=warn)
+    fig.savefig(dest,dpi=150,facecolor='white')
+    plt.close(fig)
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('result',type=Path)
+    parser.add_argument('image',type=Path)
+    parser.add_argument('--zh',action='store_true')
+    a=parser.parse_args()
+    draw(json.loads(a.result.read_text()),a.image,a.zh)

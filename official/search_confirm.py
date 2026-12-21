@@ -49,13 +49,32 @@ def freeze(root,screen_file,curve_file):
     save_plan(root,choices,screen_file,curve_file)
 
 
+def validate_records(screen,curve):
+    """Do this before creating the lock, even when no extension will follow."""
+    assert screen['evaluation']['bank']==curve['bank']==SCREEN
+    n=len(curve['compared'])
+    assert n>=6 and n%2==0 and n==curve['decision']['points']
+    long=curve['models']
+    short=screen['evaluation']['models']
+    assert set(long)=={'start',*(f'{a}{i}' for i in range(1,n+1) for a in ('control','tree'))}
+    assert set(short)=={'start','ordinary_default','ordinary',*screen['net']}
+    for row in [*long.values(),*short.values()]:
+        stamp=row.get('record')
+        assert isinstance(stamp,str) and len(stamp)==64 and set(stamp)<=set('0123456789abcdef')
+    for a,b in [('start','start'),('ordinary_default','control1')]:
+        assert short[a]['record']==long[b]['record']
+        assert short[a]['success']==long[b]['success']
+
+
 def save_plan(root,choices,screen_file,curve_file):
+    data={'curve':curve_file.read_bytes(),'screen':screen_file.read_bytes()}
+    validate_records(json.loads(data['screen']),json.loads(data['curve']))
     lock=root/'search45'/f"wave{choices['wave']}"
     lock.mkdir(mode=0o700,parents=True,exist_ok=False)
-    for k,path in [('screen',screen_file),('curve',curve_file)]:
+    for k,payload in data.items():
         copy=lock/(k+'.json')
         with copy.open('xb') as f:
-            f.write(path.read_bytes())
+            f.write(payload)
         assert digest(copy)==choices[k]
     with (lock/'choice.json').open('x') as out:
         print(json.dumps(choices,allow_nan=False,indent=2),file=out)

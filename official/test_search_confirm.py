@@ -16,6 +16,16 @@ def rejects(f):
     raise AssertionError('missing lock or selection check')
 
 
+def stamped(report,curve):
+    short=report['evaluation']['models']
+    for name in ['start',*(f'{arm}{i}' for i in range(1,7) for arm in ('tree','control'))]:
+        curve['models'].setdefault(name,dict(success=20100)).update(record='a'*64)
+    for a,b in [('start','start'),('ordinary_default','control1')]:
+        curve['models'][b]['success']=short.setdefault(a,dict(success=20100))['success']
+    for row in short.values():
+        row['record']='a'*64
+
+
 def candidates():
     curve=dict(bank=SCREEN,compared=[None]*6,
                models={'tree1':dict(success=20480),'tree6':dict(success=20100),
@@ -36,8 +46,22 @@ def candidates():
     with TemporaryDirectory() as name:
         root=Path(name)
         s,c=root/'screen.json',root/'curve.json'
+        stamped(report,curve)
         s.write_text(json.dumps(report))
+        for arm in ('start','tree1','control6'):
+            old=deepcopy(curve)
+            del old['models'][arm]['record']
+            c.write_text(json.dumps(old))
+            rejects(lambda:freeze(root,s,c))
+            assert not (root/'search45').exists()
         c.write_text(json.dumps(curve))
+        for arm,bad in [('mean',None),('split','q'*64),('start','b'*64),('ordinary_default','c'*64)]:
+            changed=deepcopy(report)
+            changed['evaluation']['models'][arm]['record']=bad
+            s.write_text(json.dumps(changed))
+            rejects(lambda:freeze(root,s,c))
+            assert not (root/'search45').exists()
+        s.write_text(json.dumps(report))
         freeze(root,s,c)
         path=root/'search45/wave1/choice.json'
         stamp=digest(path)
@@ -95,8 +119,16 @@ def followup():
     with TemporaryDirectory() as name:
         root=Path(name)
         h,s,c=root/'followup.json',root/'screen.json',root/'curve.json'
+        stamped(base,curve)
+        stamped(fresh,curve)
         for path,obj in [(h,fresh),(s,base),(c,curve)]:
             path.write_text(json.dumps(obj))
+        bad=deepcopy(fresh)
+        del bad['evaluation']['models']['history']['record']
+        h.write_text(json.dumps(bad))
+        rejects(lambda:freeze_history(root,h,s,c))
+        assert not (root/'search45').exists()
+        h.write_text(json.dumps(fresh))
         freeze_history(root,h,s,c)
         stamp=digest(root/'search45/wave2/choice.json')
         folder,choice,ts=locked(root,stamp,2)
