@@ -1,6 +1,7 @@
 """Hold each rank's catalog fixed across test-distribution continuation arms."""
 from pathlib import Path
 import hashlib
+from run_event import event
 import torch
 from target_reset import TestStarts
 from tree_slots import SlotAudit
@@ -114,7 +115,7 @@ class TargetTraining:
         self.material=material
         self.first=acc.sampled_slots.cpu().clone()
         acc.target_training=self
-        print('TARGET_START',self.mode,self.seed,self.sha,self.signature,self.max_score_change,
+        event('TARGET_START',self.mode,self.seed,self.sha,self.signature,self.max_score_change,
               self.support_changes,'age_zero',flush=True)
 
     @torch.inference_mode()
@@ -130,4 +131,4 @@ class TargetTraining:
                             first=self.first,initial=self.signature,draw_summary=summary,
                             max_score_change=self.max_score_change,support_changes=self.support_changes,
                             proposal=self.proposal,draws=self.draw.counts.cpu(),p=self.draw.p.cpu(),q=self.draw.q.cpu(),slots=data),f)
-        print('TARGET_END',self.mode,self.seed,ticks,summary['total'],counts.tolist(),flush=True)
+        event('TARGET_END',self.mode,self.seed,ticks,summary['total'],counts.tolist(),flush=True)

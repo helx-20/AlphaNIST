@@ -1,5 +1,6 @@
 """Release one independently checked value network into ordinary finite-horizon PPO."""
 import json
+from run_event import event
 import os
 from pathlib import Path
 
@@ -128,7 +129,7 @@ def install(runner,factor,sha):
     entropy=entropy_for(target.folder)
     assert (alg.gamma,alg.lam,alg.entropy_coef,alg.desired_kl)==(1.,.9,entropy,.01)
     if entropy==0.:
-        print('WARM_ENTROPY',raw.cfg.seed,entropy,flush=True)
+        event('WARM_ENTROPY',raw.cfg.seed,entropy,flush=True)
     base=Path(os.environ['NIST_CONTINUE'])
     assert digest(base)==BASE
     start=torch.load(base,map_location='cpu',weights_only=False)
@@ -139,4 +140,4 @@ def install(runner,factor,sha):
     dist.all_gather_object(hashes,sha)
     assert hashes==[sha,sha]
     transplant(alg,raw.episode_length_buf,start,new,key=='clock')
-    print('WARM_START',raw.cfg.seed,key,sha,release['artifact'],flush=True)
+    event('WARM_START',raw.cfg.seed,key,sha,release['artifact'],flush=True)

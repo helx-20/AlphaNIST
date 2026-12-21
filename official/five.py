@@ -1,5 +1,6 @@
 """One policy. Local task columns are distinct from the physical mesh IDs."""
 from types import SimpleNamespace
+from run_event import event
 import torch
 from shaped import s1
 from five_terms import peg16, peg12, rod8, rj45
@@ -105,7 +106,7 @@ def configure(cfg, *, official=False, failure_only=False):
         return
     if official:
         assert cfg.rewards.success_reward.func.__name__ == 'success_reward'
-        print('FIVE_OFFICIAL', cfg.rewards.success_reward, flush=True)
+        event('FIVE_OFFICIAL', cfg.rewards.success_reward, flush=True)
         return
     cfg.rewards.success_reward.func = five_reward
     cfg.rewards.success_reward.weight = 1.

@@ -1,5 +1,6 @@
 """Guard training and publish checkpoints only after every contributing episode closes."""
 import os
+from run_event import event
 from pathlib import Path
 import torch
 import torch.distributed as dist
@@ -147,7 +148,7 @@ def install(runner, factor):
                 from risk_coverage import Coverage
                 path=target.folder/f'coverage-{target.mode}-{raw.cfg.seed}.pt'
                 cover=Coverage(alg.storage,path,loss=='loss')
-                print('PPO_REDUCTION',raw.cfg.seed,loss,'rollout',flush=True)
+                event('PPO_REDUCTION',raw.cfg.seed,loss,'rollout',flush=True)
                 if loss=='loss':
                     from weighted_ppo import validate,update as weighted_update
                     validate(alg)
@@ -174,7 +175,7 @@ def install(runner, factor):
             audit=TreeAudit(env.num_envs,env.device,os.getenv('NIST_SPLIT_AUDIT'))
             audit.slots=(target.slots if target else SlotAudit(reset_info.state_cell_indices,reset_info.state_tag_names))
             if light:
-                print('LIGHT_TREE',raw.cfg.seed,'eligible age>0 w=1,0.5 top floor(n/400) 4 floor(n/100) 2',
+                event('LIGHT_TREE',raw.cfg.seed,'eligible age>0 w=1,0.5 top floor(n/400) 4 floor(n/100) 2',
                       'floor 0.25 period 8 keep 3/4 coin',int(raw.cfg.seed)+820000,flush=True)
             else:
                 print('TREE_START',raw.cfg.seed,'tiers 8 4 2','floor 0.0625',flush=True)

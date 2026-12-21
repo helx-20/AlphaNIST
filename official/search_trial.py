@@ -8,6 +8,7 @@ import sys
 import torch
 import torch.distributed as dist
 from state_risk import digest,load
+from run_event import event
 
 START='95cc37b7206a80ddf1cd6890c95b71652fabf048fad1bb41a540fafec4fad0fd'
 SAFETY='426e2dbb4927af0f1f3024757a50d9baf0def03afa06d49e68872fe370099ea2'
@@ -125,7 +126,7 @@ class Diagnostics:
             from fork_returns import ForkReturns
             self.pool=ForkReturns(runner.alg)
             runner.alg.compute_returns=self.pool.compute
-        print('SEARCH_START',t.stem,self.seed,t.entropy,t.updates,flush=True)
+        event('SEARCH_START',t.stem,self.seed,t.entropy,t.updates)
 
     def record(self,actions):
         assert actions.shape==(4096,8)
@@ -138,7 +139,7 @@ class Diagnostics:
         u=tick//32
         pool=self.pool.summary(u) if self.pool is not None else [0,0,0.]
         assert tick==32*u and self.counts[0].item()==tick*4096
-        print('SEARCH_TRACE',self.seed,u,self.counts.tolist()+pool,flush=True)
+        event('SEARCH_TRACE',self.seed,u,self.counts.tolist()+pool)
 
 
 if __name__=='__main__':

@@ -1,6 +1,7 @@
 """Continue a verified five-task run with fresh environment state."""
 from pathlib import Path
 import math
+from run_event import event
 
 
 def restore(runner, checkpoint, factor):
@@ -30,4 +31,4 @@ def restore(runner, checkpoint, factor):
         raise RuntimeError('Inconsistent optimizer learning rate')
     # The pinned runner saves the zero-based index AFTER update().
     runner.current_learning_iteration = index + 1
-    print('CONTINUE', path, 'next', index + 1, 'lr', lr, 'fresh reset statistics', flush=True)
+    event('CONTINUE', path, 'next', index + 1, 'lr', lr, 'fresh reset statistics', flush=True)

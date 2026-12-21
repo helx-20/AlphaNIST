@@ -1,5 +1,6 @@
 """Score the rank-local catalog once, then modify only the reset proposal."""
 import os
+from run_event import event
 from pathlib import Path
 import torch
 from adaptive_reset import high_risk,mix,record
@@ -134,7 +135,7 @@ def enable(env,prefix,checkpoint,mode):
                 if not (rng==sampler._rng.numpy()).all():
                     raise RuntimeError('Joint probe consumed sampler RNG')
         assert acc.split_net.layers[-1].out_features==3
-        print('CAUSE_START',raw.cfg.seed,digest(path),'safety',flush=True)
+        event('CAUSE_START',raw.cfg.seed,digest(path),'safety',flush=True)
     elif target is not None and mode=='tree' and (light or raw.cfg.seed in (66,67)):
         raise ValueError('This production comparison requires NIST_BRANCH_CAUSE')
     if target is not None:

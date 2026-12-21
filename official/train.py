@@ -1,6 +1,7 @@
 """Run only the pinned Isaac Lab NIST task. CLI args follow --rl_library rsl_rl."""
 import os
 import sys
+from run_event import event
 import warp as wp
 wp.config.enable_backward = False
 from rsl_rl.runners import OnPolicyRunner
@@ -50,7 +51,7 @@ def learn(self, **kwargs):
             assert self.env.max_episode_length==350 and not self.env.unwrapped.cfg.is_finite_horizon
             assert (a.gamma,a.lam,a.entropy_coef,a.desired_kl)==(.995,.9,trial.entropy if trial else .006,.01)
             assert a.storage.num_transitions_per_env==32
-            print('LIGHT_START',arm,self.env.unwrapped.cfg.seed,self.current_learning_iteration,
+            event('LIGHT_START',arm,self.env.unwrapped.cfg.seed,self.current_learning_iteration,
                   a.gamma,a.lam,a.entropy_coef,a.desired_kl,flush=True)
         if negative:
             from failure_only import initialize
