@@ -42,6 +42,12 @@ def test():
     assert result['flags'][:,:,5].all() and (result['spread']>0).all()
     assert (result['start']==result['start'][:,0:1]).all()
     assert (result['lane'].diff(dim=1)!=0).all() and result['lane'].shape==(100,COPIES)
+    import numpy as np
+    from branch_gate_report import contrast
+    testcounts=np.broadcast_to(np.array([2,3,4]),(96,5,3))
+    ratio=contrast(testcounts)
+    assert ratio['equal']['interval']==[2,2] and ratio['equal']['ratio_at_least_two']
+    assert ratio['safety']['interval']==[1.5,1.5] and not ratio['safety']['ratio_at_least_two']
     print('PASS')
 
 
