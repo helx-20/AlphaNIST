@@ -57,13 +57,15 @@ class TestStarts:
         self.counts.index_add_(0,slots,torch.ones_like(slots))
         return slots
 
-    def attach(self,acc):
+    def attach(self,acc,tickets=None):
         """Inject a fresh explicit request on every reset including the first one."""
         reset=acc._sampler.reset
         if self.guided:
             acc.episode_ratio=torch.ones_like(acc.sampled_slots,dtype=torch.float32)
         def explicit(*,env_ids):
             ids=self.draw(len(env_ids))
+            if tickets is not None:
+                tickets[env_ids]=torch.arange(self.total-len(env_ids),self.total,device=ids.device)
             requests=torch.zeros_like(acc.sampled_slots)
             requests[env_ids]=ids.to(requests.dtype)
             result=reset(env_ids=env_ids,state_ids=requests)

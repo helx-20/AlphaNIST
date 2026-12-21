@@ -1,0 +1,125 @@
+"""Frozen, fixed-count experiment for the evaluation initial-state distribution."""
+import torch
+from adaptive_reset import high_risk
+from risk_start import probe
+from fork_panel import outcomes
+from target_reset import TestStarts
+from frozen_harvest import begin
+from tree_split import plan,transfer
+from guard import execute
+
+MODES=('control','tree','guided')
+PER_TASK=8192
+
+
+def selection(tasks,k):
+    """Keep the first k starts per task, including starts killed by roulette."""
+    wanted=torch.zeros_like(tasks,dtype=torch.bool)
+    for j in range(5):
+        ids=torch.where(tasks==j)[0][:k]
+        assert len(ids)==k
+        wanted[ids]=True
+    return wanted[:int(torch.where(wanted)[0][-1])+1]
+
+
+def one(clone,actor,net,step,cool,seed,mode,high,cap,horizon,k):
+    env,acc=clone.env,clone.acc
+    n=env.num_envs
+    zeros=torch.zeros(n,dtype=torch.long,device=env.device)
+    tape=TestStarts(acc.state_cell_indices,seed+27000,high if mode=='guided' else None)
+    issued=tape.draw(65536)
+    wanted=selection(tape.task[issued],k)
+    cutoff=len(wanted)
+    issued=issued[:cutoff].clone()
+    sampler=TestStarts(acc.state_cell_indices,seed+27000,high if mode=='guided' else None)
+    ticket=zeros.clone()
+    original=sampler.attach(acc,ticket)
+    rows=[]
+    pairs=[]
+    cap_count=copies=events=repeats=0
+    age=clone.raw.episode_length_buf
+    gen=torch.Generator(device=env.device).manual_seed(seed+28000)
+    try:
+        obs,sig=begin(clone,seed,None)
+        assert torch.equal(acc.sampled_slots.long(),issued[:n]) and sampler.total==n
+        print('CALIBRATE_START',mode,k,cutoff,sig,flush=True)
+        w=acc.episode_ratio if mode=='guided' else torch.ones(n,device=env.device)
+        end=None
+        for t in range(8192):
+            if mode=='tree' and t and t%32==0:
+                cloud=obs['perception'].reshape(n,768,3)[:,::16].flatten(1)
+                score=net(torch.cat((obs['policy'],cloud),1)).softmax(1)[:,1]
+                p=plan(acc.sampled_cells%5,age,w,score,gen)
+                if len(p.dst):
+                    pairs.append(torch.stack((ticket[p.dst],ticket[p.keep]),1))
+                    old=w.double().sum()
+                    copies+=len(p.dst)
+                    events+=len(p.src)
+                    repeats+=(w[p.src]<1).long().sum()
+                    clone.copy(p.src[p.owner],p.dst,obs)
+                    transfer(w,ticket,p)
+                    torch._assert_async(old==w.double().sum(),'mass mismatch')
+            slots=acc.sampled_slots.clone()
+            roots=ticket.clone()
+            weight=w.clone()
+            lengths=age.long().clone()+1
+            a=actor(obs,stochastic_output=True)
+            sent=execute(a,cap)
+            cap_count+=(sent!=a).any(-1).long().sum()
+            obs,done,flags=step(env,sent)
+            fault,bad=outcomes(flags)
+            torch._assert_async(~fault.any(),'solver fault in calibration')
+            code=torch.stack((roots,slots,lengths,weight.double(),bad,flags[:,1:4].any(1)),1)
+            rows.append(code[done])
+            clone.restore(done)
+            if mode!='guided':
+                w.masked_fill_(done,1.)
+            if sampler.total>=cutoff and end is None:
+                end=t+1+horizon
+            if (t+1)%320==0:
+                print('CALIBRATE',mode,t+1,sampler.total,cutoff,copies,flush=True)
+            if (t+1)%64==0:
+                cool()
+            if t+1==end:
+                assert (ticket>=cutoff).all()
+                break
+        else:
+            raise RuntimeError('incomplete calibration')
+    finally:
+        acc._sampler.reset=original
+    data=torch.cat(rows).cpu()
+    assert len(data)==sampler.total-n
+    return dict(ticks=end,total=sampler.total,signature=sig,observations=data,
+                pairs=torch.cat(pairs).cpu() if pairs else torch.empty(0,2,dtype=torch.long),
+                issued=issued.cpu(),wanted=wanted.cpu(),p=sampler.p.cpu(),q=sampler.q.cpu(),
+                copies=copies,events=events,repeats=int(repeats),cap_count=int(cap_count))
+
+
+def run(clone,actor,net,step,cool,folder,cfg,cap):
+    assert cfg['matching_material_rows']==cfg['reference_rows']>0
+    assert cfg['factor']==.9 and cfg['horizon']==375 and cfg['n']==2560
+    cfg={k:v for k,v in cfg.items() if k not in ('warmup','ticks','copies','fresh','sensitivity_slots')}
+    cfg.update(per_task=PER_TASK,source_sampler='test_distribution',draw_seed=cfg['seed']+27000,
+               coin_seed=cfg['seed']+28000,actor_seed=cfg['seed']+24000)
+    cells=clone.acc.state_cell_indices
+    scores=probe(clone.env,clone.acc,net)
+    _,high=high_risk(cells,scores)
+    sig=None
+    for mode in MODES:
+        path=folder/f'{mode}.pt'
+        if path.exists():
+            data=torch.load(path,map_location='cpu',weights_only=True)
+            assert data['cfg']==cfg and data['mode']==mode and torch.equal(cells.cpu(),data['cells'])
+            high=data['high'].to(cells.device)
+        else:
+            cool()
+            result=one(clone,actor,net,step,cool,cfg['seed'],mode,high,cap,cfg['horizon'],PER_TASK)
+            data=dict(cfg=cfg,cells=cells.cpu(),mode=mode,high=high.cpu(),**result)
+            with path.open('xb') as f:
+                torch.save(data,f)
+        if mode=='control':
+            sig=data['signature']
+        if mode=='tree':
+            assert sig==data['signature']
+        print('CALIBRATE_DONE',mode,data['ticks'],data['total'],data['copies'],flush=True)
+    print('CALIBRATE_COMPLETE',PER_TASK,flush=True)

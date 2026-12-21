@@ -166,7 +166,10 @@ def probe(self, **kwargs):
     assert acc._sampler.cfg.uniform_weight == 0 and list(acc.variant_names)==list(TASKS)
     info = dict(tasks=list(acc.variant_names), tags=list(acc.state_tag_names), assets=acc.reset_assets)
     harvest = os.getenv('FORK_MATCH_REFERENCE')
-    reference = os.getenv('FORK_UNIFORM_REFERENCE') or harvest
+    calibration = os.getenv('FORK_TARGET_REFERENCE')
+    reference = os.getenv('FORK_UNIFORM_REFERENCE') or harvest or calibration
+    if calibration:
+        assert not os.getenv('FORK_UNIFORM_REFERENCE') and not harvest and folder.name=='calibration53'
     if harvest:
         assert not os.getenv('FORK_UNIFORM_REFERENCE') and folder.name=='harvest53'
     if reference:
@@ -174,7 +177,8 @@ def probe(self, **kwargs):
         assert ref.is_relative_to(root/'balanced20') and ref.parent!=folder.resolve()
         assert warmup>=horizon and os.getenv('FORK_ROLLING')=='1'
         previous=load(ref)
-        assert previous['cfg']==cfg
+        match=dict(cfg,factor=0.,horizon=350) if calibration else cfg
+        assert previous['cfg']==match
         cfg.update(source_sampler='uniform_within_task', reference_panel=digest(ref))
         from gear_check import groups
         cfg['sensitivity_slots']=[r['slot'] for r in groups(previous,n,seed+100000)[2]]
@@ -186,6 +190,9 @@ def probe(self, **kwargs):
             & (clone.friction.cpu()[x['lane']]==x['friction']).flatten(1).all(1)).sum())
         cfg['reference_rows']=len(x['lane'])
         del previous,x
+    if calibration:
+        from target_calibration import run as calibrate
+        return calibrate(clone,actor,net,step,cool,folder,cfg,cap)
     if harvest:
         from frozen_harvest import compare
         cfg.update(source_sampler='upstream_matched')
