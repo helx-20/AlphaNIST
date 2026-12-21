@@ -12,6 +12,10 @@ if factor not in (0., .6, .9):
     raise ValueError(factor)
 
 light=os.getenv('NIST_LIGHT')=='1'
+trial=None
+if os.getenv('NIST_SEARCH'):
+    from search_trial import Trial
+    trial=Trial.env()
 if light:
     arm=os.environ['NIST_RISK_MODE']
     if (factor or arm not in ('control','tree') or os.getenv('NIST_REWARD')!='five-official'
@@ -44,7 +48,7 @@ def learn(self, **kwargs):
             a=self.alg
             assert self.is_distributed and self.env.num_envs==4096
             assert self.env.max_episode_length==350 and not self.env.unwrapped.cfg.is_finite_horizon
-            assert (a.gamma,a.lam,a.entropy_coef,a.desired_kl)==(.995,.9,.006,.01)
+            assert (a.gamma,a.lam,a.entropy_coef,a.desired_kl)==(.995,.9,trial.entropy if trial else .006,.01)
             assert a.storage.num_transitions_per_env==32
             print('LIGHT_START',arm,self.env.unwrapped.cfg.seed,self.current_learning_iteration,
                   a.gamma,a.lam,a.entropy_coef,a.desired_kl,flush=True)
@@ -98,6 +102,8 @@ def nist_make(task, **kwargs):
     return make(task, **kwargs)
 gym.make = nist_make
 args = ['--rl_library','rsl_rl','--task','IsaacContrib-NIST-Franka',*sys.argv[1:]]
+if trial:
+    args.append(f'agent.algorithm.entropy_coef={trial.entropy}')
 if negative:
     args.append('agent.algorithm.gamma=1.0')
 raise SystemExit(run_train_cli(args))

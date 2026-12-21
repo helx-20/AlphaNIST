@@ -49,6 +49,10 @@ def install(runner, factor):
     runtime = vel * arm.damping / (arm.stiffness * action._scale)
     torch.testing.assert_close(runtime, limits(env.device, 1.).expand_as(runtime))
     cap = runtime[0].clone()*factor if factor else None
+    diagnostics=None
+    if os.getenv('NIST_SEARCH'):
+        from search_trial import Diagnostics
+        diagnostics=Diagnostics(runner,runtime)
     pending = {}
     ticks = 0
     last = torch.zeros(env.num_envs, dtype=torch.long, device=env.device)
@@ -192,6 +196,8 @@ def install(runner, factor):
                             before=(origin*weight).double().sum()
                         if joint or light:
                             cuts+=truncate(alg,obs,p.dst,ticks)
+                            if diagnostics is not None and diagnostics.pool is not None:
+                                diagnostics.pool.record(ticks,p)
                         if light:
                             ids=audit.open(ticks,task,age,scores,weight,p,reset_info.sampled_slots)
                         else:
@@ -224,6 +230,8 @@ def install(runner, factor):
     tail = False
     def guarded(actions):
         nonlocal ticks
+        if diagnostics is not None and not tail:
+            diagnostics.record(actions)
         sent = execute(actions,cap)
         if official:
             cells = reset_info.sampled_cells.long().clone()
@@ -314,6 +322,8 @@ def install(runner, factor):
                     print('FIVE_LOCAL', dist.get_rank(), ticks, snapshot(reset), flush=True)
                 else:
                     print('FIVE_SLOTS', ticks, snapshot(reset), flush=True)
+        if diagnostics is not None:
+            diagnostics.flush(ticks)
         result = update()
         if official and draws is not None:
             draws.finish_update(ticks,multi,primary)

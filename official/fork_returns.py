@@ -46,6 +46,9 @@ class ForkReturns:
         values=st.values[step,:,0][idx]
         torch._assert_async(((values-values[:,:1]).abs()<1.e-5).all(),'clones have different starting values')
         torch._assert_async((st.dones[step-1,src]==0).all(),'a prefix ended before its fork')
+        # Any padding indexes the first real copy. The displaced lane must
+        # already have been bootstrapped and closed by branch_bootstrap.truncate.
+        torch._assert_async((st.dones[step-1,idx[:,1:],0]==1).all(),'unclosed displaced prefix')
         x=advantage[:,0][idx]
         pair=(x[:,0]+x[:,1])*.5
         mean=torch.where(fan==2,pair,pair*.5+(x[:,2]+x[:,3])*.25)

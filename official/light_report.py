@@ -26,7 +26,7 @@ def stem(arm,smoke=False):
     return ('smokeLong'+name+'A' if smoke else 'Long'+name+'StableA')
 
 
-def checkpoint(path,updates):
+def checkpoint(path,updates,entropy=.006):
     """Verify training configuration, optimizer and policy telemetry on both arms."""
     assert path.name==f'model_{53000+updates}.pt'
     params=path.parent/'params'
@@ -38,7 +38,7 @@ def checkpoint(path,updates):
         'action_l2:','action_rate_l2:','joint_effort:','early_termination:','success_reward:','solver_fault_reward:']
     assert [float(v.split()[-1]) for v in rewards if v.startswith('    weight:')]==[
         -.0001,-.0001,-.0001,-.01,25.,1.]
-    for s in ('gamma: 0.995','lam: 0.9','entropy_coef: 0.006','desired_kl: 0.01',
+    for s in ('gamma: 0.995','lam: 0.9',f'entropy_coef: {entropy}','desired_kl: 0.01',
               'num_learning_epochs: 5','num_mini_batches: 4','schedule: adaptive'):
         assert agent.count('  '+s)==1,s
     d=load(path)
@@ -128,10 +128,13 @@ def billing(data,rank,ticks,mode,slots):
     return rows
 
 
-def audit_rank(root,arm,seed,rank,ticks,bank,smoke):
+def audit_rank(root,arm,seed,rank,ticks,bank,smoke,*,trial=None):
     folder=root/('longCheck' if smoke else 'longRun')
     cat=f'catalog-{seed}.pt'
     ref=root/('checkA' if smoke else 'runA')
+    if trial is not None:
+        folder=trial.folder(root)
+        ref=trial.reference(root)
     assert digest(ref/cat)==digest(folder/cat)
     catalog=load(folder/cat)
     assert catalog['seed']==seed
@@ -221,33 +224,41 @@ def summarize_bills(rows):
     return out
 
 
-def run(root,arm,updates):
-    assert arm in ('control','tree') and updates in (36,6000)
+def run(root,arm,updates,*,trial=None):
+    if trial is None:
+        assert arm in ('control','tree') and updates in (36,6000)
+    else:
+        assert trial.arm==arm and trial.updates==updates
     ticks=updates*32
     smoke=updates==36
     seeds=(966,967) if smoke else (66,67)
     log=Path(stem(arm,smoke)+'.log')
+    if trial is not None:
+        seeds=trial.seeds
+        log=Path(trial.stem+'.log')
+    entropy=trial.entropy if trial is not None else .006
     lines=log.read_text().splitlines()
+    assert bool(trial)==any(x.startswith('SEARCH_START ') for x in lines)
     start=Path(Path('stable.path').read_text().strip())
     assert digest(start)==START
     assert not any('SOLVER_FAULT' in s or s.startswith(('JOINT_START ','FIVE_FAILURE ')) for s in lines)
     assert sum(s.startswith('FIVE_OFFICIAL ') for s in lines)==2
     assert sorted(s for s in lines if s.startswith('LIGHT_START '))==[
-        f'LIGHT_START {arm} {seed} 53001 0.995 0.9 0.006 0.01' for seed in seeds]
+        f'LIGHT_START {arm} {seed} 53001 0.995 0.9 {entropy} 0.01' for seed in seeds]
     assert sorted(s for s in lines if s.startswith('PPO_REDUCTION '))==[
         f'PPO_REDUCTION {seed} loss rollout' for seed in seeds]
     cont=[s.split() for s in lines if s.startswith('CONTINUE ')]
     assert len(cont)==2 and all(Path(x[1])==start and x[2:4]==['next','53001'] for x in cont)
     assert cont[0][5]==cont[1][5]
     model=verified(log,53000+updates)
-    meta=checkpoint(model,updates)
+    meta=checkpoint(model,updates,entropy)
     audits=[s.split(' lr ')[0].split(' ',2) for s in lines if s.startswith('AUDIT ')]
     assert [int(x[1]) for x in audits]==list(range(32,ticks+1,32))
     assert all(literal_eval(x[2])[0]==0 for x in audits)
     end,=[literal_eval(s.split(' ',2)[2]) for s in lines if s.startswith(f'TRAIN_END {ticks} ')]
     assert end==literal_eval(audits[-1][2]) and end[0]==end[4]==0
     bank=load(root.parent/'validation8741/bank.pt')
-    results=[audit_rank(root,arm,seed,rank,ticks,bank,smoke) for rank,seed in enumerate(seeds)]
+    results=[audit_rank(root,arm,seed,rank,ticks,bank,smoke,trial=trial) for rank,seed in enumerate(seeds)]
     ranks,buckets,ledger=zip(*results,strict=True)
     bucket=np.sum(buckets,axis=0)
     data=totals(bucket)

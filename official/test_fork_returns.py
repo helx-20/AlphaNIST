@@ -103,6 +103,14 @@ def discounted():
         assert 'different starting values' in str(exc)
     else:
         raise AssertionError('accepted different fork values')
+    st.values[24,2,0]=.25
+    st.dones[23,2,0]=False
+    try:
+        bad.compute(torch.zeros(12,1))
+    except RuntimeError as exc:
+        assert 'unclosed displaced prefix' in str(exc)
+    else:
+        raise AssertionError('accepted an unclosed displacement')
 
 
 if __name__=='__main__':
