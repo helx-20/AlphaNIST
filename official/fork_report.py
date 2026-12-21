@@ -29,6 +29,7 @@ def read(folder):
     order = x['age'].argsort(descending=True,stable=True)
     parts = list(order.split(n//32))
     extra = {}
+    same_exact=None
     if cfg.get('source_sampler')=='uniform_within_task':
         c=panel['draw_counts']
         tasks=panel['bank']['cells']%5
@@ -64,6 +65,8 @@ def read(folder):
         extra['rolling_ticks']=b['ticks']
         extra['occupied_steps']=int(length.sum())
         extra['original_lane']={}
+        same_exact=torch.zeros_like(x['control'])
+        same_exact[ix]=(a['flags']==rows['flags'][x['id'][ix]]).all(1) & (a['length']==x['lead'][ix])
         for k in LEADS:
             use=x['lead'][ix]==k
             ref=rows['flags'][x['id'][ix]]
@@ -114,6 +117,8 @@ def read(folder):
                 replay_exclusions=int(fault[:,:30].sum()),tape_exclusions=int(fault[~x['control'],30:].sum()))
     y = dict(fail=fail.numpy(),fault=fault.numpy(),flags=flags.numpy(),
              length=length.numpy(),error=e.numpy())
+    if same_exact is not None:
+        y['same_exact']=same_exact.numpy()
     meta = {k:v.numpy() for k,v in x.items() if k in ('id','slot','lead','age','control','cell','top','score','lane')}
     return base,{k:v.numpy() for k,v in rows.items()},meta,y
 
@@ -173,7 +178,7 @@ def quality(data):
                    failed_by_lead=int(within.sum()),mean=float(p.mean()),
                    by_lead=dict(mean=float(short.mean()),at_least_90pct=int((short>=.9).sum()),
                                 all_30=int((within.sum(1)==30).sum()),zero=int((short==0).sum()),
-                                safety=int((y['flags'][use,:30,1:4].any(2)&within).sum())),
+                                safety_attempts=int((y['flags'][use,:30,1:4].any(2)&within).sum())),
                    valid_remaining_mean=total/int(v.sum()),
                    safety=int((y['flags'][use,:30,1:4].any(2)&v).sum()),
                    raw10k=10000*int(f.sum())/total,
@@ -236,6 +241,17 @@ def quality(data):
     exclusions = [(str(idx),rows['slot']!=idx) for idx in focus]
     if len(focus)>1:
         exclusions.append(('both',~np.isin(rows['slot'],focus)))
+    def fidelity(use):
+        # Post hoc. Passing the playback check itself selects for predictable outcomes.
+        destination=(y['flags'][:,30:]==rows['flags'][rid,None,:]).all(2)
+        passed=destination & (y['length'][:,30:]==lead[:,None])
+        valid=use & ~y['fault'][:,30:].any(1)
+        masks={'two_destination_matches':valid & passed.all(1),
+               'fewer_than_two_matches':valid & ~passed.all(1)}
+        if 'same_exact' in y:
+            masks['all_three_matches']=masks['two_destination_matches'] & y['same_exact']
+        return {key:dict(all=summary(mask),safety=summary(mask & hazard[rid])) for key,mask in masks.items()}
+
     by_lead = {}
     for k in LEADS:
         use = src & (lead==k)
@@ -268,6 +284,7 @@ def quality(data):
                     for lo,hi in ((0,1),(1,32),(32,100),(100,300),(300,375))},
             matched=paired(k),matched_safety=paired(k,hazard),matched_timeout=paired(k,~hazard),
             replayed_actions=parity(use,k),replayed_safety=parity(use & hazard[rid],k),
+            playback_sensitivity=fidelity(use),
             age_min_p10_p50_p90_max=dist(x['age'][use]),
             risk_min_p10_p50_p90_max=dist(x['score'][use]))
     base['leads']=by_lead

@@ -159,6 +159,21 @@ def pairs(log, prefix, expected):
     return out
 
 
+def training_catalog(log):
+    """Reset cell counts for each arm. Rank lines can arrive in either order."""
+    counts=[]
+    for line in log.read_text().splitlines():
+        if not line.startswith('FIVE_BANK '):
+            continue
+        cells=np.asarray(literal_eval(line[line.index('[['):]),dtype=np.int64)
+        assert cells.shape==(7,5) and cells.sum()==8192 and (cells>0).all()
+        counts.append(cells)
+    assert len(counts)==2
+    total=sum(counts)
+    return dict(tag_by_task=total.tolist(),by_task=total.sum(0).tolist(),
+                total=int(total.sum()))
+
+
 def account(control, method, split_audit=None):
     """Exact accounting at fixed step count. No untreated outcome is imputed."""
     a,b=control['all'],method['all']
@@ -231,6 +246,7 @@ def run(root, modes=('control','split')):
         models.append(model)
         names.append(mode)
         keys.append(stem+'-54000')
+        row['training_catalog']=training_catalog(log)
         row['draw_summary']=draw_summary(log,row,mode)
         arms[mode]=row
     bank,stats,results,slots=audit(root,models,keys)
@@ -241,6 +257,7 @@ def run(root, modes=('control','split')):
     accounting={k:account(arms['control'],v,counts if k=='split' else None)
                 for k,v in arms.items() if k!='control'}
     return dict(bank=bank,stats=stats,pairs=diffs,training=arms,split_audit=counts,accounting=accounting,
+                rj40_training_catalog=training_catalog(Path('dualStableA.log')),
                 control_minus_rj40=account(old,arms['control']))
 
 
