@@ -1,0 +1,180 @@
+"""Balanced task quota comparison and reconciliation of every split suffix."""
+from ast import literal_eval
+import json
+from pathlib import Path
+import sys
+import numpy as np
+import torch
+from dual_report import training
+from five import TASKS
+from matched import audit, compare, sha
+
+
+def rate(counts):
+    steps,completed,failed=map(int,counts)
+    return dict(steps=steps,done=completed,failed=failed,
+                raw10k=10000*failed/steps if steps else None,
+                per_completion=failed/completed if completed else None)
+
+
+def windows(log):
+    """Can also be run on a prefix that has completed a 100-update window."""
+    rows={}
+    for line in log.read_text().splitlines():
+        if not line.startswith(('RISK_WINDOW ','SPLIT_BUCKETS ')):
+            continue
+        key,t,data=line.split(' ',2)
+        row=rows.setdefault(int(t),{})
+        assert key not in row
+        row[key]=literal_eval(data)
+    groups=[]
+    for t,r in sorted(rows.items()):
+        if 'SPLIT_BUCKETS' not in r:
+            continue
+        assert t==3200*(len(groups)+1)
+        x=np.asarray(r['SPLIT_BUCKETS'],dtype=np.int64)
+        risk=r['RISK_WINDOW']
+        assert x.shape==(3,5,3) and (x>=0).all() and (x[:,:,1:]<=x[:,:,:2]).all()
+        assert x[:,:,0].sum()==8192*3200
+        assert np.array_equal(x.sum(0),[[v['steps'],v['done'],v['failed']] for v in risk])
+        w=np.array([.5,1.,2.])[:,None,None]
+        weighted=(x*w).sum(0)
+        assert np.array_equal(weighted[:,[0,2]],[[v['weighted_steps'],v['weighted_failed']] for v in risk])
+        assert np.allclose((x*w*w).sum(0)[:,0],[v['weighted_steps']**2/v['step_ess'] for v in risk])
+        groups.append(x)
+    return np.array(groups)
+
+
+def partition(x):
+    return dict(branch=rate(x[0]),unit=rate(x[1]),survivor=rate(x[2]),
+                nonbranch=rate(x[1:].sum(0)),all=rate(x.sum(0)))
+
+
+def pairs(log, prefix, expected):
+    buckets=windows(log)
+    assert len(buckets)==10
+    total=buckets.sum(0)
+    lines=log.read_text().splitlines()
+    end,=[s for s in lines if s.startswith('SPLIT_FINAL ')]
+    _,cut,n,by_rank=end.split(' ',3)
+    ranks=literal_eval(by_rank)
+    assert int(cut)==32000 and len(ranks)==2 and min(ranks)>0 and sum(ranks)==int(n)==expected
+    paths=[Path(f'{prefix}-{i}.pt') for i in range(2)]
+    data=[torch.load(path,map_location='cpu',weights_only=True) for path in paths]
+    for i,r in enumerate(data):
+        assert r['rank']==i and r['ticks']==32000 and r['events'].shape==(ranks[i],8)
+        assert r['end'].shape==(ranks[i],3)
+    events=torch.cat([r['events'] for r in data]).numpy()
+    raw=torch.cat([r['end'] for r in data]).numpy()
+    assert np.isfinite(events).all() and np.array_equal(events[:,:5],events[:,:5].astype(int))
+    ticks,task,age,dropped,keeper=events[:,:5].astype(np.int64).T
+    s,low,keep=events[:,5:].T
+    assert ((ticks>0)&(ticks<32000)&(ticks%32==0)).all()
+    assert ((task>=0)&(task<5)).all() and (events[:,2:5]>0).all()
+    assert (s>=low).all() and (s>=keep).all() and (events[:,5:]>=0).all() and (events[:,5:]<=1).all()
+    closed=raw>0
+    failed=raw%2==1
+    stop=np.where(closed,raw//2,32000)
+    steps=stop-ticks[:,None]
+    ages=np.stack((age,age,keeper),axis=1)
+    assert (steps>0).all() and (steps+ages<=350).all() and (stop<=32000).all()
+    # Reconcile both censored and completed suffixes at every window boundary.
+    for j in range(10):
+        lo=3200*j
+        hi=lo+3200
+        duration=(np.minimum(hi,stop)-np.maximum(lo,ticks[:,None])).clip(min=0)
+        done=closed & (stop>lo) & (stop<=hi)
+        for b,cols in ((0,[0,1]),(2,[2])):
+            recovered=np.stack([np.bincount(task,weights=v[:,cols].sum(1),minlength=5)
+                                for v in (duration,done,done & failed)],1)
+            assert np.array_equal(buckets[j,b],recovered)
+
+    def summary(mask):
+        if not mask.any():
+            return None
+        settled=mask & closed[:,:2].all(1)
+        u,v = failed[settled,:2].T
+        table=np.bincount(2*u.astype(int)+v,minlength=4).reshape(2,2)
+        descendants=failed[mask,:2]
+        d=closed[mask,:2]
+        r=steps[mask,:2]
+        return dict(events=int(mask.sum()),settled_pairs=int(settled.sum()),
+                    src_fail_by_copy_fail=table.tolist(),
+                    copy_failure_given_src_failure=float(v[u].mean()) if u.any() else None,
+                    copy_failure_given_src_success=float(v[~u].mean()) if (~u).any() else None,
+                    source_score_mean=float(s[mask].mean()),
+                    source_score_p10_p50_p90_p99=np.percentile(s[mask],[10,50,90,99]).tolist(),
+                    age_p10_p50_p90=np.percentile(age[mask],[10,50,90]).tolist(),
+                    suffix=rate((r.sum(),d.sum(),descendants.sum())),
+                    failures_by_lead={k:int((descendants & (r<=k)).sum()) for k in (5,10,20)})
+
+    def top(frac):
+        use=np.zeros(len(task),dtype=bool)
+        for k in range(5):
+            idx=np.flatnonzero(task==k)
+            order=np.argsort(-s[idx],kind='stable')
+            use[idx[order[:round(frac*len(idx))]]]=True
+        return summary(use)
+
+    out=dict(ranks=ranks,sidecar_sha=[sha(p) for p in paths],
+             weights=partition(total.sum(1)),
+             by_task={key:partition(total[:,j]) for j,key in enumerate(TASKS)},
+             by_window=[partition(b.sum(1)) for b in buckets],
+             all_pairs=summary(task>=0),
+             by_task_pairs={key:summary(task==j) for j,key in enumerate(TASKS)},
+             by_age_pairs={f'{a}-{b-1}':summary((age>=a)&(age<b))
+                           for a,b in ((1,11),(11,33),(33,101),(101,301),(301,350))},
+             highest_score_within_task={str(f):top(f) for f in (.01,.1,.25,.5)},
+             dropped_prefix_steps=int(dropped.sum()),source_prefix_steps=int(age.sum()))
+    for j,name in enumerate(('source','copy','survivor')):
+        out[name]=rate((steps[:,j].sum(),closed[:,j].sum(),failed[:,j].sum()))
+    assert out['all_pairs']['suffix']==out['weights']['branch']
+    assert out['survivor']==out['weights']['survivor']
+    return out
+
+
+def run(root, modes=('control','split')):
+    assert modes[0]=='control'
+    baseline=json.loads(Path(__file__).with_name('dualCheck53.json').read_text())
+    start=Path(Path('stable.path').read_text().strip())
+    prior,old=training(Path('dualStableA.log'),start,2)
+    keys=['valid-53000','dualStableA-54000']
+    names=['start','rj40']
+    models=[start,prior]
+    arms={}
+    classifier=sha(root.parent/'rollouts/StableScale20.pt')
+    assert classifier=='230fee1ad8efe25aafde77d7bcb50c07a7315bf86fe306480ab128cb5082b2f6'
+    counts=None
+    for mode in modes:
+        stem='balancedStableA' if mode=='control' else mode+'BalancedStableA'
+        log=Path(stem+'.log')
+        lines=log.read_text().splitlines()
+        assert sorted(s for s in lines if s.startswith('SAMPLER '))==[
+            f'SAMPLER {seed} BalancedVariantScore 5 7' for seed in (66,67)]
+        assert not any(s.startswith('TASK_SHARE ') for s in lines)
+        assert len([s for s in lines if s.startswith('FIVE_OFFICIAL ')])==2
+        assert sum(s.endswith(('CAP 0','CAP 0.0')) for s in lines)==2
+        model,row=training(log,start,2,mode,details=True)
+        assert row['initial_lr']==old['initial_lr']
+        assert {v['sha'] for v in row['probes'].values()}=={classifier}
+        assert all(.19 < t['done']/row['all']['done'] < .21 for t in row['tasks'])
+        if mode=='split':
+            counts=pairs(log,root.parent/'balanced20/pairs-1000',row['splits'])
+            assert all(counts['weights']['all'][k]==row['all'][k] for k in ('steps','done','failed'))
+        else:
+            assert not any(s.startswith(('SPLIT_BUCKETS ','SPLIT_FINAL ')) for s in lines)
+        models.append(model)
+        names.append(mode)
+        keys.append(stem+'-54000')
+        arms[mode]=row
+    bank,stats,results,slots=audit(root,models,keys)
+    assert bank==baseline['bank'] and all(stats[k]==baseline['stats'][k] for k in keys[:2])
+    diffs={name+'_minus_'+names[j]:compare(results[j],results[i],slots)
+           for i,name in enumerate(names) for j in range(i)}
+    assert diffs['rj40_minus_start']==baseline['pairs']['dual_minus_start']
+    return dict(bank=bank,stats=stats,pairs=diffs,training=arms,split_audit=counts)
+
+
+if __name__=='__main__':
+    modes=tuple(sys.argv[2:]) or ('control','split')
+    print(json.dumps(run(Path(sys.argv[1]),modes),indent=2,allow_nan=False))

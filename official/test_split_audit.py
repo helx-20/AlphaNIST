@@ -64,6 +64,9 @@ def test():
         assert row['end'].tolist()==[r[1] for r in expected]
         assert sum(e==0 for _,r in expected for e in r)==len(who)
         assert len(b.events)==0
+        SplitAudit(n,'cpu',p).save(150,1)
+        empty=torch.load(p+'-1.pt',weights_only=True)
+        assert empty['events'].shape==(0,8) and empty['end'].shape==(0,3)
 
 if __name__=='__main__':
     test()

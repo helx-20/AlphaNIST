@@ -58,7 +58,7 @@ class SplitAudit:
         if not self.prefix:
             return
         path = Path(f'{self.prefix}-{rank}.pt')
-        events = torch.cat(self.events).cpu()
+        events = torch.cat(self.events).cpu() if self.events else torch.empty(0, 8)
         end = self.closed[1:1+3*self.n].view(-1, 3).cpu()
         assert len(events) == len(end) == self.n
         assert ((end == 0) | ((end//2 > events[:, :1]) & (end//2 <= tick))).all()
