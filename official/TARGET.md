@@ -14,7 +14,7 @@ On each training worker, let N_t be the number of slots for task t in its own ca
 
 The guided arm uses a frozen binary classifier trained on 819,200 episodes. It labels all states of failed episodes as positive. Its top tenth within task defines h_t, normalized to sum to one in that task. Ties at the cutoff split the remaining probability mass. For guided resets, q(i) = 0.5p(i) + 0.1h_t(i). Both distributions have mass 0.2 in each task. The largest reset weight is 2. Neither resampling rule selects candidate actions.
 
-The recursive arm uses the safety probability from a three-class classifier. Labels describe the terminal outcome of the whole episode. Abnormal termination, excessive contact or leaving the workspace take priority over success. Unsuccessful time limits without those flags form a separate class. Only the safety probability ranks the active states. The original binary probe is still used to verify the common catalog and record the guided-reset proposal.
+The recursive arm uses the safety probability from a [three-class classifier](CAUSES.md). Labels describe the terminal outcome of the whole episode. Abnormal termination, excessive contact or leaving the workspace take priority over success. Unsuccessful time limits without those flags form a separate class. Only the safety probability ranks the active states. The original binary probe is still used to verify the common catalog and record the guided-reset proposal.
 
 A private random stream generates draws in reset order, sorting the cumulative distribution by task. The same draw index has the same task across arms. Ordinary and recursive runs share the slot sequence as well. Their trajectories and total numbers of starts can differ. The reset monitor still receives outcomes, but explicit slot requests override its adaptive draw. All three runs replace the first batch before training and start the episode clocks at zero.
 
@@ -34,7 +34,7 @@ Each arm continues the same model and optimizer at update 53,000. Use two 4090 w
 
 Training retains the upstream binary reward, uncapped actions and 350-step limit. Evaluation uses the mixed validation8741 bank, eight matched batches, 4,096 trials per task, action factor 0.9 and 375 steps. Safety failures override success. The paired 95% intervals resample validation slots within task and omit between-run training variability.
 
-The correction targets the reset law and the conditional resampling events. PPO reuses a weight-normalized draw per rank after advantage computation. Observation normalization, time spent in long episodes, PPO clipping, policy changes and finite-batch normalization can all affect the learned policy. Matching starts alone cannot establish an unbiased policy gradient for a capped, 15-second success objective.
+The correction targets the reset law and the conditional resampling events. In the draw arms PPO reuses a weight-normalized draw per rank after advantage computation. The [coverage comparison](COVERAGE.md) also includes an arm that uses every row and weights the loss. Observation normalization, time spent in long episodes, PPO clipping, policy changes and finite-batch normalization can all affect the learned policy. Matching starts alone cannot establish an unbiased policy gradient for a capped, 15-second success objective.
 
 ### Failure weight concentration
 
@@ -42,7 +42,7 @@ For each cause, retain the mass w of every failed terminal. Report (Σ w)² / Σ
 
 ## Short integration check
 
-The three [36-update runs](targetSmoke.json) used the original binary score for both branching and guided resets, with independent seeds 966/967 and 9,437,184 simulator steps each, with zero solver faults. The two rank catalogs and material digests matched across arms. The ordinary and recursive runs also had identical initial observation digests. The guided proposal chose high-scoring slots on 54.95% of resets. Correcting by p/q returned the high group to 9.99% of the weighted reset mass, with relative reset effective sample size 55.04%. This check concerns only the start weights.
+The three [36-update runs](targetSmoke.json) used the original binary score for both branching and guided resets, with independent seeds 966/967 and 9,437,184 simulator steps each. No solver fault occurred. The two rank catalogs and material digests matched across arms. The ordinary and recursive runs also had identical initial observation digests. The guided proposal chose high-scoring slots on 54.95% of resets. Correcting by p/q returned the high group to 9.99% of the weighted reset mass, with relative reset effective sample size 55.04%. This check concerns only the start weights.
 
 | Method | Completions | Raw failures | Safety | Other timeouts | Failed roots | Distinct failing slots |
 |---|---:|---:|---:|---:|---:|---:|
@@ -51,6 +51,8 @@ The three [36-update runs](targetSmoke.json) used the original binary score for 
 | Guided reset | 141,523 | 3,383 | 2,879 | 504 | 3,383 | 1,578 |
 
 Recursive branching produced 31,850 copies across 20,706 events. Of these events 10,301 were further splits. Raw failure yield was 2.07× ordinary, with 2,618 of the 2,721 additional failures attributable to the timeout category. Among all failures, counting each start only once removed 2,761 entries. Those consisted of 2,299 repeated timeouts, 342 repeated safety failures and 120 cases with both categories on the same root. Of 1,209 branching roots with a failed leaf, 1,087 also had at least one successful descendant. Thus shared roots can carry different terminal outcomes.
+
+The failure-only effective sample sizes by terminal were 2,549, 1,794.7 and 1,452.5. Merging repeated failures by reset reduced the recursive value to 1,690.2. Only the later safety-score runs have the branch slot IDs needed for exact slot-level weight sums.
 
 Run `target_smoke.py TRAINING_DIR` next to the three logs with the prefix `smokeTarget`. The integration check tests instrumentation and weight accounting. It covers fewer than four maximum episode lengths per lane and has no paired final-policy evaluation.
 

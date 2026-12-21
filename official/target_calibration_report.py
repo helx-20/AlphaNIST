@@ -72,11 +72,17 @@ def check(a):
         assert n and m.any()
         f=gain[z]
         assert (f<=mass[z]).all()
+        h=score[first[z]]>0
+        rates=dict(starts=int(h.sum()),failed_roots=int((f[h]>0).sum()),
+                   safety_roots=int((loss[z][h]>0).sum()),mass=float(f[h].sum()),
+                   safety_mass=float(loss[z][h].sum()),
+                   failure_share=float(f[h].sum()/f.sum()) if f.sum()>0 else None,
+                   safety_share=float(loss[z][h].sum()/loss[z].sum()) if loss[z].sum()>0 else None)
         losses={name:from_cohort(weight[m]*terminal[m],total[z],first[z])
                 for name,terminal,total in [('any',failure,gain),('safety',safety,loss),
                                              ('timeout',failure-safety,gain-loss)]}
         # For a fixed number of accepted starts, a killed root contributes zero.
-        return dict(starts=n,failure_weights=losses,dropped=int((mass[z]==0).sum()),kept_twice=int((mass[z]==2).sum()),
+        return dict(starts=n,failure_weights=losses,high_group=rates,dropped=int((mass[z]==0).sum()),kept_twice=int((mass[z]==2).sum()),
                     leaves=int(m.sum()),branched=int((leaves[z]>1).sum()),
                     failed_leaves=int(raw[z].sum()),failed_roots=int((raw[z]>0).sum()),
                     raw_leaf_fraction=float(raw[z].sum()/m.sum()),weighted_failures=float(f.sum()),

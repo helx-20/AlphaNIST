@@ -159,6 +159,10 @@ def run(prefix,cause,reps=5000,reference_cause=None):
     for age,key in [(0,'start'),(20,'step20'),(40,'step40')]:
         assert result['ages'][age][arms[1]]['safety_auc']==meta['diagnostic']['safety'][key]['auc']
     assert result['all_safety_auc'][arms[1]]==meta['diagnostic']['safety']['all']['auc']
+    if reference_cause is not None:
+        for age,key in [(0,'start'),(20,'step20'),(40,'step40')]:
+            assert result['ages'][age][arms[0]]['safety_auc']==prev['diagnostic']['safety'][key]['auc']
+        assert result['all_safety_auc'][arms[0]]==prev['diagnostic']['safety']['all']['auc']
     assert all(x['n']==4096 for x in result['ages'][0]['tasks'].values())
     return result
 

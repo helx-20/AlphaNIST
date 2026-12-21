@@ -14,6 +14,7 @@ from target_reset import probabilities
 from tree_slots import summarize_slots
 from tree_report import check as check_tree
 from failure_mass import from_counts
+from coverage_report import check as audit_coverage
 
 MODES=('control','tree','guided')
 
@@ -125,7 +126,7 @@ def exposure(root,mode,row,ticks,seeds=(66,67)):
 
 
 def run(bank,root,modes=MODES):
-    assert modes and modes[0]=='control' and set(modes)<=set(MODES) and len(modes)==len(set(modes))
+    assert modes and modes[0]=='control' and set(modes)<=set(MODES+('loss',)) and len(modes)==len(set(modes))
     start=Path(Path('stable.path').read_text().strip())
     prior=json.loads(Path(__file__).with_name('balanced20.json').read_text())
     models=[start]
@@ -133,7 +134,7 @@ def run(bank,root,modes=MODES):
     names=['start']
     ledgers={}
     arms={}
-    forest=None
+    forests={}
     expected_sha=sha(bank.parent/'rollouts/StableScale20.pt')
     assert expected_sha=='230fee1ad8efe25aafde77d7bcb50c07a7315bf86fe306480ab128cb5082b2f6'
     test_data=load(bank/'bank.pt')
@@ -141,8 +142,15 @@ def run(bank,root,modes=MODES):
     for b in rank_banks:
         check_disjoint(b,test_data)
     check_disjoint(*rank_banks)
-    for mode in modes:
-        stem='Target'+mode.title()+'StableA'
+    for arm in modes:
+        mode='tree' if arm=='loss' else arm
+        stem='Target'+arm.title()+'StableA'
+        folder=root.with_name('runB') if arm=='loss' else root
+        if arm=='loss':
+            assert root.name=='runA' and 'tree' in arms
+            for seed in (66,67):
+                for kind in ('control','catalog'):
+                    assert sha(root/f'{kind}-{seed}.pt')==sha(folder/f'{kind}-{seed}.pt')
         log=Path(stem+'.log')
         model,row=training(log,start,2,mode,details=True)
         lines=log.read_text().splitlines()
@@ -154,7 +162,7 @@ def run(bank,root,modes=MODES):
         assert row['initial_lr']==prior['training']['control']['initial_lr']
         assert {v['sha'] for v in row['probes'].values()}=={expected_sha}
         row['draw_summary']=summarize(log,row,mode)
-        ledger=exposure(root,mode,row,32000)
+        ledger=exposure(folder,mode,row,32000)
         for r in ledger['ranks']:
             init=f"TARGET_START {mode} {r['seed']} {r['bank']} {r['initial']} "
             assert any(s.startswith(init) and s.endswith(' age_zero') for s in lines)
@@ -168,7 +176,8 @@ def run(bank,root,modes=MODES):
             assert sorted(s for s in lines if s.startswith('CAUSE_START '))==[
                 f'CAUSE_START {seed} {cause_sha} safety' for seed in (66,67)]
             row['branch_classifier']=dict(sha=cause_sha,score='safety')
-            forest=check_tree(log,root/'tree-1000')
+            forest=check_tree(log,folder/'tree-1000')
+            forests[arm]=forest
             c=forest['counts']
             ledger['failure_weights']=c['failure_weights']
             assert c['copies']==row['splits'] and c['distinct_failed_slots']==ledger['all']['failed_slots']
@@ -181,10 +190,19 @@ def run(bank,root,modes=MODES):
         assert mass['safety']['events']==ledger['all']['safety']
         assert mass['any']['slots']==ledger['all']['failed_slots']
         np.testing.assert_allclose(mass['any']['mass'],sum(r['weighted_failed'] for r in row['tasks']),rtol=1e-10)
-        ledgers[mode]=ledger
-        arms[mode]=row
+        if mode!='control':
+            reduction='loss' if arm=='loss' else 'draw'
+            assert sorted(s for s in lines if s.startswith('PPO_REDUCTION '))==[
+                f'PPO_REDUCTION {seed} {reduction} rollout' for seed in (66,67)]
+            assert len([s for s in lines if s.startswith('PPO_COVERAGE ')])==2
+            ledger['coverage']=audit_coverage(folder,mode,(66,67),32000,arm=='loss',ledger,row)
+            row['reduction']=reduction
+        else:
+            assert not any(s.startswith('PPO_REDUCTION ') for s in lines)
+        ledgers[arm]=ledger
+        arms[arm]=row
         keys.append(stem+'-54000')
-        names.append(mode)
+        names.append(arm)
         models.append(model)
     digest,stats,results,slots=audit(bank,models,keys)
     assert digest==prior['bank'] and stats[keys[0]]==prior['stats'][keys[0]]
@@ -192,7 +210,7 @@ def run(bank,root,modes=MODES):
            for i,name in enumerate(names) for j in range(i)}
     changes={m:account(arms['control'],arms[m]) for m in modes[1:]}
     return dict(bank=digest,stats=stats,pairs=pairs,training=arms,accounting=changes,exposure=ledgers,
-                tree_audit=forest)
+                tree_audit=forests.get('tree'),loss_audit=forests.get('loss'))
 
 
 if __name__=='__main__':
