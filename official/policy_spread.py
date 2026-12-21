@@ -94,7 +94,16 @@ def run(root,arms,updates,comparison=None):
         bank=root/'validation8741'
         assert digest(bank/'bank.pt')==comparison['bank']
         observed={}
+        # An interim control-only comparison still lists both original baselines.
+        if 'old_loss' in comparison['keys'] and 'old_loss' not in series:
+            assert tuple(arms)==('control',)
+            tag=KEYS['old_loss']
+            path=verified(Path(tag.split('-')[0]+'.log'),54000)
+            ref,_=policy(path,model,obs,n0,1000)
+            assert ref['sha']==old['stats'][tag]['sha']
+            series['old_loss']=[ref]
         for k,key in comparison['keys'].items():
+            assert key==KEYS[k]
             row=series[k][-1] if k!='start' else first
             assert row['sha']==comparison['stats'][key]['sha']
             d=json.loads((bank/(key+'.json')).read_text())
