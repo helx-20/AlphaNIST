@@ -50,13 +50,14 @@ def accounting(lines,ticks,seeds):
     return dict(fields=list(fields),cumulative=rows,total=dict(zip(fields,prev.sum(0).tolist(),strict=True)))
 
 
-def verify_optimizer(model,start,updates):
+def verify_optimizer(model,start,updates,*,entropy=.006):
+    assert entropy in (0.,.006)
     params=model.parent/'params'
     cfg=(params/'env.yaml').read_text()
     agent=(params/'agent.yaml').read_text().splitlines()
     assert 'is_finite_horizon: true' in cfg.splitlines()
     assert 'episode_length_s: 14.0' in cfg.splitlines()
-    for setting in ('gamma: 1.0','lam: 0.9','entropy_coef: 0.006','num_learning_epochs: 5','num_mini_batches: 4'):
+    for setting in ('gamma: 1.0','lam: 0.9',f'entropy_coef: {entropy}','desired_kl: 0.01','num_learning_epochs: 5','num_mini_batches: 4'):
         assert agent.count('  '+setting)==1
     block=cfg.split('\nrewards:\n',1)[1].split('\nterminations:',1)[0]
     assert [line.strip() for line in block.splitlines() if line.startswith('  ') and not line.startswith('   ')]==[
@@ -80,7 +81,8 @@ def verify_optimizer(model,start,updates):
     return dict(actor_steps=prior+20*updates,critic_steps=20*updates,observations=seen)
 
 
-def report(base,arm,updates,*,warm=False):
+def report(base,arm,updates,*,warm=False,zero=False):
+    assert not zero or warm
     assert updates in (36,1000) and arm in ('control','tree')
     smoke=updates==36
     assert not warm or arm=='control'
@@ -90,11 +92,15 @@ def report(base,arm,updates,*,warm=False):
     stem=('smokeFail'+name+'A' if smoke else 'Fail'+name+'StableA')
     if warm:
         stem='smokeWarmControlA' if smoke else 'WarmControlStableA'
+    if zero:
+        stem='smokeWarmZeroA' if smoke else 'WarmZeroStableA'
     log=Path(stem+'.log')
     lines=log.read_text().splitlines()
     root=base/(('failureCheck' if smoke else 'failure')+arm.title())
     release=None
     warm_lines=sorted(x for x in lines if x.startswith('WARM_START '))
+    entropy=sorted(x for x in lines if x.startswith('WARM_ENTROPY '))
+    assert entropy==([f'WARM_ENTROPY {s} 0.0' for s in seeds] if zero else [])
     if warm:
         from warm_policy import approved
         private=base/'valueReplay/fit'
@@ -103,13 +109,15 @@ def report(base,arm,updates,*,warm=False):
         release=dict(check=gate_sha,variant=checked['selected'],artifact=checked['artifact'])
         assert warm_lines==[f"WARM_START {s} {release['variant']} {gate_sha} {release['artifact']}" for s in seeds]
         root=base/('warmCheck' if smoke else 'warmControl')
+        if zero:
+            root=base/('warmZeroCheck' if smoke else 'warmZeroControl')
     else:
         assert not warm_lines
     model=verified(log,53000+updates)
     start=Path(Path('stable.path').read_text().strip())
     assert sha(start)=='95cc37b7206a80ddf1cd6890c95b71652fabf048fad1bb41a540fafec4fad0fd'
     bills=accounting(lines,ticks,seeds)
-    optimizer=verify_optimizer(model,start,updates)
+    optimizer=verify_optimizer(model,start,updates,entropy=0. if zero else .006)
     if warm:
         from warm_model import ADJUST
         state=torch.load(model,map_location='cpu',weights_only=False)['critic_state_dict']
@@ -161,12 +169,15 @@ def report(base,arm,updates,*,warm=False):
     result.update(objective=bills,optimizer=optimizer)
     if warm:
         result['warm']=release
+        if zero:
+            result['entropy_coef']=0.
     return compact(result)
 
 
 if __name__=='__main__':
     torch.set_num_threads(2)
-    assert len(sys.argv)==4 and sys.argv[2] in ('control','tree','warm')
-    warm=sys.argv[2]=='warm'
-    print(json.dumps(report(Path(sys.argv[1]),'control' if warm else sys.argv[2],int(sys.argv[3]),warm=warm),
+    assert len(sys.argv)==4 and sys.argv[2] in ('control','tree','warm','warm-zero')
+    warm=sys.argv[2] in ('warm','warm-zero')
+    print(json.dumps(report(Path(sys.argv[1]),'control' if warm else sys.argv[2],int(sys.argv[3]),
+                            warm=warm,zero=sys.argv[2]=='warm-zero'),
                      indent=2,allow_nan=False))

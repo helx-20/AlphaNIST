@@ -105,17 +105,30 @@ def transplant(alg,age,start,new,clock):
         assert state.keys()==ref.keys() and all(torch.equal(v.cpu(),ref[k].cpu()) for k,v in state.items())
 
 
+def entropy_for(folder):
+    """Only the two isolated ablation directories permit a zero bonus."""
+    name=Path(folder).name
+    if name in ('warmCheck','warmControl'):
+        return .006
+    if name in ('warmZeroCheck','warmZeroControl'):
+        return 0.
+    raise ValueError('Unregistered value warm-up run')
+
+
 def install(runner,factor,sha):
     env,alg=runner.env,runner.alg
     raw=env.unwrapped
     assert runner.is_distributed and dist.get_world_size()==2 and env.num_envs==4096
     assert runner.current_learning_iteration==53001 and raw.cfg.is_finite_horizon and not factor
     assert os.environ['NIST_REWARD']=='five-failure' and os.environ['NIST_RISK_MODE']=='control'
-    assert (alg.gamma,alg.lam,alg.entropy_coef,alg.desired_kl)==(1.,.9,.006,.01)
     assert env.max_episode_length==HORIZON and alg.storage.num_transitions_per_env==32
     assert not raw.episode_length_buf.any()
     target=raw.event_manager.get_term_cfg('reset_strategies').func.target_training
     assert target.mode=='control' and not target.combined and not target.draw.guided
+    entropy=entropy_for(target.folder)
+    assert (alg.gamma,alg.lam,alg.entropy_coef,alg.desired_kl)==(1.,.9,entropy,.01)
+    if entropy==0.:
+        print('WARM_ENTROPY',raw.cfg.seed,entropy,flush=True)
     base=Path(os.environ['NIST_CONTINUE'])
     assert digest(base)==BASE
     start=torch.load(base,map_location='cpu',weights_only=False)
