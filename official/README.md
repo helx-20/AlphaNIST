@@ -4,6 +4,7 @@ The [ordinary and recursive continuations](TARGET.md#matched-1000-update-results
 
 | Question | Evidence and reproduction steps |
 |---|---|
+| How many simulator steps trained the starting policy? | [Task counts and their bounds](#training-cost-through-model-53000) |
 | Does training on every collected transition help? | [Matched validation](JOINT.md#held-out-results) and [learner coverage](JOINT_RESULTS.md) |
 | Can the classifier pick safety failures at reset and during a rollout? | [Qualification, fresh copies and combined weights](JOINT.md) |
 | Does the reset weight recover the evaluation start distribution? | [Frozen original starts and online runs](TARGET.md) |
@@ -12,6 +13,30 @@ The [ordinary and recursive continuations](TARGET.md#matched-1000-update-results
 | How many different failures actually reach the optimizer? | [Resampling and full weighted PPO](COVERAGE.md) |
 | What happened with the upstream adaptive sampler? | [One split and retrospective replay](BALANCED.md) |
 | How did the policy and classifier scale? | [Matched continuations and classifier datasets](STABLE.md) |
+
+## Training cost through model 53,000
+
+The shared policy received **8,388,739,072** simulator actions. Each of 42,001 single-worker and 11,000 dual-worker updates used 4,096 environments per worker and 32 actions per environment. At 65,536 environments and 32 actions per update this is 4,000.0625 updates of experience. The [paper](https://arxiv.org/html/2610.13354v1#S5) uses 25,000 updates at 64K environments for the 20-task training comparison. The interaction ratio is 16.0%. Batch size, task mix, reward history and number of optimization steps differ.
+
+| Checkpoint indices, inclusive | Reward | Environments | Actions |
+|---|---|---:|---:|
+| 0–36,400 | Per-task shaping | 4,096 | 4,771,151,872 |
+| 36,401–42,000 | Upstream | 4,096 | 734,003,200 |
+| 42,001–53,000 | Upstream, 40% RJ45 starts | 8,192 | 2,883,584,000 |
+
+The [15-segment audit](budget53000.json) follows the actual continuation path and checks the observation counts of both networks at every boundary. Only actions used to train this model count toward its budget. Independent experiments, post-checkpoint tail steps, validation and repeated optimization passes are excluded. The two networks see the same transitions.
+
+| Task | Assigned actions | Upper bound | Clean validation successes out of 4,096 |
+|---|---:|---:|---:|
+| Large gear | 684,841,540 | 698,079,812 | 4,046 |
+| 16 mm peg | 1,730,913,207 | 1,744,151,479 | 4,057 |
+| 12 mm peg | 1,928,753,411 | 1,941,991,683 | 4,071 |
+| 8 mm rod | 1,472,868,468 | 1,486,106,740 | 4,071 |
+| RJ45 | 2,558,124,174 | 2,571,362,446 | 3,964 |
+
+Task counts cover 99.842% of actions. Three segments end inside a 100-update reporting window. The 13,238,272 actions in those partial windows have a known total and an unknown task split. Each upper bound assigns that entire residual to one task, so the upper bounds cannot be added. Task counts measure exposure inside one shared policy. They cannot predict the cost of training separate policies.
+
+Run `training_budget.py` in the original training directory. The [validation report](jointComparison.json) uses 512 trials per task and seed across eight seeds. It follows the task-conditional sampling rule of Figure 7, with a local frozen mixed catalog, a five-task subset and an extra action cap of 0.9. The paper uses 32 trials per task and seed across five seeds. Its 98.2% figure describes training success.
 
 ## Pinned environment and early pilots
 
