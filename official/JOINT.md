@@ -1,0 +1,67 @@
+# Combined reset sampling and recursive safety splits
+
+## Pre-training decision
+
+Use the safety output of the selected [equal-episode classifier](CAUSES.md), digest `426e2dbb`, for both decisions. It sees only the current observation. The actor remains stochastic and provides each action without candidate selection. Policy weights stay at update 53,000 throughout these checks.
+
+| Predeclared condition | Observed | Decision |
+|---|---:|---|
+| [Top tenth at reset](resetProjection53.json) covers more than 20% of safety failures | 162 / 403 (40.20%) | Pass |
+| [One check every eight actions](rank53.json) reaches at least half the safety failures in their last five actions | 298 / 588 (50.68%) | Pass, close to the threshold |
+| Among reachable failures at least 20% rank in the top tenth | 108 / 298 (36.24%) | Pass |
+| [Fresh copies](branchGate53.json) have at least twice the safety failure rate of uniform continuations | 788 / 173 = 4.55× | Pass |
+
+The reset check uses the original ordinary cohort, a 15 s horizon and the 0.9 action cap. The live checks use the training horizon of 350 actions and no action cap. A second ordinary stream on the same diagnostic catalog produced 176 / 473 (37.21%) reset coverage. Its results did not enter the decision. The live ranking check uses actual clock times on an uninterrupted stream. Among **all** 588 live safety failures, the top group caught 108 (18.37%).
+
+## Fresh continuations
+
+On an ordinary stream with a new seed, warm up for 352 steps. At each of 96 subsequent inspections eight actions apart, take 20 tickets per task per arm without replacement and run two new continuations per ticket. Uniform tickets represent distinct active lanes within that inspection, including high scores. The two guided arms draw tickets for proposed **additional copies**. A source assigned 8 children contributes 7 tickets, so it may be selected several times. The arms share task and time, while source age, repeated starts and duration can differ. Every continuation, including those in the uniform arm, uses the same frame insertion routine. No solver fault was observed.
+
+| Arm | Distinct source frames | Mean age | Safety failures / 19,200 | Within five actions | Timeouts | Continuation steps | Safety / 10k steps |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Uniform | 9,600 | 47.17 | 173 (0.90%) | 17 | 242 | 903,957 | 1.914 |
+| All-step safety | 7,572 | 41.60 | 744 (3.88%) | 99 | 881 | 1,642,952 | 4.528 |
+| Equal-episode safety | 7,618 | 29.00 | 788 (4.10%) | 173 | 508 | 1,532,047 | 5.143 |
+
+The equal-episode ratio of 4.55 has a 95% bootstrap interval of [3.70, 5.66] across twelve contiguous 64-step blocks and [3.45, 5.94] when resampling all observations for an initial slot together. The first five actions give 10.18× [5.83, 24.00] by block. Both resampling schemes use 5,000 draws. Blocks can share ongoing episodes and all results are conditional on the frozen actor and this catalog. The longer suffixes reduce the yield ratio to 2.69× per simulator step. These rates apply to the sampled copies before competition for lanes and repeated splits in training.
+
+## Two layers of weighting
+
+Let p assign one fifth of all starts to each task, then draw a slot uniformly within task. Let H give each task the same mass and distribute it over that task's highest-scoring tenth, sharing cutoff ties. Use q = (8p + H)/9, which gives that group about 20% of starts. At a reset draw slot i and attach r(i) = p(i)/q(i). The branch multiplier b begins at 1. Divide b among the children of each [recursive split](TREE.md), including the source. Only untreated lanes with b = 1 are eligible for the low pool. Match low pairs within task and **exactly equal r**. Remove one of each pair by a fair draw and retain the other with b = 2. A copied lane inherits its source's initial slot, clock and branch multiplier. Each child keeps its ancestor's r.
+
+Both Σ b and Σ r b are checked before and after every split. The product, bounded above by 2.25, is the actual sampling weight. The 1/16 floor applies to b alone. The first moment argument assumes faithful trajectory continuation. Preserving total weight by construction does not validate the physics or guarantee an unbiased PPO update.
+
+### Frozen cohorts
+
+Enroll 8,192 starts per task as in the [fixed-start check](TARGET.md). Use the same seed stream within each comparison. Different proposals map the same draw index to potentially different slots. Keep discarded starts in the denominator with zero terminal mass.
+
+| Stream | Arm | Safety / timeout terminals | Mean terminal mass | Weighted failure | Safety difference, pp | Timeout difference, pp |
+|---|---|---:|---:|---:|---:|---:|
+| First | Ordinary | 403 / 139 | 1 | 1.323% | — | — |
+| [First](comboCalibration53.json) | Combined | 1,288 / 154 | 0.9987 | 1.263% | +0.076 [−0.076, +0.227] | −0.136 [−0.219, −0.052] |
+| Second | Ordinary | 473 / 119 | 1 | 1.445% | — | — |
+| [Second](comboRepeat53.json) | Combined | 1,373 / 165 | 0.9997 | 1.345% | −0.005 [−0.167, +0.157] | −0.095 [−0.172, −0.017] |
+
+The overall changes were −0.060 pp [−0.232, +0.113] and −0.100 pp [−0.280, +0.080]. The approximate 95% intervals use differences by task and ticket with both sides of low pairs included together. They omit dependence through repeated slots and the shared simulator. The first comparison reused the original ordinary cohort on a 3090 with a combined cohort on a 4090. The second compared both arms on the same 4090. The timeout gap recurred, concentrated in RJ45 (−0.432 and −0.462 pp within that task). The clock read 375 on every pure timeout in both combined streams. This discrepancy warrants a separate isolation check.
+
+## Reproduction
+
+Start from the pinned setup, ordinary and repeat cohorts in [TARGET.md](TARGET.md), and the rolling stream in [CAUSES.md](CAUSES.md). Define `a` as the code directory, `b` as the bulk directory ending in `balanced20`, and `gpu` as a free device. Use fresh output directories.
+
+```bash
+export MODEL="$(cat stable.path)" LANES=2560 FORK_ROLLING=1 FORK_SEED=512500 WARMUP=700 FORK_TICKS=640
+unset FORK_TARGET_BASE NIST_BRANCH_CAUSE FORK_UNIFORM_REFERENCE FORK_MATCH_REFERENCE
+CUDA_VISIBLE_DEVICES="$gpu" NIST_CAP=0 FORK_DIR="$b/branchGate53" \
+  FORK_RANK_REFERENCE="$b/forkMain/panel.pt" ./pyfast "$a/fork_probe.py"
+./pyfast "$a/branch_gate_report.py" "$b/branchGate53" >branchGate53.json
+for name in comboCalibration53 comboRepeat53 isolate53; do
+  CUDA_VISIBLE_DEVICES="$gpu" NIST_CAP=0.9 FORK_DIR="$b/$name" \
+    FORK_TARGET_REFERENCE="$b/forkMain/panel.pt" ./pyfast "$a/fork_probe.py"
+  if [[ "$name" == isolate53 ]]; then
+    ./pyfast "$a/isolate_report.py" "$b/$name" >isolate53.json
+  else
+    ./pyfast "$a/combo_calibration.py" "$b/$name" >"$name.json"
+  fi
+done
+python3 "$a/qualify_joint.py" . "$b/../rollouts/StableEqual20.pt"
+```

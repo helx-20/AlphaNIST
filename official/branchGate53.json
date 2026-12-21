@@ -1,0 +1,242 @@
+{
+  "gate_sha": "9a20b2f41dd56b3c2384ae70032e1136512ea7996eb5eaf9afacb1dcc943003c",
+  "sources_sha": "1dae518ba9d9c85109d5ddd99916c44070fd6457acce8eebaacff43e0ddbd9fa",
+  "config": {
+    "n": 2560,
+    "seed": 512500,
+    "sha": "95cc37b7206a80ddf1cd6890c95b71652fabf048fad1bb41a540fafec4fad0fd",
+    "factor": 0.0,
+    "horizon": 350,
+    "tasks": [
+      "gear_mesh_large",
+      "peg_insert_16mm",
+      "peg_insert_12mm",
+      "rod_insert_8mm",
+      "rj45"
+    ],
+    "flags": [
+      "solver_fault",
+      "abnormal",
+      "assembly_contact_force",
+      "oob",
+      "success",
+      "time_out"
+    ],
+    "classifier": "230fee1ad8efe25aafde77d7bcb50c07a7315bf86fe306480ab128cb5082b2f6",
+    "source_sampler": "test_distribution",
+    "reference_panel": "6b3987c144d5f52cfc26a7a25e72d553a7408d441b7c8fe8c8b35ce77aa6a931",
+    "matching_material_rows": 5900,
+    "reference_rows": 5900,
+    "warmup": 352,
+    "period": 8,
+    "rounds": 96,
+    "count": 20,
+    "copies": 2,
+    "run_seed": 812500,
+    "arms": [
+      "uniform",
+      "safety",
+      "equal"
+    ],
+    "score_sha": {
+      "safety": "bf48dc3fcebb7bad372330986b90ffb0c917b8d0dd1980480615bb2e671eb160",
+      "equal": "426e2dbb4927af0f1f3024757a50d9baf0def03afa06d49e68872fe370099ea2"
+    },
+    "actor_seed": 836500,
+    "draw_seed": 839500,
+    "replay_seed": 858500
+  },
+  "arms": {
+    "uniform": {
+      "continuations": 19200,
+      "unique_sources": 9600,
+      "starts": 7947,
+      "slots": 4524,
+      "mean_age": 47.1703125,
+      "steps": 903957,
+      "safety": {
+        "count": 173,
+        "rate": 0.009010416666666667,
+        "by_task": [
+          24,
+          30,
+          27,
+          29,
+          63
+        ],
+        "per_10000_steps": 1.9138078470546718
+      },
+      "within5": {
+        "count": 17,
+        "rate": 0.0008854166666666666,
+        "by_task": [
+          6,
+          3,
+          1,
+          2,
+          5
+        ],
+        "per_10000_steps": 0.1880620427741585
+      },
+      "timeout": {
+        "count": 242,
+        "rate": 0.012604166666666666,
+        "by_task": [
+          7,
+          27,
+          26,
+          67,
+          115
+        ],
+        "per_10000_steps": 2.6771184912556683
+      }
+    },
+    "safety": {
+      "continuations": 19200,
+      "unique_sources": 7572,
+      "starts": 4517,
+      "slots": 2188,
+      "mean_age": 41.599895833333335,
+      "steps": 1642952,
+      "safety": {
+        "count": 744,
+        "rate": 0.03875,
+        "by_task": [
+          132,
+          73,
+          65,
+          270,
+          204
+        ],
+        "per_10000_steps": 4.528434184321879
+      },
+      "within5": {
+        "count": 99,
+        "rate": 0.00515625,
+        "by_task": [
+          40,
+          15,
+          9,
+          11,
+          24
+        ],
+        "per_10000_steps": 0.6025739035589597
+      },
+      "timeout": {
+        "count": 881,
+        "rate": 0.045885416666666665,
+        "by_task": [
+          28,
+          124,
+          192,
+          271,
+          266
+        ],
+        "per_10000_steps": 5.362299081166096
+      }
+    },
+    "equal": {
+      "continuations": 19200,
+      "unique_sources": 7618,
+      "starts": 5216,
+      "slots": 2484,
+      "mean_age": 29.002708333333334,
+      "steps": 1532047,
+      "safety": {
+        "count": 788,
+        "rate": 0.041041666666666664,
+        "by_task": [
+          215,
+          63,
+          78,
+          245,
+          187
+        ],
+        "per_10000_steps": 5.143445338165213
+      },
+      "within5": {
+        "count": 173,
+        "rate": 0.009010416666666667,
+        "by_task": [
+          83,
+          12,
+          19,
+          33,
+          26
+        ],
+        "per_10000_steps": 1.1292081770337332
+      },
+      "timeout": {
+        "count": 508,
+        "rate": 0.026458333333333334,
+        "by_task": [
+          8,
+          58,
+          165,
+          114,
+          163
+        ],
+        "per_10000_steps": 3.3158251672435637
+      }
+    }
+  },
+  "contrasts": {
+    "safety": {
+      "safety": {
+        "ratio": 4.300578034682081,
+        "interval": [
+          3.4632540550391835,
+          5.333333333333333
+        ],
+        "excluded_empty_controls": 0,
+        "ratio_at_least_two": true
+      },
+      "equal": {
+        "ratio": 4.554913294797688,
+        "interval": [
+          3.703264790764791,
+          5.657703033268099
+        ],
+        "excluded_empty_controls": 0,
+        "ratio_at_least_two": true
+      }
+    },
+    "within5": {
+      "safety": {
+        "ratio": 5.823529411764706,
+        "interval": [
+          3.3333333333333335,
+          13.333333333333334
+        ],
+        "excluded_empty_controls": 0,
+        "ratio_at_least_two": true
+      },
+      "equal": {
+        "ratio": 10.176470588235293,
+        "interval": [
+          5.82597049689441,
+          24.0
+        ],
+        "excluded_empty_controls": 0,
+        "ratio_at_least_two": true
+      }
+    }
+  },
+  "safety_by_slot": {
+    "slots": 5270,
+    "resamples": 5000,
+    "intervals": {
+      "safety": [
+        2.9088371549298055,
+        6.376976030529308
+      ],
+      "equal": [
+        3.4502980373348366,
+        5.939174232396566
+      ]
+    }
+  },
+  "max_error": 1.9073486328125e-06,
+  "ticks": 1952,
+  "signature": "20aa02d981f4d319e64e96818b525d05e21410a00336c1a103e7d29f57397594"
+}
