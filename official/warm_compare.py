@@ -121,6 +121,24 @@ def evaluate(bank,labels):
                 causes=causes,policy=progress,critic=probes)
 
 
+def diagnostics(count=10):
+    """Pool collector moments first. Keep the rounded rank-zero console series separate."""
+    from warm_monitor import read
+    assert 1<=count<=10
+    warm=resolved('warm').read_text().splitlines()
+    trace=[line for line in warm if line.startswith('WARM_TRACE ') and
+           json.loads(line.split(' ',1)[1])['update']<=count*100]
+    rows=read(trace,count)
+    for name in ['original','direct','warm']:
+        lines=warm if name=='warm' else resolved(name).read_text().splitlines()
+        assert name=='warm' or not any(x.startswith('WARM_TRACE ') for x in lines)
+        console=np.array([float(s.split()[-1]) for s in lines if 'Mean value loss:' in s])
+        assert len(console)>=count*100 and np.isfinite(console).all()
+        for i,row in enumerate(rows):
+            row.setdefault('printed_value_loss',{})[name]=float(console[i*100:(i+1)*100].mean())
+    return rows
+
+
 def run(root):
     target=root/'target20'
     fresh=(target/'valueReplay/fit/fresh.json').exists()
@@ -140,6 +158,12 @@ def run(root):
         for k in ('done','safety','timeout','clean','steps','simultaneous'):
             assert task['all'][k]==ref['objective']['total'][k]
         d['policy'][name]['rollouts']=task
+    d['monitor']=diagnostics()
+    assert sum(r['actions'] for r in d['monitor'])==warm['steps']
+    for point,r in zip(d['policy']['warm']['points'],d['monitor'][1::2],strict=True):
+        assert point['updates']==r['update']
+        for field in ('arm_std','gripper_std'):
+            assert abs(point[field]-r[field])<1.e-10
     prior=json.loads((target/'valueReplay/fit/check.json').read_text())
     check=json.loads((target/'valueReplay/fit/fresh.json').read_text()) if fresh else prior
     dev=json.loads((target/'valueReplay/fit/development.json').read_text())
