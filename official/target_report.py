@@ -6,6 +6,7 @@ import numpy as np
 import torch
 from adaptive_reset import high_risk
 from balanced_report import account
+from paired_causes import validation
 from draw_report import summarize
 from dual_report import training
 from matched import audit,compare,sha
@@ -210,7 +211,8 @@ def run(bank,root,modes=MODES):
            for i,name in enumerate(names) for j in range(i)}
     changes={m:account(arms['control'],arms[m]) for m in modes[1:]}
     return dict(bank=digest,stats=stats,pairs=pairs,training=arms,accounting=changes,exposure=ledgers,
-                tree_audit=forests.get('tree'),loss_audit=forests.get('loss'))
+                tree_audit=forests.get('tree'),loss_audit=forests.get('loss'),
+                validation_causes=validation(bank,keys,names,results,slots,pairs))
 
 
 if __name__=='__main__':
