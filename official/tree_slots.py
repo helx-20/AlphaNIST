@@ -15,7 +15,7 @@ class SlotAudit:
     def add(self,slots,task,w,age,done,failed,safety,contact):
         torch._assert_async(((slots>=0)&(slots<len(self.cells))).all(),'unassigned slot')
         torch._assert_async((task==self.cells[slots]%5).all(),'wrong task for slot')
-        group=(w>=1).long()+(w==2).long()
+        group=(w>=1).long()+(w>1).long()
         values=torch.stack((torch.ones_like(done),done,failed,safety,contact,
                             contact&(age==0),contact&(age<5),failed&(age<5)),1)
         self.counts.index_add_(0,slots.long()+len(self.cells)*group,values.long())

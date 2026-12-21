@@ -108,6 +108,11 @@ def enable(env,prefix,checkpoint,mode):
         acc.split_net=net.eval()
         acc.episode_ratio=torch.ones_like(acc.sampled_slots,dtype=torch.float32)
     combined=os.getenv('NIST_COMBINED')=='1'
+    light=os.getenv('NIST_LIGHT')=='1'
+    if light:
+        assert not combined and target is not None and mode in ('control','tree')
+        if mode=='control':
+            acc.episode_ratio=torch.ones_like(acc.sampled_slots,dtype=torch.float32)
     combined_scores=model_digest=None
     branch=os.getenv('NIST_BRANCH_CAUSE')
     if combined and (not branch or mode!='tree' or target is None):
@@ -117,19 +122,20 @@ def enable(env,prefix,checkpoint,mode):
             raise ValueError('Safety-only ranking is reserved for the target recursive arm')
         from cause_risk import network
         path=Path(branch).resolve(strict=True)
-        name='StableEqual20.pt' if combined else 'StableCause20.pt'
+        name='StableEqual20.pt' if combined or light else 'StableCause20.pt'
         assert path==prefix.with_name(name).resolve(strict=True)
         with torch.random.fork_rng(devices=[torch.cuda.current_device()]):
             acc.split_net=network(path,data['summary'],env.device)
-            if combined:
+            if combined or light:
                 assert load(path)['summary']['sampling']['k']==63
+            if combined:
                 model_digest=digest(path)
                 combined_scores=probe(env,acc,acc.split_net)
                 if not (rng==sampler._rng.numpy()).all():
                     raise RuntimeError('Joint probe consumed sampler RNG')
         assert acc.split_net.layers[-1].out_features==3
         print('CAUSE_START',raw.cfg.seed,digest(path),'safety',flush=True)
-    elif target is not None and mode=='tree' and raw.cfg.seed in (66,67):
+    elif target is not None and mode=='tree' and (light or raw.cfg.seed in (66,67)):
         raise ValueError('This production comparison requires NIST_BRANCH_CAUSE')
     if target is not None:
         target.start(scores,high,combined_scores=combined_scores,model_digest=model_digest)

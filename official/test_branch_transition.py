@@ -125,14 +125,18 @@ def build_clone(env):
 
 
 @torch.inference_mode()
-def run(folder,mode):
-    env=Toy(folder)
+def run(folder,mode,*,light=False):
+    env=Toy(folder,n=2000 if light else 500)
+    if light:
+        env.acc.target_training.combined=False
+        env.acc.target_training.draw.ratio.fill_(1.)
     obs=env.obs()
     agent=Learner(obs)
     storage=agent.storage
     runner=Obj(env=env,alg=agent,is_distributed=True,save=None)
     clone=build_clone(env)
-    config=dict(NIST_REWARD='five-official',NIST_COMBINED='1',NIST_HALF='0',
+    config=dict(NIST_REWARD='five-official',NIST_COMBINED='0' if light else '1',NIST_HALF='0',
+                NIST_LIGHT='1' if light else '0',
                 NIST_RISK_MODE='tree',NIST_PPO_REDUCTION=mode,NIST_TARGET_DIR=str(folder),
                 NIST_SPLIT_AUDIT=str(folder/'tree'))
     dist=Obj(is_initialized=lambda:True,get_rank=lambda:0,get_world_size=lambda:1,all_reduce=lambda *a,**kw:None)
@@ -173,6 +177,11 @@ def run(folder,mode):
                     assert not storage.dones[-1].any() and (storage.rewards[-1]==.25).all()
             else:
                 assert copied.call_count==before
+            if light:
+                w2=env.acc.episode_ratio
+                assert int((w2*12).round().sum())==12*env.num_envs
+                if tick>=8:
+                    assert (w2==4/3).any() and (w2==.25).any()
             expected=old[mask]
             mean=expected['policy'][:,:8]+expected['perception'][:,:8]
             std=mean.sigmoid()+.25
@@ -205,4 +214,6 @@ if __name__=='__main__':
     with TemporaryDirectory() as tmp:
         root=Path(tmp)
         assert run(root,'loss')==run(root,'draw')
+        copies,_=run(root,'loss',light=True)
+        assert copies[0]==30
     print('PASS')

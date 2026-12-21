@@ -93,14 +93,18 @@ def install(runner, factor):
     cover=None
     joint=os.getenv('NIST_COMBINED')=='1'
     midpoint=os.getenv('NIST_HALF')=='1'
+    light=os.getenv('NIST_LIGHT')=='1'
+    if light and (joint or not multi or os.getenv('NIST_REWARD')!='five-official'
+                  or os.getenv('NIST_RISK_MODE') not in ('control','tree') or midpoint):
+        raise ValueError('Lightweight safety experiments require uniform, distributed training')
     if joint and (not official or not multi or os.getenv('NIST_RISK_MODE')!='tree'):
         raise ValueError('Joint training requires a distributed target tree')
     if midpoint and not joint:
         raise ValueError('Midpoint snapshots are only configured for joint runs')
     loss=os.getenv('NIST_PPO_REDUCTION','draw')
     if loss not in ('draw','loss') or (loss=='loss' and
-        (not official or not os.getenv('NIST_TARGET_DIR') or os.getenv('NIST_RISK_MODE')!='tree')):
-        raise ValueError('Full loss reduction is reserved for target recursive PPO')
+        (not official or not os.getenv('NIST_TARGET_DIR') or (not light and os.getenv('NIST_RISK_MODE')!='tree'))):
+        raise ValueError('Full loss reduction requires target recursive PPO or its unit control')
     if official:
         reset_info = raw.event_manager.get_term_cfg('reset_strategies').func
         target=getattr(reset_info,'target_training',None)
@@ -108,6 +112,11 @@ def install(runner, factor):
         family = torch.zeros(7,5,device=env.device,dtype=torch.float64)
 
         from risk_window import RiskWindow
+        if light:
+            assert target is not None and not target.combined and loss=='loss'
+            assert torch.equal(target.draw.ratio,torch.ones_like(target.draw.ratio))
+            assert hasattr(reset_info,'split_net')==(target.mode=='tree')
+            from branch_bootstrap import truncate
         if joint:
             from branch_bootstrap import truncate
             assert target is not None and target.combined
@@ -141,11 +150,18 @@ def install(runner, factor):
         from clone_state import Clone
         tree=getattr(reset_info,'recursive_split',False)
         if tree:
-            from tree_split import plan as tree_plan, transfer as tree_transfer, TreeAudit
+            if light:
+                from light_split import plan as tree_plan,transfer as tree_transfer,LightAudit as TreeAudit
+            else:
+                from tree_split import plan as tree_plan, transfer as tree_transfer, TreeAudit
             from tree_slots import SlotAudit
             audit=TreeAudit(env.num_envs,env.device,os.getenv('NIST_SPLIT_AUDIT'))
             audit.slots=(target.slots if target else SlotAudit(reset_info.state_cell_indices,reset_info.state_tag_names))
-            print('TREE_START',raw.cfg.seed,'tiers 8 4 2','floor 0.0625',flush=True)
+            if light:
+                print('LIGHT_TREE',raw.cfg.seed,'eligible age>0 w=1,0.5 top floor(n/400) 4 floor(n/100) 2',
+                      'floor 0.25 period 8 keep 3/4 coin',int(raw.cfg.seed)+820000,flush=True)
+            else:
+                print('TREE_START',raw.cfg.seed,'tiers 8 4 2','floor 0.0625',flush=True)
         else:
             from split_audit import SplitAudit
             audit=SplitAudit(env.num_envs,env.device,os.getenv('NIST_SPLIT_AUDIT'))
@@ -153,7 +169,7 @@ def install(runner, factor):
         act=alg.act
         coin=torch.Generator(device=env.device).manual_seed(int(raw.cfg.seed)+820000)
         branches=cuts=0
-        period=8 if joint else 32
+        period=8 if (joint or light) else 32
         def branch_act(obs):
             nonlocal branches,cuts
             if ticks>0 and ticks%period==0:
@@ -165,12 +181,18 @@ def install(runner, factor):
                     age=raw.episode_length_buf
                     origin=target.draw.ratio[reset_info.sampled_slots.long()] if joint else None
                     p=tree_plan(task,age,weight,scores,coin,origin=origin)
+                    if light:
+                        audit.inspect(p)
                     if len(p.src):
                         if joint:
                             torch._assert_async((origin[p.dst]==origin[p.keep]).all(),'unequal roulette mass')
                             before=(origin*weight).double().sum()
+                        if joint or light:
                             cuts+=truncate(alg,obs,p.dst,ticks)
-                        ids=audit.open(ticks,task,age,scores,weight,p)
+                        if light:
+                            ids=audit.open(ticks,task,age,scores,weight,p,reset_info.sampled_slots)
+                        else:
+                            ids=audit.open(ticks,task,age,scores,weight,p)
                         splitter.copy(p.src[p.owner],p.dst,obs)
                         if cover is not None:
                             cover.copy(p.src[p.owner],p.dst)
@@ -314,7 +336,7 @@ def install(runner, factor):
         cutoff = ticks
         if penalty is not None and ticks%3200:
             penalty.report(ticks,multi)
-        if joint:
+        if joint or (light and splitter is not None):
             joint_counts(ticks)
         if target is not None:
             target.save(ticks)

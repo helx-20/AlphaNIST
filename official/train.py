@@ -11,6 +11,16 @@ factor = float(os.environ['NIST_CAP'])
 if factor not in (0., .6, .9):
     raise ValueError(factor)
 
+light=os.getenv('NIST_LIGHT')=='1'
+if light:
+    arm=os.environ['NIST_RISK_MODE']
+    if (factor or arm not in ('control','tree') or os.getenv('NIST_REWARD')!='five-official'
+        or os.getenv('NIST_PPO_REDUCTION')!='loss' or os.getenv('NIST_RJ40','0')!='0'
+        or not all(os.getenv(s) for s in ('NIST_TARGET_DIR','NIST_RISK_PREFIX','NIST_CONTINUE'))
+        or any(os.getenv(s) for s in ('NIST_COMBINED','NIST_HALF','NIST_CONTROL_PROBE_MODEL'))
+        or (arm=='tree')!=bool(os.getenv('NIST_BRANCH_CAUSE'))
+        or (arm=='tree')!=bool(os.getenv('NIST_SPLIT_AUDIT'))):
+        raise ValueError('Expected the original reward, uniform starts and paired lightweight arms')
 negative=os.getenv('NIST_REWARD')=='five-failure'
 if negative:
     mode=os.environ['NIST_RISK_MODE']
@@ -30,6 +40,14 @@ def learn(self, **kwargs):
             raise ValueError("Continuation currently supports five tasks only")
         from continuation import restore
         restore(self, checkpoint, factor)
+        if light:
+            a=self.alg
+            assert self.is_distributed and self.env.num_envs==4096
+            assert self.env.max_episode_length==350 and not self.env.unwrapped.cfg.is_finite_horizon
+            assert (a.gamma,a.lam,a.entropy_coef,a.desired_kl)==(.995,.9,.006,.01)
+            assert a.storage.num_transitions_per_env==32
+            print('LIGHT_START',arm,self.env.unwrapped.cfg.seed,self.current_learning_iteration,
+                  a.gamma,a.lam,a.entropy_coef,a.desired_kl,flush=True)
         if negative:
             from failure_only import initialize
             assert self.current_learning_iteration==53001 and self.is_distributed
