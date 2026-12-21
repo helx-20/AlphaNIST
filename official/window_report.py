@@ -40,7 +40,7 @@ def report(log,mode,stable=False,details=False):
         raw=x['FIVE_WINDOW']
         out,inside=x['RISK_SUPPORT']
         risk=x['RISK_WINDOW']
-        assert ('RISK_DRAWS' in x)==(mode in ('guided','split'))
+        assert ('RISK_DRAWS' in x)==(mode in ('guided','split','tree'))
         draws=x.get('RISK_DRAWS',[[int(5*r[0]),int(5*(r[1]-r[2]))] for r in raw])
         assert sum(r[0] for r in raw)==lanes*3200 and sum(r[0] for r in draws)==lanes*3200*5
         tasks=[]
@@ -70,7 +70,7 @@ def report(log,mode,stable=False,details=False):
     extra={}
     if stable or details:
         extra['nongear']=pooled([r for window in rows for r in window[1:]])
-        if mode=='split':
+        if mode in ('split','tree'):
             assert split_count and split_count>0
             extra['splits']=split_count
     return dict(**extra,probes=probes,all=pooled(sum(rows,[])),tasks=[pooled(v) for v in zip(*rows)],

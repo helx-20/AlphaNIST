@@ -263,6 +263,7 @@ def run(root, modes=('control','split')):
     classifier=sha(root.parent/'rollouts/StableScale20.pt')
     assert classifier=='230fee1ad8efe25aafde77d7bcb50c07a7315bf86fe306480ab128cb5082b2f6'
     counts=None
+    tree=None
     for mode in modes:
         stem='balancedStableA' if mode=='control' else mode+'BalancedStableA'
         log=Path(stem+'.log')
@@ -279,8 +280,13 @@ def run(root, modes=('control','split')):
         if mode=='split':
             counts=pairs(log,root.parent/'balanced20/pairs-1000',row['splits'])
             assert all(counts['weights']['all'][k]==row['all'][k] for k in ('steps','done','failed'))
+        elif mode=='tree':
+            from tree_report import check
+            tree=check(log,root.parent/'balanced20/tree-1000')
+            assert tree['counts']['copies']==row['splits']
+            assert all(tree['weights']['all'][k]==row['all'][k] for k in ('steps','done','failed'))
         else:
-            assert not any(s.startswith(('SPLIT_BUCKETS ','SPLIT_FINAL ')) for s in lines)
+            assert not any(s.startswith(('SPLIT_BUCKETS ','TREE_BUCKETS ','SPLIT_FINAL ')) for s in lines)
         models.append(model)
         names.append(mode)
         keys.append(stem+'-54000')
@@ -295,6 +301,7 @@ def run(root, modes=('control','split')):
     accounting={k:account(arms['control'],v,counts if k=='split' else None)
                 for k,v in arms.items() if k!='control'}
     return dict(bank=bank,stats=stats,pairs=diffs,training=arms,split_audit=counts,accounting=accounting,
+                **({'tree_audit':tree} if tree is not None else {}),
                 rj40_training_catalog=training_catalog(Path('dualStableA.log')),
                 control_minus_rj40=account(old,arms['control']))
 

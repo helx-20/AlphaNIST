@@ -1,0 +1,143 @@
+"""Repeatable within-task branching at GAE boundaries, with exact mass conservation."""
+from typing import NamedTuple
+from pathlib import Path
+import torch
+import torch.distributed as dist
+
+WEIGHTS=(1/16,1/8,1/4,1/2,1.,2.)
+FIELDS=('tick','task','age','weight','parent','group','role','tier','score','dropped_age','dropped_score')
+
+
+class Plan(NamedTuple):
+    src: torch.Tensor        # one row per split event
+    tier: torch.Tensor       # desired number of descendants including the source
+    fan: torch.Tensor        # realized number after the weight and capacity limits
+    owner: torch.Tensor      # source row for each additional copy
+    dst: torch.Tensor        # one overwritten unit-weight lane per copy
+    keep: torch.Tensor       # randomly retained partner, weight 2
+
+
+def plan(task,age,weight,score,generator):
+    """Rank active high candidates locally, with at most sixteen leaves per root."""
+    torch._assert_async((torch.isfinite(score) & (score>=0) & (score<=1)).all(),'invalid risk')
+    eligible=(age>0)&(weight>WEIGHTS[0])&(weight<=1)
+    groups=[]
+    for t in range(5):
+        ids=torch.where(eligible & (task==t))[0]
+        n=len(ids)
+        ranked=ids[score[ids].argsort(descending=True,stable=True)]
+        high=ranked[:n//10]
+        a=torch.arange(len(high),device=task.device)
+        tier=torch.where(a<n//100,8,torch.where(a<3*n//100,4,2)).long()
+        # No previously split prefix can be discarded. Only low-scoring,
+        # untreated unit lanes supply capacity. The higher score gets priority.
+        rest=ranked[len(high):].flip(0)
+        pool=rest[weight[rest]==1]
+        demand=torch.minimum(tier,(16*weight[high]).long())-1
+        room=len(pool)//2-(demand.cumsum(0)-demand)
+        cap=torch.minimum(demand,room)
+        fan=torch.where(cap>=7,8,torch.where(cap>=3,4,torch.where(cap>=1,2,1))).long()
+        groups.append((high[fan>1],tier[fan>1],fan[fan>1],pool))
+    src,tier,fan=(torch.cat(col) for col in list(zip(*groups))[:3])
+    owner=torch.arange(len(src),device=task.device).repeat_interleave(fan-1)
+    # Select precisely as many low pairs as new slots in each task.
+    counts=torch.bincount(task[src[owner]].long(),minlength=5).tolist()
+    low=torch.cat([group[3][:2*count] for group,count in zip(groups,counts,strict=True)]).view(-1,2)
+    coin=torch.randint(2,(len(low),),generator=generator,device=task.device)
+    ix=torch.arange(len(low),device=task.device)
+    return Plan(src,tier,fan,owner,low[ix,coin],low[ix,1-coin])
+
+
+def transfer(weight,last,p):
+    """Divide the current source weight. Assign two units to each surviving low lane."""
+    w=weight[p.src]/p.fan
+    weight[p.src]=w
+    weight[p.dst]=w[p.owner]
+    weight[p.keep]=2.
+    last[p.dst]=last[p.src][p.owner]
+
+
+class TreeAudit:
+    """Segments stop at a terminal, another split, or the fixed training cutoff."""
+    def __init__(self,n,device,prefix):
+        if not prefix:
+            raise ValueError('A fresh NIST_SPLIT_AUDIT path is required for recursive splits')
+        self.prefix=prefix
+        self.ids=torch.zeros(n,dtype=torch.long,device=device)
+        self.end=torch.zeros(1,dtype=torch.long,device=device)
+        self.n=0
+        self.rows=[]
+        self.bucket=torch.zeros((len(WEIGHTS)*5,3),device=device,dtype=torch.long)
+        self.levels=torch.tensor(WEIGHTS,device=device)
+        self.pre_mass=None
+
+    def open(self,tick,task,age,score,w,p):
+        ns,nc=len(p.src),len(p.dst)
+        assert 0<ns<=nc and nc==len(p.keep)
+        s=p.src[p.owner]
+        ids=torch.cat((p.src,p.dst,p.keep))
+        torch._assert_async(((task[s]==task[p.dst]) & (task[s]==task[p.keep]) &
+                            (score[s]>=score[p.dst]) & (score[s]>=score[p.keep])).all(),'bad pair')
+        torch._assert_async(((w[p.keep]==1) & (w[p.dst]==1) & (self.ids[p.dst]==0) &
+                             (self.ids[p.keep]==0)).all(),'recycled low lane')
+        old=self.ids[p.src]
+        torch._assert_async(((old>0)==(w[p.src]<1)).all(),'invalid parent')
+        hi=self.n+ns+2*nc
+        assert hi<2**24  # segment ids are stored exactly in float32
+        if hi>=len(self.end):
+            size=max(hi+1,2*len(self.end),4096)
+            self.end=torch.cat((self.end,self.end.new_zeros(size-len(self.end))))
+        # A negative code is the tick at which this *segment* splits again.
+        # The episode continues, and every descendant retains its parent's clock.
+        self.end[old[old>0]]=-tick
+        index=torch.arange(self.n+1,hi+1,device=w.device)
+        first=index[:ns]
+        group=torch.cat((first,first[p.owner],first[p.owner]))
+        role=torch.cat((torch.zeros_like(first),torch.ones_like(s),torch.full_like(s,2)))
+        child=w[p.src]/p.fan
+        row=torch.stack((torch.full_like(ids,tick),task[ids],
+                         torch.cat((age[p.src],age[s],age[p.keep])),
+                         torch.cat((child,child[p.owner],torch.full_like(w[p.keep],2))),
+                         torch.cat((old,old[p.owner],torch.zeros_like(s))),group,role,
+                         torch.cat((p.tier,p.tier[p.owner],p.tier[p.owner])),
+                         torch.cat((score[p.src],score[s],score[p.keep])),
+                         torch.cat((torch.zeros_like(first),age[p.dst],torch.zeros_like(s))),
+                         torch.cat((torch.zeros_like(child),score[p.dst],torch.zeros_like(w[p.keep])))),1)
+        self.rows.append(row.float())
+        self.ids[ids]=index
+        self.n=hi
+        self.pre_mass=w.double().sum()
+        return ids
+
+    def check_transfer(self,w,ids):
+        torch._assert_async(self.pre_mass==w.double().sum(),'split changed weight sum')
+        torch._assert_async((w[ids]==self.rows[-1][:,3]).all(),'split weight mismatch')
+        self.pre_mass=None
+
+    def add(self,tick,task,w,done,failed):
+        # Powers of two from 1/16 through 2 yield integer levels 0..5.
+        level=torch.log2(w).long()+4
+        torch._assert_async(((level>=0)&(level<len(WEIGHTS))).all(),'invalid level')
+        torch._assert_async(((self.levels[level]==w) & ((w==1)==(self.ids==0))).all(),'invalid lineage')
+        self.bucket.index_add_(0,task+5*level,torch.stack((torch.ones_like(done),done,failed),1).long())
+        self.end.scatter_add_(0,self.ids,done.long()*(2*tick)+failed.long())
+        self.ids.masked_fill_(done,0)
+
+    @torch.inference_mode()
+    def flush(self,tick,multi,primary):
+        if multi:
+            dist.all_reduce(self.bucket)
+        if primary:
+            print('TREE_BUCKETS',tick,self.bucket.view(len(WEIGHTS),5,3).tolist(),flush=True)
+        self.bucket.zero_()
+
+    @torch.inference_mode()
+    def save(self,tick,rank):
+        dest=Path(f'{self.prefix}-{rank}.pt')
+        rows=torch.cat(self.rows).cpu() if self.rows else torch.empty((0,len(FIELDS)))
+        end=self.end[1:self.n+1].cpu()
+        assert rows.shape==(self.n,len(FIELDS)) and len(end)==self.n
+        assert int((end==0).sum())==int((self.ids>0).sum())
+        with dest.open('xb') as stream:
+            torch.save(dict(ticks=tick,rank=rank,fields=list(FIELDS),rows=rows,end=end),stream)
+        print('TREE_EVENTS',rank,self.n,int((end<0).sum()),int((end==0).sum()),flush=True)

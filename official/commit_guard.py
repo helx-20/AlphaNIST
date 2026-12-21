@@ -107,8 +107,14 @@ def install(runner, factor):
             raise ValueError('Expected 32-step rollouts')
         from split_plan import plan,transfer
         from clone_state import Clone
-        from split_audit import SplitAudit
-        audit=SplitAudit(env.num_envs,env.device,os.getenv('NIST_SPLIT_AUDIT'))
+        tree=getattr(reset_info,'recursive_split',False)
+        if tree:
+            from tree_split import plan as tree_plan, transfer as tree_transfer, TreeAudit
+            audit=TreeAudit(env.num_envs,env.device,os.getenv('NIST_SPLIT_AUDIT'))
+            print('TREE_START',raw.cfg.seed,'tiers 8 4 2','floor 0.0625',flush=True)
+        else:
+            from split_audit import SplitAudit
+            audit=SplitAudit(env.num_envs,env.device,os.getenv('NIST_SPLIT_AUDIT'))
         splitter=Clone(raw)
         act=alg.act
         coin=torch.Generator(device=env.device).manual_seed(int(raw.cfg.seed)+820000)
@@ -119,12 +125,23 @@ def install(runner, factor):
                 cloud=obs['perception'].reshape(env.num_envs,768,3)[:,::16].flatten(1)
                 scores=reset_info.split_net(torch.cat((obs['policy'],cloud),1)).softmax(1)[:,1]
                 weight=reset_info.episode_ratio
-                src,dst,keep=plan(reset_info.sampled_cells%5,raw.episode_length_buf,weight,scores,coin)
-                if len(src):
-                    audit.open(ticks,reset_info.sampled_cells%5,raw.episode_length_buf,scores,src,dst,keep)
-                    splitter.copy(src,dst,obs)
-                    transfer(weight,last,src,dst,keep)
-                    branches+=len(src)
+                if tree:
+                    task=reset_info.sampled_cells%5
+                    age=raw.episode_length_buf
+                    p=tree_plan(task,age,weight,scores,coin)
+                    if len(p.src):
+                        ids=audit.open(ticks,task,age,scores,weight,p)
+                        splitter.copy(p.src[p.owner],p.dst,obs)
+                        tree_transfer(weight,last,p)
+                        audit.check_transfer(weight,ids)
+                        branches+=len(p.dst)
+                else:
+                    src,dst,keep=plan(reset_info.sampled_cells%5,raw.episode_length_buf,weight,scores,coin)
+                    if len(src):
+                        audit.open(ticks,reset_info.sampled_cells%5,raw.episode_length_buf,scores,src,dst,keep)
+                        splitter.copy(src,dst,obs)
+                        transfer(weight,last,src,dst,keep)
+                        branches+=len(src)
                 if ticks%3200==0 or ticks==32:
                     by_rank = split_totals(branches, env.device, multi)
                     if primary:

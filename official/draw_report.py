@@ -53,7 +53,7 @@ def summarize(log, row, mode):
                       absent_terminals=0,update_bounds=bounds(x,observed),
                       after_first_100_bounds=bounds(x[1:],observed[1:]))
         return result
-    assert mode in ('split','guided')
+    assert mode in ('split','guided','tree')
     assert [int(t) for t,_ in records]==list(range(3200,32001,3200))
     data=np.array([literal_eval(v) for _,v in records])
     assert data.shape==(10,100,4) and np.isfinite(data).all() and (data>=0).all()
