@@ -57,6 +57,7 @@ Run the following checks with CPU execution.
     ./pyfast "$a/test_light_report.py"
     ./pyfast "$a/test_light_curve.py"
     ./pyfast "$a/test_light_history.py"
+    ./pyfast "$a/test_light_training.py"
     ./pyfast "$a/light_report.py" "$root/target20" control 36 > lWarmC.json
     ./pyfast "$a/light_report.py" "$root/target20" tree 36 > lWarmT.json
     ./pyfast "$a/light_report.py" "$root/target20" control 6000 > lMainC.json
@@ -64,5 +65,6 @@ Run the following checks with CPU execution.
     ./pyfast "$a/light_curve.py" "$root/validation8741" 6 6 > longCurve.json
     ./pyfast "$a/light_plot.py" longCurve.json longCurve.png
     ./pyfast "$a/light_history.py" "$root/validation8741" longCurve.json > longHistory.json
+    ./pyfast "$a/light_training.py" "$root/target20" longCurve.json > longTraining.json
 
-The last two arguments to the curve script give the numbers of evaluated 1,000-update points for the split and ordinary arms, respectively. For a partial review use the available prefixes. The zero point always comes from the verified starting policy.
+The last two arguments to the curve script give the numbers of evaluated 1,000-update points for the split and ordinary arms, respectively. For a partial review use the available prefixes. The zero point always comes from the verified starting policy. The [training summary](light_training.py) requires both completed runs. It checks that both start on the same catalogs and initial observations and links training counts to every evaluated checkpoint.
