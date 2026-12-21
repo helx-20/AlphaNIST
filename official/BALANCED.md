@@ -95,6 +95,48 @@ With inspection every 32 actions on the unmodified stream, 156 of 1,660 safety f
 
 **Replay fidelity.** At the original position, the original action sequence reproduced terminal time and flags for 704/901, 553/801 and 382/635 safety sources. Across all 1,284 lead-five sources, 186 were still active at the end of original-position playback and 10 ended earlier. At assigned replay positions the safety matches were 1,336/1,802, 1,041/1,602 and 734/1,270. The 566 lead-five safety sources matching all three playbacks had 28.45% recurrence within five actions. Immediate maximum state error was zero at original positions and below 0.000002 at assigned positions. The simulated trajectory can still diverge under identical commands.
 
+## Frozen replay with uniform starts
+
+[Uniform replay](forkUniformSummary.json) reuses the adaptive panel's 8,192-slot catalog. All 5,900 saved material comparisons matched. Draw a task with probability 0.2 and then a slot uniformly within that task, with replacement. Both streams use the same uncapped 53,000 policy, 350-step horizon, 700 warm-up steps, 2,560 lanes and 640 measured steps. No online branching or policy update occurs during collection. Their trajectories diverge after the reset rule changes.
+
+| Reset rule | Completed | Failures | Failures per 10,000 steps | Distinct failing slots | Most failures at one slot |
+|---|---:|---:|---:|---:|---:|
+| Upstream adaptive | 20,028 | 2,043 | 12.469 | 53 | 698 |
+| Uniform within task | 26,302 | 443 | 2.704 | 356 | 5 |
+
+The adaptive stream yielded **4.61 times as many failures** over the same 1,638,400 steps. It covered only 15% as many distinct failing slots. The two recurring gear slots, 1944 and 4360, account for 987 adaptive failures and two uniform failures. Subtracting those counts leaves 1,056 versus 441 (2.39×) over the original equal budgets. This sensitivity analysis does not reallocate the steps they consumed. These are two streams on one catalog. The ratio neither measures a branching benefit nor compares training with the capped 15-second validation.
+
+The uniform stream produced 371 safety failures and 72 other timeouts. The same replay protocol yielded 1,747 saved states including peers, with no exclusions. The maximum absolute state discrepancy on insertion was 1.91e−6. In the original lane, replaying recorded actions for the final five steps reproduced the flags and timing in 202 of 308 safety cases. This limits exact counterfactual interpretation.
+
+| Lead | Safety sources | Failed within lead | Equal-slot mean | All 30 failed within lead | Failed by episode end | Timeout sources | Timeout group failed within lead |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 5 | 308 | 12.91% | 9.86% | 7 | 19.99% | 72 | 98.98% |
+| 10 | 273 | 10.15% | 7.54% | 5 | 16.31% | 72 | 99.21% |
+| 20 | 217 | 3.72% | 3.42% | 0 | 8.68% | 72 | 98.47% |
+
+| Lead | Matched safety pairs | Source | Same-task, same-age peer | Difference in points [95% interval] | Equal-slot difference [95% interval] |
+|---:|---:|---:|---:|---:|---:|
+| 5 | 285 | 13.36% | 0.08% | +13.27 [+9.41, +17.55] | +9.98 [+7.64, +12.51] |
+| 10 | 250 | 10.60% | 0.20% | +10.40 [+6.50, +14.86] | +7.58 [+5.45, +9.87] |
+| 20 | 197 | 3.28% | 0.44% | +2.84 [+1.40, +4.65] | +2.47 [+1.34, +3.68] |
+
+At five steps, 1,142 of 8,550 fresh continuations of hindsight-selected safety cases failed by the lead, compared with 7 of 8,550 matched peer continuations. The small peer count makes a ratio unstable. Only 5 of all 371 safety failures crossed the high threshold at an eligible 32-step inspection in their final five actions. Even with every-step inspection the count reached 99 of 371. Selection by observed future failure is unavailable online.
+
+### Large gear contact check
+
+[First-step force measurements](gearCheck53.json) use the official contact term before auto-reset and verify its threshold against peak contact force. Each condition reuses all initial observations and materials. Each group contains 640 lanes. Peers use the same reset label and cover 326 and 127 distinct slots respectively. The action interventions apply only to this diagnostic.
+
+| Action on first step | 1944 over 50 N | Median force (N) | Same-label peers over 50 N | 4360 or its peers over 50 N |
+|---|---:|---:|---:|---:|
+| Policy | 181 | 47.55 | 2 | 0 |
+| Arm command zero, policy gripper | 314 | 49.95 | 2 | 0 |
+| Arm command zero, open command | 334 | 50.11 | 2 | 0 |
+| Arm command zero, closed command | 213 | 48.64 | 2 | 0 |
+
+Slot 1944 (start_assembled) frequently approaches or crosses the threshold even with a zero arm command. A zero command still permits physical motion. This test cannot establish overlap at reset, a simulator defect, or absence of a policy effect. Slot 4360 (start_pick) had no first-step contact failure. Its original 289 contact failures occurred later. All these contact outcomes remain in the count. Slot IDs apply only within this catalog.
+
+For this run set `FORK_UNIFORM_REFERENCE` to the adaptive panel, `FORK_ROLLING=1` and `FORK_GEAR_CHECK=1`. Use a separate empty output directory and the same seed and collection settings as the reference.
+
 ## Reproduction
 
 Use the pinned Isaac Lab runtime and environment setup from [README.md](README.md). The matched training command takes `NIST_REWARD=five-official`, `NIST_CAP=0`, `NIST_CONTINUE` pointing to the verified start, `NIST_RISK_PREFIX` pointing to StableScale20 without the extension, and `NIST_RISK_MODE` set to `control`, `split` or `guided`. For splitting, set `NIST_SPLIT_AUDIT` to a fresh prefix ending in `balanced20/pairs-1000`. Start two distributed workers, each with `--distributed --num_envs 4096 --max_iterations 1000 --seed 66 --run_name five_4096_0`.
