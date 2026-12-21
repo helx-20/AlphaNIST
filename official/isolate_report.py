@@ -24,6 +24,19 @@ def detail(path):
     return result,data,fail,safety,tickets
 
 
+def prefix_match(a,b,steps=8):
+    """The first batch has no intervention before step 9. Compare its entire early outcome."""
+    values=[]
+    for data in (a,b):
+        m=data['cfg']['n']
+        x=data['observations']
+        first=x[(x[:,0]<m)&(x[:,2]<=steps)]
+        v=torch.zeros((m,3),dtype=torch.double)
+        v[first[:,0].long()]=first[:,[2,4,5]]
+        values.append(v)
+    return int((values[0]!=values[1]).any(dim=1).sum())
+
+
 def run(folder):
     out={}
     for seed,name,orig in [(512500,'calibration53','comboCalibration53'),
@@ -48,8 +61,11 @@ def run(folder):
             if k in ('self','forward'):
                 assert a['signature']==old['signature']
                 d['same_terminations_as_reset']=torch.equal(a['observations'],old['observations'])
+                d['different_before_intervention']=prefix_match(old,a)
             if k=='joint':
+                assert a['signature']==ref['signature']
                 d['same_terminations_as_original']=torch.equal(a['observations'],ref['observations'])
+                d['different_before_intervention']=prefix_match(ref,a)
             result[k]=d
         out[seed]=result
     return out

@@ -62,6 +62,9 @@ def analyze(diff):
 def report(folder):
     prior=load(folder.parent/'comboCalibration53/combo.pt')
     assert prior['score_sha']==sha(folder.parents[1]/'rollouts/StableEqual20.pt')
+    from roulette_balance import reference,compare_pairs,summary as balance
+    proxy,tags,score=reference(folder.parent)
+    batches=[]
     rows=[]
     contrast={k:[] for k in ('any','safety','timeout')}
     for cfg,order in design(prior['cfg']):
@@ -73,6 +76,8 @@ def report(folder):
             assert data['cfg']==cfg and data['score_sha']==prior['score_sha'] and data['mode']==mode
             assert torch.equal(data['high'],prior['high']) and torch.equal(data['cells'],prior['cells'])
             summary,_,_,ix=check(data)
+            if mode=='combo':
+                batches.append(compare_pairs(data,tags,score))
             if mode==order[0]:
                 index=ix
             else:
@@ -86,7 +91,8 @@ def report(folder):
             delta=np.subtract(row['combo']['weighted'][key],row['control']['weighted'][key])
             values.append(100*delta/(PER_TASK*np.array([5,1,1,1,1,1])))
         rows.append(row)
-    return dict(starts_per_arm=PER_TASK*5*len(rows),policy=prior['cfg']['sha'],model=prior['score_sha'],
+    proxy.update(combined=balance(batches),by_stream=[balance([x]) for x in batches])
+    return dict(roulette=proxy,starts_per_arm=PER_TASK*5*len(rows),policy=prior['cfg']['sha'],model=prior['score_sha'],
                 columns=['five_task_macro',*prior['cfg']['tasks']],streams=rows,
                 combo_minus_control={k:analyze(v) for k,v in contrast.items()})
 

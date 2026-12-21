@@ -74,4 +74,20 @@ if __name__=='__main__':
         test_logs(Path(tmp)/'train')
     assert [x[0]['run_seed'] for x in design(dict(seed=512500))]==[712500,912500,1012500,1112500]
     assert analyze([[.1],[.2],[.3],[.4]])['mean_pp']==[.25]
+    from roulette_balance import compare_pairs,summary
+    order=torch.arange(20)
+    tags=np.repeat(np.arange(5),4)
+    x=dict(mode='combo',pairs=order.reshape(-1,2),issued=order.clone(),wanted=order<19,
+           p=torch.ones(20),q=torch.ones(20))
+    v=compare_pairs(x,tags,np.tile([0.,1.,1.,0.],5))
+    z=summary([v])
+    assert z['all']['pairs']==9 and z['by_task'][0]['difference_pp']==0
+    assert z['by_task'][4]['signed_sum_over_rms']==-1.
+    x['q'][0]=2.
+    try:
+        compare_pairs(x,tags,np.tile([0.,1.,1.,0.],5))
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError('An unmatched pair passed')
     print('PASS')

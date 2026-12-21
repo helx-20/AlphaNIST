@@ -42,7 +42,38 @@ Enroll 8,192 starts per task as in the [fixed-start check](TARGET.md). Use the s
 | Second | Ordinary | 473 / 119 | 1 | 1.445% | — | — |
 | [Second](comboRepeat53.json) | Combined | 1,373 / 165 | 0.9997 | 1.345% | −0.005 [−0.167, +0.157] | −0.095 [−0.172, −0.017] |
 
-The overall changes were −0.060 pp [−0.232, +0.113] and −0.100 pp [−0.280, +0.080]. The approximate 95% intervals use differences by task and ticket with both sides of low pairs included together. They omit dependence through repeated slots and the shared simulator. The first comparison reused the original ordinary cohort on a 3090 with a combined cohort on a 4090. The second compared both arms on the same 4090. The timeout gap recurred, concentrated in RJ45 (−0.432 and −0.462 pp within that task). The clock read 375 on every pure timeout in both combined streams. This discrepancy warrants a separate isolation check.
+The overall changes were −0.060 pp [−0.232, +0.113] and −0.100 pp [−0.280, +0.080]. The approximate 95% intervals use differences by task and ticket with both sides of low pairs included together. They omit dependence through repeated slots and the shared simulator. The first comparison reused the original ordinary cohort on a 3090 with a combined cohort on a 4090. The second compared both arms on the same 4090. The timeout gap recurred, concentrated in RJ45 (−0.432 and −0.462 pp within that task). The clock read 375 on every pure timeout in both combined streams. This prompted the checks below.
+
+### Isolating the timeout difference
+
+The lower RJ45 timeout rate in the original pair of comparisons **did not recur** on [four new streams](freshJoint53.json). The earlier difference remains unexplained. Neither series establishes exact calibration.
+
+First, [repeat both original draw and actor seeds](isolate53.json) in a shared simulator with a different run history. Track an independent birth tick inherited by each child. Check the episode clock against elapsed steps on every live lane, including copied ones. No lane ran past 375 steps. The table gives the **sum of timeout weights per 8,192 RJ45 starts**.
+
+| Intervention | Seed 512500 | Seed 612500 |
+|---|---:|---:|
+| Original ordinary | 83.00 | 69.00 |
+| Original combined | 47.59 | 31.15 |
+| Reset proposal only | 71.37 | 54.75 |
+| Proposal and scene refresh every eight steps | 48.24 | 40.49 |
+| Proposal and write each active state back to itself | 59.25 | 62.37 |
+| Uniform starts and safety splits | 71.56 | 68.38 |
+| Repeat combined | 61.75 | 65.95 |
+
+Initial observation hashes matched between the two combined runs per seed. Yet 42 and 34 of the first 2,560 lanes already differed in early termination time or outcome through action eight, before any split. The refresh comparison also had 49 and 36 such differences against the proposal alone. These runs cannot isolate a causal effect of refreshing or writing simulator state.
+
+Next, use one 4090, four prespecified new streams and both orders equally often. Each arm enrolls 163,840 starts in total. The two arms share a seed within each stream. The 95% intervals below use a paired t statistic across the four stream differences with three degrees of freedom. All changes are weighted combined minus ordinary per enrolled start.
+
+| Measure | Mean change, pp | 95% interval, pp |
+|---|---:|---:|
+| Five-task failure | −0.023 | [−0.171, +0.126] |
+| Five-task safety | −0.041 | [−0.143, +0.061] |
+| Five-task timeout | +0.018 | [−0.049, +0.085] |
+| RJ45 timeout | +0.121 | [−0.024, +0.266] |
+
+RJ45 timeout masses were 67 → 67.49, 53 → 71.74, 59 → 68.59 and 55 → 65.74. All streams share the policy and the diagnostic catalog. The intervals describe stream variation only.
+
+As a separate check, fix each slot's empirical timeout rate from the first two **ordinary** streams. For the 61,962 low pairs with both starts enrolled in the new comparisons, the mean of this proxy was 0.347% in discarded lanes and 0.360% in retained lanes. For the 13,585 RJ45 pairs, the means were 0.863% and 0.900%. The signed sum of discarded minus retained scores divided by the square root of the sum of squared differences was −0.60 overall and −0.55 for RJ45. These are descriptive balance checks on a noisy external proxy. They do not observe discarded futures.
 
 ## Reproduction
 
@@ -54,10 +85,12 @@ unset FORK_TARGET_BASE NIST_BRANCH_CAUSE FORK_UNIFORM_REFERENCE FORK_MATCH_REFER
 CUDA_VISIBLE_DEVICES="$gpu" NIST_CAP=0 FORK_DIR="$b/branchGate53" \
   FORK_RANK_REFERENCE="$b/forkMain/panel.pt" ./pyfast "$a/fork_probe.py"
 ./pyfast "$a/branch_gate_report.py" "$b/branchGate53" >branchGate53.json
-for name in comboCalibration53 comboRepeat53 isolate53; do
+for name in comboCalibration53 comboRepeat53 isolate53 freshJoint53; do
   CUDA_VISIBLE_DEVICES="$gpu" NIST_CAP=0.9 FORK_DIR="$b/$name" \
     FORK_TARGET_REFERENCE="$b/forkMain/panel.pt" ./pyfast "$a/fork_probe.py"
-  if [[ "$name" == isolate53 ]]; then
+  if [[ "$name" == freshJoint53 ]]; then
+    ./pyfast "$a/fresh_joint.py" "$b/$name" >freshJoint53.json
+  elif [[ "$name" == isolate53 ]]; then
     ./pyfast "$a/isolate_report.py" "$b/$name" >isolate53.json
   else
     ./pyfast "$a/combo_calibration.py" "$b/$name" >"$name.json"
