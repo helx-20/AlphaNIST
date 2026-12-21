@@ -24,6 +24,7 @@ class RiskDraw:
         self.gen=torch.Generator(device=storage.device).manual_seed(seed)
         self.cursor=0
         self.total=0
+        self.trace=[]
 
     def record(self,cells,w,failed):
         i=self.cursor
@@ -41,6 +42,14 @@ class RiskDraw:
         tasks=self.tasks.flatten()[idx]
         fail=self.failed.flatten()[idx].long()
         self.counts.index_add_(0,tasks,torch.stack((torch.ones_like(fail),fail),1)*num_epochs)
+        # Log after drawing, without touching either RNG. Repeated indices have
+        # the same value in the presence mask, regardless of their multiplicity.
+        present=torch.zeros_like(self.failed.flatten())
+        present.index_fill_(0,idx,True)
+        unique=(present & self.failed.flatten()).sum()
+        w=self.weights.double()
+        expected=n*(w*self.failed).sum()/w.sum()
+        self.trace.append(torch.stack((self.failed.sum(),fail.sum()*num_epochs,unique,expected)))
         # Match the installed runner: reuse one index sequence across all epochs.
         fields=dict(observations=s.observations,actions=s.actions,values=s.values,
                     advantages=s.advantages,returns=s.returns,old_actions_log_prob=s.actions_log_prob)
@@ -58,10 +67,15 @@ class RiskDraw:
         if self.cursor:
             raise RuntimeError('PPO did not consume weighted minibatches')
         if ticks%3200==0:
+            trace=torch.stack(self.trace)
             if multi:
                 dist.all_reduce(self.counts)
+                dist.all_reduce(trace)
+            assert trace[:,1].sum().item()==self.counts[:,1].sum().item()
             assert self.counts[:,0].sum().item()==self.total*(dist.get_world_size() if multi else 1)
             if primary:
                 print('RISK_DRAWS',ticks,self.counts.tolist(),flush=True)
+                print('RISK_TRACE',ticks,trace.tolist(),flush=True)
+            self.trace.clear()
             self.counts.zero_()
             self.total=0
