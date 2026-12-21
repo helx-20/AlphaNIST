@@ -4,6 +4,7 @@ The [ordinary and recursive continuations](TARGET.md#matched-1000-update-results
 
 | Question | Evidence and reproduction steps |
 |---|---|
+| Does training on every collected transition help? | [Matched validation](JOINT.md#held-out-results) and [learner coverage](JOINT_RESULTS.md) |
 | Can the classifier pick safety failures at reset and during a rollout? | [Qualification, fresh copies and combined weights](JOINT.md) |
 | Does the reset weight recover the evaluation start distribution? | [Frozen original starts and online runs](TARGET.md) |
 | Does equal time sampling per episode improve the score? | [Safety and timeout ranking](CAUSES.md) |

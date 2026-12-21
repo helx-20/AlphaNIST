@@ -1,5 +1,46 @@
 # Combined reset sampling and recursive safety splits
 
+## Held-out results
+
+**At 1,000 updates full loss exposed more distinct safety failures to the learner, yet finished 97 successes below ordinary training on the held-out bank.**
+
+Each model faced the same 20,480 stochastic trials, with 4,096 trials per task, seeds 8741–8748, a 15-second horizon and the 0.9 action cap. The [matched audit](jointComparison.json) checks checkpoint digests, the common initial assignments and disjoint training and validation catalogs. No solver faults were observed.
+
+| Model | Large gear % | 16 mm peg % | 12 mm peg % | 8 mm rod % | RJ45 % | Successes | Mean | Safety | Timeout |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Start at 53,000 | 98.78 | 99.05 | 99.39 | 99.39 | 96.78 | 20,209 | 98.677% | 206 | 65 |
+| Ordinary | 98.14 | 99.07 | 99.49 | 99.37 | 96.88 | 20,191 | 98.589% | 247 | 42 |
+| Full loss | 98.17 | 98.90 | 99.22 | 99.34 | 94.95 | 20,094 | 98.115% | 330 | 56 |
+
+The first model in each row is compared with the second. The counts refer to changes in clean success on matched trials. Changes are in percentage points with 95% intervals from 5,000 paired resamples of initial slots within task. A positive change in safety failures or timeouts means more failures. Each arm has one training trajectory. These intervals only measure validation uncertainty conditional on those trajectories.
+
+| Comparison | Gained | Lost | Success, pp | Safety failures, pp | Timeouts, pp |
+|---|---:|---:|---:|---:|---:|
+| Full loss vs Ordinary | 243 | 340 | −0.474 [−0.718, −0.233] | +0.405 [+0.184, +0.624] | +0.068 [−0.023, +0.162] |
+| Full loss vs Start at 53,000 | 223 | 338 | −0.562 [−0.800, −0.327] | +0.605 [+0.388, +0.817] | −0.044 [−0.149, +0.064] |
+
+RJ45 accounts for 79 of the 97 missing successes. It had 178 safety failures and 29 timeouts, compared with 106 and 22 for ordinary. The RJ45 success change was −1.929 percentage points [−2.806, −1.029]. Across all five tasks, 73 of the 83 additional safety failures were in actions 33–350. The overall change cannot be assigned to the loss reduction alone because reset sampling and branching also changed. The 2,000-update endpoint has a larger training budget and will be reported separately.
+
+### When did held-out safety failures occur?
+
+These descriptive counts use the first terminating action, indexed from the reset. The contact column counts safety cases with the simulator’s assembly contact force flag. Simultaneous flags contribute one failure. The last range covers the 25 evaluation actions beyond the training horizon.
+
+| Model | 1 | 2–5 | 6–32 | 33–350 | 351–375 | All safety | With contact | Safety slots | Most in one slot |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Start at 53,000 | 19 | 15 | 63 | 109 | 0 | 206 | 198 | 175 | 5 |
+| Ordinary | 11 | 24 | 79 | 132 | 1 | 247 | 237 | 218 | 5 |
+| Full loss | 11 | 32 | 81 | 205 | 1 | 330 | 322 | 293 | 5 |
+
+The bank contains 7,474 visited initial slots across the five tasks. Omitting all evaluations of any one slot and recomputing the equal-task mean places the full-loss change versus ordinary between −0.489 and −0.455 percentage points. These ranges describe sensitivity to a single slot. The paired bootstrap intervals above address uncertainty from resampling the full set of slots.
+
+### Did more failures reach the learner?
+
+Ordinary and full loss each use 262,144,000 simulated actions for 1,000 updates. Full loss combines safety-guided starts with recursive safety checks every eight actions. All 164,014 failure terminals reached the optimizer in every pass. Collapsing shared prefixes leaves 99,791 distinct starts with safety failures versus 67,669 in ordinary training. The count of initial slots yielding those failures fell from 11,344 to 10,249.
+
+A separate 1,000-update comparison uses the same reset proposal and inspection settings with systematic resampling. Its evaluation is pending. The earlier [32-step run](TARGET.md#matched-1000-update-results) used a different classifier, initial distribution and inspection schedule.
+
+See the [coverage and branch results](JOINT_RESULTS.md) for step budgets, coefficient concentration and the additional safety failures seen only on later copies. The [PPO implementation](COVERAGE.md) explains which quantities the learner weights.
+
 ## Pre-training decision
 
 Use the safety output of the selected [equal-episode classifier](CAUSES.md), digest `426e2dbb`, for both decisions. It sees only the current observation. The actor remains stochastic and provides each action without candidate selection. Policy weights stay at update 53,000 throughout these checks.
@@ -130,5 +171,8 @@ Run these commands from the log directory. Use validation8741 with keys composed
 ./pyfast "$a/joint_report.py" JointLossStableA.log "$t/jointA" 2000 1000 loss
 ./pyfast "$a/joint_report.py" JointLossStableA.log "$t/jointA" 2000 2000 loss
 ./pyfast "$a/joint_report.py" JointDrawStableA.log "$t/jointB" 1000 1000 draw
-./pyfast "$a/joint_compare.py" "$t/../validation8741" "$t" loss extended draw
+./pyfast "$a/joint_compare.py" "$t/../validation8741" "$t" loss extended draw >jointComparison.json
+./pyfast "$a/split_sources.py" "$t" jointComparison.json >jointTiers.json
 ```
+
+For the first checkpoint alone, pass only `loss` to the comparison. Add `extended` when the second checkpoint is verified. The script checks that the full run begins with exactly the same failure records and per-update draw counts as the saved first half. Add `draw` last for the separate matched reduction. `split_sources.py` checks the hashes of the segment and coverage tables against this comparison.

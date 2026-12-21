@@ -11,6 +11,8 @@ The comparison fixes [recursive sampling](TREE.md), its safety classifier, the r
 
 The full version multiplies the **clipped** policy and value losses, entropy and the KL statistic used by the learning-rate controller. It uses the rollout denominator throughout and keeps the sampler's full weight range. Both arms compute advantages and observation normalization on the original collected rollout using the pinned runner's defaults. This keeps those statistics fixed as a design choice. Under fixed inputs and parameters the mean loss over a full pass matches the expectation of systematic draws. Adaptive learning rates, stochastic minibatches, gradient clipping, optimizer state and subsequent policy rollouts can all differ. This comparison cannot guarantee an unbiased policy gradient or an improvement in validation success.
 
+The [1,000-update comparison](JOINT.md#held-out-results) and its [per-pass audit](JOINT_RESULTS.md) use the combined reset proposal and an eight-action inspection interval. The short check below uses the earlier 32-action design.
+
 ## Auditing coverage
 
 Both arms generate a permutation and the same kind of systematic draw. In the full-loss arm only the permutation feeds the optimizer. Recording the unused draw shows exactly which transitions that draw would have omitted **on those same collected batches**. The unused draw has its own offset generator. The full-loss arm has no omitted transitions. In the draw arm the logged multiplicity is the actual multiplicity for each pass.
