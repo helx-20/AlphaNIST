@@ -126,6 +126,8 @@ The two arms use equal numbers of simulator actions, including the continuations
 
 At equal cost, splitting collected 17.58% more failures and reached 7.21% more distinct starts that produced a failure. Both a safety failure and a pure timeout occurred among the descendants of 4,958 starts. Counting each start once, the failure coefficient ESS fell 2.71%. Grouping instead by initial catalog slot gave a modest increase. The two measures answer different questions about reuse.
 
+See the [breakdown by starting type](STARTS.md) for the sources of the extra failures and the corresponding matched validation counts.
+
 ### What reached the optimizer?
 
 Each transition appears in each of the five PPO passes. The coefficient sum is for one pass after normalization within each rollout on each worker. Grouping by reset merges related descendants of one initial draw. Grouping by initial slot also merges different draws of the same catalog entry. Effective sample size (ESS) equals the squared sum of coefficients divided by the sum of squared group coefficients. It measures concentration and cannot estimate the number of independent gradients.
