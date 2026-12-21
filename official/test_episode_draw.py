@@ -40,6 +40,17 @@ def test(path):
     assert len(run.meta['epoch_index_sha'])==len(curve)>=7
     torch.testing.assert_close(net.mu,x[first].mean(0))
     torch.testing.assert_close(net.sd,x[first].std(0))
+    exact=EpisodeDraw([path],y)
+    prefix={}
+    fixed,n,h=fit((x,y),(x,2-y),prefix,outputs=3,sampling=exact,one_epoch=True)
+    assert n==1 and h==curve[:1] and prefix=={1:h[0]}
+    assert exact.meta['epoch_index_sha']==run.meta['epoch_index_sha'][:1]
+    ce=torch.nn.CrossEntropyLoss()
+    assert float(ce(fixed(x),2-y).detach())==h[0]
+    # Another run with exactly the same rows, pre-expanded, must give the same update.
+    all_rows,_,_=fit((x[first],y[first]),(x,2-y),{},outputs=3,one_epoch=True)
+    for k,v in all_rows.state_dict().items():
+        torch.testing.assert_close(fixed.state_dict()[k],v,rtol=1e-4,atol=1e-6)
 
 
 if __name__=='__main__':

@@ -86,7 +86,7 @@ def predict(net,x):
     return torch.cat([net(b) for b in x.split(8192)])
 
 
-def fit(train,valid,early=None,*,outputs=2,sampling=None):
+def fit(train,valid,early=None,*,outputs=2,sampling=None,one_epoch=False):
     torch.manual_seed(731)
     net=Risk(outputs)
     x,y=train[:2]
@@ -126,6 +126,9 @@ def fit(train,valid,early=None,*,outputs=2,sampling=None):
             early[step]=v
         history.append(v)
         print('VALID',epoch,v,flush=True)
+        if one_epoch:
+            assert epoch==1
+            return net.eval(),epoch,history
         if v<best:
             best,at,state=v,epoch,copy.deepcopy(net.state_dict())
         if v<reference*.999:
