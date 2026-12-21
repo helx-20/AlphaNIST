@@ -60,7 +60,36 @@ The change in safety precision at reset was +1.80 pp [95% interval +0.89, +2.75]
 | 8 | 366 / 1,992 (18.37%) | 471 / 1,992 (23.64%) | +5.27 [+2.55, +8.10] |
 | 1 | 99 / 249 (39.76%) | 125 / 249 (50.20%) | +10.44 [+5.65, +15.54] |
 
-These estimates concern scoring on fixed trajectories and do not measure actual copying, new failures collected, or policy improvement. The separate online comparison keeps the original all-step safety model fixed across both reduction arms.
+These estimates concern scoring on fixed trajectories. Actual copying, new failures collected and policy improvement require separate measurements.
+
+## One full pass per fit
+
+The selected checkpoints above occur within the first epoch, after 9,850 and 16,350 updates respectively. Only a **completed** equal-episode pass guarantees 63 rows from each episode. We also [replayed both fits to that endpoint](epochPair53.json), retaining the endpoint regardless of validation performance. All 506 and 504 recorded validation losses matched each original run exactly. The equal-episode draw contained 36,816,982 distinct observations. Repetition filled the remaining positions for episodes shorter than 63 steps.
+
+| End of first pass | All training steps | 63 per episode |
+|---|---:|---:|
+| Training rows | 51,760,560 | 51,609,600 |
+| Updates | 25,274 | 25,200 |
+| Validation cross-entropy | 0.09253 | 0.09650 |
+| Reset safety AUC | 0.7390 | 0.7826 |
+| Safety hits in the highest 2,050 starts | 73 / 249 | 83 / 249 |
+| All-step safety AUC | 0.7438 | 0.7543 |
+| Safety AUC with equal mass per diagnostic episode | 0.8248 | 0.8655 |
+| Last-five hits, 8-step clock across phases | 420 / 1,992 | 477 / 1,992 |
+
+At the first-epoch endpoint the precision difference at reset was +0.49 pp [−0.34, +1.36], smaller than the +1.80 pp at the selected checkpoints. The last-five coverage difference was +2.86 pp [+0.32, +5.51]. The strict endpoint comparison supports the direction of the ranking change. It leaves substantial uncertainty about the size of the gain at a fixed cutoff. The selected classifiers remain the ones used below.
+
+## Live ranks before copying
+
+The [stream test](rank53.json) freezes the policy at 53,000 and uses the training action settings (uncapped, 350 steps). The independent diagnostic catalog comes from the fork panel. Draw initial states uniformly within task and enroll the first 8,192 starts per task. Follow those starts to completion. Rank **all** active lanes with age above zero by task at each inspection, including other starts and the rest of the stream during follow-up. No states are copied. Among 40,960 starts, 588 ended in safety failures across 467 initial slots, including 37 on the first action. Another 138 timed out.
+
+| Inspection period | Safety failures with a check in their last five actions | Binary hits | All-step safety hits | Equal-episode safety hits |
+|---|---:|---:|---:|---:|
+| 32 | 83 | 18 | 25 | 28 |
+| 8 | 298 | 60 | 92 | 108 |
+| 1 | 551 | 152 | 212 | 249 |
+
+At period 8, the clock reached 50.68% of failures, only just over the predeclared 50% threshold. The equal-episode model put 36.24% of reachable failures in the top tenth, above the 20% threshold. This is 18.37% of **all** safety failures. The top group occupied 30,659 / 314,042 active checks for the enrolled starts. Relative to the all-step safety model the change in unconditional coverage was +2.72 pp [+0.34, +5.16] with paired resampling by failing slot. The count of requested copies is a projection before roulette, branching and capacity limits. Neither the clock calculation nor an original trajectory's label establishes a fresh copy's outcome.
 
 ## Reproduction
 
@@ -72,6 +101,16 @@ export CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1
 ./pyfast "$a/cause_diagnostic.py" "$r/StableScale20" "$r/StableCause20.pt" causeDiagnostic53.json
 ./pyfast "$a/cause_risk.py" "$r/StableScale20" "$r/StableEqual20" --equal-episodes
 ./pyfast "$a/cause_diagnostic.py" "$r/StableScale20" "$r/StableEqual20.pt" equalDiagnostic53.json "$r/StableCause20.pt"
+./pyfast "$a/epoch_pair.py" "$r/StableScale20" "$r/epochPair53"
 ```
 
-Run `test_episode_draw.py`, `test_cause_risk.py` and `test_cause_diagnostic.py` for label precedence, cutoff ties, time alignment, weighted AUC and paired slot resampling.
+The rolling stream uses the same pinned simulation environment and fork panel as [the fork diagnostics](BALANCED.md). Set `b` to the directory containing `forkMain`, and choose an available GPU. Keep the output directory separate from the original panel.
+
+```bash
+CUDA_VISIBLE_DEVICES="$gpu" MODEL="$(cat stable.path)" LANES=2560 NIST_CAP=0 \
+  FORK_DIR="$b/rank53" FORK_ROLLING=1 FORK_RANK_REFERENCE="$b/forkMain/panel.pt" \
+  FORK_SEED=512500 WARMUP=700 FORK_TICKS=640 ./pyfast "$a/fork_probe.py"
+./pyfast "$a/rolling_rank_report.py" "$b/rank53/rank.pt" >rank53.json
+```
+
+Run `test_rolling_rank.py`, `test_episode_draw.py`, `test_cause_risk.py` and `test_cause_diagnostic.py` for label precedence, cutoff ties, time alignment, weighted AUC and paired slot resampling.
