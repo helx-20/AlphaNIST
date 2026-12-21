@@ -69,7 +69,7 @@ def network(path,reference,device='cpu'):
     return net.eval()
 
 
-def main(prefix,dest):
+def main(prefix,dest,equal=False):
     torch.set_num_threads(4)
     assert not dest.with_suffix('.pt').exists() and not dest.with_suffix('.json').exists()
     source=prefix.with_suffix('.pt')
@@ -85,7 +85,12 @@ def main(prefix,dest):
     assert count['train']['steps']==[50530266,440544,789750]
     print('CAUSE_LABELS',count,flush=True)
     early={}
-    net,epoch,curve=fit(train,valid,early,outputs=3)
+    sampling=None
+    if equal:
+        from episode_draw import EpisodeDraw
+        sampling=EpisodeDraw([folders[0],*folders[3:]],train[1])
+        assert sampling.meta['rows']==819200*63
+    net,epoch,curve=fit(train,valid,early,outputs=3,sampling=sampling)
     del train,valid
     update=min(early,key=early.get) if epoch==1 else epoch*max(early)
     diag=read(folders[2],ref['sha'])
@@ -94,6 +99,8 @@ def main(prefix,dest):
                  count_fields=ref['count_fields'],extra_train=ref['extra_train'],seed=731,
                  classes=NAMES,score='safety',labels=count,epoch=epoch,best_update=update,
                  valid_ce=curve,first_epoch_ce=early,diagnostic=diagnose(net,diag))
+    if sampling is not None:
+        summary['sampling']=sampling.meta
     with dest.with_suffix('.pt').open('xb') as f:
         torch.save(dict(model=net.state_dict(),summary=summary),f)
     check=network(dest.with_suffix('.pt'),ref)
@@ -104,4 +111,6 @@ def main(prefix,dest):
 
 
 if __name__=='__main__':
-    main(Path(sys.argv[1]),Path(sys.argv[2]))
+    if len(sys.argv)!=3 and not (len(sys.argv)==4 and sys.argv[3]=='--equal-episodes'):
+        sys.exit('cause_risk.py BINARY_PREFIX DEST [--equal-episodes]')
+    main(Path(sys.argv[1]),Path(sys.argv[2]),len(sys.argv)==4)

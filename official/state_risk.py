@@ -86,11 +86,16 @@ def predict(net,x):
     return torch.cat([net(b) for b in x.split(8192)])
 
 
-def fit(train,valid,early=None,*,outputs=2):
+def fit(train,valid,early=None,*,outputs=2,sampling=None):
     torch.manual_seed(731)
     net=Risk(outputs)
     x,y=train[:2]
-    sd,mu=torch.std_mean(x,dim=0)
+    if sampling is None:
+        sd,mu=torch.std_mean(x,dim=0)
+    else:
+        from episode_draw import moments
+        picked=sampling.draw(1)
+        sd,mu=moments(x,picked)
     net.mu.copy_(mu)
     net.sd.copy_(sd.clamp_min(1e-5))
     opt=torch.optim.Adam(net.parameters(),lr=.0005)
@@ -98,7 +103,12 @@ def fit(train,valid,early=None,*,outputs=2):
     history=[]
     best=reference=float('inf')
     for epoch in itertools.count(1):
-        batches=torch.randperm(len(y)).split(2048)
+        if sampling is None:
+            batches=torch.randperm(len(y)).split(2048)
+        else:
+            if epoch>1:
+                picked=sampling.draw(epoch)
+            batches=picked[torch.randperm(len(picked))].split(2048)
         for step,i in enumerate(batches,1):
             loss=ce(net(x[i]),y[i])
             opt.zero_grad()
