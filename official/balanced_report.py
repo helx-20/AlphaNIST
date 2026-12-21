@@ -51,6 +51,22 @@ def partition(x):
                 nonbranch=rate(x[1:].sum(0)),all=rate(x.sum(0)))
 
 
+def within_inspection(frac,task,ranks,ticks,s):
+    # Compare tighter cutoffs among already chosen sources in the same
+    # rank, task and boundary. Do not pool scores across policy versions.
+    assert 0 < frac <= 1 and sum(ranks)==len(task)==len(ticks)==len(s)
+    keep=np.zeros(len(task),dtype=bool)
+    rank=np.repeat(np.arange(len(ranks)),ranks)
+    group=(rank*1000+ticks//32)*5+task
+    order=np.lexsort((-s,group))
+    _,counts=np.unique(group,return_counts=True)
+    offsets=np.repeat(counts.cumsum()-counts,counts)
+    k=np.maximum(1,np.rint(frac*counts).astype(int))
+    keep[order]=np.arange(len(group))-offsets<np.repeat(k,counts)
+    assert keep.sum()==k.sum()
+    return keep
+
+
 def pairs(log, prefix, expected):
     buckets=windows(log)
     assert len(buckets)==10
@@ -142,11 +158,28 @@ def pairs(log, prefix, expected):
                         not_failed_by_k=event(valid & ~near,k))
         return out
 
+    def score_profile(mask):
+        # Count all sources with a full potential horizon, without conditioning
+        # on observing early failures. Siblings are summarized separately.
+        valid=mask & (ticks+350-age<=32000)
+        assert closed[valid,:2].all()
+        src=failed[valid,0]
+        durations=steps[valid,0]
+        limit=(age[valid]+durations)==350
+        return dict(events=int(valid.sum()),source_failures=int(src.sum()),
+                    failures_at_horizon=int((src & limit).sum()),source_steps=int(durations.sum()),
+                    source_steps_until_failed=int(durations[src].sum()),
+                    near={k:dict(failed=int((src & (durations<=k)).sum()),
+                                 before_horizon=int((src & (durations<=k) & ~limit).sum()))
+                          for k in (5,10,20)})
+
     out=dict(ranks=ranks,sidecar_sha=[sha(p) for p in paths],
              weights=partition(total.sum(1)),
              by_task={key:partition(total[:,j]) for j,key in enumerate(TASKS)},
              by_window=[partition(b.sum(1)) for b in buckets],
              all_pairs=summary(task>=0),near_failure=conditional(task>=0),
+             score_profile={str(f):score_profile(within_inspection(f,task,ranks,ticks,s)) for f in (1.,.5,.1)},
+             by_task_score_profile={key:score_profile(task==j) for j,key in enumerate(TASKS)},
              by_task_pairs={key:summary(task==j) for j,key in enumerate(TASKS)},
              by_age_pairs={f'{a}-{b-1}':summary((age>=a)&(age<b))
                            for a,b in ((1,11),(11,33),(33,101),(101,301),(301,350))},
@@ -154,6 +187,11 @@ def pairs(log, prefix, expected):
              dropped_prefix_steps=int(dropped.sum()),source_prefix_steps=int(age.sum()))
     for j,name in enumerate(('source','copy','survivor')):
         out[name]=rate((steps[:,j].sum(),closed[:,j].sum(),failed[:,j].sum()))
+    assert out['score_profile']['1.0']['events']==out['near_failure']['sources_with_full_followup']
+    for k in (5,10,20):
+        entry=out['score_profile']['1.0']['near'][k]
+        assert entry['failed']==out['near_failure'][k]['within']['sources']
+        assert entry['before_horizon']==out['near_failure'][k]['before_horizon']['sources']
     assert out['all_pairs']['suffix']==out['weights']['branch']
     assert out['survivor']==out['weights']['survivor']
     return out

@@ -37,6 +37,8 @@ For each event the rank-local file stores the completed step count, task, source
 
 For the conditional estimates keep a split only if its entire possible remaining horizon fits before step 32,000, regardless of the two outcomes. Split status is sampled after the preceding step. A source that fails within k further actions enters the positive set. Compare its sibling's k-action failure risk with the risk given that the source did not fail within k. An additional subset requires failure strictly before the 350-action limit. Flags at the final step cannot distinguish a simultaneous safety termination from a timeout in the training log. Both descendants see continued policy updates.
 
+For a retrospective check of threshold specificity, rank selected sources separately at each actual split by task and worker. Report all, the top half and the top tenth, rounding to the nearest count with at least one source per nonempty group. Apply the full follow-up rule after ranking. This comparison measures timing among the observed sources. A change in the number of branches would alter future rollouts.
+
 The accounting section gives three ways to check the same raw failure difference against the balanced ordinary continuation. In each expression c denotes the control and m the method. The terms in different rows should never be added together.
 
 | View | Terms, in failures |

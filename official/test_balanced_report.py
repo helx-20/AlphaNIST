@@ -3,7 +3,17 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import numpy as np
 import torch
-from balanced_report import pairs, account
+from balanced_report import pairs, account, within_inspection
+
+
+def test_ranking():
+    t=np.array([0,1,1,0,0,0,0,0])
+    ticks=np.array([32,32,32,32,64,64,32,32])
+    scores=np.array([.6,.2,.8,.4,.8,.9,.1,.3])
+    for frac in (.1,.5):
+        idx=within_inspection(frac,t,[6,2],ticks,scores)
+        assert np.array_equal(np.where(idx)[0],[0,2,5,7])
+    assert within_inspection(1.,t,[6,2],ticks,scores).all()
 
 
 def test_account():
@@ -79,6 +89,10 @@ def test(root):
     assert near[10]['exact']['sources']==2 and near[10]['exact']['copy_failed']==0
     assert near[10]['not_failed_by_k']['copy_failed']==6
     assert near[20]['exact']==dict(sources=0)
+    profile=r['score_profile']['1.0']
+    assert profile['events']==18 and profile['failures_at_horizon']==2
+    assert profile['near'][5]==dict(failed=6,before_horizon=4)
+    assert r['score_profile']['0.1']==profile  # one event per test group
     assert r['survivor']['failed']==0
     # Corrupt a single status while keeping the aggregate log unchanged.
     data=torch.load(root/'pairs-1.pt',weights_only=True)
@@ -92,6 +106,7 @@ def test(root):
 
 
 if __name__=='__main__':
+    test_ranking()
     test_account()
     with TemporaryDirectory() as tmp:
         test(Path(tmp))
