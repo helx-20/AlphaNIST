@@ -33,6 +33,8 @@ Support changes compare slots where at least one failed terminal of the given ty
 
 The [combined audit](JOINT.md) partitions the common catalog using each worker's frozen **safety** proposal, including any ties with positive proposal mass. Apply that same partition to ordinary failure counts. `safety_support` records the raw and weighted step budgets, starts, distinct failures reaching the learner, roots, slots and per-pass coefficients. A split can increase the number of terminations credited to a high-scoring slot while removing a different trajectory before it reaches a terminal state. This is why the proportion of steps spent on high-scoring starts can differ markedly from their proportion of resets.
 
+`safety_by_task` repeats the partition within each of the five tasks. The report reconciles every subtotal with the original counts and independently checks the per-task steps and completions against the training log.
+
 `safety_by_lineage` then groups safety failures by the branch multiplier before multiplying by the reset ratio. Split descendants have a multiplier below 1. Untouched trajectories have 1. A retained low partner has 2. A reset can have only one of these three classifications among its terminal descendants. The audit reconstructs the mass and both the terminal and reset sums of squares from these categories. Distinct resets in the same slot can have different classifications, so slot sums of squares cannot be added the same way. Run `test_safety_support.py` to check the group assignments, omissions and repeated draws.
 
 ## Observation normalization and policy outputs
@@ -73,7 +75,9 @@ The next check uses full loss and ordinary after 1,000 updates. Guided tickets c
 
 Replacing the normalization buffers has a small immediate effect compared with the differences between the two trained policies on these frames. This test holds the learned networks fixed. It cannot determine how weighting normalization **during training** would affect optimization, or attribute a change in task success to the action mean, noise scale or learning rate.
 
-Run `actor_audit.py BULK_ROOT jointComparison.json` from the training log directory after the [matched audit](JOINT.md#reproduction). The script verifies checkpoint and archived input digests. `test_actor_audit.py` checks buffer replacement by transforming the inputs independently, noise coupling, gripper exclusion and the learning-rate timeline.
+The earlier 32-step draw in this section is `TargetTreeStableA-54000` from [the uniform-start comparison](TARGET.md#matched-1000-update-results). The combined runs inspect every eight steps.
+
+From the training log directory, set `a` to the repository’s official directory and `root` to the bulk directory containing validation8741, balanced20 and target20. Run `CUDA_VISIBLE_DEVICES="" ./pyfast "$a/actor_audit.py" "$root" "$a/jointComparison.json"` to audit the published checkpoints. To use a new [matched audit](JOINT.md#reproduction), pass its JSON path as the last argument. The script verifies checkpoint and archived input digests. `test_actor_audit.py` checks buffer replacement by transforming the inputs independently, noise coupling, gripper exclusion and the learning-rate timeline.
 
 ## Short online check
 

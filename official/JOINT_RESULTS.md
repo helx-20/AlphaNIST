@@ -70,6 +70,20 @@ The high set includes 1,639 of the 16,384 worker-specific slots, determined by t
 
 Gains and losses count slots with at least one safety failure entering PPO relative to ordinary at the same budget. A lost slot may still appear in training with a success. At 1,000 updates full loss covers 923 safety slots missing from ordinary, while missing 2,018 ordinary safety slots. Many new paths start in the high set. Among other starts, the number of safety resets reaching PPO falls from 51,507 to 35,494.
 
+### Task breakdown at equal simulator steps
+
+Each reset column splits the number of original starts with a safety failure in PPO into **high / other**. Slot counts combine both groups. The comparison covers 1,000 updates per arm.
+
+| Task | Ordinary resets | Full loss resets | Ordinary slots | Full loss slots |
+|---|---:|---:|---:|---:|
+| Large gear | 4,224 / 8,437 | 14,405 / 6,154 | 1,843 | 1,602 |
+| 16 mm peg | 2,062 / 6,946 | 9,017 / 4,714 | 2,176 | 1,928 |
+| 12 mm peg | 2,089 / 6,173 | 9,381 / 4,231 | 2,276 | 2,052 |
+| 8 mm rod | 1,779 / 6,244 | 7,724 / 4,242 | 2,263 | 1,931 |
+| RJ45 | 6,008 / 23,707 | 23,770 / 16,153 | 2,786 | 2,736 |
+
+Full loss represents more high-scoring safety resets and fewer other safety resets in every task. RJ45 accounts for only 50 of the net decrease of 1,095 slots. Its high set already had a safety failure in all 336 slots during ordinary training. More failures from those slots mainly give additional paths from known initial conditions.
+
 ## Concentration
 
 For each cause, sum the per-pass coefficients within an individual terminal, a reset or a slot. For group sums c, the effective sample size (ESS) below is (Σ c)² / Σ c², rounded to the nearest integer. An ESS is a concentration statistic. It does not account for covariance, return magnitude, clipping or the direction of a gradient.

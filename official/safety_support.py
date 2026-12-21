@@ -52,6 +52,28 @@ def by_lineage(rows,ratio,loss):
     return entries
 
 
+def partition(support,task,mass,starts,counts,rows,loss,ref):
+    """Split the high and other sets by task. Each reset belongs to just one cell."""
+    assert support.shape==task.shape==mass.shape and support.dtype==bool
+    assert np.isin(task,range(5)).all() and np.isfinite(mass).all() and (mass>=0).all()
+    def collect(mask):
+        r=group(mask,starts,counts,rows,loss,ref)
+        r['weighted_steps']=float(mass[mask].sum())
+        return r
+    rec={}
+    for name,mask in [('high',support),('other',~support)]:
+        rec[name]=collect(mask)
+        for i in range(5):
+            rec[name,i]=collect(mask&(task==i))
+        for key,value in rec[name].items():
+            v=sum(rec[name,i][key] for i in range(5))
+            if isinstance(value,float):
+                np.testing.assert_allclose(v,value,rtol=1e-12)
+            else:
+                assert v==value
+    return rec
+
+
 def audit(root,folder,seeds,ticks,ledger,step_mass):
     """Apply the actual safety proposal to both arms, never the binary probe's ranking."""
     coverage=ledger['coverage']
@@ -73,13 +95,8 @@ def audit(root,folder,seeds,ticks,ledger,step_mass):
             base=load(root/f'control-{seed}.pt')
             assert base['bank']==a['bank'] and base['ticks']==ticks
             ref=(base['draws'].numpy(),base['slots']['counts'].numpy())
-        rec={}
-        for name,mask in [('high',support),('other',~support)]:
-            rec[name]=group(mask,a['draws'].numpy(),a['slots']['counts'].numpy(),log['rows'].numpy(),
-                            log['loss'],ref)
-            mass=np.asarray(step_mass[rank])
-            assert mass.shape==mask.shape and np.isfinite(mass).all() and (mass>=0).all()
-            rec[name]['weighted_steps']=float(mass[mask].sum())
+        rec=partition(support,a['slots']['cells'].numpy()%5,np.asarray(step_mass[rank]),
+                      a['draws'].numpy(),a['slots']['counts'].numpy(),log['rows'].numpy(),log['loss'],ref)
         assert rec['high']['draws']==ledger['ranks'][rank]['high_draws']
         per_rank.append(rec)
     def add(name):
@@ -109,4 +126,7 @@ def audit(root,folder,seeds,ticks,ledger,step_mass):
         np.testing.assert_allclose(sum(g[key] for g in lineage.values()),actual[key],rtol=1e-12)
     assert sum(g['used'] for g in lineage.values())==actual['events']
     assert sum(g['used_roots'] for g in lineage.values())==actual['roots']
-    return out,lineage
+    tasks=[{k:add((k,i)) for k in ('high','other')} for i in range(5)]
+    for item,ref in zip(tasks,ledger['by_task'],strict=True):
+        assert sum(g['raw'] for g in item.values())==ref['safety']
+    return out,lineage,tasks

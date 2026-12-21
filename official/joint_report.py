@@ -140,8 +140,13 @@ def analyze(log,root,planned,updates,reduction):
     result['forest'],step_mass=forest(folder,planned,ticks,seeds,lines,e,row)
     e['coverage']=coverage(folder,'tree',seeds,ticks,reduction=='loss',e,row,
                            control=root if ticks<=32000 else None)
-    e['safety_support'],e['safety_by_lineage']=safety_support(root,folder,seeds,ticks,e,step_mass)
+    support,lineage,tasks=safety_support(root,folder,seeds,ticks,e,step_mass)
+    e.update(safety_support=support,safety_by_lineage=lineage,safety_by_task=tasks)
     if row is not None:
+        for values,ref in zip(tasks,row['tasks'],strict=True):
+            for k in ('steps','weighted_steps','completed'):
+                v=sum(g[k] for g in values.values())
+                np.testing.assert_allclose(v,ref['done' if k=='completed' else k],rtol=1e-10)
         total_weight=sum(k['weighted_steps'] for k in e['safety_support'].values())
         np.testing.assert_allclose(total_weight,row['all']['weighted_steps'],rtol=1e-10)
     result['exposure']=e

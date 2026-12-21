@@ -1,6 +1,6 @@
 """Admitted safety events can share resets. Timeout, slot and multiplicity checks."""
 import numpy as np
-from safety_support import group,by_lineage
+from safety_support import group,by_lineage,partition
 
 
 def test():
@@ -35,6 +35,21 @@ def test():
         pass
     else:
         raise AssertionError('Root crossed categories')
+    parts=partition(m,np.array([2,2,4,1]),np.arange(4,dtype=float),starts,v,rows,False,(starts,old))
+    assert parts['high',2]['used']==parts['high',2]['used_roots']==1
+    assert parts['high',2]['new_slots']==1 and parts['high',1]['ordinary_used']==4
+    assert parts['other',4]['raw']==1 and parts['other',4]['collection_mass']==1
+    assert parts['other',1]['raw']==parts['high',3]['available']==0
+    assert parts['high',1]['weighted_steps']==3
+    corrupt=rows.copy()
+    # Both affected slots are in the high set but have different tasks.
+    corrupt[3,1]=1
+    try:
+        partition(m,np.array([2,2,4,1]),np.ones(4),starts,v,corrupt,True,None)
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError('Root crossed tasks')
     rows[0,6]=0
     r=group(m,starts,v,rows,False)
     assert r['raw_roots']==2 and r['used_roots']==1 and 'ordinary_used' not in r
