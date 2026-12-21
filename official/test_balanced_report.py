@@ -3,7 +3,25 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import numpy as np
 import torch
-from balanced_report import pairs
+from balanced_report import pairs, account
+
+
+def test_account():
+    # Same 200 steps. A higher failure fraction offsets fewer completions.
+    control={'all':dict(steps=200,done=40,failed=8,failed_terminal_appearances=40),
+             'tasks':[dict(steps=100,failed=2),dict(steps=100,failed=6)]}
+    method={'all':dict(steps=200,done=20,failed=8,weighted_failed=6,weighted_steps=180,
+                       failed_terminal_appearances=34),
+            'tasks':[dict(steps=50,failed=2),dict(steps=150,failed=6)]}
+    audit=dict(weights=dict(branch=dict(steps=80,failed=6),survivor=dict(steps=20,failed=1)),
+               all_pairs=dict(src_fail_by_copy_fail=[[4,1],[1,2]]))
+    r=account(control,method,audit)
+    assert r['raw_difference']==0 and r['failure_draw_difference']==-6
+    assert r['per_episode_at_method_volume']==4 and r['volume_at_control_rate']==-4
+    assert r['step_mix_at_control_task_rates']==2 and r['within_task_at_method_mix']==-2
+    assert r['failed_lineages_counting_siblings_once']==6 and r['raw_minus_weighted_failures']==2
+    assert np.isclose(r['weighted_step_difference_at_control_rate'],-.8)
+    assert np.isclose(r['weighted_rate_residual'],-1.2)
 
 
 def test(root):
@@ -74,6 +92,7 @@ def test(root):
 
 
 if __name__=='__main__':
+    test_account()
     with TemporaryDirectory() as tmp:
         test(Path(tmp))
     print('PASS')

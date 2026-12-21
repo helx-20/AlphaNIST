@@ -114,7 +114,7 @@ def read(folder):
                 replay_exclusions=int(fault[:,:30].sum()),tape_exclusions=int(fault[~x['control'],30:].sum()))
     y = dict(fail=fail.numpy(),fault=fault.numpy(),flags=flags.numpy(),
              length=length.numpy(),error=e.numpy())
-    meta = {k:v.numpy() for k,v in x.items() if k in ('id','slot','lead','age','control','cell','top','score')}
+    meta = {k:v.numpy() for k,v in x.items() if k in ('id','slot','lead','age','control','cell','top','score','lane')}
     return base,{k:v.numpy() for k,v in rows.items()},meta,y
 
 
@@ -153,8 +153,9 @@ def quality(data):
     valid = ~y['fault'][:,:30]
     failed = y['fail'][:,:30]
     early = failed & (y['length'][:,:30]<=lead[:,None])
-    per = failed.sum(1) / np.maximum(1,valid.sum(1))
-    assert (valid.sum(1)>0).all()
+    assert (valid.sum(1)>0).all() and not (failed & ~valid).any()
+    per = failed.sum(1) / valid.sum(1)
+    prompt = early.sum(1) / valid.sum(1)
     hazard = rows['flags'][:,1:4].any(1)
     assert (hazard | rows['flags'][:,5]).all()
 
@@ -165,14 +166,22 @@ def quality(data):
         lengths = y['length'][use,:30]
         p = per[use]
         total = int((lengths*v).sum())
+        short = prompt[use]
+        within = early[use]
+        assert (short<=p).all()
         out = dict(states=len(p),valid=int(v.sum()),failed=int(f.sum()),steps=total,
-                   failed_by_lead=int(early[use].sum()),mean=float(p.mean()),
+                   failed_by_lead=int(within.sum()),mean=float(p.mean()),
+                   by_lead=dict(mean=float(short.mean()),at_least_90pct=int((short>=.9).sum()),
+                                all_30=int((within.sum(1)==30).sum()),zero=int((short==0).sum()),
+                                safety=int((y['flags'][use,:30,1:4].any(2)&within).sum())),
+                   valid_remaining_mean=total/int(v.sum()),
                    safety=int((y['flags'][use,:30,1:4].any(2)&v).sum()),
                    raw10k=10000*int(f.sum())/total,
                    at_least_90pct=int((p>=.9).sum()),all_30=int((f.sum(1)==30).sum()),
                    zero=int((p==0).sum()),median=float(np.median(p)))
         if interval:
             out.update(cluster_stats(slot[use],p))
+            out['by_lead'].update(cluster_stats(slot[use],short))
         return out
 
     def paired(k,which=None):
@@ -185,8 +194,12 @@ def quality(data):
         m = np.array([by_id[r] for r in rid[j]])
         assert np.array_equal(x['age'][m],x['age'][j])
         delta = per[m]-per[j]
+        quick = prompt[m]-prompt[j]
+        unique = len(set(zip(rows['tick'][rid[j]],x['lane'][j])))
         return dict(source=summary(m),other=summary(j),difference=float(delta.mean()),
                     **cluster_stats(slot[m],delta,paired=True),
+                    by_lead=dict(difference=float(quick.mean()),**cluster_stats(slot[m],quick,paired=True)),
+                    distinct_control_states=unique,
                     same_slot=int((x['slot'][m]==x['slot'][j]).sum()))
 
     def parity(use,k):
@@ -228,6 +241,7 @@ def quality(data):
         use = src & (lead==k)
         if not use.any():
             continue
+        assert not (use & x['top'] & (x['age']==0)).any()
         by_lead[k]=dict(
             all=summary(use,True),active=summary(use & (x['age']>0)),
             excluding={key:dict(all=summary(use & sel[rid]),safety=summary(use & sel[rid] & hazard[rid]))
@@ -237,6 +251,13 @@ def quality(data):
             common_safety=summary(use & hazard[rid] & (rows['length'][rid]>=20),True),
             timeout=summary(use & ~hazard[rid],True),
             safety_active=summary(use & hazard[rid] & (x['age']>0),True),
+            repeatable_active=dict(
+                active_sources=int((use & (x['age']>0)).sum()),
+                active_high_risk=int((use & x['top']).sum()),
+                at_least_90pct_by_lead=int((use & (x['age']>0) & (prompt>=.9)).sum()),
+                high_risk_at_least_90pct_by_lead=int((use & x['top'] & (prompt>=.9)).sum()),
+                safety_at_least_90pct_by_lead=int((use & (x['age']>0) & hazard[rid] & (prompt>=.9)).sum()),
+                high_risk_safety_at_least_90pct_by_lead=int((use & x['top'] & hazard[rid] & (prompt>=.9)).sum())),
             by_cause_safety={name:summary(use & rows['flags'][rid,t]) for t,name in
                              [(1,'abnormal'),(2,'contact'),(3,'oob')]},
             safety_top=summary(use & hazard[rid] & x['top']),

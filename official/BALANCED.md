@@ -22,6 +22,16 @@ For each event the rank-local file stores the completed step count, task, source
 
 For the conditional estimates keep a split only if its entire possible remaining horizon fits before step 32,000, regardless of the two outcomes. Split status is sampled after the preceding step. A source that fails within k further actions enters the positive set. Compare its sibling's k-action failure risk with the risk given that the source did not fail within k. An additional subset requires failure strictly before the 350-action limit. Flags at the final step cannot distinguish a simultaneous safety termination from a timeout in the training log. Both descendants see continued policy updates.
 
+The accounting section gives three ways to check the same raw failure difference against the balanced ordinary continuation. In each expression c denotes the control and m the method. The terms in different rows should never be added together.
+
+| View | Terms, in failures |
+|---|---|
+| Completion volume | (D_m − D_c) × F_c/D_c + D_m × (F_m/D_m − F_c/D_c) |
+| Task mix | For each task, multiply the change in its step count by its control failures per step, then add its change in failures per step times its method step count. Sum over tasks. |
+| Split weights | With weighted steps W, weighted failures G and control failures per step r, the difference is (F_m − G) + (W − S) × r + (G − W × r). |
+
+The last row uses the logged pre-action weights. Raw minus weighted failures equal half the failures on the two branches minus failures on the surviving low-risk suffix. The same identity holds for steps. The audit checks each decomposition against the measured change. These identities describe realized counts. They cannot recover the outcomes of the overwritten lanes. Count a pair of failed siblings once to measure separate failed lineages. Lineages can still come from the same initial slot. PPO appearances count every presentation of a failure terminal across the five optimizer epochs.
+
 ## Retrospective replay design
 
 Freeze model 53,000 and run the same uncapped training physics and adaptive reset sampler without optimizer updates. Use 2,560 lanes, a fresh catalog, seed 512500, 700 warm-up steps and a 640-step observation window. Check the catalog against both evaluation banks and all 22 classifier training, validation and diagnostic catalogs.
@@ -29,6 +39,8 @@ Freeze model 53,000 and run the same uncapped training physics and adaptive rese
 For a failure on action L of its episode, the state with lead k is the state before action L−k+1, after L−k completed steps. Keep every eligible failure for k = 5, 10 and 20 separately. Report the common subset reaching 20 actions to separate timing from changes in which episodes qualify. Include age zero in the main replay but exclude it from the split trigger. Where possible, draw one other active lane uniformly from the same frame with identical task and age, without looking at its outcome.
 
 Preserve asset state, mesh variants, friction, solver warm start, action history, observation history, sampled slot and elapsed time. Each state receives 30 stochastic continuations, keeping the original horizon. For a failure source, also replay the original k commands twice in assigned parallel lanes and once at its original world position. Exact agreement requires the same termination step and all final flags. Moving a state can change the simulated trajectory even when commands match. These probes measure recurrence under this implementation and cannot establish a mathematical upper bound.
+
+For each state separately, count a repeat either by its source lead k (at most k executed actions) or by the end of the remaining episode. The first metric measures immediate recurrence. The second also counts a later failure for any reason. A state with at least 90% repeats has at least 27 failures in 30 valid attempts when there are no exclusions. The high-risk subset uses the exact active-lane ranking at that frame, even on frames where the training schedule would skip inspection.
 
 The 95% intervals for mean recurrence resample original reset slots with replacement 5,000 times, keeping all records and their matched controls together. The record-weighted mean gives each failure state the same weight. The equal-slot mean first averages over all qualifying states for each observed failed slot. Each bootstrap draw recomputes both means, with separate intervals also for matched differences. Neither weighting represents the entire initial-state catalog. These intervals omit training randomness and simulator-copy uncertainty. The last-k-step coverage diagnostic recomputes the within-task high decile on the unchanged stream at intervals of 32, 8 or 1 step. A hit requires at least one eligible pre-action state in the selected decile. This is retrospective coverage. An actual intervention changes subsequent states, weights and the set of eligible lanes.
 

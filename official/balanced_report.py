@@ -158,6 +158,45 @@ def pairs(log, prefix, expected):
     return out
 
 
+def account(control, method, split_audit=None):
+    """Exact accounting at fixed step count. No untreated outcome is imputed."""
+    a,b=control['all'],method['all']
+    assert a['steps']==b['steps'] and min(a['done'],b['done'])>0
+    d=b['failed']-a['failed']
+    more_per_episode=b['done']*(b['failed']/b['done']-a['failed']/a['done'])
+    volume=(b['done']-a['done'])*a['failed']/a['done']
+    assert abs(d-more_per_episode-volume)<1e-6
+    # Compare task rates using the method's step mix, keeping the step budget fixed.
+    mix=within=0.
+    for c,m in zip(control['tasks'],method['tasks'],strict=True):
+        ref=c['failed']/c['steps']
+        mix+=(m['steps']-c['steps'])*ref
+        within+=m['failed']-m['steps']*ref
+    assert abs(d-mix-within)<1e-6
+    out=dict(raw_difference=d,change_in_completion_count=b['done']-a['done'],
+             per_episode_at_method_volume=more_per_episode,volume_at_control_rate=volume,
+             step_mix_at_control_task_rates=mix,within_task_at_method_mix=within,
+             failure_draw_difference=b['failed_terminal_appearances']-a['failed_terminal_appearances'])
+    if split_audit is None:
+        return out
+    branch=split_audit['weights']['branch']
+    survivor=split_audit['weights']['survivor']
+    # Raw minus weighted is exactly half the two branches less one survivor.
+    for field in ('steps','failed'):
+        assert .5*branch[field]-survivor[field]==b[field]-b['weighted_'+field]
+    weight_gap=b['failed']-b['weighted_failed']
+    budget_gap=(b['weighted_steps']-b['steps'])*a['failed']/a['steps']
+    residual=b['weighted_failed']-b['weighted_steps']*a['failed']/a['steps']
+    assert abs(d-weight_gap-budget_gap-residual)<1e-6
+    joint=split_audit['all_pairs']['src_fail_by_copy_fail'][1][1]
+    assert 2*joint<=branch['failed']
+    out.update(raw_minus_weighted_failures=weight_gap,
+               weighted_step_difference_at_control_rate=budget_gap,
+               weighted_rate_residual=residual,
+               pairs_both_failed=joint,failed_lineages_counting_siblings_once=b['failed']-joint)
+    return out
+
+
 def run(root, modes=('control','split')):
     assert modes[0]=='control'
     baseline=json.loads(Path(__file__).with_name('dualCheck53.json').read_text())
@@ -197,7 +236,9 @@ def run(root, modes=('control','split')):
     diffs={name+'_minus_'+names[j]:compare(results[j],results[i],slots)
            for i,name in enumerate(names) for j in range(i)}
     assert diffs['rj40_minus_start']==baseline['pairs']['dual_minus_start']
-    return dict(bank=bank,stats=stats,pairs=diffs,training=arms,split_audit=counts)
+    accounting={k:account(arms['control'],v,counts if k=='split' else None)
+                for k,v in arms.items() if k!='control'}
+    return dict(bank=bank,stats=stats,pairs=diffs,training=arms,split_audit=counts,accounting=accounting)
 
 
 if __name__=='__main__':
