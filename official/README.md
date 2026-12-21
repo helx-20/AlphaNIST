@@ -5,6 +5,7 @@ The [ordinary and recursive continuations](TARGET.md#matched-1000-update-results
 | Question | Evidence and reproduction steps |
 |---|---|
 | Does fitting the value function before changing the policy help? | [Frozen replay, independent check and release decision](WARM.md) |
+| Do safety splits help after longer training? | [Paired curves and changes since the first reading](LONG.md) |
 | What happens when only failures cost one? | [Matched continuations, timeouts and action noise](FAILURE.md) |
 | What does a lower success rate say about reward? | [Completion times, discounting and terminal gradients](REWARD.md) |
 | How many simulator steps trained the starting policy? | [Task counts and their bounds](#training-cost-through-model-53000) |
