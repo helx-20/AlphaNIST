@@ -83,6 +83,15 @@ from its original value. There is no change across batches.
    increase the chance of an apparent win. Preserve all failures and retire
    any opened confirmation bank from later confirmation attempts.
 
+### Additional descriptive comparison
+
+The final long comparison had 23 of its 25 net gains on RJ45. After that
+reading and before the first new screen was evaluated, we added a separate
+display of RJ45 and the equally weighted average over the other four tasks.
+The latter uses the same paired draws as the full analysis with the first
+four task differences averaged in each draw. Both are descriptive. The
+selection and confirmation rules above always use all five tasks.
+
 ### Prespecified follow-up
 
 If the split trials do not replicate a gain, use [the online reset protocol](HISTORY.md).

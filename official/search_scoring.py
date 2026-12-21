@@ -125,6 +125,10 @@ def contrasts(matrix,slots,labels,reps=5000):
     for i,label in enumerate(labels):
         row={k:record(estimate[j,i],draws[j,:,i]) for j,k in enumerate(TASKS)}
         row['macro']=record(estimate[:,i].mean(),draws[:,:,i].mean(0))
+        # Diagnostic only. Reuse the aligned task draws, never average interval endpoints.
+        assert TASKS[-1]=='rj45' and len(TASKS)==5
+        row['other_four']=record(estimate[:-1,i].mean(),draws[:-1,:,i].mean(0))
+        assert abs(5*row['macro']['pp']-row['rj45']['pp']-4*row['other_four']['pp'])<1.e-10
         out[label]=row
     return out
 
