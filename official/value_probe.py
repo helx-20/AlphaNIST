@@ -31,6 +31,10 @@ class ValueProbe:
             net=SimBaModel(self.frames[0][1][:2],dict(critic=['policy','perception']),'critic',1,
                            activation='swish',obs_normalization=True,encoder_cfg=enc).eval()
             data=torch.load(path,map_location='cpu',weights_only=False)
+            clock=data['critic_state_dict']['mlp.0.weight'].shape!=net.mlp[0].weight.shape
+            if clock:
+                from warm_policy import attach_clock,with_age
+                attach_clock(net)
             net.load_state_dict(data['critic_state_dict'],strict=True)
             row={}
             for age,(ids,obs) in self.frames.items():
@@ -41,7 +45,10 @@ class ValueProbe:
                     continue
                 take=torch.searchsorted(ids,active)
                 assert torch.equal(ids[take],active)
-                v=torch.cat([net(t) for t in obs[take].split(1024)])
+                subset=obs[take]
+                if clock:
+                    subset=with_age(subset,torch.full((len(take),),age,dtype=torch.long))
+                v=torch.cat([net(t) for t in subset.split(1024)])
                 assert v.shape==(len(active),1) and torch.isfinite(v).all()
                 row[str(age)]=v[:,0].tolist()
         return row

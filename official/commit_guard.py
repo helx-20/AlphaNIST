@@ -38,6 +38,9 @@ def install(runner, factor):
     primary = not multi or dist.get_rank() == 0
     if env.clip_actions is not None:
         raise RuntimeError('Unexpected additional clipping')
+    if warm_sha := os.getenv('NIST_WARM_CHECK'):
+        from warm_policy import install as install_warm
+        install_warm(runner,factor,warm_sha)
     term = raw.termination_manager
     arm = raw.scene['robot'].actuators['panda_arm']
     action = raw.action_manager.get_term('arm_action')

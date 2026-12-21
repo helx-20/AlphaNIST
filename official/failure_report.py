@@ -80,16 +80,31 @@ def verify_optimizer(model,start,updates):
     return dict(actor_steps=prior+20*updates,critic_steps=20*updates,observations=seen)
 
 
-def report(base,arm,updates):
+def report(base,arm,updates,*,warm=False):
     assert updates in (36,1000) and arm in ('control','tree')
     smoke=updates==36
-    seeds=(966,967) if smoke else (66,67)
+    assert not warm or arm=='control'
+    seeds=(966,967) if smoke and not warm else (66,67)
     ticks=updates*32
     name='Control' if arm=='control' else 'Joint'
     stem=('smokeFail'+name+'A' if smoke else 'Fail'+name+'StableA')
+    if warm:
+        stem='smokeWarmControlA' if smoke else 'WarmControlStableA'
     log=Path(stem+'.log')
     lines=log.read_text().splitlines()
     root=base/(('failureCheck' if smoke else 'failure')+arm.title())
+    release=None
+    warm_lines=sorted(x for x in lines if x.startswith('WARM_START '))
+    if warm:
+        from warm_policy import approved
+        private=base/'valueReplay/fit'
+        gate_sha=sha(private/'check.json')
+        checked,_=approved(private,gate_sha)
+        release=dict(check=gate_sha,variant=checked['selected'],artifact=checked['artifact'])
+        assert warm_lines==[f"WARM_START {s} {release['variant']} {gate_sha} {release['artifact']}" for s in seeds]
+        root=base/('warmCheck' if smoke else 'warmControl')
+    else:
+        assert not warm_lines
     model=verified(log,53000+updates)
     start=Path(Path('stable.path').read_text().strip())
     assert sha(start)=='95cc37b7206a80ddf1cd6890c95b71652fabf048fad1bb41a540fafec4fad0fd'
@@ -97,7 +112,7 @@ def report(base,arm,updates):
     optimizer=verify_optimizer(model,start,updates)
     for s in seeds:
         file=f'catalog-{s}.pt'
-        assert sha(root/file)==sha(base/('checkA' if smoke else 'runA')/file)
+        assert sha(root/file)==sha(base/('checkA' if smoke and not warm else 'runA')/file)
         if arm=='tree':
             file=f'proposal-{s}.pt'
             assert sha(root/file)==sha(base/('checkJoint' if smoke else 'jointA')/file)
@@ -138,9 +153,14 @@ def report(base,arm,updates):
             total+=w['failed']
             assert total==sum(c[6] for c in bills['cumulative'][3200*i])
     result.update(objective=bills,optimizer=optimizer)
+    if warm:
+        result['warm']=release
     return compact(result)
 
 
 if __name__=='__main__':
     torch.set_num_threads(2)
-    print(json.dumps(report(Path(sys.argv[1]),sys.argv[2],int(sys.argv[3])),indent=2,allow_nan=False))
+    assert len(sys.argv)==4 and sys.argv[2] in ('control','tree','warm')
+    warm=sys.argv[2]=='warm'
+    print(json.dumps(report(Path(sys.argv[1]),'control' if warm else sys.argv[2],int(sys.argv[3]),warm=warm),
+                     indent=2,allow_nan=False))
