@@ -46,6 +46,14 @@ The raw ratios to ordinary were 0.79× and 1.51×. Changing the count to one per
 
 The three arms shared the same initial slots, material arrays, observation signature and RNG seeds. **They already diverged at action two**, before the first split was possible. Through action 32 the ordinary arm had 714 terminals, the one-split arm 699 and the recursive arm 704. Only 437 and 429 terminal records respectively agreed exactly with ordinary. The cause of the early divergence is unresolved. Later adaptive reset histories also differ. These counts describe three runs with matched initial conditions. They cannot isolate a causal effect of branching.
 
+## Uniform-start training
+
+The [1,000-update training run](TARGET.md#matched-1000-update-results) used the original all-step safety score at 32-action boundaries. It generated 1,035,876 additional copies from 618,446 splits. Of these events, 369,233 were the first split of a reset and 249,213 split descendants. Actual fan counts were 475,487 two-way, 110,081 four-way and 32,878 eight-way.
+
+Of the 85,862 failed descendant trajectories, 48,393 ended in safety failures and 37,469 in timeouts. Grouping the descendants by reset left 31,984 roots with at least one safety failure and 13,813 with at least one timeout. Exactly 4,076 had both types. A total of 39,677 roots produced both failure and success. There were 1,008 roots with at least one branch still running at the training cutoff.
+
+Ordinary and recursive training each used 262,144,000 steps. Recursive collection produced 1.675 times as many failure terminals, or 1.104 times as many different resets with failure. After the PPO draw, 58,776 such resets were represented versus 77,404 in ordinary training. The [joint experiment](JOINT.md) uses a different score and interval and tests keeping every row in the loss.
+
 ## Reproduction
 
 Use [the target-distribution settings](TARGET.md) with `NIST_RISK_MODE=tree`, `NIST_BRANCH_CAUSE` pointing to StableCause20.pt and a fresh `NIST_SPLIT_AUDIT` prefix ending in `tree-1000` inside the shared training directory. Run `test_tree_split.py` and `test_tree_report.py` for CPU checks. For a 36-update smoke test use a separate directory and prefix ending in `tree-36` and seed 966. Inspect that run with `tree_report.py LOG PREFIX 1152`. It checks the segment tables before a full 100-update window is available. Production uses seed 66, 1,000 updates and the usual 20,480-episode paired validation.

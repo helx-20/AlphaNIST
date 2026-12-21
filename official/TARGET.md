@@ -4,7 +4,7 @@
 
 The five-task validation used here gives each task probability 0.2, then draws an initial slot uniformly with replacement from that task in a held-out mixed catalog. The seven reset labels occur in their catalog proportions within each task. The upstream play preset uses only random starts. These results refer to the mixed benchmark.
 
-On each training worker, let N_t be the number of slots for task t in its own catalog. The target for slot i of that task is p(i) = 0.2/N_t. The training catalogs are independent of the evaluation and classifier catalogs. The same worker reuses its exact catalog, initial material arrays and high-score proposal across the three runs. Reusing the sampling law leaves the validation slots held out.
+On each training worker, let N_t be the number of slots for task t in its own catalog. The target for slot i of that task is p(i) = 0.2/N_t. The training catalogs are independent of the evaluation and classifier catalogs. Each worker reuses its exact catalog and initial material arrays across runs. When a proposal is needed its scores are frozen before training. Reusing the sampling law leaves the validation slots held out.
 
 | Arm | Proposal at reset | Subsequent resampling | Step weight |
 |---|---|---|---|
@@ -16,7 +16,7 @@ The guided arm uses a frozen binary classifier trained on 819,200 episodes. It l
 
 The recursive arm uses the safety probability from a [three-class classifier](CAUSES.md). Labels describe the terminal outcome of the whole episode. Abnormal termination, excessive contact or leaving the workspace take priority over success. Unsuccessful time limits without those flags form a separate class. Only the safety probability ranks the active states. The original binary probe is still used to verify the common catalog and record the guided-reset proposal.
 
-A private random stream generates draws in reset order, sorting the cumulative distribution by task. The same draw index has the same task across arms. Ordinary and recursive runs share the slot sequence as well. Their trajectories and total numbers of starts can differ. The reset monitor still receives outcomes, but explicit slot requests override its adaptive draw. All three runs replace the first batch before training and start the episode clocks at zero.
+A private random stream generates draws in reset order, sorting the cumulative distribution by task. The same draw index has the same task across arms. Ordinary and recursive runs share the slot sequence as well. Their trajectories and total numbers of starts can differ. The reset monitor still receives outcomes, but explicit slot requests override its adaptive draw. All arms replace the first batch before training and start the episode clocks at zero.
 
 ## Frozen check
 
@@ -73,6 +73,62 @@ The correction targets the reset law and the conditional resampling events. In t
 
 For each cause, retain the mass w of every failed terminal. Report (Σ w)² / Σ w² before stochastic PPO draws. Recompute after first summing the masses within each original reset, then within each initial slot on each worker. Slots with the same number on separate workers are distinct. The three values measure concentration under different groupings. They do not capture shared dynamics, gradient direction or the full variance of a policy update. Segment records now include their slot after copying, checked against the independent raw slot counts. Older branch records lack those IDs and give no weighted slot statistic.
 
+### Matched 1,000-update results
+
+**The recursive run ended 91 successes below ordinary on 20,480 matched trials.** This included 80 more safety failures and 11 more timeouts. RJ45 accounted for 49 of the missing successes. The interval for the five-task mean change excludes zero under resampling of validation slots. It leaves variation across training runs unmeasured.
+
+The [verified comparison](target20.json) uses one continuation per arm and the same initial model, optimizer and training slots. Ordinary drew uniform starts. The recursive arm kept this start law, inspected every 32 actions and used the all-step safety model. A separate reset-only continuation was replaced by the [combined experiment](JOINT.md). The reset-only arm appears in the frozen study and short integration check.
+
+| Model | Large gear % | 16 mm peg % | 12 mm peg % | 8 mm rod % | RJ45 % | Mean | Safety | Timeout |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Start at 53,000 | 98.78 | 99.05 | 99.39 | 99.39 | 96.78 | 98.677% | 206 | 65 |
+| Ordinary | 98.14 | 99.07 | 99.49 | 99.37 | 96.88 | 98.589% | 247 | 42 |
+| Recursive, draw | 97.78 | 98.97 | 99.00 | 99.29 | 95.68 | 98.145% | 327 | 53 |
+
+Clean successes out of 20,480 were 20,209 at the start, 20,191 after ordinary training and 20,100 after recursive training. Changes against the start were −0.088 [−0.307, +0.134] and −0.532 [−0.766, −0.291] percentage points respectively. No solver-fault episode was excluded. The matched differences below use 5,000 bootstrap replicates by validation slot within task. Positive changes in a failure category mean more failures.
+
+| Versus ordinary | Gained successes | Lost successes | Change in success, pp | Change in safety failures, pp | Change in timeouts, pp |
+|---|---:|---:|---:|---:|---:|
+| Recursive, draw | 246 | 337 | −0.444 [−0.676, −0.214] | +0.391 [+0.177, +0.606] | +0.054 [−0.034, +0.140] |
+
+### More collected failures, fewer distinct failures in PPO
+
+| Arm | Completed | Failures | Safety | Timeout | Failures per 10k steps | Ratio | Failed resets | Failing slots |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Ordinary | 4,363,884 | 77,404 | 67,669 | 9,735 | 2.953 | 1.000× | 77,404 | 11,453 |
+| Recursive, draw | 3,531,360 | 129,616 | 89,066 | 40,550 | 4.944 | 1.675× | 85,475 | 10,876 |
+
+Of 52,212 extra failure terminals, 21,397 were safety failures and 30,815 were timeouts. Merging failed descendants of one reset leaves 8,071 extra failed resets. The number of distinct failing slots fell by 577. The raw count rose in every task.
+
+| Failed terminals / safety subset | Large gear | 16 mm peg | 12 mm peg | 8 mm rod | RJ45 |
+|---|---:|---:|---:|---:|---:|
+| Ordinary | 12,841 / 12,661 | 10,110 / 9,008 | 9,215 / 8,262 | 9,431 / 8,023 | 35,807 / 29,715 |
+| Recursive, draw | 17,203 / 15,946 | 17,172 / 11,735 | 15,926 / 10,400 | 15,630 / 10,288 | 63,685 / 40,697 |
+
+| Arm | Collected failures | Used failures | Resets used | Slots used | Used safety | Safety resets used | Safety slots used |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Ordinary | 77,404 | 77,404 | 77,404 | 11,453 | 67,669 | 67,669 | 11,344 |
+| Recursive, draw | 129,616 | 60,528 | 58,776 | 10,671 | 53,086 | 52,222 | 10,543 |
+
+The recursive draw selected 88,800 failed-terminal occurrences per pass. Of these, 28,272 were repeated selections. It omitted 69,088 of the 129,616 distinct failed terminals in **all five passes**. The 60,528 that entered PPO represent 21.8% fewer distinct failures than ordinary. Among safety slots reaching PPO, 966 had no safety failure in the ordinary arm while 1,767 ordinary safety slots were absent. Safety terminals after action five of their original episode also fell, from 58,598 to 44,850. These are counts of transitions. They cannot establish how much information a policy update gained.
+
+### Concentration before and after drawing
+
+The pre-draw failure counts below use the sampling weights described above. Across **all** steps the relative effective count was 100% for ordinary and 61.95% for recursive training. Weighted failures divided by weighted simulator steps give 2.953 and 3.385 per ten thousand respectively. This rate changes with the experienced trajectories and the time spent on them.
+
+| Sampling weights | Failure terminals | Resets | Slots | Safety terminals | Safety resets | Safety slots |
+|---|---:|---:|---:|---:|---:|---:|
+| Ordinary | 77,404 | 77,404 | 2,722 | 67,669 | 67,669 | 2,800 |
+| Recursive, draw | 56,462 | 54,870 | 2,961 | 49,050 | 48,274 | 3,044 |
+
+For [one PPO pass](COVERAGE.md), here are the sum of coefficients and effective counts rounded to the nearest integer. The last row applies full weighting to this same collection only. The model above was trained with the draw.
+
+| Coefficients | Failure mass | Terminals | Resets | Slots | Safety mass | Safety terminals | Safety resets | Safety slots |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Ordinary | 77,404 | 77,404 | 77,404 | 2,722 | 67,669 | 67,669 | 67,669 | 2,800 |
+| Recursive, actual draw | 88,800 | 49,774 | 48,526 | 2,958 | 77,259 | 43,781 | 43,160 | 3,039 |
+| Recursive, unused full loss | 88,754 | 56,462 | 54,868 | 2,963 | 77,160 | 49,045 | 48,269 | 3,046 |
+
 ## Short integration check
 
 The three [36-update runs](targetSmoke.json) used the original binary score for both branching and guided resets, with independent seeds 966/967 and 9,437,184 simulator steps each. No solver fault occurred. The two rank catalogs and material digests matched across arms. The ordinary and recursive runs also had identical initial observation digests. The guided proposal chose high-scoring slots on 54.95% of resets. Correcting by p/q returned the high group to 9.99% of the weighted reset mass, with relative reset effective sample size 55.04%. This check concerns only the start weights.
@@ -91,6 +147,6 @@ Run `target_smoke.py TRAINING_DIR` next to the three logs with the prefix `smoke
 
 ## Reproduction
 
-Use the pinned setup in [README.md](README.md) and the dual launch dimensions in [BALANCED.md](BALANCED.md). Leave `NIST_RJ40` unset. Set `NIST_REWARD=five-official`, `NIST_CAP=0`, `NIST_CONTINUE` to the verified model at 53,000 and `NIST_RISK_PREFIX` to StableScale20 without its extension. Set `NIST_TARGET_DIR` to a fresh directory under the bulk `target20` folder. Use this directory for all three arms. Run `NIST_RISK_MODE=control` first to write each rank's catalog. Then run `tree` with `NIST_BRANCH_CAUSE` pointing to StableCause20.pt and the audit prefix in [TREE.md](TREE.md). Unset both for `guided`. To reproduce only the old binary integration check, omit `NIST_BRANCH_CAUSE` for the seed-966 tree. Use separate seed-966 smoke and seed-66 production directories. Training logs are named `TargetControlStableA.log`, `TargetTreeStableA.log` and `TargetGuidedStableA.log`. Evaluation keys use the corresponding stem followed by `-54000`. Run `target_report.py VALIDATION_DIR TRAINING_DIR control tree guided` alongside stable.path and the logs.
+Use the pinned setup in [README.md](README.md) and the dual launch dimensions in [BALANCED.md](BALANCED.md). Leave `NIST_RJ40` unset. Set `NIST_REWARD=five-official`, `NIST_CAP=0`, `NIST_CONTINUE` to the verified model at 53,000 and `NIST_RISK_PREFIX` to StableScale20 without its extension. Set `NIST_TARGET_DIR` to a fresh directory under the bulk `target20` folder. Use the same directory for ordinary and recursive training. Run `NIST_RISK_MODE=control` first to write each rank's catalog. Then run `tree` with `NIST_BRANCH_CAUSE` pointing to StableCause20.pt and the audit prefix in [TREE.md](TREE.md). For the separate binary integration check, omit `NIST_BRANCH_CAUSE` for the seed-966 tree and unset both the branch model and audit prefix for `guided`. Use separate seed-966 smoke and seed-66 production directories. Training logs are named `TargetControlStableA.log` and `TargetTreeStableA.log`. Evaluation keys use the corresponding stem followed by `-54000`. Run `target_report.py VALIDATION_DIR TRAINING_DIR control tree` alongside stable.path and the logs.
 
 For the frozen diagnostic, use the adaptive replay panel only to restore the independent catalog and verify materials. Set `FORK_TARGET_REFERENCE` to that panel, `FORK_ROLLING=1`, `NIST_CAP=0.9`, and a new directory ending in `balanced20/calibration53`. Keep the reference's seed and collection metadata. Set `NIST_BRANCH_CAUSE` to the same classifier path as the production tree. To start ordinary and guided while the new classifier fits, run with `FORK_TARGET_BASE=1` and no branch model, then unset that flag and resume in the same directory with the branch model. The resumed run verifies the saved configurations and reuses those two cohorts. Run `fork_probe.py` followed by `target_calibration_report.py OUTPUT_DIR`. To reproduce the second ordinary and guided streams, use a new `balanced20/calibrationRepeat53` directory, `FORK_TARGET_BASE=1` and no branch model. The script retrieves the original proposal and applies the seed offset. After both streams and the [live ranks](CAUSES.md) finish, run `reset_projection.py BALANCED20`. The CPU tests are `test_target_reset.py`, `test_target_calibration.py` and `test_reset_projection.py`.

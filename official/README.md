@@ -1,9 +1,10 @@
 # Five-task NIST experiments
 
-The current [training and validation comparison](TARGET.md) starts from model 53,000, draws tasks equally and targets uniform initial states within each task. Each run uses a shared five-task policy and two training GPUs. The checkpoint and rollout data stay outside this repository.
+The [ordinary and recursive continuations](TARGET.md#matched-1000-update-results) and the [combined experiment](JOINT.md) start from model 53,000. They draw tasks equally and target uniform initial states within each task. Each continuation uses a shared five-task policy and two training GPUs. The checkpoint and rollout data stay outside this repository.
 
 | Question | Evidence and reproduction steps |
 |---|---|
+| Can the classifier pick safety failures at reset and during a rollout? | [Qualification, fresh copies and combined weights](JOINT.md) |
 | Does the reset weight recover the evaluation start distribution? | [Frozen original starts and online runs](TARGET.md) |
 | Does equal time sampling per episode improve the score? | [Safety and timeout ranking](CAUSES.md) |
 | Where do additional failures come from? | [Recursive branching and shared starts](TREE.md) |
