@@ -35,6 +35,46 @@ The [combined audit](JOINT.md) partitions the common catalog using each worker's
 
 `safety_by_lineage` then groups safety failures by the branch multiplier before multiplying by the reset ratio. Split descendants have a multiplier below 1. Untouched trajectories have 1. A retained low partner has 2. A reset can have only one of these three classifications among its terminal descendants. The audit reconstructs the mass and both the terminal and reset sums of squares from these categories. Distinct resets in the same slot can have different classifications, so slot sums of squares cannot be added the same way. Run `test_safety_support.py` to check the group assignments, omissions and repeated draws.
 
+## Observation normalization and policy outputs
+
+The [offline check](actorAudit.json) asks how much the learned action means change **at inference** when only the observation statistics are replaced. It uses the pinned actor on CPU with recorded policy inputs and full point clouds. No actions are sent to a simulator. The actor and critic keep identical cumulative means and standard deviations on 150 input dimensions. The perception encoder has no running input normalization. The first 1,000 updates add 262,144,000 observations to 8,388,739,072 at the start, or 3.03% of the resulting count.
+
+| Model | Observation count | Mean LR × 10⁵ | Mean σ, all 8 | Mean σ, arm | Validation actions | Over 0.9 | Over 1.0 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Start | 8,388,739,072 | — | 0.6481 | 0.5159 | 1,302,411 | 9.39% | 0.83% |
+| Ordinary | 8,650,883,072 | 4.0702 | 0.6692 | 0.5474 | 1,247,790 | 10.95% | 0.99% |
+| Earlier 32-step draw | 8,650,883,072 | 3.8852 | 0.6941 | 0.5656 | 1,287,019 | 11.03% | 1.12% |
+| Full loss | 8,650,883,072 | 3.9712 | 0.7145 | 0.5863 | 1,307,980 | 10.45% | 1.04% |
+
+Learning rate (LR) is sampled at the end of each update. The audit reads the next update’s starting rate and the saved optimizer’s last rate, checking every value against the runner log. Changes within individual minibatches are unobserved. The noise scale σ is the learned Gaussian standard deviation before capping. The last two columns count validation actions with at least one of seven arm components exceeding the corresponding limit before clipping, through the first terminal action of each trial. The gripper is excluded. Only the 0.9 cap was applied.
+
+### Holding observations fixed
+
+On the [uniform live sample](JOINT.md#fresh-continuations), compute action means for each checkpoint on the same 9,600 observations. Each comparison uses the second model as reference. The first two columns show the largest absolute change among observation means in reference standard deviations and the largest relative change among observation standard deviations.
+
+For the remaining columns, divide each raw arm coordinate by its own reference action noise scale. Report root mean squares over the seven coordinates and all frames. The **gap** compares the two models. **Swap** measures the change in the first model alone when its input statistics are replaced with the reference statistics. **After swap** compares that modified model with the reference. **Noise** measures the change in Gaussian scale for identical standard normal draws. The expected squared difference with common noise is the squared gap plus the squared noise change before any action cap. The swap and gap columns are distances and do not add.
+
+| Comparison | Max mean shift | Max scale shift | Gap | Swap | After swap | Noise |
+|---|---:|---:|---:|---:|---:|---:|
+| Ordinary vs Start | 0.00847 | 1.17% | 1.1567 | 0.0467 | 1.1545 | 0.0881 |
+| Earlier 32-step draw vs Ordinary | 0.00230 | 0.25% | 1.1858 | 0.0215 | 1.1836 | 0.0488 |
+| Full loss vs Ordinary | 0.00251 | 0.64% | 1.2374 | 0.0247 | 1.2350 | 0.0889 |
+
+The next check uses full loss and ordinary after 1,000 updates. Guided tickets came from the equal-episode score on the same live stream. They may repeat a source frame. The last two rows use [archived observations](BALANCED.md) with five actions remaining through a safety failure under the starting policy. Neither sample represents the full validation distribution. RJ45 rows are subsets.
+
+| Sample | Frames | Gap | Swap | After swap |
+|---|---:|---:|---:|---:|
+| Uniform live | 9,600 | 1.2374 | 0.0247 | 1.2350 |
+| Uniform live, RJ45 | 1,920 | 1.3482 | 0.0284 | 1.3430 |
+| Guided | 9,600 | 1.4539 | 0.0234 | 1.4496 |
+| Guided, RJ45 | 1,920 | 1.4907 | 0.0266 | 1.4868 |
+| Before safety failure | 901 | 1.6167 | 0.0288 | 1.6060 |
+| Before safety failure, RJ45 | 153 | 1.4378 | 0.0279 | 1.4337 |
+
+Replacing the normalization buffers has a small immediate effect compared with the differences between the two trained policies on these frames. This test holds the learned networks fixed. It cannot determine how weighting normalization **during training** would affect optimization, or attribute a change in task success to the action mean, noise scale or learning rate.
+
+Run `actor_audit.py BULK_ROOT jointComparison.json` from the training log directory after the [matched audit](JOINT.md#reproduction). The script verifies checkpoint and archived input digests. `test_actor_audit.py` checks buffer replacement by transforming the inputs independently, noise coupling, gripper exclusion and the learning-rate timeline.
+
 ## Short online check
 
 The [36-update audit](coverageSmoke.json) uses 9,437,184 simulated transitions per arm, with no solver faults. The [ordinary reference](targetSmoke.json) uses the same start catalogs. Split runs here rank only safety risk. The earlier binary tree is reported in [TARGET.md](TARGET.md).
