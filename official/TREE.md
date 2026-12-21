@@ -73,10 +73,24 @@ Across the two workers of this 32-step run, additional copies from first splits 
 
 A check that gives each eligible event equal weight compares its source with the average of its new children. Safety rates were 3.22% for sources and 3.19% for copies. Pooling copies directly gives 3.68% because the higher-ranked sources typically receive more copies. These figures describe one evolving policy and depend on the available lanes.
 
+### Distinct paths in a combined run
+
+The [combined experiment](JOINT.md) records both the split forest and a separate PPO ledger. To count the real paths without double counting a future, start one path on the original source and one on every extra copy. At each later split, continue the old path through its source child. Assign the new children their own paths. For each reset examine three sets in order.
+
+1. The original path.
+2. Additional paths created at its first split.
+3. Additional paths created at any later split, including copies of copies.
+
+Credit a reset to the first set that contains a safety failure. This is a fixed ordering by ancestry. A later copy can fail earlier in wall time than the source. The disjoint path durations include every simulated action after the first split exactly once. The mature cohort requires the original birth tick plus 350 to fit in the training budget, regardless of the observed outcomes.
+
+A reused lane can hold another descendant. To match coverage, compare complete multisets within each worker using the birth tick, initial slot and all failed descendants' terminal ticks, branch multipliers and causes. For k roots admitted to PPO among N with the same signature, a subset of m can have between max(0, k + m − N) and min(k, m) represented. Report both bounds when they differ. A represented reset has at least one safety failure in the draw, possibly on another path from the same reset. The all-row loss represents every observed failure.
+
+This accounting describes observations within a run. Suppressing copies would free lanes for other starts and could change subsequent actions and policy updates. The data do not estimate the outcome of that intervention.
+
 ## Reproduction
 
 Use [the target-distribution settings](TARGET.md) with `NIST_RISK_MODE=tree`, `NIST_BRANCH_CAUSE` pointing to StableCause20.pt and a fresh `NIST_SPLIT_AUDIT` prefix ending in `tree-1000` inside the shared training directory. Run `test_tree_split.py` and `test_tree_report.py` for CPU checks. For a 36-update smoke test use a separate directory and prefix ending in `tree-36` and seed 966. Inspect that run with `tree_report.py LOG PREFIX 1152`. It checks the segment tables before a full 100-update window is available. Production uses seed 66, 1,000 updates and the usual 20,480-episode paired validation.
 
-After the training audit, run `split_sources.py TARGET20_DIR target20.json` for the 32-step source table. To analyze the combined runs use the full `joint_compare.py` result as the second argument. The script validates the file digests, terminal accounting and event counts. Run `test_split_sources.py` to check the weighted recursion against independent leaf-to-root walks.
+After the training audit, run `split_sources.py TARGET20_DIR target20.json` for the 32-step source table. To analyze the combined runs use the full `joint_compare.py` result as the second argument. The script validates the file digests, terminal accounting and event counts. Run `test_split_sources.py` to check the weighted recursion against independent leaf-to-root walks. Use `test_split_paths.py` for source continuity, lane reuse, ties and truncated horizons.
 
 For the separate adaptive diagnostic, set `FORK_MATCH_REFERENCE` to the original adaptive replay panel and `FORK_ROLLING=1`. Reuse the replay settings from [BALANCED.md](BALANCED.md), with a new output directory ending in `balanced20/harvest53`. The panel is used only for catalog and physical-parameter matching. Each generation arm runs 960 steps per lane starting with an empty reset history. Run `harvest_report.py OUTPUT_DIR` for the comparison.

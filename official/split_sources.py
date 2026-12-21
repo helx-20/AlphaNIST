@@ -158,6 +158,8 @@ def report(root,record):
         paths=[folder/f'tree-{planned}-{i}.pt' for i in range(2)]
         f=a['forest']
         result[arm]=analyze(paths,f['digests'],n*32,8,f['counts'])
+        from split_paths import report as path_report
+        result[arm]['paths']=path_report(folder,paths,a)
     return result
 
 
