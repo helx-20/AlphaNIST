@@ -78,6 +78,12 @@ def enable(env,prefix,checkpoint,mode):
         raise ValueError('classifier and initial policy mismatch')
     bank=dict(info=dict(tasks=list(acc.variant_names),tags=list(acc.state_tag_names),assets=acc.reset_assets),
               cells=acc.state_cell_indices,state=acc.state_data)
+    target=None
+    if folder:=os.getenv('NIST_TARGET_DIR'):
+        if type(score) is not BalancedVariantScore or len(acc.state_cell_indices)!=8192:
+            raise ValueError('Target arms use rank-local five-task catalogs')
+        from target_training import TargetTraining
+        target=TargetTraining(env,bank,root,folder,mode)
     catalogs=[prefix.with_name(prefix.name+'-'+k)/'bank.pt' for k in ('train','valid','diag')]
     catalogs.extend(prefix.with_name(name)/'bank.pt' for name in data['summary'].get('extra_train',[]))
     if [digest(ref) for ref in catalogs]!=data['summary']['banks']:
@@ -94,11 +100,14 @@ def enable(env,prefix,checkpoint,mode):
     tasks,high=high_risk(acc.state_cell_indices,scores)
     print('RISK_START',mode,raw.cfg.seed,digest(prefix.with_suffix('.pt')),
           len(high),scores.mean().item(),scores.max().item(),flush=True)
-    # Both arms retain the initial ordinary assignments, with unit weights.
+    # The old adaptive comparisons keep the initial assignments. Target arms
+    # draw the first batch explicitly, before any training action is taken.
     acc.risk_support=high>0
     if mode in ('split','tree'):
         acc.recursive_split=mode=='tree'
         acc.split_net=net.eval()
         acc.episode_ratio=torch.ones_like(acc.sampled_slots,dtype=torch.float32)
-    if mode=='guided':
+    if target is not None:
+        target.start(scores,high)
+    elif mode=='guided':
         attach(acc,tasks,high,wp.to_torch)

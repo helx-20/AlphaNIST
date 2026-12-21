@@ -33,6 +33,10 @@ def learn(self, **kwargs):
                 raise ValueError("Only the matched control may probe a different policy at the same iteration")
             print("CONTROL_PROBE_REFERENCE", reference, flush=True)
         enable(self.env,prefix,reference or checkpoint,mode)
+    if os.getenv("NIST_TARGET_DIR"):
+        if not os.getenv("NIST_RISK_PREFIX"):
+            raise ValueError("Missing target reset configuration")
+        kwargs['init_at_random_ep_len']=False
     finish = install(self, factor)
     original(self, **kwargs)
     finish()

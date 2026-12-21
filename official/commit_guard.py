@@ -85,8 +85,10 @@ def install(runner, factor):
         return totals, watermark.item()
 
     official = os.getenv('NIST_REWARD') == 'five-official'
+    target=None
     if official:
         reset_info = raw.event_manager.get_term_cfg('reset_strategies').func
+        target=getattr(reset_info,'target_training',None)
         raw._five_metrics = torch.zeros(5,5,device=env.device,dtype=torch.float64)
         family = torch.zeros(7,5,device=env.device,dtype=torch.float64)
 
@@ -112,7 +114,7 @@ def install(runner, factor):
             from tree_split import plan as tree_plan, transfer as tree_transfer, TreeAudit
             from tree_slots import SlotAudit
             audit=TreeAudit(env.num_envs,env.device,os.getenv('NIST_SPLIT_AUDIT'))
-            audit.slots=SlotAudit(reset_info.state_cell_indices,reset_info.state_tag_names)
+            audit.slots=(target.slots if target else SlotAudit(reset_info.state_cell_indices,reset_info.state_tag_names))
             print('TREE_START',raw.cfg.seed,'tiers 8 4 2','floor 0.0625',flush=True)
         else:
             from split_audit import SplitAudit
@@ -161,8 +163,10 @@ def install(runner, factor):
             # Snapshot before auto-reset can overwrite completed lanes.
             ratio = getattr(reset_info,'episode_ratio',None)
             w = ratio.clone() if ratio is not None else torch.ones_like(cells,dtype=torch.float32)
-        if splitter is not None and tree and not tail:
+        if (target is not None or (splitter is not None and tree)) and not tail:
             tree_age=raw.episode_length_buf.clone()
+            if target is not None and not ticks:
+                assert not tree_age.any() and torch.equal(slots.cpu(),target.first.long())
         out = step(sent)
         ticks += 1
         if ticks == 1:
@@ -182,6 +186,11 @@ def install(runner, factor):
             raw._five_metrics.add_(((cells%5)[:,None]==torch.arange(5,device=env.device)).float().T @ stats)
             visits.scatter_add_(1, slots.expand(2, -1), torch.stack((done, success & ~fail)).long())
             family.add_((cells[:,None]==(4+5*torch.arange(7,device=env.device))).float().T @ stats)
+        if target is not None and not tail and (splitter is None or not tree):
+            # Only tree segments use the three lineage groups in SlotAudit.
+            # The guided arm's per-slot importance ratio is recorded separately.
+            target.slots.add(slots,cells%5,torch.ones_like(w),tree_age,done,done & ~(success & ~fail),
+                             fail,term.get_term('assembly_contact_force'))
         if splitter is not None:
             if not tail:
                 audit.add(ticks,cells%5,w,done,done & ~(success & ~fail))
@@ -237,6 +246,8 @@ def install(runner, factor):
         nonlocal tail
         tail = True
         cutoff = ticks
+        if target is not None:
+            target.save(ticks)
         if splitter is not None:
             audit.save(ticks,dist.get_rank() if multi else 0)
             by_rank = split_totals(branches, env.device, multi)
