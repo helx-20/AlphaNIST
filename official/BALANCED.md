@@ -69,6 +69,32 @@ The post hoc playback sensitivity also describes states that matched the origina
 
 The 95% intervals for mean recurrence resample original reset slots with replacement 5,000 times, keeping all records and their matched controls together. The record-weighted mean gives each failure state the same weight. The equal-slot mean first averages over all qualifying states for each observed failed slot. Each bootstrap draw recomputes both means, with separate intervals also for matched differences. Neither weighting represents the entire initial-state catalog. These intervals omit training randomness and simulator-copy uncertainty. The last-k-step coverage diagnostic recomputes the within-task high decile on the unchanged stream at intervals of 32, 8 or 1 step. A hit requires at least one eligible pre-action state in the selected decile. This is retrospective coverage. An actual intervention changes subsequent states, weights and the set of eligible lanes.
 
+## Frozen replay on the adaptive sampler
+
+[Adaptive replay results](forkMainSummary.json) cover 20,028 completions in 1,638,400 observed steps. There were 2,043 failures, including 1,660 safety terminations and 383 timeouts without a safety flag. Only 53 distinct initial slots produced these failures. There were no solver faults in the observation stream or replay. The tables classify the source by its original failure cause. A replay failure can have any cause. Each eligible source contributed 30 fresh continuations. Only sources with an available peer enter the second table.
+
+| Lead | Safety sources | Failed within lead | Equal-slot mean | All 30 failed within lead | Failed by episode end | Timeout sources | Timeout group failed within lead |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 5 | 901 | 25.01% | 13.17% | 12 | 31.09% | 383 | 99.89% |
+| 10 | 801 | 22.87% | 9.35% | 11 | 29.77% | 383 | 99.77% |
+| 20 | 635 | 22.71% | 6.04% | 2 | 30.43% | 383 | 99.62% |
+
+| Lead | Matched safety pairs | Source | Same-task, same-age peer | Difference in points [95% interval] | Equal-slot difference [95% interval] |
+|---:|---:|---:|---:|---:|---:|
+| 5 | 847 | 24.22% | 4.55% | +19.68 [+8.20, +28.17] | +11.00 [+6.76, +15.91] |
+| 10 | 758 | 22.01% | 5.13% | +16.88 [+5.42, +25.05] | +6.31 [+3.35, +9.69] |
+| 20 | 597 | 22.22% | 6.12% | +16.10 [+0.74, +24.73] | +2.86 [+0.81, +5.18] |
+
+At lead five, 381 of 383 timeout sources yielded 30 failures in 30 attempts. For the 901 safety sources, the count was 12. For matched safety sources the 5.33-fold ratio compares the probabilities of failure within the next five actions, conditional on knowing the original outcome. It does not measure a training-wide gain or a ceiling.
+
+On the 635 safety episodes reaching all three leads, eventual failure was 35.68%, 33.00% and 30.43% at leads 5, 10 and 20. The paired lead-5 minus lead-20 difference was +5.25 points [+2.92, +10.96]. Long timeouts make up a larger fraction at longer leads, so pooling all causes across different eligible sets can obscure this pattern.
+
+With inspection every 32 actions on the unmodified stream, 156 of 1,660 safety failures had an eligible opportunity within their last five actions. Only 10 entered the top tenth there. Checking every 8 actions yielded 27 hits, and every action yielded 47. These counts ignore earlier interventions. The state at exactly lead five was in the top tenth for 34 of the 879 active safety sources. Their five-action recurrence was 47.55%, compared with 24.42% for the remaining 845. These rates condition on a future failure in the source stream.
+
+**Sensitivity to repeated starts.** Gear slot 1944 produced 698 contact failures. Its longest episode took five actions, so only five of those failures enter lead five. Removing it changes safety recurrence within five actions from 25.01% to 24.92%. Slot 4360 supplied 289 safety records at every lead. Excluding it instead gives 14.14%, 11.14% and 6.73%. Removing both gives 13.92%, 11.14% and 6.73%. These are post hoc calculations with no change to training or the primary estimates.
+
+**Replay fidelity.** At the original position, the original action sequence reproduced terminal time and flags for 704/901, 553/801 and 382/635 safety sources. Across all 1,284 lead-five sources, 186 were still active at the end of original-position playback and 10 ended earlier. At assigned replay positions the safety matches were 1,336/1,802, 1,041/1,602 and 734/1,270. The 566 lead-five safety sources matching all three playbacks had 28.45% recurrence within five actions. Immediate maximum state error was zero at original positions and below 0.000002 at assigned positions. The simulated trajectory can still diverge under identical commands.
+
 ## Reproduction
 
 Use the pinned Isaac Lab runtime and environment setup from [README.md](README.md). The matched training command takes `NIST_REWARD=five-official`, `NIST_CAP=0`, `NIST_CONTINUE` pointing to the verified start, `NIST_RISK_PREFIX` pointing to StableScale20 without the extension, and `NIST_RISK_MODE` set to `control`, `split` or `guided`. For splitting, set `NIST_SPLIT_AUDIT` to a fresh prefix ending in `balanced20/pairs-1000`. Start two distributed workers, each with `--distributed --num_envs 4096 --max_iterations 1000 --seed 66 --run_name five_4096_0`.

@@ -201,8 +201,8 @@ def probe(self, **kwargs):
         acc.state_data.copy_(previous['bank']['state'])
         acc.state_cell_indices.copy_(previous['bank']['cells'])
         x=previous['states']
-        cfg['matching_material_rows']=int(((clone.mu[x['lane']]==x['mu']).all(1)
-            & (clone.friction[x['lane']]==x['friction']).flatten(1).all(1)).sum())
+        cfg['matching_material_rows']=int(((clone.mu.cpu()[x['lane']]==x['mu']).all(1)
+            & (clone.friction.cpu()[x['lane']]==x['friction']).flatten(1).all(1)).sum())
         cfg['reference_rows']=len(x['lane'])
         del previous,x
     path = folder/'panel.pt'
