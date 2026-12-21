@@ -139,7 +139,7 @@ def forest(folder,planned,ticks,seeds,lines,ledger,training):
     return out,[v['steps_by_slot'] for v in vals]
 
 
-def analyze(log,root,planned,updates,reduction):
+def analyze(log,root,planned,updates,reduction,*,penalty=False):
     assert (planned,updates) in ((36,36),(1000,1000),(2000,1000),(2000,2000))
     assert reduction in ('loss','draw')
     ticks=updates*32
@@ -152,7 +152,8 @@ def analyze(log,root,planned,updates,reduction):
     cont=[s.split() for s in lines if s.startswith('CONTINUE ')]
     assert len(cont)==2 and all(Path(s[1])==start and s[2:4]==['next','53001'] for s in cont)
     assert cont[0][5]==cont[1][5]
-    assert len([s for s in lines if s.startswith('FIVE_OFFICIAL ')])==2
+    marker='FIVE_FAILURE ' if penalty else 'FIVE_OFFICIAL '
+    assert sum(s.startswith(marker) for s in lines)==2
     assert sum(s.endswith(('CAP 0','CAP 0.0')) for s in lines)==2
     assert not any(s.startswith('TASK_SHARE ') for s in lines)
     score=sha(root.parents[1]/'rollouts/StableEqual20.pt')
@@ -183,6 +184,8 @@ def analyze(log,root,planned,updates,reduction):
         assert any(s.startswith(f"TARGET_END tree {seed} {ticks} {r['draw']['total']} ") for s in lines)
         assert any(s.startswith(f'PPO_COVERAGE coverage-tree-{seed}.pt {ticks} ') for s in lines)
         ref=root.with_name('checkA' if planned==36 else 'runA')
+        if penalty:
+            ref=root.with_name('failureCheckControl' if planned==36 else 'failureControl')
         for key in ('catalog','control'):
             f=f'{key}-{seed}.pt'
             assert sha(root/f)==sha(ref/f)

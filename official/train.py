@@ -11,19 +11,32 @@ factor = float(os.environ['NIST_CAP'])
 if factor not in (0., .6, .9):
     raise ValueError(factor)
 
+negative=os.getenv('NIST_REWARD')=='five-failure'
+if negative:
+    mode=os.environ['NIST_RISK_MODE']
+    if (factor or not os.getenv('NIST_TARGET_DIR') or not os.getenv('NIST_CONTINUE') or
+        os.getenv('NIST_RJ40','0')!='0' or mode not in ('control','tree') or
+        (mode=='tree')!=(os.getenv('NIST_COMBINED')=='1') or
+        (mode=='tree')!=(os.getenv('NIST_PPO_REDUCTION')=='loss')):
+        raise ValueError('Use the matched ordinary or combined finite-horizon design')
+
 original = OnPolicyRunner.learn
 def learn(self, **kwargs):
     cfg = self.env.unwrapped.cfg.events.reset_strategies.params
     assert 'solver_fault' in cfg['monitor_exclude_terms']
     print('CAP', factor, flush=True)
     if checkpoint := os.getenv("NIST_CONTINUE"):
-        if os.getenv("NIST_REWARD") not in ("five", "five-official"):
+        if os.getenv("NIST_REWARD") not in ("five", "five-official", "five-failure"):
             raise ValueError("Continuation currently supports five tasks only")
         from continuation import restore
         restore(self, checkpoint, factor)
+        if negative:
+            from failure_only import initialize
+            assert self.current_learning_iteration==53001 and self.is_distributed
+            initialize(self.alg,int(self.env.unwrapped.cfg.seed))
     if prefix := os.getenv("NIST_RISK_PREFIX"):
-        if factor or not checkpoint or os.getenv("NIST_RJ40","0") not in ("0","1") or os.getenv("NIST_REWARD")!="five-official":
-            raise ValueError("Risk comparison needs uncapped five-official continuation with a known task quota")
+        if factor or not checkpoint or os.getenv("NIST_RJ40","0") not in ("0","1") or os.getenv("NIST_REWARD") not in ("five-official","five-failure"):
+            raise ValueError("Risk comparison needs uncapped five-task continuation with a known task quota")
         from risk_start import enable
         mode=os.environ["NIST_RISK_MODE"]
         reference=os.getenv("NIST_CONTROL_PROBE_MODEL")
@@ -47,13 +60,15 @@ make = gym.make
 def nist_make(task, **kwargs):
     if task == 'IsaacContrib-NIST-Franka':
         if os.getenv("NIST_REWARD"):
-            if os.environ["NIST_REWARD"] in ("five", "five-official"):
+            if os.environ["NIST_REWARD"] in ("five", "five-official", "five-failure"):
                 from five import configure
             elif os.environ["NIST_REWARD"] == "gear-v0r":
                 from shaped import configure
             else:
                 raise ValueError("Unknown reward")
-            if os.environ["NIST_REWARD"] == "five-official":
+            if negative:
+                configure(kwargs["cfg"], failure_only=True)
+            elif os.environ["NIST_REWARD"] == "five-official":
                 configure(kwargs["cfg"], official=True)
                 if os.getenv("NIST_RJ40") == "1":
                     from priority import enable
@@ -65,4 +80,6 @@ def nist_make(task, **kwargs):
     return make(task, **kwargs)
 gym.make = nist_make
 args = ['--rl_library','rsl_rl','--task','IsaacContrib-NIST-Franka',*sys.argv[1:]]
+if negative:
+    args.append('agent.algorithm.gamma=1.0')
 raise SystemExit(run_train_cli(args))

@@ -84,7 +84,11 @@ def install(runner, factor):
 
         return totals, watermark.item()
 
-    official = os.getenv('NIST_REWARD') == 'five-official'
+    official = os.getenv('NIST_REWARD') in ('five-official','five-failure')
+    penalty=None
+    if os.getenv('NIST_REWARD')=='five-failure':
+        from failure_only import Ledger
+        penalty=Ledger(env,alg)
     target=None
     cover=None
     joint=os.getenv('NIST_COMBINED')=='1'
@@ -218,6 +222,8 @@ def install(runner, factor):
         if official:
             fail = term.get_term('abnormal') | term.get_term('assembly_contact_force') | term.get_term('oob')
             success = term.get_term('success')
+            if penalty is not None and not tail:
+                penalty.record(out,fail,success,term.get_term('solver_fault'))
             risk_window.add(cells,w,done,success & ~fail,slots)
             if draws is not None and not tail:
                 draws.record(cells,w,done & ~(success & ~fail))
@@ -254,6 +260,8 @@ def install(runner, factor):
         totals, _ = check()
         if primary:
             print('AUDIT', ticks, totals.tolist(), 'lr', alg.learning_rate, flush=True)
+        if penalty is not None and (ticks==32 or ticks%3200==0):
+            penalty.report(ticks,multi)
         if hasattr(raw, "_five_metrics") and ticks % 3200 == 0:
             flush_window(raw._five_metrics, ticks, multi, primary)
             if official:
@@ -304,6 +312,8 @@ def install(runner, factor):
         nonlocal tail
         tail = True
         cutoff = ticks
+        if penalty is not None and ticks%3200:
+            penalty.report(ticks,multi)
         if joint:
             joint_counts(ticks)
         if target is not None:
