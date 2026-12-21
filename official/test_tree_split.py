@@ -2,8 +2,34 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import torch
-from tree_split import plan,transfer,TreeAudit,WEIGHTS
+from tree_split import plan,transfer,TreeAudit,WEIGHTS,equal_pairs
 from tree_slots import SlotAudit
+
+
+def test_joint_pairs():
+    lo=torch.tensor(.5)
+    hi=torch.nextafter(lo,lo+1)
+    origin=torch.tensor([lo,hi,lo,hi,lo,hi,1.125,1.125,1.125])
+    score=torch.arange(9)/10
+    ids=equal_pairs(torch.arange(9),origin,score)
+    assert ids.tolist()==[0,2,1,3,6,7]
+    for k in [0,1]:
+        assert len(equal_pairs(torch.arange(k),origin,score))==0
+    # Exactly three pairs and three singletons available to each task.
+    task=torch.arange(5).repeat_interleave(100)
+    rank=torch.arange(500)%100
+    ratio=origin[rank%9].clone()
+    b=torch.where((rank<9)|(rank>=90),1.,.5)
+    p=plan(task,torch.ones_like(task),b,rank/100,torch.Generator().manual_seed(99),origin=ratio)
+    assert p.fan.tolist()==[4]*5 and len(p.dst)==15
+    assert (ratio[p.dst]==ratio[p.keep]).all()
+    assert torch.equal(torch.cat((p.dst,p.keep)).sort().values%100,ids.sort().values.repeat(5))
+    before=b*ratio
+    ratio[p.dst]=ratio[p.src[p.owner]]
+    transfer(b,torch.zeros_like(task),p)
+    for t in range(5):
+        mask=task==t
+        assert (b*ratio)[mask].double().sum()==before[mask].double().sum()
 
 
 def test_plan():
@@ -117,6 +143,7 @@ def simulate(prefix,rank,n=500,ticks=1280,block=None):
 if __name__=='__main__':
     torch.set_num_threads(1)
     test_plan()
+    test_joint_pairs()
     with TemporaryDirectory() as tmp:
         simulate(Path(tmp)/'segments',0)
     print('PASS')

@@ -44,13 +44,14 @@ class Coverage:
         self.steps.append(torch.stack(((m>0).sum(),m.sum(),(m>1).sum())))
 
     @torch.inference_mode()
-    def save(self,ticks):
+    def save(self,ticks,*,folder=None):
         assert ticks==self.ticks==len(self.steps)*len(self.roots)
         table=torch.cat(self.failed).cpu()
         counts=torch.stack(self.steps).cpu()
         n=self.roots.numel()
         assert (counts[:,1]==n).all() and (counts[:,0]<=n).all()
-        with self.path.open('xb') as f:
+        path=self.path if folder is None else folder/self.path.name
+        with path.open('xb') as f:
             torch.save(dict(fields=list(FIELDS),rows=table,step_draws=counts,ticks=ticks,n=len(self.lanes),
                             loss=self.loss),f)
         print('PPO_COVERAGE',self.path.name,ticks,len(table),int((table[:,-1]>0).sum()),flush=True)

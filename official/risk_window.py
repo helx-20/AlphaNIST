@@ -3,7 +3,8 @@ import torch
 
 
 class RiskWindow:
-    def __init__(self,device,support=None):
+    def __init__(self,device,support=None,*,max_weight=2.):
+        self.max_weight=max_weight
         self.support=support
         self.groups=torch.zeros((10,3),device=device,dtype=torch.long) if support is not None else None
         self.sums=torch.zeros((5,8),device=device,dtype=torch.float64)
@@ -13,7 +14,7 @@ class RiskWindow:
         task=cells%5
         w=w.double()
         fail=done & ~clean_success
-        torch._assert_async(((cells>=0)&(w>0)&(w<=2.00001)).all(),'invalid pre-step assignment')
+        torch._assert_async(((cells>=0)&(w>0)&(w<=self.max_weight+1e-5)).all(),'invalid pre-step assignment')
         if self.groups is not None:
             group=task+5*self.support[slots].long()
             self.groups.index_add_(0,group,torch.stack((torch.ones_like(done),done,fail),1).long())

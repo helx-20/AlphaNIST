@@ -87,6 +87,12 @@ def install(runner, factor):
     official = os.getenv('NIST_REWARD') == 'five-official'
     target=None
     cover=None
+    joint=os.getenv('NIST_COMBINED')=='1'
+    midpoint=os.getenv('NIST_HALF')=='1'
+    if joint and (not official or not multi or os.getenv('NIST_RISK_MODE')!='tree'):
+        raise ValueError('Joint training requires a distributed target tree')
+    if midpoint and not joint:
+        raise ValueError('Midpoint snapshots are only configured for joint runs')
     loss=os.getenv('NIST_PPO_REDUCTION','draw')
     if loss not in ('draw','loss') or (loss=='loss' and
         (not official or not os.getenv('NIST_TARGET_DIR') or os.getenv('NIST_RISK_MODE')!='tree')):
@@ -98,7 +104,11 @@ def install(runner, factor):
         family = torch.zeros(7,5,device=env.device,dtype=torch.float64)
 
         from risk_window import RiskWindow
-        risk_window = RiskWindow(env.device,getattr(reset_info,'risk_support',None))
+        if joint:
+            from branch_bootstrap import truncate
+            assert target is not None and target.combined
+        risk_window = RiskWindow(env.device,getattr(reset_info,'risk_support',None),
+                                 max_weight=2.25 if joint else 2.)
         draws = None
         if hasattr(reset_info,'episode_ratio'):
             from risk_draw import RiskDraw
@@ -138,24 +148,33 @@ def install(runner, factor):
         splitter=Clone(raw)
         act=alg.act
         coin=torch.Generator(device=env.device).manual_seed(int(raw.cfg.seed)+820000)
-        branches=0
+        branches=cuts=0
+        period=8 if joint else 32
         def branch_act(obs):
-            nonlocal branches
-            if ticks>0 and ticks%32==0:
+            nonlocal branches,cuts
+            if ticks>0 and ticks%period==0:
                 cloud=obs['perception'].reshape(env.num_envs,768,3)[:,::16].flatten(1)
                 scores=reset_info.split_net(torch.cat((obs['policy'],cloud),1)).softmax(1)[:,1]
                 weight=reset_info.episode_ratio
                 if tree:
                     task=reset_info.sampled_cells%5
                     age=raw.episode_length_buf
-                    p=tree_plan(task,age,weight,scores,coin)
+                    origin=target.draw.ratio[reset_info.sampled_slots.long()] if joint else None
+                    p=tree_plan(task,age,weight,scores,coin,origin=origin)
                     if len(p.src):
+                        if joint:
+                            torch._assert_async((origin[p.dst]==origin[p.keep]).all(),'unequal roulette mass')
+                            before=(origin*weight).double().sum()
+                            cuts+=truncate(alg,obs,p.dst,ticks)
                         ids=audit.open(ticks,task,age,scores,weight,p)
                         splitter.copy(p.src[p.owner],p.dst,obs)
                         if cover is not None:
                             cover.copy(p.src[p.owner],p.dst)
                         tree_transfer(weight,last,p)
                         audit.check_transfer(weight,ids,reset_info.sampled_slots)
+                        if joint:
+                            ratio=target.draw.ratio[reset_info.sampled_slots.long()]
+                            torch._assert_async(before==(weight*ratio).double().sum(),'joint mass changed')
                         branches+=len(p.dst)
                 else:
                     src,dst,keep=plan(reset_info.sampled_cells%5,raw.episode_length_buf,weight,scores,coin)
@@ -166,7 +185,7 @@ def install(runner, factor):
                             cover.copy(src,dst)
                         transfer(weight,last,src,dst,keep)
                         branches+=len(src)
-                if ticks%3200==0 or ticks==32:
+                if ticks%3200==0 or ticks==period:
                     by_rank = split_totals(branches, env.device, multi)
                     if primary:
                         print("SPLIT_TOTAL", ticks, sum(by_rank), by_rank, flush=True)
@@ -182,7 +201,8 @@ def install(runner, factor):
             slots = reset_info.sampled_slots.long().clone()
             # Snapshot before auto-reset can overwrite completed lanes.
             ratio = getattr(reset_info,'episode_ratio',None)
-            w = ratio.clone() if ratio is not None else torch.ones_like(cells,dtype=torch.float32)
+            lineage = ratio.clone() if ratio is not None else torch.ones_like(cells,dtype=torch.float32)
+            w = lineage*target.draw.ratio[slots] if joint else lineage
         if (target is not None or (splitter is not None and tree)) and not tail:
             tree_age=raw.episode_length_buf.clone()
             if target is not None and not ticks:
@@ -217,8 +237,8 @@ def install(runner, factor):
             if not tail:
                 failure=done & ~(success & ~fail)
                 if tree:
-                    audit.add(ticks,cells%5,w,done,failure,fail)
-                    audit.slots.add(slots,cells%5,w,tree_age,done,done & ~(success & ~fail),
+                    audit.add(ticks,cells%5,lineage,done,failure,fail)
+                    audit.slots.add(slots,cells%5,lineage,tree_age,done,done & ~(success & ~fail),
                                     fail,term.get_term('assembly_contact_force'))
                 else:
                     audit.add(ticks,cells%5,w,done,failure)
@@ -264,13 +284,28 @@ def install(runner, factor):
         result = update()
         if official and draws is not None:
             draws.finish_update(ticks,multi,primary)
+        if midpoint and ticks==32000:
+            folder=target.folder/'half'
+            folder.mkdir(exist_ok=True)
+            target.save(ticks,folder=folder)
+            cover.save(ticks,folder=folder)
+            audit.save(ticks,dist.get_rank(),folder=folder)
+            joint_counts(ticks)
         return result
+
+    def joint_counts(tick):
+        by_rank=split_totals(branches,env.device,multi)
+        cut_counts=split_totals(cuts,env.device,multi)
+        if primary:
+            print('JOINT_COUNTS',tick,by_rank,cut_counts,flush=True)
 
     @torch.inference_mode()
     def finish():
         nonlocal tail
         tail = True
         cutoff = ticks
+        if joint:
+            joint_counts(ticks)
         if target is not None:
             target.save(ticks)
             if cover is not None:

@@ -1,4 +1,4 @@
-"""Repeatable within-task branching at GAE boundaries, with exact mass conservation."""
+"""Repeatable within-task branching with exact mass conservation."""
 from typing import NamedTuple
 from pathlib import Path
 import torch
@@ -166,8 +166,10 @@ class TreeAudit:
         self.bucket.zero_()
 
     @torch.inference_mode()
-    def save(self,tick,rank):
+    def save(self,tick,rank,*,folder=None):
         dest=Path(f'{self.prefix}-{rank}.pt')
+        if folder is not None:
+            dest=folder/dest.name
         rows=torch.cat(self.rows).cpu() if self.rows else torch.empty((0,len(FIELDS)))
         end=self.end[1:self.n+1].cpu()
         assert rows.shape==(self.n,len(FIELDS)) and len(end)==self.n

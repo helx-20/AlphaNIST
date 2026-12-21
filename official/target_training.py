@@ -49,7 +49,7 @@ class TargetTraining:
         assert self.acc.state_data.data_ptr()==bank['state'].data_ptr()
         assert self.acc.state_cell_indices.data_ptr()==bank['cells'].data_ptr()
 
-    def start(self,scores,high):
+    def start(self,scores,high,*,combined_scores=None,model_digest=None):
         clone=self.physical
         acc=self.acc
         env=self.env
@@ -67,9 +67,31 @@ class TargetTraining:
         self.support_changes=int(((high.cpu()>0)!=(saved['high']>0)).sum())
         # Use exactly the reference proposal even if a repeated GPU probe differs.
         high=saved['high'].to(env.device)
+        self.combined=combined_scores is not None
+        self.proposal=None
+        if self.combined:
+            from adaptive_reset import high_risk
+            assert self.mode=='tree' and model_digest and torch.isfinite(combined_scores).all()
+            current=combined_scores.cpu()
+            cells=acc.state_cell_indices.cpu()
+            _,mask=high_risk(cells,current)
+            source=self.folder/f'proposal-{self.seed}.pt'
+            if not source.exists():
+                with source.open('xb') as f:
+                    torch.save(dict(scores=current,high=mask,bank=digest(self.path),model=model_digest),f)
+            ref=load(source)
+            assert ref['bank']==digest(self.path) and ref['model']==model_digest
+            torch.testing.assert_close(high_risk(cells,ref['scores'])[1],ref['high'])
+            changes=int(((mask>0)!=(ref['high']>0)).sum())
+            delta=float((ref['scores']-current).abs().max())
+            high=ref['high'].to(env.device)
+            self.proposal=dict(sha=digest(source),model=model_digest,mix=1/9,period=8,
+                               score_delta=delta,support_changes=changes)
+            print('JOINT_START',self.seed,self.proposal['sha'],changes,delta,flush=True)
         acc.risk_support=high>0
-        self.draw=TestStarts(acc.state_cell_indices,self.seed+760000,high if self.mode=='guided' else None)
-        self.draw.attach(acc)
+        proposal=high if (self.mode=='guided' or self.combined) else None
+        self.draw=TestStarts(acc.state_cell_indices,self.seed+760000,proposal,mix=1/9 if self.combined else .5)
+        self.draw.attach(acc,record_weight=not self.combined)
         acc.sampled_slots.fill_(-1)
         obs,_=env.reset()
         assert not self.raw.episode_length_buf.any()
@@ -90,15 +112,16 @@ class TargetTraining:
               self.support_changes,'age_zero',flush=True)
 
     @torch.inference_mode()
-    def save(self,ticks):
+    def save(self,ticks,*,folder=None):
         summary=self.draw.audit()
         data=self.slots.data()
         counts=data['counts'].sum((0,1))
         assert int(counts[0])==self.env.num_envs*ticks
         assert summary['total']==self.env.num_envs+int(counts[1])
-        with self.dest.open('xb') as f:
+        dest=self.dest if folder is None else folder/self.dest.name
+        with dest.open('xb') as f:
             torch.save(dict(ticks=ticks,mode=self.mode,seed=self.seed,bank=self.sha,material=self.material,
                             first=self.first,initial=self.signature,draw_summary=summary,
                             max_score_change=self.max_score_change,support_changes=self.support_changes,
-                            draws=self.draw.counts.cpu(),p=self.draw.p.cpu(),q=self.draw.q.cpu(),slots=data),f)
+                            proposal=self.proposal,draws=self.draw.counts.cpu(),p=self.draw.p.cpu(),q=self.draw.q.cpu(),slots=data),f)
         print('TARGET_END',self.mode,self.seed,ticks,summary['total'],counts.tolist(),flush=True)
