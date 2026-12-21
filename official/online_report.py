@@ -18,7 +18,8 @@ def versions(cells,summary,first,ticks,slots):
     assert summary['fields']==list(FIELDS)
     table=summary['laws']
     assert table.shape==(len(starts),k) and table.dtype==torch.float64
-    assert torch.equal(table[0],p)
+    torch.testing.assert_close(table[0],p,rtol=1e-13,atol=1e-16)
+    assert summary['cdf'].shape==table.shape and summary['cdf'].dtype==table.dtype
     u=summary['uniforms'].numpy()
     rows=summary['rows'].numpy()
     assert rows.shape==(summary['total'],7) and rows.dtype==np.int32
@@ -55,7 +56,7 @@ def versions(cells,summary,first,ticks,slots):
     assert summary['limits']==[0,*limits.tolist()]
     weights=bits.view(np.float32).astype(np.float64)
     assert ((weights>0)&(weights<=2)).all()
-    expected=(p/table).float().numpy()[ver,slot]
+    expected=(table[0]/table).float().numpy()[ver,slot]
     assert np.array_equal(weights,expected)
     hist=torch.zeros(k,len(SLOT_FIELDS),dtype=torch.float64)
     index=(cells.long()%5).argsort(stable=True).numpy()
@@ -74,8 +75,9 @@ def versions(cells,summary,first,ticks,slots):
             torch.testing.assert_close(table[j],q,rtol=1e-12,atol=1e-15)
         chosen=ver==j
         law=table[j].numpy()
-        cdf=law[index].cumsum()
-        cdf[-1]=1.
+        cdf=summary['cdf'][j].numpy()
+        np.testing.assert_allclose(cdf,law[index].cumsum(),rtol=0.,atol=1.e-12)
+        assert cdf[-1]==1. and (np.diff(cdf)>0).all()
         section=slice(0 if j==0 else limits[j-1],limits[j])
         picks=index[np.searchsorted(cdf,u[section],side='right')]
         assert np.array_equal(picks,slot[in_order[section]])
@@ -105,7 +107,7 @@ def verify(rank,a,coverage,n):
     summary=a['draw_summary']
     cells=a['slots']['cells']
     assert len(a['first'])==n and summary['seed']==seed+760000
-    assert torch.equal(a['p'],probabilities(cells)[0]) and torch.equal(a['q'],summary['laws'][-1])
+    assert torch.equal(a['p'],summary['laws'][0]) and torch.equal(a['q'],summary['laws'][-1])
     assert torch.equal(a['draws'],torch.bincount(summary['rows'][:,2].long(),minlength=len(cells)))
     windows,expected=versions(cells,summary,a['first'],ticks,a['slots'])
     assert coverage['fields']==list(COVERAGE) and coverage['ticks']==ticks and coverage['n']==n and coverage['loss']
@@ -119,3 +121,21 @@ def verify(rank,a,coverage,n):
     rows[:,1]+=rank*(ticks+1)*n
     rows[:,2]+=rank*len(cells)
     return windows,rows
+
+
+def measures(rows,ticks,n):
+    """Keep raw p/q and the actual rank/rollout-normalized loss coefficient distinct."""
+    from admitted_mass import coefficient_stats
+    j,roots,slot,safe,ratio,weight,_=rows.T
+    length=j.astype(np.int64)//n-roots.astype(np.int64)//n%(ticks+1)+1
+    assert ((length>0)&(length<=CAP)).all()
+    assert len(np.unique(roots))==len(roots) and (length[safe==0]==CAP).all()
+    groups=dict(any=length>0,safety=safe==1,timeout=safe==0,later_safety=(safe==1)&(length>5))
+    out={}
+    for name,mask in groups.items():
+        root=roots[mask].astype(np.int64)
+        slots=slot[mask].astype(np.int64)
+        out[name]={}
+        for k,v in [('reset',ratio),('loss',weight.astype(np.float32).astype(float))]:
+            out[name][k]=coefficient_stats(root,slots,v[mask],None)
+    return out

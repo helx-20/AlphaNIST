@@ -149,11 +149,13 @@ def audit_rank(root,arm,seed,rank,ticks,bank,smoke,*,trial=None):
     cells=catalog['cells']
     assert len(cells)==8192 and torch.equal(cells,a['slots']['cells'])
     p,q=probabilities(cells)
-    for field,x in [('p',p),('q',q)]:
-        torch.testing.assert_close(a[field],x,rtol=1e-11,atol=1e-13)
-    assert torch.equal(a['p'],a['q'])
+    online=trial is not None and trial.name=='history'
     draws=a['draw_summary']
-    assert draws['seed']==seed+760000 and draws['min_w']==draws['max_w']==1.
+    assert draws['seed']==seed+760000
+    torch.testing.assert_close(a['p'],p,rtol=1e-11,atol=1e-13)
+    if not online:
+        torch.testing.assert_close(a['q'],q,rtol=1e-11,atol=1e-13)
+        assert torch.equal(a['p'],a['q']) and draws['min_w']==draws['max_w']==1.
     assert draws['total']==int(a['draws'].sum())
     assert (a['draws']>=torch.bincount(a['first'].long(),minlength=8192)).all()
     raw=a['slots']['counts']
@@ -161,9 +163,17 @@ def audit_rank(root,arm,seed,rank,ticks,bank,smoke,*,trial=None):
     assert int(raw[:,:,0].sum())==N*ticks
     assert draws['total']==N+int(raw[:,:,1].sum())
     coverage=folder/f'coverage-{arm}-{seed}.pt'
-    billed=billing(load(coverage),rank,ticks,arm,a['slots'])
+    if online:
+        from online_report import verify
+        assert arm=='control' and not raw[[0,2]].any()
+        history,billed=verify(rank,a,load(coverage),N)
+        assert len(history)>1
+    else:
+        billed=billing(load(coverage),rank,ticks,arm,a['slots'])
     meta=dict(bank=a['bank'],material=a['material'],initial=a['initial'],seed=seed,
               record=digest(path),coverage=digest(coverage),draws=draws['total'])
+    if online:
+        meta['history']=history
     if arm=='tree':
         side=folder/f'tree-{ticks//32}-{rank}.pt'
         details,bucket=forks(load(side),rank,ticks,cells,a['slots'])
@@ -230,7 +240,8 @@ def run(root,arm,updates,*,trial=None):
     else:
         assert trial.arm==arm and trial.updates==updates
     ticks=updates*32
-    smoke=updates==36
+    online=trial is not None and trial.name=='history'
+    smoke=updates==36 or (online and updates==128)
     seeds=(966,967) if smoke else (66,67)
     log=Path(stem(arm,smoke)+'.log')
     if trial is not None:
@@ -283,7 +294,10 @@ def run(root,arm,updates,*,trial=None):
             assert np.array_equal(bucket,np.sum(groups['LIGHT_BUCKETS'],axis=0))
     else:
         assert not any(s.startswith(('CAUSE_START ','SPLIT_FINAL ','LIGHT_TREE ')) for s in lines)
-        assert billed['any']['root_ess']==data['failed']
+        if online:
+            assert len(np.unique(rows[:,1]))==data['failed']
+        else:
+            assert billed['any']['root_ess']==data['failed']
     intervals=[]
     if not smoke:
         whole=np.array(groups['FIVE_WINDOW'])
@@ -297,9 +311,16 @@ def run(root,arm,updates,*,trial=None):
             assert mass['any']['events']==b-k and mass['safety']['events']==s
             intervals.append(dict(end=1000*(j+1),steps=u,done=b,failed=b-k,safety=s,timeout=b-k-s,
                                   simultaneous=f-k,coefficients=mass,task_counts=part.sum(0).tolist()))
-    return dict(arm=arm,start=START,updates=updates,model=meta,ranks=ranks,solver_faults=end[0],
+    result=dict(arm=arm,start=START,updates=updates,model=meta,ranks=ranks,solver_faults=end[0],
                 initial_lr=float(cont[0][5]),simultaneous=simultaneous,total=data,coefficients=billed,
                 intervals=intervals,bucket=bucket.tolist(),twelfths=list(TWELFTHS),fields=list(BUCKET))
+    if online:
+        # All histories have one unbranched path per reset and continuous weights.
+        result.update(bucket=None,twelfths=None,by_task=bucket.sum(0).tolist())
+    if trial is not None and arm=='control':
+        from online_report import measures
+        result['concentration']=measures(rows,ticks,N)
+    return result
 
 
 if __name__=='__main__':

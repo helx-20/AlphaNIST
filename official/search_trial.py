@@ -11,7 +11,7 @@ from state_risk import digest,load
 
 START='95cc37b7206a80ddf1cd6890c95b71652fabf048fad1bb41a540fafec4fad0fd'
 SAFETY='426e2dbb4927af0f1f3024757a50d9baf0def03afa06d49e68872fe370099ea2'
-METHODS=('ordinary','split','mean','reference','repeat')
+METHODS=('ordinary','split','mean','reference','repeat','history')
 
 
 @dataclass(frozen=True)
@@ -23,8 +23,11 @@ class Trial:
     def __post_init__(self):
         assert self.name in METHODS
         assert self.first in (66,966,970) or (70<=self.first<200 and self.first%2==0)
-        assert (self.first in (966,970))==(self.updates==36)
-        assert self.updates in ((36,6000) if self.entropy else (36,1000))
+        if self.name=='history':
+            assert self.updates==(128 if self.first==966 else 1000) and self.first!=970
+        else:
+            assert (self.first in (966,970))==(self.updates==36)
+            assert self.updates in ((36,6000) if self.entropy else (36,1000))
 
     @property
     def entropy(self):
@@ -32,7 +35,7 @@ class Trial:
 
     @property
     def arm(self):
-        return 'control' if self.name in ('ordinary','reference') else 'tree'
+        return 'control' if self.name in ('ordinary','reference','history') else 'tree'
 
     @property
     def seeds(self):

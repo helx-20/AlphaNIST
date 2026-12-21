@@ -38,6 +38,7 @@ class OnlineStarts(TestStarts):
         self.cells=cells.cpu().clone()
         self.history=torch.zeros((len(cells),3),dtype=torch.float64)
         self.tables=[self.q.cpu().clone()]
+        self.cdfs=[self.cdf.cpu().clone()]
         self.boundaries=[0]
         self.issued=[0]
         self.pending={}
@@ -113,6 +114,7 @@ class OnlineStarts(TestStarts):
         self.cdf[-1]=1.
         self.boundaries.append(first)
         self.tables.append(q)
+        self.cdfs.append(self.cdf.cpu().clone())
         self.issued.append(self.total)
 
     def observe(self,tick,slots,age,w,done,failed,unsafe,tickets):
@@ -153,6 +155,6 @@ class OnlineStarts(TestStarts):
         tail[:,3]=self.ticks-last
         assert ((tail[:,3]>=0)&(tail[:,3]<CAP)).all()
         return dict(seed=self.seed,total=self.total,fields=list(FIELDS),boundaries=self.boundaries,
-                    limits=self.issued+[self.total],laws=torch.stack(self.tables),
+                    limits=self.issued+[self.total],laws=torch.stack(self.tables),cdf=torch.stack(self.cdfs),
                     uniforms=torch.cat(self.uniforms)[:self.total].cpu().clone(),
                     rows=torch.cat((rows,tail)))

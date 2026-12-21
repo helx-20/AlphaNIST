@@ -5,7 +5,7 @@ import torch
 import numpy as np
 
 from online_starts import OnlineStarts,propose,SPAN,CAP
-from online_report import verify
+from online_report import verify,measures
 from target_reset import TestStarts,probabilities
 from tree_slots import SlotAudit
 from risk_coverage import FIELDS
@@ -119,14 +119,21 @@ def test():
     win,billed=verify(0,result,coverage,n)
     assert len(win)==3 and np.array_equal(billed,coverage['rows'].numpy())
     assert sum(d['failed'] for d in win)==len(billed)
+    other=verify(1,result,coverage,n)[1]
+    parts=measures(np.concatenate((billed,other)),ticks,n)
+    assert parts['any']['reset']['events']==2*len(billed)
+    assert parts['safety']['loss']==parts['later_safety']['loss']
+    assert parts['any']['reset']['root_ess']<2*len(billed)
     assert win[0]['min_ratio']==1 and win[1]['min_ratio']<1<win[1]['max_ratio']<2
-    for key in ('laws','rows','limits','uniforms'):
+    for key in ('laws','rows','limits','uniforms','cdf'):
         x=copy.deepcopy(result)
         a=x['draw_summary'][key]
         if key=='laws':
             a[1,0]*=1.1
         elif key=='rows':
             a[1,5]+=1
+        elif key=='cdf':
+            a[1,0]*=.9
         elif key=='limits':
             a[1]+=1
         else:

@@ -37,7 +37,12 @@ def traces(trial,lines):
 
 
 def pair(left,right):
-    assert left['arm']=='control' and right['arm']=='tree'
+    assert left['arm']=='control' and left.get('name')!='history'
+    if right.get('name')=='history':
+        assert left['name']=='ordinary' and right['arm']=='control'
+        assert all(r['history'] for r in right['ranks'])
+    else:
+        assert right['arm']=='tree'
     for k in ('start','updates','initial_lr','entropy','solver_faults'):
         assert left[k]==right[k],k
     assert left['model']['sha']!=right['model']['sha']

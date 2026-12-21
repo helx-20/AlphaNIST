@@ -82,3 +82,10 @@ from its original value. There is no change across batches.
    pairs give limited evidence about between-run variation. Repeated attempts
    increase the chance of an apparent win. Preserve all failures and retire
    any opened confirmation bank from later confirmation attempts.
+
+### Prespecified follow-up
+
+If the split trials do not replicate a gain, use [the online reset protocol](HISTORY.md).
+The frozen-policy projection informed that choice. Its effective sample size
+ratios are diagnostics. Only paired policy success on fresh data can validate
+a gain.

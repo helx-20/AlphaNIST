@@ -22,6 +22,12 @@ def plans():
     rejected(lambda:Trial('ordinary',966,1000))
     rejected(lambda:Trial('repeat',70,1000))
     rejected(lambda:Trial('unknown',66,1000))
+    rejected(lambda:Trial('history',66,128))
+    rejected(lambda:Trial('history',966,36))
+    rejected(lambda:Trial('ordinary',966,128))
+    assert Trial('history',966,128).arm=='control'
+    assert Trial('history',74,1000).control==Trial('ordinary',74,1000)
+    assert Trial('history',66,1000).reference(Path('root'))==Path('root/runA')
     assert Trial('reference',70,6000).entropy==.006
     assert Trial('repeat',72,6000).control.seeds==(72,73)
     with tempfile.TemporaryDirectory() as tmp:
@@ -64,6 +70,10 @@ def audit():
            ranks=[dict(seed=s,bank=str(s),material='m',initial='i') for s in t.seeds])
     e=dict(d,arm='tree',model=dict(sha='t'))
     pair(d,e)
+    h=dict(e,arm='control',name='history',ranks=[dict(r,history=[0,1]) for r in e['ranks']])
+    pair(dict(d,name='ordinary'),h)
+    rejected(lambda:pair(dict(d,name='history'),h))
+    rejected(lambda:pair(dict(d,name='ordinary'),dict(h,ranks=d['ranks'])))
     rejected(lambda:pair(d,dict(e,entropy=.006)))
     rejected(lambda:pair(d,dict(e,model=d['model'])))
     rejected(lambda:pair(d,dict(e,ranks=d['ranks'][::-1])))

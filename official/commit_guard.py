@@ -97,6 +97,7 @@ def install(runner, factor):
         from failure_only import Ledger
         penalty=Ledger(env,alg)
     target=None
+    online=None
     cover=None
     joint=os.getenv('NIST_COMBINED')=='1'
     midpoint=os.getenv('NIST_HALF')=='1'
@@ -123,6 +124,10 @@ def install(runner, factor):
             assert target is not None and not target.combined and loss=='loss'
             assert torch.equal(target.draw.ratio,torch.ones_like(target.draw.ratio))
             assert hasattr(reset_info,'split_net')==(target.mode=='tree')
+            if diagnostics is not None and diagnostics.trial.name=='history':
+                from online_starts import OnlineStarts
+                online=target.draw
+                assert target.mode=='control' and isinstance(online,OnlineStarts)
             from branch_bootstrap import truncate
         if joint:
             from branch_bootstrap import truncate
@@ -244,6 +249,8 @@ def install(runner, factor):
             tree_age=raw.episode_length_buf.clone()
             if target is not None and not ticks:
                 assert not tree_age.any() and torch.equal(slots.cpu(),target.first.long())
+        if online is not None and not tail:
+            receipts=online.tickets.clone()
         out = step(sent)
         ticks += 1
         if ticks == 1:
@@ -262,6 +269,8 @@ def install(runner, factor):
                 draws.record(cells,w,done & ~(success & ~fail))
                 if cover is not None:
                     cover.record(ticks,slots,done,fail)
+                    if online is not None:
+                        online.observe(ticks,slots,tree_age,w,done,done & ~(success & ~fail),fail,receipts)
             stats = torch.stack([torch.ones_like(done), done, success & ~fail, fail, success],1).float()
             # Fifth column is the unpenalized binary success count under the official reward.
             raw._five_metrics.add_(((cells%5)[:,None]==torch.arange(5,device=env.device)).float().T @ stats)
