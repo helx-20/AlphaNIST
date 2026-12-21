@@ -32,6 +32,12 @@ Keep both arms running through 6,000 updates regardless of an early validation d
 
 The [curve script](light_curve.py) reports a decision only after both arms have at least six paired observations. If the study is extended, repeat the decision only after two more matched points. At eight points compare the 7,000–8,000 mean with the 5,000–6,000 mean. An odd final point stays visible on the plot but does not enter a new decision until its partner is measured. The [training audit](light_report.py) verifies the optimizer, catalogs, per-weight counts, replacement records and actual failure coefficients. The earlier 36-update checks use separate seeds 966 and 967 and are excluded from the production budget.
 
+## Additional comparisons specified before the first validation
+
+The [history analysis](light_history.py) compares the last two matched success rates, averaged, with the first 1,000-update reading. It does this for the split arm, the ordinary arm and their difference. Each contrast combines outcomes on the same trial before estimating a pointwise paired interval. This addresses whether the first reading missed a later recovery.
+
+For a separate look across the whole curve, pair all checkpoints with the same starting slots in each of the 5,000 resamples. For each resample compute both the split-minus-start and split-minus-ordinary differences at every measured post-start point. Subtract the observed differences and retain the largest absolute deviation, in percentage points. The 95th percentile of these maxima, rounded up to an observed order statistic, gives a common half-width around each estimate. This approximate simultaneous band accounts for inspecting those two series together at the reported length. It excludes training variability, repeated decisions to extend, other metrics and earlier configuration selection. It does not affect the scheduling rule.
+
 ## Reproduction
 
 Use the pinned Isaac Lab simulator with the [two-worker setup](JOINT.md#reproduction). Keep raw logs, validation records, classifier weights and policy checkpoints outside the repository. From the log directory, set `a` to this source folder and `root` to the bulk data directory containing target20, rollouts and validation8741.
@@ -50,11 +56,13 @@ Run the following checks with CPU execution.
     ./pyfast "$a/test_weighted_ppo.py"
     ./pyfast "$a/test_light_report.py"
     ./pyfast "$a/test_light_curve.py"
+    ./pyfast "$a/test_light_history.py"
     ./pyfast "$a/light_report.py" "$root/target20" control 36 > lWarmC.json
     ./pyfast "$a/light_report.py" "$root/target20" tree 36 > lWarmT.json
     ./pyfast "$a/light_report.py" "$root/target20" control 6000 > lMainC.json
     ./pyfast "$a/light_report.py" "$root/target20" tree 6000 > lMainT.json
     ./pyfast "$a/light_curve.py" "$root/validation8741" 6 6 > longCurve.json
     ./pyfast "$a/light_plot.py" longCurve.json longCurve.png
+    ./pyfast "$a/light_history.py" "$root/validation8741" longCurve.json > longHistory.json
 
 The last two arguments to the curve script give the numbers of evaluated 1,000-update points for the split and ordinary arms, respectively. For a partial review use the available prefixes. The zero point always comes from the verified starting policy.
