@@ -167,7 +167,11 @@ def probe(self, **kwargs):
     info = dict(tasks=list(acc.variant_names), tags=list(acc.state_tag_names), assets=acc.reset_assets)
     harvest = os.getenv('FORK_MATCH_REFERENCE')
     calibration = os.getenv('FORK_TARGET_REFERENCE')
-    reference = os.getenv('FORK_UNIFORM_REFERENCE') or harvest or calibration
+    ranking = os.getenv('FORK_RANK_REFERENCE')
+    reference = os.getenv('FORK_UNIFORM_REFERENCE') or harvest or calibration or ranking
+    if ranking:
+        assert not os.getenv('FORK_UNIFORM_REFERENCE') and not harvest and not calibration
+        assert folder.name=='rank53' and factor==0.
     if calibration:
         assert not os.getenv('FORK_UNIFORM_REFERENCE') and not harvest and folder.name=='calibration53'
     if harvest:
@@ -190,6 +194,18 @@ def probe(self, **kwargs):
             & (clone.friction.cpu()[x['lane']]==x['friction']).flatten(1).all(1)).sum())
         cfg['reference_rows']=len(x['lane'])
         del previous,x
+    if ranking:
+        from cause_risk import network
+        from rolling_rank import run as rank_stream
+        nets=dict(binary=net)
+        digests=dict(binary=cfg['classifier'])
+        with torch.random.fork_rng(devices=[torch.cuda.current_device()]):
+            for key,file in [('safety','StableCause20.pt'),('equal','StableEqual20.pt')]:
+                source=prefix.with_name(file)
+                assert ('sampling' in load(source)['summary'])==(key=='equal')
+                nets[key]=network(source,classifier['summary'],env.device)
+                digests[key]=digest(source)
+        return rank_stream(clone,actor,nets,step,cool,folder,cfg,digests)
     if calibration:
         from target_calibration import run as calibrate
         if os.getenv('FORK_TARGET_BASE')=='1':
