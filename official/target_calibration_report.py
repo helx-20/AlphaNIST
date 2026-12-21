@@ -126,8 +126,12 @@ def run(folder):
         path=folder/f'{tag}.pt'
         a=torch.load(path,map_location='cpu',weights_only=True)
         assert a['mode']==tag
+        if tag=='tree':
+            assert a['score_sha']==sha(folder.parent.parent/'rollouts/StableCause20.pt')
+        else:
+            assert a['score_sha']==(a['cfg']['classifier'] if tag=='guided' else None)
         stats,gain,mass,ids=check(a)
-        arms[tag]=dict(stats,digest=sha(path))
+        arms[tag]=dict(stats,digest=sha(path),score_sha=a['score_sha'])
         if tag=='control':
             ref=a
             target=ids

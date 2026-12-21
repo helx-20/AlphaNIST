@@ -192,7 +192,15 @@ def probe(self, **kwargs):
         del previous,x
     if calibration:
         from target_calibration import run as calibrate
-        return calibrate(clone,actor,net,step,cool,folder,cfg,cap)
+        if os.getenv('FORK_TARGET_BASE')=='1':
+            return calibrate(clone,actor,net,step,cool,folder,cfg,cap)
+        from cause_risk import network
+        path=Path(os.environ['NIST_BRANCH_CAUSE']).resolve(strict=True)
+        assert path==prefix.with_name('StableCause20.pt').resolve(strict=True)
+        with torch.random.fork_rng(devices=[torch.cuda.current_device()]):
+            branch=network(path,classifier['summary'],env.device)
+        print('CALIBRATE_SAFETY',digest(path),flush=True)
+        return calibrate(clone,actor,net,step,cool,folder,cfg,cap,branch,digest(path))
     if harvest:
         from frozen_harvest import compare
         cfg.update(source_sampler='upstream_matched')

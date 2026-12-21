@@ -95,7 +95,7 @@ def one(clone,actor,net,step,cool,seed,mode,high,cap,horizon,k):
                 copies=copies,events=events,repeats=int(repeats),cap_count=int(cap_count))
 
 
-def run(clone,actor,net,step,cool,folder,cfg,cap):
+def run(clone,actor,net,step,cool,folder,cfg,cap,branch=None,branch_sha=None):
     assert cfg['matching_material_rows']==cfg['reference_rows']>0
     assert cfg['factor']==.9 and cfg['horizon']==375 and cfg['n']==2560
     cfg={k:v for k,v in cfg.items() if k not in ('warmup','ticks','copies','fresh','sensitivity_slots')}
@@ -105,16 +105,21 @@ def run(clone,actor,net,step,cool,folder,cfg,cap):
     scores=probe(clone.env,clone.acc,net)
     _,high=high_risk(cells,scores)
     sig=None
-    for mode in MODES:
+    if branch is not None:
+        assert branch_sha and branch_sha!=cfg['classifier']
+    for mode in (MODES if branch is not None else ('control','guided')):
+        score_sha=branch_sha if mode=='tree' else cfg['classifier'] if mode=='guided' else None
         path=folder/f'{mode}.pt'
         if path.exists():
             data=torch.load(path,map_location='cpu',weights_only=True)
             assert data['cfg']==cfg and data['mode']==mode and torch.equal(cells.cpu(),data['cells'])
+            assert data['score_sha']==score_sha
             high=data['high'].to(cells.device)
         else:
             cool()
-            result=one(clone,actor,net,step,cool,cfg['seed'],mode,high,cap,cfg['horizon'],PER_TASK)
-            data=dict(cfg=cfg,cells=cells.cpu(),mode=mode,high=high.cpu(),**result)
+            scorer=branch if mode=='tree' else net
+            result=one(clone,actor,scorer,step,cool,cfg['seed'],mode,high,cap,cfg['horizon'],PER_TASK)
+            data=dict(cfg=cfg,cells=cells.cpu(),mode=mode,score_sha=score_sha,high=high.cpu(),**result)
             with path.open('xb') as f:
                 torch.save(data,f)
         if mode=='control':
@@ -122,4 +127,4 @@ def run(clone,actor,net,step,cool,folder,cfg,cap):
         if mode=='tree':
             assert sig==data['signature']
         print('CALIBRATE_DONE',mode,data['ticks'],data['total'],data['copies'],flush=True)
-    print('CALIBRATE_COMPLETE',PER_TASK,flush=True)
+    print('CALIBRATE_COMPLETE' if branch is not None else 'CALIBRATE_BASE',PER_TASK,flush=True)

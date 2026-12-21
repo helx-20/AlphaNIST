@@ -160,13 +160,17 @@ def run(bank,root,modes=MODES):
         assert ledger['all']['failed']==row['all']['failed']
         assert ledger['nongear']['failed']==row['nongear']['failed']
         if mode=='tree':
+            cause_sha=sha(bank.parent/'rollouts/StableCause20.pt')
+            assert sorted(s for s in lines if s.startswith('CAUSE_START '))==[
+                f'CAUSE_START {seed} {cause_sha} safety' for seed in (66,67)]
+            row['branch_classifier']=dict(sha=cause_sha,score='safety')
             forest=check_tree(log,root/'tree-1000')
             c=forest['counts']
             assert c['copies']==row['splits'] and c['distinct_failed_slots']==ledger['all']['failed_slots']
             assert c['first_contact_failures']==ledger['all']['contact_first'] and c['repeat_events']>0
             assert all(forest['weights']['all'][k]==row['all'][k] for k in ('steps','done','failed'))
         else:
-            assert not any(s.startswith(('SPLIT_FINAL ','TREE_BUCKETS ','SPLIT_BUCKETS ')) for s in lines)
+            assert not any(s.startswith(('CAUSE_START ','SPLIT_FINAL ','TREE_BUCKETS ','SPLIT_BUCKETS ')) for s in lines)
         ledgers[mode]=ledger
         arms[mode]=row
         keys.append(stem+'-54000')

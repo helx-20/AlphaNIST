@@ -107,6 +107,19 @@ def enable(env,prefix,checkpoint,mode):
         acc.recursive_split=mode=='tree'
         acc.split_net=net.eval()
         acc.episode_ratio=torch.ones_like(acc.sampled_slots,dtype=torch.float32)
+    branch=os.getenv('NIST_BRANCH_CAUSE')
+    if branch:
+        if mode!='tree' or target is None:
+            raise ValueError('Safety-only ranking is reserved for the target recursive arm')
+        from cause_risk import network
+        path=Path(branch).resolve(strict=True)
+        assert path==prefix.with_name('StableCause20.pt').resolve(strict=True)
+        with torch.random.fork_rng(devices=[torch.cuda.current_device()]):
+            acc.split_net=network(path,data['summary'],env.device)
+        assert acc.split_net.layers[-1].out_features==3
+        print('CAUSE_START',raw.cfg.seed,digest(path),'safety',flush=True)
+    elif target is not None and mode=='tree' and raw.cfg.seed in (66,67):
+        raise ValueError('This production comparison requires NIST_BRANCH_CAUSE')
     if target is not None:
         target.start(scores,high)
     elif mode=='guided':

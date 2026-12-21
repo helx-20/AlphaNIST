@@ -5,6 +5,7 @@ from types import SimpleNamespace as Obj
 import torch
 from target_calibration import MODES,one
 from target_calibration_report import check,run
+from matched import sha
 from adaptive_reset import high_risk
 
 
@@ -51,12 +52,18 @@ def test(folder):
         sampler.reset(env_ids=ids[done])
         obs['policy'][:,0].copy_(a[:,1])
         return obs,done,flags
+    model=folder/'rollouts/StableCause20.pt'
+    model.parent.mkdir()
+    model.write_bytes(b'CPU test model')
+    folder=folder/'balanced20/calibration53'
+    folder.mkdir(parents=True)
     k=2048
-    cfg=dict(n=n,seed=511500,tasks=list('abcde'),factor=.9,horizon=375,per_task=k)
+    cfg=dict(n=n,seed=511500,tasks=list('abcde'),factor=.9,horizon=375,per_task=k,classifier='binary')
     _,high=high_risk(cells,ids.float())
     for mode in MODES:
         record=one(clone,actor,net,step,lambda:None,cfg['seed'],mode,high,torch.ones(7)*.99,375,k)
-        data=dict(cfg=cfg,mode=mode,cells=cells,high=high,**record)
+        score_sha=sha(model) if mode=='tree' else 'binary' if mode=='guided' else None
+        data=dict(cfg=cfg,mode=mode,cells=cells,score_sha=score_sha,high=high,**record)
         torch.save(data,folder/f'{mode}.pt')
         check(data)
         # A corrupted weight or a lost terminal must invalidate the cohort.
