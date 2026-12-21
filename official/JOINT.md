@@ -11,15 +11,21 @@ Each model faced the same 20,480 stochastic trials, with 4,096 trials per task, 
 | Start at 53,000 | 98.78 | 99.05 | 99.39 | 99.39 | 96.78 | 20,209 | 98.677% | 206 | 65 |
 | Ordinary | 98.14 | 99.07 | 99.49 | 99.37 | 96.88 | 20,191 | 98.589% | 247 | 42 |
 | Full loss | 98.17 | 98.90 | 99.22 | 99.34 | 94.95 | 20,094 | 98.115% | 330 | 56 |
+| Full loss 2k | 98.14 | 99.17 | 99.29 | 98.78 | 94.97 | 20,085 | 98.071% | 349 | 46 |
 
 The first model in each row is compared with the second. The counts refer to changes in clean success on matched trials. Changes are in percentage points with 95% intervals from 5,000 paired resamples of initial slots within task. A positive change in safety failures or timeouts means more failures. Each arm has one training trajectory. These intervals only measure validation uncertainty conditional on those trajectories.
 
 | Comparison | Gained | Lost | Success, pp | Safety failures, pp | Timeouts, pp |
 |---|---:|---:|---:|---:|---:|
 | Full loss vs Ordinary | 243 | 340 | −0.474 [−0.718, −0.233] | +0.405 [+0.184, +0.624] | +0.068 [−0.023, +0.162] |
+| Full loss 2k vs Full loss | 324 | 333 | −0.044 [−0.308, +0.209] | +0.093 [−0.147, +0.339] | −0.049 [−0.152, +0.052] |
 | Full loss vs Start at 53,000 | 223 | 338 | −0.562 [−0.800, −0.327] | +0.605 [+0.388, +0.817] | −0.044 [−0.149, +0.064] |
+| Full loss 2k vs Start at 53,000 | 228 | 352 | −0.605 [−0.863, −0.370] | +0.698 [+0.478, +0.930] | −0.093 [−0.200, +0.014] |
+| Full loss 2k vs Ordinary | 257 | 363 | −0.518 [−0.778, −0.263] | +0.498 [+0.262, +0.749] | +0.020 [−0.070, +0.111] |
 
-RJ45 accounts for 79 of the 97 missing successes. It had 178 safety failures and 29 timeouts, compared with 106 and 22 for ordinary. The RJ45 success change was −1.929 percentage points [−2.806, −1.029]. Across all five tasks, 73 of the 83 additional safety failures were in actions 33–350. The overall change cannot be assigned to the loss reduction alone because reset sampling and branching also changed. The 2,000-update endpoint has a larger training budget and will be reported separately.
+RJ45 accounts for 79 of the 97 missing successes. It had 178 safety failures and 29 timeouts, compared with 106 and 22 for ordinary. The RJ45 success change was −1.929 percentage points [−2.806, −1.029]. Across all five tasks, 73 of the 83 additional safety failures were in actions 33–350. The overall change cannot be assigned to the loss reduction alone because reset sampling and branching also changed.
+
+The second 1,000 updates continued the same run. Compared with the midpoint, 324 trials switched to success and 333 to failure. The net change was −9 successes, with 19 more safety failures and 10 fewer timeouts. RJ45 gained one success. The 8 mm rod lost 23 while the two peg tasks gained 14 in total. There was no clear recovery in the equal-task mean. Only the full-loss arm trained for 2,000 updates, using 524,288,000 simulator steps.
 
 ### When did held-out safety failures occur?
 
@@ -30,8 +36,26 @@ These descriptive counts use the first terminating action, indexed from the rese
 | Start at 53,000 | 19 | 15 | 63 | 109 | 0 | 206 | 198 | 175 | 5 |
 | Ordinary | 11 | 24 | 79 | 132 | 1 | 247 | 237 | 218 | 5 |
 | Full loss | 11 | 32 | 81 | 205 | 1 | 330 | 322 | 293 | 5 |
+| Full loss 2k | 14 | 26 | 97 | 212 | 0 | 349 | 341 | 299 | 6 |
 
 The bank contains 7,474 visited initial slots across the five tasks. Omitting all evaluations of any one slot and recomputing the equal-task mean places the full-loss change versus ordinary between −0.489 and −0.455 percentage points. These ranges describe sensitivity to a single slot. The paired bootstrap intervals above address uncertainty from resampling the full set of slots.
+
+### Which RJ45 starts account for the difference?
+
+Each entry gives **safety failures / timeouts** on the same trials. These groups use the simulator’s reset categories, which differ from the classifier’s high and other sets. This breakdown is descriptive.
+
+| Initial category | Trials | Start | Ordinary | Full loss | Full loss 2k |
+|---|---:|---:|---:|---:|---:|
+| Random | 980 | 15 / 13 | 27 / 8 | 46 / 10 | 54 / 15 |
+| Assembled | 773 | 3 / 0 | 4 / 0 | 2 / 0 | 3 / 0 |
+| Near assembled | 409 | 33 / 8 | 25 / 4 | 41 / 6 | 44 / 1 |
+| Pick | 332 | 11 / 5 | 12 / 0 | 14 / 2 | 11 / 2 |
+| Grasped near goal | 320 | 7 / 1 | 5 / 0 | 10 / 0 | 11 / 1 |
+| Grasped | 388 | 7 / 0 | 10 / 0 | 21 / 0 | 13 / 3 |
+| Near grasped | 894 | 18 / 11 | 23 / 10 | 44 / 11 | 39 / 9 |
+| All | 4,096 | 94 / 38 | 106 / 22 | 178 / 29 | 175 / 31 |
+
+After 1,000 updates, full loss had more safety failures than ordinary in six of the seven categories. Near-grasped, random and near-assembled starts together account for 56 of the net increase of 72 safety failures. These changes compare outcomes across trained policies. They do not isolate a training mechanism.
 
 ### Did more failures reach the learner?
 
@@ -164,7 +188,7 @@ After qualification, use the [two-worker launch](BALANCED.md) and [ordinary targ
 
 Start with new directories. Copy the two catalog and control files from each ordinary reference byte for byte. For jointB also copy both proposal files from jointA. Set `NIST_TARGET_DIR` to the selected directory and `NIST_SPLIT_AUDIT` to the prefix `tree-N` inside it, where N is the planned number of updates. Set `NIST_HALF=1` only for jointA. Its first 1,000 updates write separate ledgers under `half/` without resetting the optimizer, the environment or the counters. A checkpoint becomes eligible for evaluation after the solver check has cleared its outstanding trajectories.
 
-Run these commands from the log directory. Use validation8741 with keys composed of the log stem, a hyphen and the verified update number for each production checkpoint. The final command also requires the ordinary and 32-step results in `target20.json`.
+Run these commands from the log directory. Use validation8741 with keys composed of the log stem, a hyphen and the verified update number for each production checkpoint. `joint_compare.py` reads the ordinary reference in `target20.json`. The [actor audit](COVERAGE.md#holding-observations-fixed) also uses the earlier 32-step result from that file.
 
 ```bash
 ./pyfast "$a/joint_report.py" smokeJointLossA.log "$t/checkJoint" 36 36 loss

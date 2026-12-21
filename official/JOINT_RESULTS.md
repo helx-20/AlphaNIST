@@ -4,6 +4,7 @@ The [held-out comparison](JOINT.md#held-out-results) evaluates the resulting pol
 
 - **Ordinary** draws tasks equally and initial slots uniformly within task. It uses every transition with coefficient one.
 - **Full loss** assigns about 20% of starts to the highest-scoring tenth and inspects live trajectories every eight steps. It uses every transition in each of five passes, with the normalized sampling weight in the loss.
+- **Full loss 2k** includes the first 1,000 full-loss updates and the next 1,000. It has twice the simulation budget and shares its first half with full loss.
 
 ## Collection
 
@@ -13,6 +14,7 @@ A safety failure takes precedence over simultaneous success or timeout. A timeou
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Ordinary | 4,363,884 | 77,404 | 67,669 | 9,735 | 2.953 | 2.581 | 1.000× | 1.000× |
 | Full loss | 3,856,804 | 164,014 | 146,273 | 17,741 | 6.257 | 5.580 | 2.119× | 2.162× |
+| Full loss 2k | 7,753,930 | 322,093 | 285,484 | 36,609 | 6.143 | 5.445 | 2.081× | 2.109× |
 
 The last two ratios compare counts per step against ordinary. The next table gives the task breakdown as **collected failures / collected safety failures / distinct failures used**.
 
@@ -20,6 +22,7 @@ The last two ratios compare counts per step against ordinary. The next table giv
 |---|---:|---:|---:|---:|---:|
 | Ordinary | 12,841 / 12,661 / 12,841 | 10,110 / 9,008 / 10,110 | 9,215 / 8,262 / 9,215 | 9,431 / 8,023 / 9,431 | 35,807 / 29,715 / 35,807 |
 | Full loss | 36,186 / 34,532 / 36,186 | 20,328 / 18,754 / 20,328 | 18,065 / 16,699 / 18,065 | 18,908 / 16,469 / 18,908 | 70,527 / 59,819 / 70,527 |
+| Full loss 2k | 67,945 / 64,404 / 67,945 | 37,565 / 34,707 / 37,565 | 34,708 / 32,016 / 34,708 | 36,050 / 31,837 / 36,050 | 145,825 / 122,520 / 145,825 |
 
 ## Coverage in a PPO pass
 
@@ -29,18 +32,21 @@ A **reset** is one start on one worker at a particular time and lane. All of its
 |---|---:|---:|---:|---:|---:|---:|
 | Ordinary | 77,404 | 77,404 | 11,453 | 67,669 | 67,669 | 11,344 |
 | Full loss | 164,014 | 109,414 | 10,406 | 146,273 | 99,791 | 10,249 |
+| Full loss 2k | 322,093 | 219,636 | 12,030 | 285,484 | 200,407 | 11,969 |
 
 | Run | Collected steps | Distinct steps used | Failure appearances | Failures omitted | Repeat appearances | Failure coefficient sum | Safety coefficient sum |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Ordinary | 262,144,000 | 262,144,000 | 77,404 | 0 | 0 | 77,404 | 67,669 |
 | Full loss | 262,144,000 | 262,144,000 | 164,014 | 0 | 0 | 99,331 | 87,334 |
+| Full loss 2k | 524,288,000 | 524,288,000 | 322,093 | 0 | 0 | 204,393 | 179,894 |
 
-The simulator collects one rollout per update. The training budget counts each action once. Multiply appearances by five to recover optimizer visits. Counting a terminal does not measure its gradient. Earlier actions may receive credit through advantage estimates as well.
+Each worker collects one 32-action rollout per environment each update. The training budget counts each action once. Multiply appearances by five to recover optimizer visits. Counting a terminal does not measure its gradient. Earlier actions may receive credit through advantage estimates as well.
 
 | Run | Safety in actions 1–5 | Later safety | Later resets | Later slots |
 |---|---:|---:|---:|---:|
 | Ordinary | 9,071 | 58,598 | 58,598 | 11,039 |
 | Full loss | 17,285 | 128,988 | 86,283 | 9,867 |
+| Full loss 2k | 32,583 | 252,901 | 174,557 | 11,673 |
 
 The age in this table runs from the **original reset**. Full loss includes 128,988 later safety failures from 86,283 resets, compared with 58,598 from as many resets in ordinary training. The increase extends beyond immediate contact at reset.
 
@@ -49,8 +55,24 @@ The age in this table runs from the **original reset**. Full loss includes 128,9
 | Run supplying the data | All rows, safety | Resets | Slots | Reset ESS | Draw, safety | Resets | Slots | Reset ESS |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Full loss | 146,273 | 99,791 | 10,249 | 44,666 | 49,331 | 48,674 | 10,149 | 40,578 |
+| Full loss 2k | 285,484 | 200,407 | 11,969 | 90,985 | 100,463 | 99,213 | 11,934 | 83,022 |
 
 Each row holds the collected batches fixed. In the full-loss run, the recorded draw was unused. Comparing the two sets of columns in one row isolates which data survive selection. Changing the reduction during training can also change every future rollout.
+
+### How many distinct terminals should a draw keep?
+
+For each worker and rollout, let a be the transition weight divided by the mean weight on that worker. Systematic resampling draws a row either ⌊a⌋ or ⌈a⌉ times. Its expected count is a and the probability of at least one appearance is min(1, a). Sum the latter over failure terminals to predict distinct coverage. The sampler reuses one list across the five passes. Repetition across passes cannot recover a missed row.
+
+| Data | Cause | Collected | Expected draws | Draws | Expected distinct | Distinct | Extra repeats |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Full loss | All failures | 164,014 | 99,331 | 99,493 | 55,307 | 55,374 | 44,119 |
+| Full loss | Safety | 146,273 | 87,334 | 87,402 | 49,320 | 49,331 | 38,071 |
+| Full loss | Timeout | 17,741 | 11,997 | 12,091 | 5,987 | 6,043 | 6,048 |
+| Full loss 2k | All failures | 322,093 | 204,393 | 204,624 | 112,520 | 112,672 | 91,952 |
+| Full loss 2k | Safety | 285,484 | 179,894 | 179,997 | 100,387 | 100,463 | 79,534 |
+| Full loss 2k | Timeout | 36,609 | 24,499 | 24,627 | 12,134 | 12,209 | 12,418 |
+
+Expectations sum the predictions made conditional on each collected rollout, rounded only at the end. They do not predict the trajectory of a different policy. The audit checks recorded failure counts, visits, distinct terminals and expected visits against both workers’ records at every update. Full loss logs an unused draw on each batch.
 
 ## Initial scores and support
 
@@ -60,6 +82,7 @@ The high set includes 1,639 of the 16,384 worker-specific slots, determined by t
 |---|---:|---:|---:|---:|---:|
 | Ordinary | 10.01% | 10.01% | 12.57% | 12.57% | 23.88% |
 | Full loss | 20.00% | 10.00% | 56.65% | 12.51% | 20.49% |
+| Full loss 2k | 19.99% | 10.00% | 56.68% | 12.47% | 19.66% |
 
 | Run | Set | Available slots | Safety collected | Safety used | Resets used | Slots used | Slots gained | Slots lost |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -67,8 +90,10 @@ The high set includes 1,639 of the 16,384 worker-specific slots, determined by t
 | Ordinary | Other | 14,745 | 51,507 | 51,507 | 51,507 | 9,831 | — | — |
 | Full loss | High | 1,639 | 104,005 | 104,005 | 64,297 | 1,584 | 106 | 35 |
 | Full loss | Other | 14,745 | 42,268 | 42,268 | 35,494 | 8,665 | 817 | 1,983 |
+| Full loss 2k | High | 1,639 | 199,499 | 199,499 | 127,271 | 1,625 | — | — |
+| Full loss 2k | Other | 14,745 | 85,985 | 85,985 | 73,136 | 10,344 | — | — |
 
-Gains and losses count slots with at least one safety failure entering PPO relative to ordinary at the same budget. A lost slot may still appear in training with a success. At 1,000 updates full loss covers 923 safety slots missing from ordinary, while missing 2,018 ordinary safety slots. Many new paths start in the high set. Among other starts, the number of safety resets reaching PPO falls from 51,507 to 35,494.
+Gains and losses count slots with at least one safety failure entering PPO relative to ordinary at the same budget. The ordinary comparison ends at 1,000 updates, so the longer run has no matched counts for gains or losses. A lost slot may still appear in training with a success. At 1,000 updates full loss covers 923 safety slots missing from ordinary, while missing 2,018 ordinary safety slots. Many new paths start in the high set. Among other starts, the number of safety resets reaching PPO falls from 51,507 to 35,494.
 
 ### Task breakdown at equal simulator steps
 
@@ -84,6 +109,20 @@ Each reset column splits the number of original starts with a safety failure in 
 
 Full loss represents more high-scoring safety resets and fewer other safety resets in every task. RJ45 accounts for only 50 of the net decrease of 1,095 slots. Its high set already had a safety failure in all 336 slots during ordinary training. More failures from those slots mainly give additional paths from known initial conditions.
 
+### First and second halves of the full-loss run
+
+Each cell shows **first 1,000 / next 1,000** updates of the same uninterrupted trajectory. Safety counts and steps add across the two windows. A reset or slot can appear in both, so cumulative unique counts cannot be differenced to obtain the second window’s unique count. Weighted rates use the sum of safety weights divided by the sum of step weights within the same task and window.
+
+| Task | Steps | Safety failures | Safety / 10k | Weighted safety / 10k |
+|---|---:|---:|---:|---:|
+| Large gear | 30,465,465 / 30,193,054 | 34,532 / 29,872 | 11.335 / 9.894 | 4.842 / 4.891 |
+| 16 mm peg | 51,691,116 / 51,160,506 | 18,754 / 15,953 | 3.628 / 3.118 | 2.299 / 2.351 |
+| 12 mm peg | 53,222,170 / 52,901,819 | 16,699 / 15,317 | 3.138 / 2.895 | 2.179 / 2.219 |
+| 8 mm rod | 46,489,159 / 45,974,488 | 16,469 / 15,368 | 3.543 / 3.343 | 2.114 / 2.345 |
+| RJ45 | 80,276,090 / 81,914,133 | 59,819 / 62,701 | 7.452 / 7.654 | 5.002 / 5.401 |
+
+The second half produced 139,211 safety terminals versus 146,273 in the first half. RJ45 was the only task with a higher raw safety count per step in the second half. Weighted safety failures per step increased in all five tasks. These measurements reflect both the evolving policy and the states it visited.
+
 ## Concentration
 
 For each cause, sum the per-pass coefficients within an individual terminal, a reset or a slot. For group sums c, the effective sample size (ESS) below is (Σ c)² / Σ c², rounded to the nearest integer. An ESS is a concentration statistic. It does not account for covariance, return magnitude, clipping or the direction of a gradient.
@@ -92,14 +131,18 @@ For each cause, sum the per-pass coefficients within an individual terminal, a r
 |---|---:|---:|---:|---:|---:|---:|
 | Ordinary | 77,404 | 77,404 | 2,722 | 67,669 | 67,669 | 2,800 |
 | Full loss | 50,572 | 50,112 | 3,503 | 45,067 | 44,666 | 3,648 |
+| Full loss 2k | 102,909 | 102,078 | 3,834 | 91,701 | 90,985 | 4,084 |
 
-Full loss exposes more resets with safety failures than ordinary, but its coefficients concentrate on fewer resets. At the slot level its safety ESS increases despite a smaller number of covered slots. The coefficients are more evenly distributed across the slots that remain.
+At 1,000 updates, full loss covers more resets with safety failures than ordinary. Its loss coefficients concentrate on fewer resets. At the slot level its safety ESS increases despite a smaller number of covered slots. The coefficients are more evenly distributed across the slots that remain.
 
 | Run | Terminal group | Safety collected | Used | Resets used | Coefficient sum | Share of sum | Share of reset squares |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Full loss | Split | 102,923 | 102,923 | 56,441 | 9,562 | 10.95% | 1.92% |
 | Full loss | Untouched | 12,800 | 12,800 | 12,800 | 10,339 | 11.84% | 5.72% |
 | Full loss | Retained | 30,550 | 30,550 | 30,550 | 67,433 | 77.21% | 92.36% |
+| Full loss 2k | Split | 196,786 | 196,786 | 111,709 | 18,508 | 10.29% | 1.75% |
+| Full loss 2k | Untouched | 24,665 | 24,665 | 24,665 | 20,075 | 11.16% | 5.37% |
+| Full loss 2k | Retained | 64,033 | 64,033 | 64,033 | 141,310 | 78.55% | 92.88% |
 
 Split trajectories end with branch multiplier below one. Untouched trajectories have multiplier one. A retained low-scoring partner has multiplier two. Each reset belongs to just one group, so the squared sums at the reset level add across groups. In the full-loss run at 1,000 updates, the retained partners account for 92.36% of the sum of squared safety coefficients by reset. The [learner audit](COVERAGE.md) describes normalization.
 
@@ -109,6 +152,7 @@ Split trajectories end with branch multiplier below one. Untouched trajectories 
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Ordinary | 262,144,000 | 77,404 | 2.953 | 100.000% | 67,669 | 67,669 | 67,669 | 2,800 |
 | Full loss | 239,052,939 | 90,563 | 3.788 | 46.678% | 79,624 | 45,080 | 44,679 | 3,646 |
+| Full loss 2k | 478,353,016 | 186,470 | 3.898 | 46.693% | 164,114 | 91,721 | 91,004 | 4,083 |
 
 These weights multiply the reset ratio by the current branch multiplier. Their empirical sum can change as episodes end. The table uses those products before normalization or integer resampling. It is separate from the coefficient tables above. Neither set of counts is a validation success rate.
 
@@ -121,6 +165,9 @@ The [path and source audit](jointTiers.json) covers only resets that split. It t
 | Full loss | Original | 307,839 | 23,495,287 | 14,925 | 14,925 | 0 | 3,864 |
 | Full loss | First copies | 964,565 | 77,168,995 | 55,592 | 30,755 | 30,413 | 4,325 |
 | Full loss | Later copies | 510,855 | 41,191,504 | 32,406 | 10,761 | 10,577 | 698 |
+| Full loss 2k | Original | 621,592 | 47,084,952 | 28,868 | 28,868 | 0 | 7,286 |
+| Full loss 2k | First copies | 1,949,144 | 155,303,679 | 106,568 | 61,751 | 61,047 | 8,640 |
+| Full loss 2k | Later copies | 1,013,286 | 81,307,752 | 61,350 | 21,090 | 20,717 | 1,374 |
 
 The last two columns describe the resets newly credited to that row. “Original succeeded” counts cases where the continuing original path finished successfully. “Resets in draw” requires some safety failure from that reset to enter a single systematic draw. Full loss uses all rows and records this draw for comparison. Identical failure records can make reset matches ambiguous. When necessary, the table gives the minimum and maximum compatible counts using the [matching rule](TREE.md#distinct-paths-in-a-combined-run).
 
@@ -131,12 +178,14 @@ Restricting the comparison to starts with all 350 actions available removes the 
 | Run | Eligible split resets | Original | First copies needed | Later copies needed | Original succeeded among later group |
 |---|---:|---:|---:|---:|---:|
 | Full loss | 304,527 | 14,791 | 30,443 | 10,670 | 10,505 |
+| Full loss 2k | 618,083 | 28,727 | 61,434 | 20,999 | 20,647 |
 
 ## What the scores selected
 
 | Run | Splits | Further splits | Extra copies | Within-rollout cuts | Resets with success and failure | High starts | Weighted high starts |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Full loss | 661,400 | 353,561 | 1,475,420 | 1,106,096 | 58,864 | 20.002% | 10.003% |
+| Full loss 2k | 1,321,484 | 699,892 | 2,962,430 | 2,221,244 | 117,034 | 19.994% | 9.999% |
 
 Internal cuts stop an advantage estimate before a replaced lane continues from an unrelated state. The computation uses the last value prediction for the displaced lane. The cut contributes no failure label.
 
@@ -156,5 +205,6 @@ For observed splits only, the branch weight floor and the supply of low-risk pai
 | Run | Copies lost to floor | Copies lost to capacity | Source safety by event | Copy safety by event | Safety by copy | Timeout by copy |
 |---|---:|---:|---:|---:|---:|---:|
 | Full loss | 376,762 | 21,144 | 5.48% | 5.49% | 5.97% | 0.78% |
+| Full loss 2k | 750,590 | 42,868 | 5.25% | 5.26% | 5.67% | 0.81% |
 
 The pooled copy rate differs from the event average because the top band supplies more copies. Ancestor and descendant events may describe overlapping futures. Use the path table for disjoint counts and the conditional rates here to assess the ranking. Neither identifies how changing the inspection schedule would affect a new policy.
