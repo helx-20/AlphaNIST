@@ -1,0 +1,1194 @@
+{
+  "rank_sha": "a581567e4fd7c83bac7927c8317a9e1c2239793c1f550b20e92bd4accfa25818",
+  "score_sha": {
+    "binary": "230fee1ad8efe25aafde77d7bcb50c07a7315bf86fe306480ab128cb5082b2f6",
+    "safety": "bf48dc3fcebb7bad372330986b90ffb0c917b8d0dd1980480615bb2e671eb160",
+    "equal": "426e2dbb4927af0f1f3024757a50d9baf0def03afa06d49e68872fe370099ea2"
+  },
+  "tasks": [
+    "gear_mesh_large",
+    "peg_insert_16mm",
+    "peg_insert_12mm",
+    "rod_insert_8mm",
+    "rj45"
+  ],
+  "binary_support_mismatches": 0,
+  "arms": {
+    "calibration53": {
+      "control_sha": "5e7cdb58350d96717de5d366a399f5884df04c4c369facb8248d0209cd5bb60f",
+      "draw_seed": 539500,
+      "starts": 40960,
+      "mean_duration": 63.073974609375,
+      "models": {
+        "binary": {
+          "high": {
+            "n": 4028,
+            "slots": 819,
+            "by_task": [
+              {
+                "starts": 761,
+                "safety": 78,
+                "high_safety": 11
+              },
+              {
+                "starts": 792,
+                "safety": 48,
+                "high_safety": 5
+              },
+              {
+                "starts": 825,
+                "safety": 35,
+                "high_safety": 5
+              },
+              {
+                "starts": 791,
+                "safety": 63,
+                "high_safety": 16
+              },
+              {
+                "starts": 859,
+                "safety": 179,
+                "high_safety": 44
+              }
+            ],
+            "safety": {
+              "hits": 81,
+              "unique_slots": 57,
+              "fraction": 0.20099255583126552
+            },
+            "timeout": {
+              "hits": 28,
+              "unique_slots": 15,
+              "fraction": 0.2014388489208633
+            },
+            "any": {
+              "hits": 109,
+              "unique_slots": 70,
+              "fraction": 0.2011070110701107
+            }
+          },
+          "proposals": {
+            "20": {
+              "mix": 0.1111111111111111,
+              "high_mass_p": 0.09997774586097695,
+              "high_mass_q": 0.19998021854309062,
+              "min_weight": 0.49933554817275744,
+              "max_weight": 1.1250000000000002,
+              "reset_relative_ess": 0.9411695975256507,
+              "empirical_mean_ratio": 0.9981849194216004,
+              "cost_ratio": 1.0082252445678306,
+              "safety": {
+                "raw_ratio": {
+                  "mean": 1.1124948860074033,
+                  "interval": [
+                    1.0527053275718676,
+                    1.1782435736595565
+                  ]
+                },
+                "second_ratio": {
+                  "mean": 0.9993095266015638,
+                  "interval": [
+                    0.9623668209350957,
+                    1.0329053979409406
+                  ]
+                },
+                "raw_per_step_ratio": 1.1034189949134503,
+                "cost_times_second_ratio": 1.0075290918568247,
+                "iid_variance_ratio_at_equal_cost": 1.0075221744432454
+              },
+              "timeout": {
+                "raw_ratio": {
+                  "mean": 1.1130923662651808,
+                  "interval": [
+                    0.9860351179350909,
+                    1.2599355785243436
+                  ]
+                },
+                "second_ratio": {
+                  "mean": 0.999005223458513,
+                  "interval": [
+                    0.9164978207547267,
+                    1.0704004457750689
+                  ]
+                },
+                "raw_per_step_ratio": 1.104011600842529,
+                "cost_times_second_ratio": 1.0072222857459994,
+                "iid_variance_ratio_at_equal_cost": 1.0072188705607703
+              },
+              "any": {
+                "raw_ratio": {
+                  "mean": 1.112648114339195,
+                  "interval": [
+                    1.0572115648467504,
+                    1.174495366946939
+                  ]
+                },
+                "second_ratio": {
+                  "mean": 0.9992314857586044,
+                  "interval": [
+                    0.9644539866126364,
+                    1.030387068107064
+                  ]
+                },
+                "raw_per_step_ratio": 1.103570973186775,
+                "cost_times_second_ratio": 1.0074504091088456,
+                "iid_variance_ratio_at_equal_cost": 1.0074400186684782
+              }
+            },
+            "55": {
+              "mix": 0.5,
+              "high_mass_p": 0.09997774586097695,
+              "high_mass_q": 0.5499888729304885,
+              "min_weight": 0.1814231395980445,
+              "max_weight": 2.0,
+              "reset_relative_ess": 0.5499888637421728,
+              "empirical_mean_ratio": 0.991832137397202,
+              "cost_ratio": 1.0370136005552266,
+              "safety": {
+                "raw_ratio": {
+                  "mean": 1.5062269870333145,
+                  "interval": [
+                    1.237173974073405,
+                    1.802096081468004
+                  ]
+                },
+                "second_ratio": {
+                  "mean": 1.6345173022596378,
+                  "interval": [
+                    1.527123213460752,
+                    1.7321846521946307
+                  ]
+                },
+                "raw_per_step_ratio": 1.45246599102159,
+                "cost_times_second_ratio": 1.6950166727860827,
+                "iid_variance_ratio_at_equal_cost": 1.7015550074289072
+              },
+              "timeout": {
+                "raw_ratio": {
+                  "mean": 1.5089156481933137,
+                  "interval": [
+                    0.9371580307079078,
+                    2.169710103359546
+                  ]
+                },
+                "second_ratio": {
+                  "mean": 1.6336907753620074,
+                  "interval": [
+                    1.39383901203869,
+                    1.8412484032736298
+                  ]
+                },
+                "raw_per_step_ratio": 1.4550586871622768,
+                "cost_times_second_ratio": 1.694159553152015,
+                "iid_variance_ratio_at_equal_cost": 1.696397207482163
+              },
+              "any": {
+                "raw_ratio": {
+                  "mean": 1.5069165145263768,
+                  "interval": [
+                    1.2574520418103767,
+                    1.785229151261225
+                  ]
+                },
+                "second_ratio": {
+                  "mean": 1.634305333184415,
+                  "interval": [
+                    1.5331558453766323,
+                    1.7248914320318849
+                  ]
+                },
+                "raw_per_step_ratio": 1.453130907559515,
+                "cost_times_second_ratio": 1.6947968579721795,
+                "iid_variance_ratio_at_equal_cost": 1.7036176438972621
+              }
+            }
+          }
+        },
+        "safety": {
+          "high": {
+            "n": 4143,
+            "slots": 819,
+            "by_task": [
+              {
+                "starts": 796,
+                "safety": 78,
+                "high_safety": 15
+              },
+              {
+                "starts": 867,
+                "safety": 48,
+                "high_safety": 13
+              },
+              {
+                "starts": 788,
+                "safety": 35,
+                "high_safety": 6
+              },
+              {
+                "starts": 828,
+                "safety": 63,
+                "high_safety": 22
+              },
+              {
+                "starts": 864,
+                "safety": 179,
+                "high_safety": 25
+              }
+            ],
+            "safety": {
+              "hits": 81,
+              "unique_slots": 56,
+              "fraction": 0.20099255583126552
+            },
+            "timeout": {
+              "hits": 8,
+              "unique_slots": 8,
+              "fraction": 0.05755395683453238
+            },
+            "any": {
+              "hits": 89,
+              "unique_slots": 62,
+              "fraction": 0.16420664206642066
+            }
+          },
+          "proposals": {
+            "20": {
+              "mix": 0.1111111111111111,
+              "high_mass_p": 0.09997774586097698,
+              "high_mass_q": 0.1999802185430906,
+              "min_weight": 0.49933554817275744,
+              "max_weight": 1.1250000000000002,
+              "reset_relative_ess": 0.9411695975256507,
+              "empirical_mean_ratio": 1.0013003957968807,
+              "cost_ratio": 1.0161258160956212,
+              "safety": {
+                "raw_ratio": {
+                  "mean": 1.112332850101194,
+                  "interval": [
+                    1.0551067771126648,
+                    1.1772505058695766
+                  ]
+                },
+                "second_ratio": {
+                  "mean": 0.9993500062121198,
+                  "interval": [
+                    0.962854762788263,
+                    1.0315324610058443
+                  ]
+                },
+                "raw_per_step_ratio": 1.094680237901287,
+                "cost_times_second_ratio": 1.0154653406274543,
+                "iid_variance_ratio_at_equal_cost": 1.015458777725522
+              },
+              "timeout": {
+                "raw_ratio": {
+                  "mean": 0.9529481496564691,
+                  "interval": [
+                    0.9120924817032603,
+                    1.0050762217775284
+                  ]
+                },
+                "second_ratio": {
+                  "mean": 1.089001205072477,
+                  "interval": [
+                    1.0597202333074438,
+                    1.1119653239202658
+                  ]
+                },
+                "raw_per_step_ratio": 0.9378249568720662,
+                "cost_times_second_ratio": 1.1065622382333857,
+                "iid_variance_ratio_at_equal_cost": 1.106870184209162
+              },
+              "any": {
+                "raw_ratio": {
+                  "mean": 1.071457437994521,
+                  "interval": [
+                    1.0243957833670543,
+                    1.1236953868555895
+                  ]
+                },
+                "second_ratio": {
+                  "mean": 1.022341734333134,
+                  "interval": [
+                    0.992967243403562,
+                    1.0488129266874093
+                  ]
+                },
+                "raw_per_step_ratio": 1.0544535145377045,
+                "cost_times_second_ratio": 1.0388278291278685,
+                "iid_variance_ratio_at_equal_cost": 1.0391322601007886
+              }
+            },
+            "55": {
+              "mix": 0.5,
+              "high_mass_p": 0.09997774586097698,
+              "high_mass_q": 0.5499888729304885,
+              "min_weight": 0.1814231395980445,
+              "max_weight": 2.0,
+              "reset_relative_ess": 0.5499888637421728,
+              "empirical_mean_ratio": 1.005851781085963,
+              "cost_ratio": 1.0725661724302835,
+              "safety": {
+                "raw_ratio": {
+                  "mean": 1.5054978254553726,
+                  "interval": [
+                    1.2479804970069914,
+                    1.7976272764130938
+                  ]
+                },
+                "second_ratio": {
+                  "mean": 1.6345413782220133,
+                  "interval": [
+                    1.5284120660592602,
+                    1.7281497869838334
+                  ]
+                },
+                "raw_per_step_ratio": 1.4036409726069647,
+                "cost_times_second_ratio": 1.7531537897185052,
+                "iid_variance_ratio_at_equal_cost": 1.7599165386833486
+              },
+              "timeout": {
+                "raw_ratio": {
+                  "mean": 0.7882666734541106,
+                  "interval": [
+                    0.6044161676646707,
+                    1.0228429979988771
+                  ]
+                },
+                "second_ratio": {
+                  "mean": 1.895340048185601,
+                  "interval": [
+                    1.8102349004083382,
+                    1.9621129820749594
+                  ]
+                },
+                "raw_per_step_ratio": 0.7349352363668245,
+                "cost_times_second_ratio": 2.0328776209362593,
+                "iid_variance_ratio_at_equal_cost": 2.0361475871630135
+              },
+              "any": {
+                "raw_ratio": {
+                  "mean": 1.3215584709753438,
+                  "interval": [
+                    1.1097810251517437,
+                    1.556629240850152
+                  ]
+                },
+                "second_ratio": {
+                  "mean": 1.7014251699654424,
+                  "interval": [
+                    1.6159893834637256,
+                    1.7784305455832177
+                  ]
+                },
+                "raw_per_step_ratio": 1.232146328073054,
+                "cost_times_second_ratio": 1.824891082226379,
+                "iid_variance_ratio_at_equal_cost": 1.83497965912552
+              }
+            }
+          }
+        },
+        "equal": {
+          "high": {
+            "n": 4128,
+            "slots": 819,
+            "by_task": [
+              {
+                "starts": 781,
+                "safety": 78,
+                "high_safety": 33
+              },
+              {
+                "starts": 857,
+                "safety": 48,
+                "high_safety": 17
+              },
+              {
+                "starts": 839,
+                "safety": 35,
+                "high_safety": 13
+              },
+              {
+                "starts": 833,
+                "safety": 63,
+                "high_safety": 33
+              },
+              {
+                "starts": 818,
+                "safety": 179,
+                "high_safety": 66
+              }
+            ],
+            "safety": {
+              "hits": 162,
+              "unique_slots": 103,
+              "fraction": 0.40198511166253104
+            },
+            "timeout": {
+              "hits": 13,
+              "unique_slots": 7,
+              "fraction": 0.09352517985611511
+            },
+            "any": {
+              "hits": 175,
+              "unique_slots": 110,
+              "fraction": 0.32287822878228783
+            }
+          },
+          "proposals": {
+            "20": {
+              "mix": 0.1111111111111111,
+              "high_mass_p": 0.09997774586097695,
+              "high_mass_q": 0.19998021854309062,
+              "min_weight": 0.49933554817275744,
+              "max_weight": 1.1250000000000002,
+              "reset_relative_ess": 0.9411695975256507,
+              "empirical_mean_ratio": 1.0008922042284774,
+              "cost_ratio": 1.0287088831724753,
+              "safety": {
+                "raw_ratio": {
+                  "mean": 1.3359075842979509,
+                  "interval": [
+                    1.2643138574668396,
+                    1.411928060869898
+                  ]
+                },
+                "second_ratio": {
+                  "mean": 0.8736673412410237,
+                  "interval": [
+                    0.8309416295371629,
+                    0.9139417336280372
+                  ]
+                },
+                "raw_per_step_ratio": 1.2986254966303912,
+                "cost_times_second_ratio": 0.8987493548723194,
+                "iid_variance_ratio_at_equal_cost": 0.8974579948135143
+              },
+              "timeout": {
+                "raw_ratio": {
+                  "mean": 0.9928575236608772,
+                  "interval": [
+                    0.913015365126887,
+                    1.1147837604044812
+                  ]
+                },
+                "second_ratio": {
+                  "mean": 1.066533841169455,
+                  "interval": [
+                    0.9979526961189614,
+                    1.111421434445189
+                  ]
+                },
+                "raw_per_step_ratio": 0.9651491689261643,
+                "cost_times_second_ratio": 1.0971528366150802,
+                "iid_variance_ratio_at_equal_cost": 1.0973858958132507
+              },
+              "any": {
+                "raw_ratio": {
+                  "mean": 1.2479298012194393,
+                  "interval": [
+                    1.1828979579238676,
+                    1.3132720033857206
+                  ]
+                },
+                "second_ratio": {
+                  "mean": 0.9231294141008983,
+                  "interval": [
+                    0.8864197557164206,
+                    0.9596898922961546
+                  ]
+                },
+                "raw_per_step_ratio": 1.2131029697837352,
+                "cost_times_second_ratio": 0.9496314286033967,
+                "iid_variance_ratio_at_equal_cost": 0.948571010463547
+              }
+            },
+            "55": {
+              "mix": 0.5,
+              "high_mass_p": 0.09997774586097695,
+              "high_mass_q": 0.5499888729304884,
+              "min_weight": 0.1814231395980445,
+              "max_weight": 2.0,
+              "reset_relative_ess": 0.5499888637421727,
+              "empirical_mean_ratio": 1.004014919028148,
+              "cost_ratio": 1.1291899742761264,
+              "safety": {
+                "raw_ratio": {
+                  "mean": 2.5115841293407777,
+                  "interval": [
+                    2.189412358600778,
+                    2.8536762739145414
+                  ]
+                },
+                "second_ratio": {
+                  "mean": 1.269063324058002,
+                  "interval": [
+                    1.1448245413453437,
+                    1.3861880542200549
+                  ]
+                },
+                "raw_per_step_ratio": 2.224235236370074,
+                "cost_times_second_ratio": 1.433013582247831,
+                "iid_variance_ratio_at_equal_cost": 1.4360325657528386
+              },
+              "timeout": {
+                "raw_ratio": {
+                  "mean": 0.9678588564739472,
+                  "interval": [
+                    0.6085691430709909,
+                    1.516526921820166
+                  ]
+                },
+                "second_ratio": {
+                  "mean": 1.829946537473687,
+                  "interval": [
+                    1.630442066915457,
+                    1.9604849580327248
+                  ]
+                },
+                "raw_per_step_ratio": 0.8571266824206427,
+                "cost_times_second_ratio": 2.066357283576599,
+                "iid_variance_ratio_at_equal_cost": 2.0695484414608445
+              },
+              "any": {
+                "raw_ratio": {
+                  "mean": 2.1156841054874764,
+                  "interval": [
+                    1.823040810657405,
+                    2.4097240152357426
+                  ]
+                },
+                "second_ratio": {
+                  "mean": 1.4129060669819506,
+                  "interval": [
+                    1.3061981335240855,
+                    1.5192269516490917
+                  ]
+                },
+                "raw_per_step_ratio": 1.87362990611367,
+                "cost_times_second_ratio": 1.595439365429932,
+                "iid_variance_ratio_at_equal_cost": 1.601691707703309
+              }
+            }
+          }
+        }
+      },
+      "observed": {
+        "safety": 403,
+        "timeout": 139,
+        "any": 542
+      },
+      "safety_recall_change_pp": {
+        "safety_minus_binary": {
+          "mean": 0.0,
+          "interval": [
+            -5.665151592097913,
+            5.7894736842105265
+          ]
+        },
+        "equal_minus_safety": {
+          "mean": 20.09925558312655,
+          "interval": [
+            13.010204081632653,
+            27.11019116563353
+          ]
+        },
+        "equal_minus_binary": {
+          "mean": 20.09925558312655,
+          "interval": [
+            13.15118889258397,
+            27.251723395088316
+          ]
+        }
+      }
+    },
+    "calibrationRepeat53": {
+      "control_sha": "8e94d5c96e2ea0068fcc630337928f7f784f64322fddc602d6bd5fab3800827c",
+      "draw_seed": 639500,
+      "starts": 40960,
+      "mean_duration": 62.8193359375,
+      "models": {
+        "binary": {
+          "high": {
+            "n": 4106,
+            "slots": 819,
+            "by_task": [
+              {
+                "starts": 818,
+                "safety": 114,
+                "high_safety": 20
+              },
+              {
+                "starts": 837,
+                "safety": 51,
+                "high_safety": 5
+              },
+              {
+                "starts": 791,
+                "safety": 29,
+                "high_safety": 6
+              },
+              {
+                "starts": 793,
+                "safety": 59,
+                "high_safety": 16
+              },
+              {
+                "starts": 867,
+                "safety": 220,
+                "high_safety": 44
+              }
+            ],
+            "safety": {
+              "hits": 91,
+              "unique_slots": 63,
+              "fraction": 0.19238900634249473
+            },
+            "timeout": {
+              "hits": 27,
+              "unique_slots": 13,
+              "fraction": 0.226890756302521
+            },
+            "any": {
+              "hits": 118,
+              "unique_slots": 75,
+              "fraction": 0.19932432432432431
+            }
+          },
+          "proposals": {
+            "20": {
+              "mix": 0.1111111111111111,
+              "high_mass_p": 0.09997774586097695,
+              "high_mass_q": 0.19998021854309062,
+              "min_weight": 0.49933554817275744,
+              "max_weight": 1.1250000000000002,
+              "reset_relative_ess": 0.9411695975256507,
+              "empirical_mean_ratio": 1.0002975466409816,
+              "cost_ratio": 1.009108049820396,
+              "safety": {
+                "raw_ratio": {
+                  "mean": 1.1028822992729739,
+                  "interval": [
+                    1.0470048283472102,
+                    1.1647020342768653
+                  ]
+                },
+                "second_ratio": {
+                  "mean": 1.0047000021404249,
+                  "interval": [
+                    0.9699549113288338,
+                    1.0361042504957734
+                  ]
+                },
+                "raw_per_step_ratio": 1.0929278578931843,
+                "cost_times_second_ratio": 1.0138508598144718,
+                "iid_variance_ratio_at_equal_cost": 1.0139062689365899
+              },
+              "timeout": {
+                "raw_ratio": {
+                  "mean": 1.1413073445638895,
+                  "interval": [
+                    1.0068158613124274,
+                    1.2824957079418673
+                  ]
+                },
+                "second_ratio": {
+                  "mean": 0.9831139918972569,
+                  "interval": [
+                    0.9037351750480677,
+                    1.0586942421671883
+                  ]
+                },
+                "raw_per_step_ratio": 1.131006084796393,
+                "cost_times_second_ratio": 0.9920682431145854,
+                "iid_variance_ratio_at_equal_cost": 0.9920185935712836
+              },
+              "any": {
+                "raw_ratio": {
+                  "mean": 1.110606252633817,
+                  "interval": [
+                    1.0572947328138746,
+                    1.1656288314804348
+                  ]
+                },
+                "second_ratio": {
+                  "mean": 1.000360922378707,
+                  "interval": [
+                    0.9694345679404583,
+                    1.0303330779241093
+                  ]
+                },
+                "raw_per_step_ratio": 1.1005820960713633,
+                "cost_times_second_ratio": 1.0094722594981096,
+                "iid_variance_ratio_at_equal_cost": 1.0094776006626263
+              }
+            },
+            "55": {
+              "mix": 0.5,
+              "high_mass_p": 0.09997774586097695,
+              "high_mass_q": 0.5499888729304885,
+              "min_weight": 0.1814231395980445,
+              "max_weight": 2.0,
+              "reset_relative_ess": 0.5499888637421728,
+              "empirical_mean_ratio": 1.0013389598844165,
+              "cost_ratio": 1.040986224191769,
+              "safety": {
+                "raw_ratio": {
+                  "mean": 1.462970346728382,
+                  "interval": [
+                    1.211521727562445,
+                    1.741159154245893
+                  ]
+                },
+                "second_ratio": {
+                  "mean": 1.6501680024777357,
+                  "interval": [
+                    1.5491451721110918,
+                    1.7414762725126305
+                  ]
+                },
+                "raw_per_step_ratio": 1.405369555071918,
+                "cost_times_second_ratio": 1.7178021581813716,
+                "iid_variance_ratio_at_equal_cost": 1.7257092379051615
+              },
+              "timeout": {
+                "raw_ratio": {
+                  "mean": 1.635883050537504,
+                  "interval": [
+                    1.0306713759059234,
+                    2.2712306857384026
+                  ]
+                },
+                "second_ratio": {
+                  "mean": 1.587424218841105,
+                  "interval": [
+                    1.3565773679274147,
+                    1.8071624518427933
+                  ]
+                },
+                "raw_per_step_ratio": 1.5714742544336917,
+                "cost_times_second_ratio": 1.6524867437619701,
+                "iid_variance_ratio_at_equal_cost": 1.654268496457273
+              },
+              "any": {
+                "raw_ratio": {
+                  "mean": 1.497728136852175,
+                  "interval": [
+                    1.2578262976624353,
+                    1.7453297416619566
+                  ]
+                },
+                "second_ratio": {
+                  "mean": 1.6375556540778045,
+                  "interval": [
+                    1.5476240751643346,
+                    1.7246839327251622
+                  ]
+                },
+                "raw_per_step_ratio": 1.4387588443017338,
+                "cost_times_second_ratio": 1.704672877242336,
+                "iid_variance_ratio_at_equal_cost": 1.7144058959355073
+              }
+            }
+          }
+        },
+        "safety": {
+          "high": {
+            "n": 4010,
+            "slots": 819,
+            "by_task": [
+              {
+                "starts": 819,
+                "safety": 114,
+                "high_safety": 27
+              },
+              {
+                "starts": 795,
+                "safety": 51,
+                "high_safety": 11
+              },
+              {
+                "starts": 785,
+                "safety": 29,
+                "high_safety": 11
+              },
+              {
+                "starts": 807,
+                "safety": 59,
+                "high_safety": 15
+              },
+              {
+                "starts": 804,
+                "safety": 220,
+                "high_safety": 27
+              }
+            ],
+            "safety": {
+              "hits": 91,
+              "unique_slots": 65,
+              "fraction": 0.19238900634249473
+            },
+            "timeout": {
+              "hits": 13,
+              "unique_slots": 9,
+              "fraction": 0.1092436974789916
+            },
+            "any": {
+              "hits": 104,
+              "unique_slots": 73,
+              "fraction": 0.17567567567567569
+            }
+          },
+          "proposals": {
+            "20": {
+              "mix": 0.1111111111111111,
+              "high_mass_p": 0.09997774586097698,
+              "high_mass_q": 0.1999802185430906,
+              "min_weight": 0.49933554817275744,
+              "max_weight": 1.1250000000000002,
+              "reset_relative_ess": 0.9411695975256507,
+              "empirical_mean_ratio": 0.9976915311495734,
+              "cost_ratio": 1.0108590604205694,
+              "safety": {
+                "raw_ratio": {
+                  "mean": 1.1027560303290347,
+                  "interval": [
+                    1.0483408642797611,
+                    1.1603012401494397
+                  ]
+                },
+                "second_ratio": {
+                  "mean": 1.004731545861379,
+                  "interval": [
+                    0.9724008827313579,
+                    1.0353303135648055
+                  ]
+                },
+                "raw_per_step_ratio": 1.0909097751671053,
+                "cost_times_second_ratio": 1.0156419864243398,
+                "iid_variance_ratio_at_equal_cost": 1.0156978642122665
+              },
+              "timeout": {
+                "raw_ratio": {
+                  "mean": 1.010261807803668,
+                  "interval": [
+                    0.9278676218133817,
+                    1.1171291822814475
+                  ]
+                },
+                "second_ratio": {
+                  "mean": 1.056724967257434,
+                  "interval": [
+                    0.9966332300524731,
+                    1.1030720942595187
+                  ]
+                },
+                "raw_per_step_ratio": 0.9994091633143666,
+                "cost_times_second_ratio": 1.0682000075248066,
+                "iid_variance_ratio_at_equal_cost": 1.0683670840583246
+              },
+              "any": {
+                "raw_ratio": {
+                  "mean": 1.0841634416795098,
+                  "interval": [
+                    1.0366969972267062,
+                    1.134173849726208
+                  ]
+                },
+                "second_ratio": {
+                  "mean": 1.0151829261757888,
+                  "interval": [
+                    0.9870502633342598,
+                    1.0418694589827746
+                  ]
+                },
+                "raw_per_step_ratio": 1.07251691568995,
+                "cost_times_second_ratio": 1.026206858909062,
+                "iid_variance_ratio_at_equal_cost": 1.0264319356209424
+              }
+            },
+            "55": {
+              "mix": 0.5,
+              "high_mass_p": 0.09997774586097698,
+              "high_mass_q": 0.5499888729304885,
+              "min_weight": 0.1814231395980445,
+              "max_weight": 2.0,
+              "reset_relative_ess": 0.5499888637421728,
+              "empirical_mean_ratio": 0.9896118901730802,
+              "cost_ratio": 1.0488657718925498,
+              "safety": {
+                "raw_ratio": {
+                  "mean": 1.4624021364806548,
+                  "interval": [
+                    1.2175338892589245,
+                    1.7213555806724778
+                  ]
+                },
+                "second_ratio": {
+                  "mean": 1.6501867634215683,
+                  "interval": [
+                    1.5562051464160267,
+                    1.7391600490099641
+                  ]
+                },
+                "raw_per_step_ratio": 1.3942700540622364,
+                "cost_times_second_ratio": 1.7308244133830317,
+                "iid_variance_ratio_at_equal_cost": 1.7387915741364834
+              },
+              "timeout": {
+                "raw_ratio": {
+                  "mean": 1.0461781351165056,
+                  "interval": [
+                    0.6754042981602181,
+                    1.527081320266514
+                  ]
+                },
+                "second_ratio": {
+                  "mean": 1.8013764648833563,
+                  "interval": [
+                    1.6266032990285446,
+                    1.9362052935634875
+                  ]
+                },
+                "raw_per_step_ratio": 0.9974375779550946,
+                "cost_times_second_ratio": 1.8894021163089543,
+                "iid_variance_ratio_at_equal_cost": 1.8918512195381982
+              },
+              "any": {
+                "raw_ratio": {
+                  "mean": 1.378735487557794,
+                  "interval": [
+                    1.1651364875201766,
+                    1.6037823237679363
+                  ]
+                },
+                "second_ratio": {
+                  "mean": 1.6805779365194615,
+                  "interval": [
+                    1.5987341286478822,
+                    1.758186860095196
+                  ]
+                },
+                "raw_per_step_ratio": 1.3145013637636727,
+                "cost_times_second_ratio": 1.7627006746130736,
+                "iid_variance_ratio_at_equal_cost": 1.7731691214623244
+              }
+            }
+          }
+        },
+        "equal": {
+          "high": {
+            "n": 4112,
+            "slots": 819,
+            "by_task": [
+              {
+                "starts": 823,
+                "safety": 114,
+                "high_safety": 34
+              },
+              {
+                "starts": 857,
+                "safety": 51,
+                "high_safety": 18
+              },
+              {
+                "starts": 779,
+                "safety": 29,
+                "high_safety": 16
+              },
+              {
+                "starts": 772,
+                "safety": 59,
+                "high_safety": 29
+              },
+              {
+                "starts": 881,
+                "safety": 220,
+                "high_safety": 79
+              }
+            ],
+            "safety": {
+              "hits": 176,
+              "unique_slots": 100,
+              "fraction": 0.37209302325581395
+            },
+            "timeout": {
+              "hits": 15,
+              "unique_slots": 12,
+              "fraction": 0.12605042016806722
+            },
+            "any": {
+              "hits": 191,
+              "unique_slots": 112,
+              "fraction": 0.32263513513513514
+            }
+          },
+          "proposals": {
+            "20": {
+              "mix": 0.1111111111111111,
+              "high_mass_p": 0.09997774586097695,
+              "high_mass_q": 0.19998021854309062,
+              "min_weight": 0.49933554817275744,
+              "max_weight": 1.1250000000000002,
+              "reset_relative_ess": 0.9411695975256507,
+              "empirical_mean_ratio": 1.0004595749621978,
+              "cost_ratio": 1.0274034293044738,
+              "safety": {
+                "raw_ratio": {
+                  "mean": 1.3027056905194772,
+                  "interval": [
+                    1.2264410539474746,
+                    1.3779658182319205
+                  ]
+                },
+                "second_ratio": {
+                  "mean": 0.8923470110654431,
+                  "interval": [
+                    0.8500413079054069,
+                    0.9351846607962275
+                  ]
+                },
+                "raw_per_step_ratio": 1.267959258615066,
+                "cost_times_second_ratio": 0.9168003792982335,
+                "iid_variance_ratio_at_equal_cost": 0.915508230147816
+              },
+              "timeout": {
+                "raw_ratio": {
+                  "mean": 1.0290486363308002,
+                  "interval": [
+                    0.9479192895222085,
+                    1.1296503200887291
+                  ]
+                },
+                "second_ratio": {
+                  "mean": 1.0461926171930622,
+                  "interval": [
+                    0.9896364405673985,
+                    1.0918062399976842
+                  ]
+                },
+                "raw_per_step_ratio": 1.0016013252237634,
+                "cost_times_second_ratio": 1.0748618826171747,
+                "iid_variance_ratio_at_equal_cost": 1.0750001641466236
+              },
+              "any": {
+                "raw_ratio": {
+                  "mean": 1.2476969245592535,
+                  "interval": [
+                    1.1830559699429066,
+                    1.3159678282899834
+                  ]
+                },
+                "second_ratio": {
+                  "mean": 0.9232720568917719,
+                  "interval": [
+                    0.8848973362223403,
+                    0.9595992264053402
+                  ]
+                },
+                "raw_per_step_ratio": 1.2144177145718822,
+                "cost_times_second_ratio": 0.9485728774316018,
+                "iid_variance_ratio_at_equal_cost": 0.9474168209832085
+              }
+            },
+            "55": {
+              "mix": 0.5,
+              "high_mass_p": 0.09997774586097695,
+              "high_mass_q": 0.5499888729304884,
+              "min_weight": 0.1814231395980445,
+              "max_weight": 2.0,
+              "reset_relative_ess": 0.5499888637421727,
+              "empirical_mean_ratio": 1.00206808732989,
+              "cost_ratio": 1.1233154318701186,
+              "safety": {
+                "raw_ratio": {
+                  "mean": 2.3621756073376465,
+                  "interval": [
+                    2.0189847427636356,
+                    2.700846182043643
+                  ]
+                },
+                "second_ratio": {
+                  "mean": 1.3234108583804345,
+                  "interval": [
+                    1.2003915872154856,
+                    1.448008019037144
+                  ]
+                },
+                "raw_per_step_ratio": 2.1028604613799775,
+                "cost_times_second_ratio": 1.486607839923222,
+                "iid_variance_ratio_at_equal_cost": 1.4908520987966658
+              },
+              "timeout": {
+                "raw_ratio": {
+                  "mean": 1.1307188634886012,
+                  "interval": [
+                    0.7656368028499385,
+                    1.583426440399281
+                  ]
+                },
+                "second_ratio": {
+                  "mean": 1.7708020471286612,
+                  "interval": [
+                    1.6063345384367487,
+                    1.9034546685696925
+                  ]
+                },
+                "raw_per_step_ratio": 1.0065906969747198,
+                "cost_times_second_ratio": 1.9891692663268221,
+                "iid_variance_ratio_at_equal_cost": 1.9916921381051909
+              },
+              "any": {
+                "raw_ratio": {
+                  "mean": 2.1146361605166395,
+                  "interval": [
+                    1.8237518647430782,
+                    2.421855227304926
+                  ]
+                },
+                "second_ratio": {
+                  "mean": 1.4133425331457028,
+                  "interval": [
+                    1.301758039049286,
+                    1.5189586848451764
+                  ]
+                },
+                "raw_per_step_ratio": 1.8824954242782455,
+                "cost_times_second_ratio": 1.5876294780009725,
+                "iid_variance_ratio_at_equal_cost": 1.594438681214148
+              }
+            }
+          }
+        }
+      },
+      "observed": {
+        "safety": 473,
+        "timeout": 119,
+        "any": 592
+      },
+      "safety_recall_change_pp": {
+        "safety_minus_binary": {
+          "mean": 0.0,
+          "interval": [
+            -5.339171785480303,
+            5.253174278107717
+          ]
+        },
+        "equal_minus_safety": {
+          "mean": 17.970401691331922,
+          "interval": [
+            9.9172188444315,
+            26.151020139696328
+          ]
+        },
+        "equal_minus_binary": {
+          "mean": 17.970401691331922,
+          "interval": [
+            10.912747701444806,
+            25.560002094517017
+          ]
+        }
+      }
+    }
+  }
+}
