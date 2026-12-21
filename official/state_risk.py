@@ -69,11 +69,13 @@ def auc(y,p):
 
 
 class Risk(nn.Module):
-    def __init__(self):
+    def __init__(self,outputs=2):
         super().__init__()
+        if outputs not in (2,3):
+            raise ValueError('Expected a binary or three-cause classifier')
         self.register_buffer('mu',torch.zeros(294))
         self.register_buffer('sd',torch.ones(294))
-        self.layers=nn.Sequential(nn.Linear(294,256),nn.ReLU(),nn.Linear(256,256),nn.ReLU(),nn.Linear(256,2))
+        self.layers=nn.Sequential(nn.Linear(294,256),nn.ReLU(),nn.Linear(256,256),nn.ReLU(),nn.Linear(256,outputs))
 
     def forward(self,x):
         return self.layers(((x-self.mu)/self.sd).clamp(-10,10))
@@ -84,9 +86,9 @@ def predict(net,x):
     return torch.cat([net(b) for b in x.split(8192)])
 
 
-def fit(train,valid,early=None):
+def fit(train,valid,early=None,*,outputs=2):
     torch.manual_seed(731)
-    net=Risk()
+    net=Risk(outputs)
     x,y=train[:2]
     sd,mu=torch.std_mean(x,dim=0)
     net.mu.copy_(mu)
