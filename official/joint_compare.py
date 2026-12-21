@@ -6,6 +6,7 @@ from matched import audit,compare,sha
 from paired_causes import validation
 from state_risk import load,check_disjoint
 from joint_report import analyze
+from joint_timing import diagnostics
 
 # Argument order defines the direction of all matched changes.
 ARMS={
@@ -80,8 +81,15 @@ def run(bank,root,arms):
     pairs={name+'_minus_'+names[j]:compare(ys[j],ys[i],slots) for i,name in enumerate(names) for j in range(i)}
     assert pairs['control_minus_start']==prior['pairs']['control_minus_start']
     causes=validation(bank,keys,names,ys,slots,pairs)
+    timing=diagnostics(bank,keys,names,ys,slots,pairs)
+    for name,key in zip(names,keys,strict=True):
+        v=timing['models'][name]
+        tasks=stats[key]['tasks'].values()
+        assert v['with_contact']['episodes']==sum(t['contact'] for t in tasks)
+        assert v['timeout']['episodes']==sum(t['timeout_only'] for t in tasks)
+        assert v['safety']['episodes']+v['timeout']['episodes']==v['all_failed']['episodes']
     return dict(bank=digest,keys=dict(zip(names,keys,strict=True)),stats=stats,pairs=pairs,
-                validation_causes=causes,training=results)
+                validation_causes=causes,validation_timing=timing,training=results)
 
 
 if __name__=='__main__':
