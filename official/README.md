@@ -4,6 +4,8 @@ The [ordinary and recursive continuations](TARGET.md#matched-1000-update-results
 
 | Question | Evidence and reproduction steps |
 |---|---|
+| What happens when only failures cost one? | [Matched continuations, timeouts and action noise](FAILURE.md) |
+| What does a lower success rate say about reward? | [Completion times, discounting and terminal gradients](REWARD.md) |
 | How many simulator steps trained the starting policy? | [Task counts and their bounds](#training-cost-through-model-53000) |
 | Does training on every collected transition help? | [Matched validation](JOINT.md#held-out-results) and [learner coverage](JOINT_RESULTS.md) |
 | Can the classifier pick safety failures at reset and during a rollout? | [Qualification, fresh copies and combined weights](JOINT.md) |
