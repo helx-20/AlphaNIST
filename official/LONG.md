@@ -30,7 +30,7 @@ The primary series are the equal-task success rate and the same-budget differenc
 
 Keep both arms running through 6,000 updates regardless of an early validation decline. Average the 5,000 and 6,000 points and subtract the average of the 3,000 and 4,000 points. Apply this contrast to the split success rate and to its advantage over ordinary. If both changes are within ±0.2 percentage points, mark the curve provisionally level. If either improves by more than 0.2 points, plan another 2,000 updates per arm. Otherwise record continued decline. This scheduling rule does not test equivalence or prove convergence. A rising advantage can result from a falling ordinary curve. Report the absolute rates as well.
 
-The [curve script](light_curve.py) reports a decision only after both arms have at least six paired observations. The [training audit](light_report.py) verifies the optimizer, catalogs, per-weight counts, replacement records and actual failure coefficients. The earlier 36-update checks use separate seeds 966 and 967 and are excluded from the production budget.
+The [curve script](light_curve.py) reports a decision only after both arms have at least six paired observations. If the study is extended, repeat the decision only after two more matched points. At eight points compare the 7,000–8,000 mean with the 5,000–6,000 mean. An odd final point stays visible on the plot but does not enter a new decision until its partner is measured. The [training audit](light_report.py) verifies the optimizer, catalogs, per-weight counts, replacement records and actual failure coefficients. The earlier 36-update checks use separate seeds 966 and 967 and are excluded from the production budget.
 
 ## Reproduction
 

@@ -20,6 +20,10 @@ def run():
     assert abs(v['change']['gap']['macro']['pp']-1.)<1.e-12
     assert abs(v['gap_recent']['macro']['pp']-.6)<1.e-12
     assert decision(b,a,slots)['status']=='declining'
+    odd=decision(a+[drop(10)],b+[drop(60)],slots)
+    assert odd['change']==v['change'] and odd['recent']==[5,6]
+    extra=decision(a+[x,x],b+[drop(4),drop(4)],slots)
+    assert extra['recent']==[7,8] and extra['earlier']==[5,6] and extra['status']=='declining'
     same=decision([x]*6,[x]*4+[drop(1)]*2,slots)
     assert same['status']=='level' and same['change']['gap']['macro']['pp']==-.2
     c=decision(a,a,slots)
