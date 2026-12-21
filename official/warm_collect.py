@@ -16,7 +16,7 @@ from fork_state import ForkState
 from frozen_harvest import begin
 from target_reset import TestStarts
 from target_training import fingerprint
-from warm_replay import BASE, COUNTS, FLAGS, HORIZON, WIDTH, banks, catalog, digest, pack
+from warm_replay import BASE, COUNTS, FLAGS, HORIZON, WIDTH, banks, catalog, digest, pack, save
 
 
 def put_bank(clone, bank):
@@ -56,7 +56,14 @@ def collect(self,**kwargs):
     unchanged(actor,critic,source)
     clone=ForkState(env)
     acc=clone.acc
-    bank=banks(root)[rank]
+    if rank==968:
+        assert mode=='live'
+        # Preserve the newly generated table and per-lane physical parameters.
+        info=dict(tasks=list(acc.variant_names),tags=list(acc.state_tag_names),assets=acc.reset_assets)
+        save(catalog(root,rank),dict(seed=rank,environment_seed=seed,info=info,
+             state=acc.state_data.detach().cpu(),cells=acc.state_cell_indices.detach().cpu(),
+             mu=clone.mu.cpu(),friction=clone.friction.cpu(),material=fingerprint([clone.mu,clone.friction])))
+    bank=banks(root,fresh=rank==968)[rank]
     put_bank(clone,bank)
     ticket=torch.empty(env.num_envs,device=env.device,dtype=torch.long)
     sampler=TestStarts(acc.state_cell_indices,seed+27000)
@@ -111,7 +118,7 @@ def collect(self,**kwargs):
               material=bank['material'],sampler=sampler.audit(),solver=0,actor_frozen=True,cooling='16/4')
     summary=pack(folder,stream,features[:tick+1],k,bank['cells'],meta)
     # Do not expose even aggregate check-set labels before development is locked.
-    print('WARM_PACKED',rank,tick+1,summary if rank!=967 else 'sealed',flush=True)
+    print('WARM_PACKED',rank,tick+1,summary if rank<967 else 'sealed',flush=True)
 
 
 make=gym.make
@@ -133,6 +140,9 @@ if __name__=='__main__':
     seed=(720000 if mode=='live' else 730000)+rank
     model=Path(os.environ['MODEL']).resolve(strict=True)
     folder=root/'target20'/'valueReplay'/f'{mode}-{rank}'
+    if rank==968:
+        from warm_adjust import calibrated
+        calibrated(folder.parent/'fit',os.environ['NIST_WARM_CALIBRATION'])
     folder.mkdir(mode=0o700,parents=True,exist_ok=False)
     OnPolicyRunner.learn=collect
     gym.make=build

@@ -98,8 +98,8 @@ def report(base,arm,updates,*,warm=False):
     if warm:
         from warm_policy import approved
         private=base/'valueReplay/fit'
-        gate_sha=sha(private/'check.json')
-        checked,_=approved(private,gate_sha)
+        gate_sha=sha(private/('fresh.json' if (private/'fresh.json').exists() else 'check.json'))
+        checked,expected=approved(private,gate_sha)
         release=dict(check=gate_sha,variant=checked['selected'],artifact=checked['artifact'])
         assert warm_lines==[f"WARM_START {s} {release['variant']} {gate_sha} {release['artifact']}" for s in seeds]
         root=base/('warmCheck' if smoke else 'warmControl')
@@ -110,6 +110,12 @@ def report(base,arm,updates,*,warm=False):
     assert sha(start)=='95cc37b7206a80ddf1cd6890c95b71652fabf048fad1bb41a540fafec4fad0fd'
     bills=accounting(lines,ticks,seeds)
     optimizer=verify_optimizer(model,start,updates)
+    if warm:
+        from warm_model import ADJUST
+        state=torch.load(model,map_location='cpu',weights_only=False)['critic_state_dict']
+        assert state.keys()==expected.keys()
+        if ADJUST in expected:
+            assert torch.equal(state[ADJUST],expected[ADJUST])
     for s in seeds:
         file=f'catalog-{s}.pt'
         assert sha(root/file)==sha(base/('checkA' if smoke and not warm else 'runA')/file)

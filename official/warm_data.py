@@ -65,9 +65,9 @@ def validate(index,rank,bank,source,mode):
 
 def data(root,ranks,mode='live'):
     root=Path(root)
-    assert mode in ('smoke','live') and (tuple(ranks) in ((66,67),(966,),(967,)) or
+    assert mode in ('smoke','live') and (tuple(ranks) in ((66,67),(966,),(967,),(968,)) or
                                           (mode=='smoke' and tuple(ranks)==(66,)))
-    known=banks(root)
+    known=banks(root,fresh=968 in ranks)
     records=[]
     meta=[]
     for rank in ranks:

@@ -10,17 +10,19 @@ from state_risk import load, digest
 
 
 BASE = '95cc37b7206a80ddf1cd6890c95b71652fabf048fad1bb41a540fafec4fad0fd'
-COUNTS = {66:81920,67:81920,966:40960,967:81920}
+COUNTS = {66:81920,67:81920,966:40960,967:81920,968:81920}
 HORIZON = 350
 WIDTH = 278
 
 
 def catalog(root, rank):
+    if rank==968:
+        return root/'target20/valueReplay/live-968/catalog-968.pt'
     return root/'target20'/('checkA' if rank>=900 else 'runA')/f'catalog-{rank}.pt'
 
 
-def banks(root):
-    catalogs={k:load(catalog(root,k)) for k in COUNTS}
+def banks(root,*,fresh=False):
+    catalogs={k:load(catalog(root,k)) for k in COUNTS if fresh or k!=968}
     for k,c in catalogs.items():
         assert c['seed']==k and c['cells'].shape==(8192,)
         assert c['mu'].shape==(4096,13) and c['friction'].shape==(4096,14,3)

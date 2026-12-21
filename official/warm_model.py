@@ -7,6 +7,7 @@ from warm_replay import BASE,HORIZON,WIDTH,digest
 
 
 KNOTS=(0,128,224,256,288,320,336,344)
+ADJUST='failure_adjustment'
 
 
 def basis(age):
@@ -52,8 +53,13 @@ def combine(base,net,clock):
 
 
 def validate(base,new,clock):
-    assert new.keys()==base.keys()
+    if ADJUST in new:
+        assert clock and ADJUST not in base and new[ADJUST].shape==(HORIZON,)
+        assert new[ADJUST].dtype==torch.float32 and new[ADJUST].isfinite().all()
+    assert new.keys()-{ADJUST}==base.keys()
     for name,v in new.items():
+        if name==ADJUST:
+            continue
         assert torch.isfinite(v).all() and v.dtype==base[name].dtype
         if name=='mlp.0.weight' and clock:
             assert base[name].shape==(256,WIDTH) and v.shape==(256,WIDTH+len(KNOTS))

@@ -34,7 +34,8 @@ class ValueProbe:
             clock=data['critic_state_dict']['mlp.0.weight'].shape!=net.mlp[0].weight.shape
             if clock:
                 from warm_policy import attach_clock,with_age
-                attach_clock(net)
+                from warm_model import ADJUST
+                attach_clock(net,adjust=ADJUST in data['critic_state_dict'])
             net.load_state_dict(data['critic_state_dict'],strict=True)
             row={}
             for age,(ids,obs) in self.frames.items():

@@ -3,6 +3,10 @@ from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import json
+from unittest.mock import patch
+
+import torch
+from warm_adjust import FIRST,ADJUST
 
 from warm_fit import BASE,save,digest,write_json,gate
 from warm_policy import approved
@@ -50,6 +54,28 @@ def test():
         c.write_text(json.dumps(check))
         path.write_bytes(b'changed')
         reject(digest(c))
+        fresh=folder/'fresh.json'
+        r=dict(source=BASE,selected='clock',base_artifact='model',artifact='curve',first_check=FIRST,
+               development=digest(d),sample=bank(968),report=report,gate=gate(report))
+        r['sample']['stream']['seed']=720968
+        old={**check,'artifact':'model'}
+        curve=torch.linspace(0.,.1,350)
+        with patch('warm_adjust.calibrated',return_value=(development,old,{'a':1},curve)):
+            write_json(fresh,r)
+            entry,new=approved(folder,digest(fresh))
+            assert entry==r and torch.equal(new[ADJUST],curve) and new['a']==1
+            reject(digest(c))
+            for problem in ('error','reused','changed','seed','solver'):
+                z=deepcopy(r)
+                if problem=='error':
+                    z['report']['ages']['256']['bias']=-.118
+                    z['gate']=gate(z['report'])
+                if problem=='reused': z['sample']['stream']['signature']='967'
+                if problem=='changed': z['first_check']='0'*64
+                if problem=='seed': z['sample']['stream']['seed']=720967
+                if problem=='solver': z['sample']['stream']['solver']=1
+                fresh.write_text(json.dumps(z))
+                reject(digest(fresh))
     print('WARM_RELEASE_OK')
 
 

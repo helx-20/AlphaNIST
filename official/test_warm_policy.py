@@ -7,7 +7,7 @@ import torch
 from tensordict import TensorDict
 from failure_only import initialize
 from value_probe import ValueProbe,AGES
-from warm_model import network,combine,inputs
+from warm_model import network,combine,inputs,ADJUST
 from warm_policy import transplant,with_age,AGE
 
 
@@ -27,7 +27,7 @@ def make(n,obs,steps):
     return alg
 
 
-def test(clock):
+def test(clock,adjust=False):
     n=8
     torch.manual_seed(828)
     obs=TensorDict(dict(policy=torch.randn(n,150),perception=torch.randn(n,2304)),batch_size=[n])
@@ -44,6 +44,9 @@ def test(clock):
         with torch.no_grad():
             critic[0].weight[:,278:].normal_(0,.15)
     trained=combine(start['critic_state_dict'],critic,clock)
+    if adjust:
+        assert clock
+        trained[ADJUST]=torch.linspace(-.01,.13,350)
     age=torch.tensor([0,32,64,256,319,348,349,0])
     rng=torch.get_rng_state()
     with torch.no_grad():
@@ -59,6 +62,8 @@ def test(clock):
         for j in range(4):
             frame.append(age.clone())
             baseline=critic(inputs(base_latent(obs),age,clock))
+            if adjust:
+                baseline-=trained[ADJUST][age,None]
             a=alg.act(obs)
             if not j:
                 torch.testing.assert_close(action,a,rtol=0,atol=0)
@@ -69,6 +74,8 @@ def test(clock):
             assert AGE not in obs
             expected.append(baseline)
         last=critic(inputs(base_latent(obs),age,clock))
+        if adjust:
+            last-=trained[ADJUST][age,None]
         alg.compute_returns(obs)
         rewards=alg.storage.rewards[-1]
         torch.testing.assert_close(alg.storage.returns[-1],rewards+last*(1.-alg.storage.dones[-1].float()))
@@ -77,6 +84,8 @@ def test(clock):
             assert not torch.equal(expected[0],expected[1])
     before=alg.critic.mlp[0].weight.detach().clone()
     alg.update()
+    if adjust:
+        assert torch.equal(getattr(alg.critic,ADJUST),trained[ADJUST])
     assert all(t['step']==3 for p,t in alg.optimizer.state.items() if p in set(alg.actor.parameters()))
     assert all(alg.optimizer.state[p]['step']==2 for p in alg.critic.parameters())
     assert not torch.equal(alg.critic.mlp[0].weight,before)
@@ -96,9 +105,10 @@ def test(clock):
         out=p.finish(path,lanes,lengths)
         for key,v in want.items():
             torch.testing.assert_close(torch.tensor(out[key]),v,rtol=1e-5,atol=2e-6)
-    print('WARM_POLICY_OK',clock)
+    print('WARM_POLICY_OK',clock,adjust)
 
 
 if __name__=='__main__':
     test(False)
     test(True)
+    test(True,True)

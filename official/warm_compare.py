@@ -123,7 +123,8 @@ def evaluate(bank,labels):
 
 def run(root):
     target=root/'target20'
-    banks(root)
+    fresh=(target/'valueReplay/fit/fresh.json').exists()
+    banks(root,fresh=fresh)
     here=Path(__file__).parent
     old=json.loads((here/'jointComparison.json').read_text())
     base=json.loads((here/'target20.json').read_text())
@@ -139,10 +140,15 @@ def run(root):
         for k in ('done','safety','timeout','clean','steps','simultaneous'):
             assert task['all'][k]==ref['objective']['total'][k]
         d['policy'][name]['rollouts']=task
-    check=json.loads((target/'valueReplay/fit/check.json').read_text())
+    prior=json.loads((target/'valueReplay/fit/check.json').read_text())
+    check=json.loads((target/'valueReplay/fit/fresh.json').read_text()) if fresh else prior
     dev=json.loads((target/'valueReplay/fit/development.json').read_text())
     assert check['gate']['passed'] and check['selected']==dev['selected']==warm['warm']['variant']
-    for record in dev['train']+dev['development']+[check['sample']]:
+    samples=dev['train']+dev['development']+[prior['sample']]
+    if fresh:
+        assert not prior['gate']['passed'] and check['first_check']==sha(target/'valueReplay/fit/check.json')
+        samples.append(check['sample'])
+    for record in samples:
         stream=record['stream']
         assert sha(catalog(root,stream['rank']))==stream['catalog']
         assert record['index']==sha(target/'valueReplay'/f"live-{stream['rank']}"/'index.pt')

@@ -174,3 +174,28 @@ store the adjustment as a fixed critic buffer for the full continuation,
 subtracting it from the predicted value at collection, bootstrap, optimization
 and evaluation. Retain the actor, optimizer and ordinary PPO comparison plan.
 Keep the extra replay and calibration costs separate.
+
+### Calibration record on the original development sample
+
+Run [warm_adjust.py](warm_adjust.py) with the official data directory and `fit`
+to reproduce the [calibration record](warmCalibration53.json). The five folds
+contain 8,164, 8,158, 8,192, 8,207 and 8,239 starts. Within each task in
+order 0 through 4, start with increasing slot IDs including unused slots.
+Use one CPU PyTorch generator seeded 442968 and assign the shuffled positions
+modulo five, starting at zero. Use only the other four folds when estimating
+a correction for each held-out prediction.
+
+| Completed actions | Before, bias (pp) | Out of fold, bias (pp) | Before, MSE | Out of fold, MSE |
+|---|---:|---:|---:|---:|
+| All steps | −0.133 | −0.001 | 0.01699969 | 0.01688820 |
+| 0 | +0.076 | +0.116 | 0.0165013 | 0.0165042 |
+| 256 | −9.181 | −0.091 | 0.095971 | 0.087744 |
+| 320 | −9.679 | −0.870 | 0.092303 | 0.083732 |
+
+The adjustment reduced late bias and slightly increased error at reset.
+For replication, the final fit on all of 966 adds 9.145 and 8.930 percentage
+points to predicted failure at ages 256 and 320. It subtracts those same
+amounts on the 0 to −1 value scale. The out-of-fold predictions involve
+five different corrections. The single final curve preserves within-age
+ordering when applied to a new table. The release decision uses the fresh
+table and excludes these development scores.

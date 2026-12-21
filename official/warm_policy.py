@@ -7,7 +7,7 @@ import torch
 import torch.distributed as dist
 from tensordict import TensorDict
 from warm_fit import locked,gate
-from warm_model import WIDTH,HORIZON,BASE,KNOTS,inputs,validate
+from warm_model import WIDTH,HORIZON,BASE,KNOTS,ADJUST,inputs,validate
 from warm_replay import COUNTS,digest
 
 
@@ -15,6 +15,9 @@ AGE='critic_age'
 
 
 def approved(private,sha):
+    if (private/'fresh.json').exists():
+        from warm_adjust import released
+        return released(private,sha)
     path=private/'check.json'
     assert len(sha)==64 and digest(path)==sha
     result=json.loads(path.read_text())
@@ -32,7 +35,7 @@ def approved(private,sha):
     return result,new
 
 
-def attach_clock(net,optimizer=None):
+def attach_clock(net,optimizer=None,*,adjust=False):
     """Use the same scalar action age at collection, bootstrap and minibatch time."""
     first=net.mlp[0]
     previous=first.weight
@@ -51,6 +54,14 @@ def attach_clock(net,optimizer=None):
         assert masks is None and hidden_state is None
         return inputs(get(obs,masks,hidden_state),obs[AGE],True)
     net.get_latent=conditioned
+    if adjust:
+        net.register_buffer(ADJUST,w.new_zeros(HORIZON))
+        forward=net.forward_with_features
+        def calibrated(obs,masks=None,hidden_state=None,stochastic_output=False):
+            v,features=forward(obs,masks,hidden_state,stochastic_output)
+            assert v.shape==obs[AGE].shape and v.shape[-1]==1
+            return v-getattr(net,ADJUST)[obs[AGE].long()],features
+        net.forward_with_features=calibrated
 
 
 def with_age(obs,age):
@@ -84,7 +95,7 @@ def transplant(alg,age,start,new,clock):
     assert set(alg.optimizer.state)==set(actor.parameters())
     assert not critic.mlp[-1].weight.count_nonzero() and not critic.mlp[-1].bias.count_nonzero()
     if clock:
-        attach_clock(critic,alg.optimizer)
+        attach_clock(critic,alg.optimizer,adjust=ADJUST in new)
         wire(alg,age)
     critic.load_state_dict(new,strict=True)
     params=[p for g in alg.optimizer.param_groups for p in g['params']]
