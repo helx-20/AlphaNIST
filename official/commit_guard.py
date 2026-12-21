@@ -107,6 +107,8 @@ def install(runner, factor):
             raise ValueError('Expected 32-step rollouts')
         from split_plan import plan,transfer
         from clone_state import Clone
+        from split_audit import SplitAudit
+        audit=SplitAudit(env.num_envs,env.device,os.getenv('NIST_SPLIT_AUDIT'))
         splitter=Clone(raw)
         act=alg.act
         coin=torch.Generator(device=env.device).manual_seed(int(raw.cfg.seed)+820000)
@@ -119,6 +121,7 @@ def install(runner, factor):
                 weight=reset_info.episode_ratio
                 src,dst,keep=plan(reset_info.sampled_cells%5,raw.episode_length_buf,weight,scores,coin)
                 if len(src):
+                    audit.open(ticks,reset_info.sampled_cells%5,raw.episode_length_buf,scores,src,dst,keep)
                     splitter.copy(src,dst,obs)
                     transfer(weight,last,src,dst,keep)
                     branches+=len(src)
@@ -159,6 +162,8 @@ def install(runner, factor):
             visits.scatter_add_(1, slots.expand(2, -1), torch.stack((done, success & ~fail)).long())
             family.add_((cells[:,None]==(4+5*torch.arange(7,device=env.device))).float().T @ stats)
         if splitter is not None:
+            if not tail:
+                audit.add(ticks,cells%5,w,done,done & ~(success & ~fail))
             splitter.restore(done)
             reset_info.episode_ratio.masked_fill_(done,1.)
         last.masked_fill_(done,ticks)
@@ -175,6 +180,8 @@ def install(runner, factor):
             flush_window(raw._five_metrics, ticks, multi, primary)
             if official:
                 risk_window.flush(ticks,multi,primary)
+                if splitter is not None:
+                    audit.flush(ticks,multi,primary)
                 from slot_stats import rj_coverage
                 coverage = rj_coverage(reset_info.state_cell_indices, visits, family)
                 if multi:
@@ -207,6 +214,7 @@ def install(runner, factor):
         tail = True
         cutoff = ticks
         if splitter is not None:
+            audit.save(ticks,dist.get_rank() if multi else 0)
             by_rank = split_totals(branches, env.device, multi)
             if primary:
                 print("SPLIT_FINAL", ticks, sum(by_rank), by_rank, flush=True)

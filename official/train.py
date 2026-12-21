@@ -22,8 +22,8 @@ def learn(self, **kwargs):
         from continuation import restore
         restore(self, checkpoint, factor)
     if prefix := os.getenv("NIST_RISK_PREFIX"):
-        if factor or not checkpoint or os.getenv("NIST_RJ40")!="1" or os.getenv("NIST_REWARD")!="five-official":
-            raise ValueError("Risk comparison needs uncapped five-official RJ40 continuation")
+        if factor or not checkpoint or os.getenv("NIST_RJ40","0") not in ("0","1") or os.getenv("NIST_REWARD")!="five-official":
+            raise ValueError("Risk comparison needs uncapped five-official continuation with a known task quota")
         from risk_start import enable
         mode=os.environ["NIST_RISK_MODE"]
         reference=os.getenv("NIST_CONTROL_PROBE_MODEL")

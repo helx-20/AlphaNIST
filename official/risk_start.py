@@ -1,4 +1,5 @@
 """Score the rank-local catalog once, then modify only the reset proposal."""
+import os
 from pathlib import Path
 import torch
 from adaptive_reset import high_risk,mix,record
@@ -57,16 +58,19 @@ def attach(acc,tasks,high,view):
 @torch.no_grad()
 def enable(env,prefix,checkpoint,mode):
     import warp as wp
-    from priority import PriorityScore
+    from priority import PriorityScore, BalancedVariantScore
     if mode not in ('guided','control','split'):
         raise ValueError(mode)
     raw=env.unwrapped
     acc=raw.event_manager.get_term_cfg('reset_strategies').func
     sampler=acc._sampler
     score,=sampler._scores
-    if (not isinstance(score,PriorityScore) or sampler.cfg.uniform_weight!=0
+    expected=PriorityScore if os.getenv('NIST_RJ40')=='1' else BalancedVariantScore
+    if (type(score) is not expected or sampler.cfg.uniform_weight!=0
+        or score.cfg.num_variants!=5 or score.cfg.num_labels!=7
         or sampler._group_size!=len(acc.state_cell_indices) or score.cfg.weight<=0):
-        raise ValueError('expected a single positive priority score and one global catalog')
+        raise ValueError('expected the selected five-task score and one global catalog')
+    print('SAMPLER',raw.cfg.seed,type(score).__name__,score.cfg.num_variants,score.cfg.num_labels,flush=True)
     prefix=Path(prefix)
     root=prefix.parent.parent
     data=load(prefix.with_suffix('.pt'))
