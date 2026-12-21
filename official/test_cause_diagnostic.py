@@ -1,6 +1,6 @@
 import json
 import numpy as np
-from cause_diagnostic import top,snapshot,phase_change,MESH,timing
+from cause_diagnostic import top,snapshot,phase_change,MESH,timing,episode_auc
 
 tasks=np.arange(5).repeat(10)
 values=np.tile([1.,2.,3.,4.,5.,6.,7.,8.,9.,9.],5)
@@ -29,5 +29,12 @@ b={k:np.array([1,1,0]) for k in a}
 diff=phase_change(np.array([9,9,7]),a,b,2)
 assert np.isclose(diff['high5']['pp'],100/3)
 assert diff['high5']['interval_pp']==[0,50]
+alt=snapshot(d,0,200,('all_steps','equal_steps'))
+assert alt['all_steps']==out['binary'] and alt['equal_steps']==out['safety']
+lengths=np.array([1,3,2])
+safety=np.array([True,True,False])
+# A positive episode wins both comparisons. The other ties both comparisons.
+assert np.isclose(episode_auc(lengths,safety,np.array([1.,.5,.5,.5,.5,.5])),.75)
+assert np.isclose(episode_auc(lengths,safety,np.ones(6)),.5)
 json.dumps([out,clocks],allow_nan=False)
 print('PASS')
