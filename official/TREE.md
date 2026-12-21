@@ -54,8 +54,29 @@ Of the 85,862 failed descendant trajectories, 48,393 ended in safety failures an
 
 Ordinary and recursive training each used 262,144,000 steps. Recursive collection produced 1.675 times as many failure terminals, or 1.104 times as many different resets with failure. After the PPO draw, 58,776 such resets were represented versus 77,404 in ordinary training. The [joint experiment](JOINT.md) uses a different score and interval and tests keeping every row in the loss.
 
+### Outcomes of new copies by source score
+
+The [source audit](tierTree.json) distinguishes requested and actual numbers of children, including the source. Only **additional copies** enter the copy columns. A request of eight means the highest rank band within task at an inspection. Requests of four and two cover the next two bands. The table covers splits that created at least one copy. It cannot count requests denied completely. For a source with incoming branch weight b, the floor permits at most 16b children. The difference between the request and this limit accounts for all 175,528 missing copies among recorded events here.
+
+| Split | Requested | Events | Actual 8 / 4 / 2 | New copies | Safety in five actions | Eligible copies | Subsequent safety | Subsequent timeout |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| First | 8 | 26,691 | 26,691 / 0 / 0 | 186,837 | 1,582 (0.85%) | 184,982 | 4.74% | 1.20% |
+| First | 4 | 69,029 | 0 / 69,029 / 0 | 207,087 | 936 (0.45%) | 205,089 | 3.27% | 1.05% |
+| First | 2 | 273,513 | 0 / 0 / 273,513 | 273,513 | 759 (0.28%) | 270,869 | 2.46% | 0.95% |
+| Further | 8 | 30,556 | 6,187 / 9,566 / 14,803 | 86,810 | 548 (0.63%) | 86,151 | 6.80% | 5.87% |
+| Further | 4 | 55,709 | 0 / 31,486 / 24,223 | 118,681 | 308 (0.26%) | 117,703 | 4.44% | 6.82% |
+| Further | 2 | 162,948 | 0 / 0 / 162,948 | 162,948 | 272 (0.17%) | 161,718 | 2.83% | 8.48% |
+
+The first five actions end before the next inspection. For longer follow-up, include an event only if its inspection tick plus 350 minus the episode's current age fits within the training budget. This accounts for the different amounts of follow-up available near the cutoff. For every new child, sum downstream safety or timeout leaf weights and divide by the child's initial branch weight. Later descendants together still represent one child. These fractions are averaged over eligible copies. Ancestor and descendant events can have overlapping futures. Adding their counts would overstate the number of distinct failures.
+
+Across the two workers of this 32-step run, additional copies from first splits had a 3.35% safety rate and 1.05% timeout rate. At further splits these rates were 4.29% and 7.33%. The mean ages of the two sets of source frames were 19.5 and 78.8 actions. Repeated splitting selected older episodes with much more timeout risk. These conditional rates do not measure the causal benefit of another split.
+
+A check that gives each eligible event equal weight compares its source with the average of its new children. Safety rates were 3.22% for sources and 3.19% for copies. Pooling copies directly gives 3.68% because the higher-ranked sources typically receive more copies. These figures describe one evolving policy and depend on the available lanes.
+
 ## Reproduction
 
 Use [the target-distribution settings](TARGET.md) with `NIST_RISK_MODE=tree`, `NIST_BRANCH_CAUSE` pointing to StableCause20.pt and a fresh `NIST_SPLIT_AUDIT` prefix ending in `tree-1000` inside the shared training directory. Run `test_tree_split.py` and `test_tree_report.py` for CPU checks. For a 36-update smoke test use a separate directory and prefix ending in `tree-36` and seed 966. Inspect that run with `tree_report.py LOG PREFIX 1152`. It checks the segment tables before a full 100-update window is available. Production uses seed 66, 1,000 updates and the usual 20,480-episode paired validation.
+
+After the training audit, run `split_sources.py TARGET20_DIR target20.json` for the 32-step source table. To analyze the combined runs use the full `joint_compare.py` result as the second argument. The script validates the file digests, terminal accounting and event counts. Run `test_split_sources.py` to check the weighted recursion against independent leaf-to-root walks.
 
 For the separate adaptive diagnostic, set `FORK_MATCH_REFERENCE` to the original adaptive replay panel and `FORK_ROLLING=1`. Reuse the replay settings from [BALANCED.md](BALANCED.md), with a new output directory ending in `balanced20/harvest53`. The panel is used only for catalog and physical-parameter matching. Each generation arm runs 960 steps per lane starting with an empty reset history. Run `harvest_report.py OUTPUT_DIR` for the comparison.
