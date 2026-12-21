@@ -19,7 +19,7 @@ def check(a,*,by_cause=False):
     selected=a['wanted']
     cells=a['cells']
     joint=tag=='combo'
-    p,q=probabilities(cells,a['high'] if tag in ('guided','combo') else None,mix=1/9 if joint else .5)
+    p,q=probabilities(cells,a['high'] if tag in ('guided','combo') else None,mix=1/9 if joint or a.get('diagnostic') else .5)
     torch.testing.assert_close(a['p'],p,rtol=1e-11,atol=1e-13)
     torch.testing.assert_close(a['q'],q,rtol=1e-11,atol=1e-13)
     task=cells[tape]%5

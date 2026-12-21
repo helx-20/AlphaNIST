@@ -80,6 +80,20 @@ def test(folder):
     assert row['roulette_survivors']>0 and row['dropped']>0
     assert .16<row['high_start_share']<.24 and .08<row['high_weighted_start']<.12
     assert .96<row['mean_terminal_mass']<1.04
+    from isolate_timeout import MODES as isolations
+    clone.raw.scene=Obj(write_data_to_sim=lambda:None)
+    clone.raw.sim=Obj(forward=lambda:None)
+    test_draw=None
+    for case,tag in isolations.items():
+        out=one(clone,actor,net,step,lambda:None,cfg['seed'],tag,high,torch.ones(7)*.99,375,k,
+                diagnostic=case)
+        check(dict(cfg=cfg,mode=tag,cells=cells,high=high,diagnostic=case,**out))
+        if case=='reset':
+            test_draw=out['observations']
+        if case in ('forward','self'):
+            assert torch.equal(out['observations'],test_draw)
+        if case=='joint':
+            assert torch.equal(out['observations'],joint['observations'])
     combined['observations'][0,3]*=2
     try:
         check(combined)

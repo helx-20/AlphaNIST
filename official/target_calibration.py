@@ -22,14 +22,18 @@ def selection(tasks,k):
     return wanted[:int(torch.where(wanted)[0][-1])+1]
 
 
-def one(clone,actor,net,step,cool,seed,mode,high,cap,horizon,k):
+def one(clone,actor,net,step,cool,seed,mode,high,cap,horizon,k,*,diagnostic=None):
     env,acc=clone.env,clone.acc
     n=env.num_envs
     zeros=torch.zeros(n,dtype=torch.long,device=env.device)
     assert mode in (*MODES,'combo')
     joint=mode=='combo'
     proposal=high if mode in ('guided','combo') else None
-    mix=1/9 if joint else .5
+    mix=1/9 if joint or diagnostic else .5
+    if diagnostic:
+        assert diagnostic in ('reset','forward','self','branch','joint')
+        assert mode==dict(branch='tree',joint='combo').get(diagnostic,'guided')
+        born=zeros.clone()
     tape=TestStarts(acc.state_cell_indices,seed+27000,proposal,mix=mix)
     issued=tape.draw(65536)
     wanted=selection(tape.task[issued],k)
@@ -50,7 +54,14 @@ def one(clone,actor,net,step,cool,seed,mode,high,cap,horizon,k):
         w=acc.episode_ratio if mode=='guided' else torch.ones(n,device=env.device)
         end=None
         for t in range(8192):
-            if mode in ('tree','combo') and t and t%(8 if joint else 32)==0:
+            if diagnostic in ('forward','self') and t and t%8==0:
+                if diagnostic=='forward':
+                    clone.raw.scene.write_data_to_sim()
+                    clone.raw.sim.forward()
+                else:
+                    active=torch.where(age>0)[0]
+                    clone.copy(active,active,obs)
+            if mode in ('tree','combo') and t and t%(8 if joint or diagnostic else 32)==0:
                 cloud=obs['perception'].reshape(n,768,3)[:,::16].flatten(1)
                 score=net(torch.cat((obs['policy'],cloud),1)).softmax(1)[:,1]
                 origin=sampler.ratio[acc.sampled_slots.long()] if joint else None
@@ -65,6 +76,8 @@ def one(clone,actor,net,step,cool,seed,mode,high,cap,horizon,k):
                     events+=len(p.src)
                     repeats+=(w[p.src]<1).long().sum()
                     clone.copy(p.src[p.owner],p.dst,obs)
+                    if diagnostic:
+                        born[p.dst]=born[p.src[p.owner]]
                     transfer(w,ticket,p)
                     torch._assert_async(old==w.double().sum(),'mass mismatch')
                     if joint:
@@ -74,11 +87,16 @@ def one(clone,actor,net,step,cool,seed,mode,high,cap,horizon,k):
             roots=ticket.clone()
             weight=w*sampler.ratio[slots.long()] if joint else w.clone()
             lengths=age.long().clone()+1
+            if diagnostic:
+                torch._assert_async((lengths==t+1-born).all(),'age and physical step count disagree')
             a=actor(obs,stochastic_output=True)
             sent=execute(a,cap)
             cap_count+=(sent!=a).any(-1).long().sum()
             obs,done,flags=step(env,sent)
             fault,bad=outcomes(flags)
+            if diagnostic:
+                born.masked_fill_(done,t+1)
+                torch._assert_async((done | (lengths<horizon)).all(),'overlong trajectory')
             torch._assert_async(~fault.any(),'solver fault in calibration')
             code=torch.stack((roots,slots,lengths,weight.double(),bad,flags[:,1:4].any(1)),1)
             rows.append(code[done])

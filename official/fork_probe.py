@@ -174,7 +174,7 @@ def probe(self, **kwargs):
         assert folder.name in ('rank53','branchGate53') and factor==0.
     if calibration:
         assert not os.getenv('FORK_UNIFORM_REFERENCE') and not harvest
-        assert folder.name in ('calibration53','calibrationRepeat53','comboCalibration53','comboRepeat53')
+        assert folder.name in ('calibration53','calibrationRepeat53','comboCalibration53','comboRepeat53','isolate53')
         if folder.name=='calibrationRepeat53':
             assert os.getenv('FORK_TARGET_BASE')=='1' and not os.getenv('NIST_BRANCH_CAUSE')
     if harvest:
@@ -214,8 +214,11 @@ def probe(self, **kwargs):
             return gate(clone,actor,nets,step,cool,folder,cfg,digests)
         return rank_stream(clone,actor,nets,step,cool,folder,cfg,digests)
     if calibration:
-        if folder.name in ('comboCalibration53','comboRepeat53'):
-            from combo_calibration import run as combined
+        if folder.name in ('comboCalibration53','comboRepeat53','isolate53'):
+            if folder.name=='isolate53':
+                from isolate_timeout import run as combined
+            else:
+                from combo_calibration import run as combined
             from cause_risk import network
             assert not os.getenv('FORK_TARGET_BASE') and not os.getenv('NIST_BRANCH_CAUSE')
             path=prefix.with_name('StableEqual20.pt')
