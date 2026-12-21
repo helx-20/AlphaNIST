@@ -133,9 +133,12 @@ def references(root,trials):
     paths.extend([root/'eval7341/five7341.pt',root/'validation8741/bank.pt'])
     target=root/'target20'
     paths.extend(target/'runA'/f'catalog-{s}.pt' for s in (66,67))
-    for t in trials.values():
-        if t==t.control:
-            paths.extend(t.folder(target)/f'catalog-{s}.pt' for s in t.seeds)
+    # Also exclude earlier pilot, partially captured and engineering tables when present.
+    pilots=[f'{k}-{mode}' for k in ('H45000','J47000','K48000') for mode in ('train','valid','diag')]
+    old=[root/'reset45000/bank.pt',*[a/x/'bank.pt' for x in pilots+['StableX10-train','smokePlainC']]]
+    smoke=Trial('ordinary',970,36)
+    old.extend(smoke.folder(target)/f'catalog-{s}.pt' for s in smoke.seeds)
+    paths.extend(x for x in old if x.is_file())
     paths.extend(target/'checkA'/f'catalog-{s}.pt' for s in (966,967))
     fresh=target/'valueReplay/live-968/catalog-968.pt'
     if fresh.is_file():
@@ -150,23 +153,36 @@ def references(root,trials):
     return paths
 
 
+def distinct(info,refs,catalogs,tables):
+    """Each new training catalog and evaluation table must also be fresh relative to history."""
+    forbidden=set()
+    def insert(path,fresh):
+        data=load(path)
+        assert data['info']==info
+        current=keys(data)
+        if fresh:
+            assert len(current)==8192 and not (forbidden&current)
+        forbidden.update(current)
+    for path in refs:
+        insert(path,False)
+    old=len(forbidden)
+    for path in catalogs:
+        insert(path,True)
+    size=len(forbidden)
+    for path in tables:
+        insert(path,True)
+    return dict(reference_tables=[digest(path) for path in refs],distinct_reference_states=old,
+                training_tables=[digest(path) for path in catalogs],new_training_states=size-old,
+                independent_tables=len(tables),new_states=len(forbidden)-size)
+
+
 def disjoint(root,trials,folders):
     refs=references(root,trials)
     info=load(root/'validation8741/bank.pt')['info']
-    forbidden=set()
-    for path in refs:
-        v=load(path)
-        assert v['info']==info
-        forbidden.update(keys(v))
-    size=len(forbidden)
-    for folder in folders:
-        data=load(folder/'bank.pt')
-        assert data['info']==info
-        current=keys(data)
-        assert len(current)==8192 and not (forbidden&current)
-        forbidden.update(current)
-    return dict(reference_tables=[digest(path) for path in refs],distinct_reference_states=size,
-                independent_tables=len(folders),new_states=len(forbidden)-size)
+    catalogs=[t.folder(root/'target20')/f'catalog-{s}.pt' for t in (trials['c1'],trials['c2'])
+              for s in t.seeds]
+    assert len(catalogs)==len(set(catalogs))==4
+    return distinct(info,refs,catalogs,[f/'bank.pt' for f in folders])
 
 
 def trained(root,trials):

@@ -5,7 +5,7 @@ import json
 from copy import deepcopy
 import torch
 
-from search_confirm import SCREEN,freeze,keys,locked,plan,digest,history_plan,freeze_history
+from search_confirm import SCREEN,freeze,keys,locked,plan,digest,history_plan,freeze_history,distinct
 
 
 def rejects(f):
@@ -163,6 +163,27 @@ def state():
     assert len(keys(bank))==6
     bank['state'][0,1]=float('nan')
     rejects(lambda:keys(bank))
+    with TemporaryDirectory() as folder:
+        def table(n):
+            data=torch.zeros(8192,72)
+            data[:,0]=torch.arange(8192)+n*8192
+            dest=Path(folder)/str(n)
+            torch.save(dict(info={},state=data,cells=torch.arange(8192)%35),dest)
+            return dest
+        a,b,c,d=[table(i) for i in range(4)]
+        out=distinct({},[a],[b,c],[d])
+        assert out['new_training_states']==16384 and out['new_states']==8192
+        rejects(lambda:distinct({},[a],[a,c],[d]))
+        rejects(lambda:distinct({},[a],[b,b],[d]))
+        rejects(lambda:distinct({},[a],[b,c],[b]))
+        rejects(lambda:distinct({},[a],[b,c],[d,d]))
+        # A single slot reappears with a different start tag and the same task.
+        data=torch.load(d,weights_only=True)
+        data['cells'][0]=10
+        data['state'][0,0]=-0.
+        torch.save(data,d)
+        rejects(lambda:distinct({},[a],[b,d],[c]))
+        rejects(lambda:distinct({},[a],[b,c],[d]))
 
 
 if __name__=='__main__':
