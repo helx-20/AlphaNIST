@@ -3,6 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import torch
 from tree_split import plan,transfer,TreeAudit,WEIGHTS
+from tree_slots import SlotAudit
 
 
 def test_plan():
@@ -59,6 +60,8 @@ def simulate(prefix,rank,n=500,ticks=1280,block=None):
     last=torch.zeros_like(task)
     audit=TreeAudit(n,'cpu',prefix)
     gen=torch.Generator().manual_seed(rank+5)
+    audit.slots=SlotAudit(task,['test'])
+    slots=torch.arange(n)
     copies=0
     blocks=[]
     for tick in range(ticks):
@@ -69,6 +72,7 @@ def simulate(prefix,rank,n=500,ticks=1280,block=None):
                 ids=audit.open(tick,task,age,scores,weight,p)
                 age[p.dst]=age[p.src[p.owner]]
                 scores[p.dst]=scores[p.src[p.owner]]
+                slots[p.dst]=slots[p.src[p.owner]]
                 transfer(weight,last,p)
                 audit.check_transfer(weight,ids)
                 copies+=len(p.dst)
@@ -78,6 +82,8 @@ def simulate(prefix,rank,n=500,ticks=1280,block=None):
         done=(age>=350)|(torch.rand(n,generator=gen)<.02)
         fail=done & (torch.rand(n,generator=gen)<.1)
         audit.add(tick+1,task,weight,done,fail)
+        audit.slots.add(slots,task,weight,age-1,done,fail,fail,fail)
+        slots[done]=torch.where(done)[0]
         age[done]=0
         scores[done]=torch.rand(int(done.sum()),generator=gen)
         weight[done]=1

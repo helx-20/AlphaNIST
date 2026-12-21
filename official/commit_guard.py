@@ -110,7 +110,9 @@ def install(runner, factor):
         tree=getattr(reset_info,'recursive_split',False)
         if tree:
             from tree_split import plan as tree_plan, transfer as tree_transfer, TreeAudit
+            from tree_slots import SlotAudit
             audit=TreeAudit(env.num_envs,env.device,os.getenv('NIST_SPLIT_AUDIT'))
+            audit.slots=SlotAudit(reset_info.state_cell_indices,reset_info.state_tag_names)
             print('TREE_START',raw.cfg.seed,'tiers 8 4 2','floor 0.0625',flush=True)
         else:
             from split_audit import SplitAudit
@@ -159,6 +161,8 @@ def install(runner, factor):
             # Snapshot before auto-reset can overwrite completed lanes.
             ratio = getattr(reset_info,'episode_ratio',None)
             w = ratio.clone() if ratio is not None else torch.ones_like(cells,dtype=torch.float32)
+        if splitter is not None and tree and not tail:
+            tree_age=raw.episode_length_buf.clone()
         out = step(sent)
         ticks += 1
         if ticks == 1:
@@ -181,6 +185,9 @@ def install(runner, factor):
         if splitter is not None:
             if not tail:
                 audit.add(ticks,cells%5,w,done,done & ~(success & ~fail))
+                if tree:
+                    audit.slots.add(slots,cells%5,w,tree_age,done,done & ~(success & ~fail),
+                                    fail,term.get_term('assembly_contact_force'))
             splitter.restore(done)
             reset_info.episode_ratio.masked_fill_(done,1.)
         last.masked_fill_(done,ticks)

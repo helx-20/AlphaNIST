@@ -7,6 +7,7 @@ import numpy as np
 import torch
 from matched import sha
 from tree_split import WEIGHTS, FIELDS
+from tree_slots import summarize_slots
 
 
 def rate(z):
@@ -115,6 +116,13 @@ def rank_check(path,rank,ticks,block=3200):
              actual_fan={i:int((src & (fan==i)).sum()) for i in (2,4,8)})
     assert out['events']==out['roots']+out['repeat_events']
     assert out['copies']==sum((i-1)*v for i,v in out['actual_fan'].items())
+    if data.get('slot_totals') is not None:
+        by_group,summary_slots=summarize_slots(data['slot_totals'],rank)
+        total=np.sum(buckets,axis=0)
+        assert np.array_equal(by_group[0],total[:4].sum(0))
+        assert np.array_equal(by_group[2],total[5])
+        out['slot_totals']=summary_slots
+        out['ordinary_slots_by_task']=by_group[1].tolist()
     return np.stack(buckets),out
 
 
@@ -138,6 +146,12 @@ def check(log,prefix,ticks=32000,block=3200):
     agg['extra_failures_on_same_root']=agg['failed_leaves']-agg['failed_roots']
     for k in ('actual_fan','requested_fan'):
         agg[k]={i:sum(r[k][i] for r in reports) for i in (2,4,8)}
+    assert all('slot_totals' in r for r in reports)
+    slot_rows=[r['slot_totals']['all'] for r in reports]
+    agg['distinct_failed_slots']=sum(a['failed_slots'] for a in slot_rows)
+    agg['first_contact_failures']=sum(a['contact_on_first'] for a in slot_rows)
+    agg['five_action_contact_failures']=sum(a['contact_in_five'] for a in slot_rows)
+    assert sum(a['steps'] for a in slot_rows)==8192*ticks
     windows=[s.split(' ',2)[1:] for s in lines if s.startswith('TREE_BUCKETS ')]
     assert [int(t) for t,_ in windows]==list(range(block,ticks+1,block))
     if not windows:
@@ -158,6 +172,8 @@ def check(log,prefix,ticks=32000,block=3200):
     total=z.sum(0)
     groups=group(total.sum(1))
     if ticks%block==0:
+        assert np.array_equal(np.sum([r['ordinary_slots_by_task'] for r in reports],axis=0),total[4])
+        assert sum(a['failed'] for a in slot_rows)==groups['all']['failed']
         assert groups['branch']['failed']==agg['failed_leaves']
         agg['failed_lineages']=groups['all']['failed']-agg['extra_failures_on_same_root']
     return dict(counts=agg,ranks=reports,weights=groups,

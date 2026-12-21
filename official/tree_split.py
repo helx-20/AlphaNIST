@@ -70,6 +70,7 @@ class TreeAudit:
         self.bucket=torch.zeros((len(WEIGHTS)*5,3),device=device,dtype=torch.long)
         self.levels=torch.tensor(WEIGHTS,device=device)
         self.pre_mass=None
+        self.slots=None
 
     def open(self,tick,task,age,score,w,p):
         ns,nc=len(p.src),len(p.dst)
@@ -139,5 +140,6 @@ class TreeAudit:
         assert rows.shape==(self.n,len(FIELDS)) and len(end)==self.n
         assert int((end==0).sum())==int((self.ids>0).sum())
         with dest.open('xb') as stream:
-            torch.save(dict(ticks=tick,rank=rank,fields=list(FIELDS),rows=rows,end=end),stream)
+            torch.save(dict(ticks=tick,rank=rank,fields=list(FIELDS),rows=rows,end=end,
+                            slot_totals=self.slots.data() if self.slots is not None else None),stream)
         print('TREE_EVENTS',rank,self.n,int((end<0).sum()),int((end==0).sum()),flush=True)
