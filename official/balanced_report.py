@@ -6,6 +6,7 @@ import sys
 import numpy as np
 import torch
 from dual_report import training
+from draw_report import summarize as draw_summary
 from five import TASKS
 from matched import audit, compare, sha
 
@@ -230,6 +231,7 @@ def run(root, modes=('control','split')):
         models.append(model)
         names.append(mode)
         keys.append(stem+'-54000')
+        row['draw_summary']=draw_summary(log,row,mode)
         arms[mode]=row
     bank,stats,results,slots=audit(root,models,keys)
     assert bank==baseline['bank'] and all(stats[k]==baseline['stats'][k] for k in keys[:2])
@@ -238,7 +240,8 @@ def run(root, modes=('control','split')):
     assert diffs['rj40_minus_start']==baseline['pairs']['dual_minus_start']
     accounting={k:account(arms['control'],v,counts if k=='split' else None)
                 for k,v in arms.items() if k!='control'}
-    return dict(bank=bank,stats=stats,pairs=diffs,training=arms,split_audit=counts,accounting=accounting)
+    return dict(bank=bank,stats=stats,pairs=diffs,training=arms,split_audit=counts,accounting=accounting,
+                control_minus_rj40=account(old,arms['control']))
 
 
 if __name__=='__main__':

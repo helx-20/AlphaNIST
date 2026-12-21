@@ -32,6 +32,12 @@ The accounting section gives three ways to check the same raw failure difference
 
 The last row uses the logged pre-action weights. Raw minus weighted failures equal half the failures on the two branches minus failures on the surviving low-risk suffix. The same identity holds for steps. The audit checks each decomposition against the measured change. These identities describe realized counts. They cannot recover the outcomes of the overwritten lanes. Count a pair of failed siblings once to measure separate failed lineages. Lineages can still come from the same initial slot. PPO appearances count every presentation of a failure terminal across the five optimizer epochs.
 
+### Which failures reach PPO
+
+For each method update, `RISK_TRACE` logs raw failure terminals, presentations over all five epochs, distinct terminal transitions retained, and the conditional expected number of presentations for one epoch. On rank j, with n transitions before resampling, the conditional expectation is n × Σ(weight × failure) / Σ(weight) for that rank. Sum the two expectations. The five epochs reuse a single index sequence. Report the number of distinct retained transitions once. A repeated transition in PPO differs from a new stochastic branch in the simulator.
+
+For the ordinary arm, the unweighted permutation presents each failure once per epoch. Only the 100-update log gives its exact clean-failure count. The per-update binary success count includes some simultaneous safety failures. Subtract binary successes from completions in each update and then allocate the known number of ties within each block. Adding each tie to the smallest current count minimizes the sum of squares. Assigning all ties to the largest count maximizes it. This gives conservative bounds on the population coefficient of variation (standard deviation divided by mean). Show the last 900 updates separately to reduce sensitivity to the synchronized start. These count summaries do not estimate gradient variance, contribution from earlier steps or learning progress.
+
 ## Retrospective replay design
 
 Freeze model 53,000 and run the same uncapped training physics and adaptive reset sampler without optimizer updates. Use 2,560 lanes, a fresh catalog, seed 512500, 700 warm-up steps and a 640-step observation window. Check the catalog against both evaluation banks and all 22 classifier training, validation and diagnostic catalogs.
