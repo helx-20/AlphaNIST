@@ -30,16 +30,21 @@ The separate long comparison in [LONG.md](LONG.md) continues with the original r
   trajectory get the same return. No bootstrap, censoring, branch, class
   balancing, or action selection enters this regression.
 * Initialize the residual value network from 53,000 with a zero scalar output
-  layer. Fit all its residual and output layers. Compare the original inputs
+  layer. Fit all its residual and output layers with Adam (learning rate 0.0001,
+  batch size 4,096, maximum gradient norm 1, shuffle seed 448104 + pass index).
+  Split each pass into two halves, keeping the smaller final batch of each half.
+  Compare the original inputs
   with a critic-only variant adding a fixed basis of elapsed steps before the
-  action. Keep every policy input unchanged. Use the same start, minibatch order,
+  action. At age t the added features are 4 max(t − k, 0) / (350 − k) for
+  k in {0, 128, 224, 256, 288, 320, 336, 344}. The added input weights start
+  at zero. Keep every policy input unchanged. Use the same start, minibatch order,
   and loss on the same recordings. A clock changes the information available
   to the critic, so a clock run cannot isolate warm-up alone.
 * Monitor raw mean squared error per transition on 966 after each half pass,
   without clipping the prediction. Treat a decrease of less than 0.5% in the
   running minimum over four checks after the first complete pass as a plateau.
   Retain the best development checkpoint. If still improving at the planned
-  limit, report the trace and continue the fit before releasing any policy.
+  limit of 10 passes, report the trace and continue the fit before releasing any policy.
 * Check mean predicted failure (−V) against realized failure on all steps and
   separately at 0, 32, 64, 128, 256 and 320 completed actions. Each age includes
   only episodes that reached the next action. Report the raw error, outside-range
