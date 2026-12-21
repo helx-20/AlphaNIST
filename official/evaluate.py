@@ -212,6 +212,12 @@ def draw(cells,seed,nt,per_task):
 def trial(env,actor,cap,variant,seed,recorder=None):
     raw = env.unwrapped
     initial = variant.variant_ids.clone()
+    probe = None
+    if os.getenv('NIST_VALUE_AUDIT')=='1':
+        from value_probe import ValueProbe
+        assert five and mixed and n==2560 and five_seconds==15 and factor==.9 and recorder is None
+        assert os.getenv('FIVE_QUICK')=='1' and 8741<=seed<8749
+        probe = ValueProbe()
     obs = env.get_observations()
     digest = hashlib.sha256()
     for key in sorted(obs.keys()):
@@ -230,6 +236,8 @@ def trial(env,actor,cap,variant,seed,recorder=None):
             cool()
         if recorder is not None:
             recorder.record(obs)
+        if probe is not None:
+            probe.record(t,obs,length)
         a = actor(obs, stochastic_output=True)
         # Compare raw arm commands before clipping, only through the first terminal action.
         exceed.add_((a[:,None,:7].abs() > thresholds).any(-1) & (length[:,None] == 0))
@@ -248,6 +256,8 @@ def trial(env,actor,cap,variant,seed,recorder=None):
         # Charge terminated solver-fault lanes without retaining their outcomes.
         d['charged_steps']=length.reshape(5,-1).sum(1).tolist()
     d['raw_over_09_10'] = exceed[keep].sum(0).tolist()
+    if probe is not None:
+        d['critic_by_age'] = probe.finish(model,keep.nonzero().flatten(),length)
     print('EVAL_DONE', int(keep.sum()),result[keep].sum(0).tolist(),flush=True)
     return d
 
