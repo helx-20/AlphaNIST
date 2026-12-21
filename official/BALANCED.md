@@ -1,0 +1,39 @@
+# Five-task continuation with the upstream reset sampler
+
+## Comparison design
+
+All new training runs start with the same verified model and optimizer at 53,000. The model before the fork had been trained with extra RJ45 sampling. Only the continuation returns to the upstream reset score on the existing five tasks. The full upstream benchmark has 20 variants.
+
+- Keep the upstream binary task reward and its original auxiliary terms. Use 350 steps, no extra execution cap, two synchronized 4090s with seeds 66 and 67, and 4,096 environments per rank. A run has 1,000 updates of 32 steps, or 262,144,000 environment steps.
+- Leave `NIST_RJ40` unset. Both ranks verify that the actual sampler uses `BalancedVariantScore` on seven reset labels and five variants. Each variant receives about 20% of resets. Longer tasks can still consume more than 20% of the steps. The sampler remains adaptive within tasks.
+- Use the frozen StableScale20 checkpoint (819,200 episodes, 10,756 failures), trained with all steps in failed episodes labeled positive. The ordinary arm only probes it at startup and keeps the original PPO minibatch permutation. No method changes action selection.
+- Compare at index 54,000 on validation8741 with eight matched random seeds and 4,096 episodes per task. This evaluation uses a 0.9 execution cap and a 375-step horizon. A safety termination overrides success. Discard entire solver-fault episodes. In training, solver faults invalidate pending updates.
+- Interval estimates pair the same initial slots within task across checkpoints using 5,000 bootstrap draws. They describe validation variation for the trained checkpoints. Each training arm has only one trajectory.
+
+## What one split costs
+
+On each rank, before the first action of each rollout after the first, rank active unit-weight lanes with age above zero within task. Select the highest tenth and pair each source with two low-scoring lanes from the bottom fifth. Overwrite one low-scoring lane chosen uniformly and keep the other. The two descendants each have weight 0.5 and the survivor has weight 2. Resets return to weight 1. The split can occur only once per lineage. Weighted PPO draws use the recorded step weights after GAE. Normalization and the reset monitor still observe the altered sample population.
+
+A discarded lane has already consumed a prefix of steps. Its overwritten episode produces no terminal outcome. A branch can also take many steps to finish. Compare failures per 10,000 actual steps alongside failures per completed episode. If D is completions, F is failures and S is total training steps, the yield is `10,000 × (D/S) × (F/D)`.
+
+`SPLIT_BUCKETS` is an array indexed by weight (0.5, 1, 2), task (large gear, 16 mm peg, 12 mm peg, 8 mm rod, RJ45) and count (steps, completions, failures). Each step uses its weight before the simulator advances. A prefix before intervention stays in the unit bucket, even if its terminal step falls in another bucket. The bucket counts exclude the checkpoint verification tail.
+
+For each event the rank-local file stores the completed step count, task, source age, overwritten age, survivor age and the three scores in that order. The three ending codes are `2 × terminal step + failure` for the source, copy and survivor. Zero indicates a suffix still running at the budget cutoff. The audit reconstructs duration, censoring, completion and failure counts separately for each task and 100-update window. The paired table has source failure on rows and copy failure on columns, ordered as success then failure.
+
+## Retrospective replay design
+
+Freeze model 53,000 and run the same uncapped training physics and adaptive reset sampler without optimizer updates. Use 2,560 lanes, a fresh catalog, seed 512500, 700 warm-up steps and a 640-step observation window. Check the catalog against both evaluation banks and all 22 classifier training, validation and diagnostic catalogs.
+
+For a failure on action L of its episode, the state with lead k is the state before action L−k+1, after L−k completed steps. Keep every eligible failure for k = 5, 10 and 20 separately. Report the common subset reaching 20 actions to separate timing from changes in which episodes qualify. Include age zero in the main replay but exclude it from the split trigger. Where possible, draw one other active lane uniformly from the same frame with identical task and age, without looking at its outcome.
+
+Preserve asset state, mesh variants, friction, solver warm start, action history, observation history, sampled slot and elapsed time. Each state receives 30 stochastic continuations, keeping the original horizon. For a failure source, also replay the original k commands twice in assigned parallel lanes and once at its original world position. Exact agreement requires the same termination step and all final flags. Moving a state can change the simulated trajectory even when commands match. These probes measure recurrence under this implementation and cannot establish a mathematical upper bound.
+
+The 95% intervals for mean recurrence resample original reset slots with replacement 5,000 times, keeping all records and their matched controls together. They omit training randomness and simulator-copy uncertainty. The last-k-step coverage diagnostic recomputes the within-task high decile on the unchanged stream at intervals of 32, 8 or 1 step. A hit requires at least one eligible pre-action state in the selected decile. This is retrospective coverage. An actual intervention changes subsequent states, weights and the set of eligible lanes.
+
+## Reproduction
+
+Use the pinned Isaac Lab runtime and environment setup from [README.md](README.md). The matched training command takes `NIST_REWARD=five-official`, `NIST_CAP=0`, `NIST_CONTINUE` pointing to the verified start, `NIST_RISK_PREFIX` pointing to StableScale20 without the extension, and `NIST_RISK_MODE` set to `control`, `split` or `guided`. For splitting, set `NIST_SPLIT_AUDIT` to a fresh prefix ending in `balanced20/pairs-1000`. Start two distributed workers, each with `--distributed --num_envs 4096 --max_iterations 1000 --seed 66 --run_name five_4096_0`.
+
+Run `balanced_report.py VALIDATION_DIR control split` from the directory containing stable.path, the previous dualStableA.log and the new balancedStableA.log and splitBalancedStableA.log. An optional final `guided` argument includes guidedBalancedStableA.log. The script verifies the stored checkpoint and evaluation bank hashes, slot pairing, training totals and split event files.
+
+For the independent replay use a single visible GPU, `MODEL` set to the frozen start, a new `FORK_DIR` under the bulk balanced20 directory, `FORK_SEED=512500`, `WARMUP=700`, `FORK_TICKS=640`, `LANES=2560`, `NIST_CAP=0` and `FORK_ROLLING=1`. Run `fork_probe.py`, then `fork_report.py FORK_DIR`. The rolling replay fills available lanes every 16 steps, checking that ongoing trials retain their state and solver warm start. Each new group gets 32 destinations. Only the first 30 stochastic continuations count for each group. The two extra destinations for controls are ignored. Raw states, action sequences, weights and simulator assets stay outside Git.
