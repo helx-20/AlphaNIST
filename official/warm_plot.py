@@ -50,8 +50,8 @@ def draw(check,comparison,path,zh=False,*,preview=False):
         if preview:
             title='TEST DATA  /  '+title
         fig.text(.04,.91,title,fontsize=20,weight='bold')
-        caption=en('Clean success earns 0. A safety failure or timeout costs 1. The policy stays fixed during value fitting.',
-                   '成功奖励为 0，安全失败或超时扣 1。拟合价值函数时，固定策略、动作噪声和观测归一化。')
+        caption=en('After the switch, clean success earns 0 and failure costs 1. The policy stays fixed during value fitting.',
+                   '换奖励后，成功记 0，安全失败或超时扣 1。拟合价值函数时，固定策略、动作噪声和观测归一化。')
         fig.text(.041,.849,caption,fontsize=11.2,color=muted)
         fig.text(.041,.758,en('Before PPO   |   Eventual failure (%)','解冻前  ·  最终失败率（%）'),fontsize=13.5,weight='bold')
         fig.text(.565,.758,en('After PPO   |   Failure by cause (%)','续训后  ·  分原因失败率（%）'),fontsize=13.5,weight='bold')
