@@ -1,4 +1,4 @@
-"""Keep official PPO unchanged. Publish checkpoints only after every contributing episode closes."""
+"""Guard training and publish checkpoints only after every contributing episode closes."""
 import os
 from pathlib import Path
 import torch
@@ -86,6 +86,11 @@ def install(runner, factor):
 
     official = os.getenv('NIST_REWARD') == 'five-official'
     target=None
+    cover=None
+    loss=os.getenv('NIST_PPO_REDUCTION','draw')
+    if loss not in ('draw','loss') or (loss=='loss' and
+        (not official or not os.getenv('NIST_TARGET_DIR') or os.getenv('NIST_RISK_MODE')!='tree')):
+        raise ValueError('Full loss reduction is reserved for target recursive PPO')
     if official:
         reset_info = raw.event_manager.get_term_cfg('reset_strategies').func
         target=getattr(reset_info,'target_training',None)
@@ -99,10 +104,21 @@ def install(runner, factor):
             from risk_draw import RiskDraw
             if alg.actor.is_recurrent or alg.critic.is_recurrent:
                 raise ValueError('Risk draws require feedforward policies')
-            draws = RiskDraw(alg.storage, int(raw.cfg.seed)+910000)
+            if target is not None:
+                from risk_coverage import Coverage
+                path=target.folder/f'coverage-{target.mode}-{raw.cfg.seed}.pt'
+                cover=Coverage(alg.storage,path,loss=='loss')
+                print('PPO_REDUCTION',raw.cfg.seed,loss,'rollout',flush=True)
+                if loss=='loss':
+                    from weighted_ppo import validate,update as weighted_update
+                    validate(alg)
+                    update=lambda:weighted_update(alg)
+            draws = RiskDraw(alg.storage, int(raw.cfg.seed)+910000,coverage=cover,loss=loss=='loss')
             alg.storage.mini_batch_generator = draws.batches
         visits = torch.zeros(2, reset_info.state_cell_indices.numel(), device=env.device, dtype=torch.long)
 
+    if loss=='loss' and cover is None:
+        raise RuntimeError('Missing full-coverage audit')
     splitter=None
     if official and hasattr(reset_info,'split_net'):
         if alg.storage.num_transitions_per_env!=32:
@@ -136,6 +152,8 @@ def install(runner, factor):
                     if len(p.src):
                         ids=audit.open(ticks,task,age,scores,weight,p)
                         splitter.copy(p.src[p.owner],p.dst,obs)
+                        if cover is not None:
+                            cover.copy(p.src[p.owner],p.dst)
                         tree_transfer(weight,last,p)
                         audit.check_transfer(weight,ids,reset_info.sampled_slots)
                         branches+=len(p.dst)
@@ -144,6 +162,8 @@ def install(runner, factor):
                     if len(src):
                         audit.open(ticks,reset_info.sampled_cells%5,raw.episode_length_buf,scores,src,dst,keep)
                         splitter.copy(src,dst,obs)
+                        if cover is not None:
+                            cover.copy(src,dst)
                         transfer(weight,last,src,dst,keep)
                         branches+=len(src)
                 if ticks%3200==0 or ticks==32:
@@ -181,6 +201,8 @@ def install(runner, factor):
             risk_window.add(cells,w,done,success & ~fail,slots)
             if draws is not None and not tail:
                 draws.record(cells,w,done & ~(success & ~fail))
+                if cover is not None:
+                    cover.record(ticks,slots,done,fail)
             stats = torch.stack([torch.ones_like(done), done, success & ~fail, fail, success],1).float()
             # Fifth column is the unpenalized binary success count under the official reward.
             raw._five_metrics.add_(((cells%5)[:,None]==torch.arange(5,device=env.device)).float().T @ stats)
@@ -251,6 +273,8 @@ def install(runner, factor):
         cutoff = ticks
         if target is not None:
             target.save(ticks)
+            if cover is not None:
+                cover.save(ticks)
         if splitter is not None:
             audit.save(ticks,dist.get_rank() if multi else 0)
             by_rank = split_totals(branches, env.device, multi)

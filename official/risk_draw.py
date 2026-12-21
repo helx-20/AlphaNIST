@@ -3,18 +3,21 @@ import torch
 import torch.distributed as dist
 
 
-def indices(weight, generator):
+def indices(weight, generator, *,both=False):
     n=weight.numel()
     order=torch.randperm(n,device=weight.device)
     cdf=weight.reshape(-1)[order].double().cumsum(0)
     # Use a separate stream for the offset. Equal weights recover randperm exactly.
     offset=torch.rand((),device=weight.device,dtype=torch.float64,generator=generator)
     grid=(torch.arange(n,device=weight.device,dtype=torch.float64)+offset)*(cdf[-1]/n)
-    return order[torch.searchsorted(cdf,grid,right=True).clamp_max(n-1)]
+    drawn=order[torch.searchsorted(cdf,grid,right=True).clamp_max(n-1)]
+    return (order,drawn) if both else drawn
 
 
 class RiskDraw:
-    def __init__(self,storage,seed):
+    def __init__(self,storage,seed,*,coverage=None,loss=False):
+        self.coverage=coverage
+        self.loss=loss
         self.st=storage
         shape=(storage.num_transitions_per_env,storage.num_envs)
         self.weights=torch.empty(shape,device=storage.device)
@@ -38,7 +41,14 @@ class RiskDraw:
         n=self.weights.numel()
         assert s.training_type=='rl' and self.cursor==s.num_transitions_per_env
         assert 1<=num_mini_batches<=n
-        idx=indices(self.weights,self.gen)
+        assert not self.loss or n%num_mini_batches==0
+        order,drawn=indices(self.weights,self.gen,both=True)
+        idx=order if self.loss else drawn
+        w=self.weights.double()
+        torch._assert_async((torch.isfinite(w)&(w>0)).all(),'invalid rollout weights')
+        normalized=w.flatten()*(n/w.sum())
+        if self.coverage is not None:
+            self.coverage.consume(self.failed,self.weights,drawn,normalized)
         tasks=self.tasks.flatten()[idx]
         fail=self.failed.flatten()[idx].long()
         self.counts.index_add_(0,tasks,torch.stack((torch.ones_like(fail),fail),1)*num_epochs)
@@ -47,8 +57,7 @@ class RiskDraw:
         present=torch.zeros_like(self.failed.flatten())
         present.index_fill_(0,idx,True)
         unique=(present & self.failed.flatten()).sum()
-        w=self.weights.double()
-        expected=n*(w*self.failed).sum()/w.sum()
+        expected=self.failed.sum().double() if self.loss else n*(w*self.failed).sum()/w.sum()
         self.trace.append(torch.stack((self.failed.sum(),fail.sum()*num_epochs,unique,expected)))
         # Match the installed runner: reuse one index sequence across all epochs.
         fields=dict(observations=s.observations,actions=s.actions,values=s.values,
@@ -58,8 +67,11 @@ class RiskDraw:
         for _ in range(num_epochs):
             for j in range(num_mini_batches):
                 sel=idx[j*n//num_mini_batches:(j+1)*n//num_mini_batches]
-                yield s.Batch(**{name:x[sel] for name,x in flat.items()},
+                batch=s.Batch(**{name:x[sel] for name,x in flat.items()},
                               old_distribution_params=tuple(x[sel] for x in params))
+                if self.loss:
+                    batch.loss_weight=normalized[sel].float()
+                yield batch
         self.cursor=0
         self.total+=n*num_epochs
 
