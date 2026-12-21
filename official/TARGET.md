@@ -1,0 +1,41 @@
+# Matching the evaluation start distribution
+
+## Target and proposal
+
+The five-task validation used here gives each task probability 0.2, then draws an initial slot uniformly with replacement from that task in a held-out mixed catalog. The seven reset labels occur in their catalog proportions within each task. The upstream play preset uses only random starts. These results refer to the mixed benchmark.
+
+On each training worker, let N_t be the number of slots for task t in its own catalog. The target for slot i of that task is p(i) = 0.2/N_t. The training catalogs are independent of the evaluation and classifier catalogs. The same worker reuses its exact catalog, initial material arrays and high-score proposal across the three runs. Reusing the sampling law leaves the validation slots held out.
+
+| Arm | Proposal at reset | Subsequent resampling | Step weight |
+|---|---|---|---|
+| Ordinary | p | None | 1 |
+| Recursive | p | [Branch or retain low states](TREE.md) every 32 actions | Inherit the current weight and divide by the number of children. The survivor of a fair low pair gets 2. |
+| Guided reset | q | None | p(i)/q(i) for the entire episode |
+
+The frozen 819,200-episode classifier labels all states of failed episodes as positive. Its top tenth within task defines h_t, normalized to sum to one in that task. Ties at the cutoff split the remaining probability mass. For guided resets, q(i) = 0.5p(i) + 0.1h_t(i). Both distributions have mass 0.2 in each task. The largest reset weight is 2. Neither resampling rule selects candidate actions.
+
+A private random stream generates draws in reset order, sorting the cumulative distribution by task. The same draw index has the same task across arms. Ordinary and recursive runs share the slot sequence as well. Their trajectories and total numbers of starts can differ. The reset monitor still receives outcomes, but explicit slot requests override its adaptive draw. All three runs replace the first batch before training and start the episode clocks at zero.
+
+## Frozen check
+
+Freeze the policy at update 53,000, use a 15-second limit and action factor 0.9, and run 2,560 lanes. Each arm enrolls the first 8,192 new starts **per task** on a common independent diagnostic catalog. Enrollment depends on draw order, including any start that is later discarded. Keep simulating for a full 375 actions after the final enrolled reset. Additional starts fill lanes but do not enter this cohort. This design avoids selecting only short or finished episodes at the cutoff.
+
+For root i let F_i = Σ w_ij × failure_ij and M_i = Σ w_ij over terminal descendants j. A discarded root contributes zero to both. Ordinary and fully followed high-score roots have unit mass. For a pair of low roots, one receives zero and one receives two with equal probability. In guided resets each root receives its reset weight. Every terminal is linked back to the original ticket, slot and expected total weight. A solver fault invalidates the diagnostic.
+
+The main estimate is Σ F_i / 40,960. Also report Σ F_i / Σ M_i, the unweighted fraction of failed leaves, and the effective sample size from the weights. The first denominator is fixed. The second estimator normalizes the realized weight total. Each importance or branching correction preserves the conditional first moment under valid draws and faithful continuation, assuming the same transition law after copying. Cross-lane state restoration, interaction among concurrent trajectories and finite samples can affect these checks.
+
+Approximate ranges for changes in failure rate pair draw indices within task, sum both contributions of a roulette pair when present, and combine task standard errors with equal weight. They are descriptive. Repeated slots, shared simulation dynamics, adaptive ranking and training randomness are outside this calculation. In the guided arm a given draw index can map to a different slot.
+
+## Training and validation
+
+Each arm continues the same model and optimizer at update 53,000. Use two 4090 workers, seeds 66 and 67, 4,096 lanes per worker, 1,000 updates and 32 actions per update. The primary collection comparison counts raw failure terminals in exactly 262,144,000 training steps before PPO resampling. Count distinct failing slots separately from failed descendant trajectories and unique terminal transitions used by PPO. The same slot can generate many unrelated episodes.
+
+Training retains the upstream binary reward, uncapped actions and 350-step limit. Evaluation uses the mixed validation8741 bank, eight matched batches, 4,096 trials per task, action factor 0.9 and 375 steps. Safety failures override success. The paired 95% intervals resample validation slots within task and omit between-run training variability.
+
+The correction targets the reset law and the conditional resampling events. PPO reuses a weight-normalized draw per rank after advantage computation. Observation normalization, time spent in long episodes, PPO clipping, policy changes and finite-batch normalization can all affect the learned policy. Matching starts alone cannot establish an unbiased policy gradient for a capped, 15-second success objective.
+
+## Reproduction
+
+Use the pinned setup in [README.md](README.md) and the dual launch dimensions in [BALANCED.md](BALANCED.md). Leave `NIST_RJ40` unset. Set `NIST_REWARD=five-official`, `NIST_CAP=0`, `NIST_CONTINUE` to the verified model at 53,000 and `NIST_RISK_PREFIX` to StableScale20 without its extension. Set `NIST_TARGET_DIR` to a fresh directory under the bulk `target20` folder. Use this directory for all three arms. Run `NIST_RISK_MODE=control` first to write each rank's catalog. Then run `tree` with the audit prefix in [TREE.md](TREE.md) and `guided` without it. Use separate seed-966 smoke and seed-66 production directories. Training logs are named `TargetControlStableA.log`, `TargetTreeStableA.log` and `TargetGuidedStableA.log`. Evaluation keys use the corresponding stem followed by `-54000`. Run `target_report.py VALIDATION_DIR TRAINING_DIR control tree guided` alongside stable.path and the logs.
+
+For the frozen diagnostic, use the adaptive replay panel only to restore the independent catalog and verify materials. Set `FORK_TARGET_REFERENCE` to that panel, `FORK_ROLLING=1`, `NIST_CAP=0.9`, and a new directory ending in `balanced20/calibration53`. Keep the reference's seed and collection metadata. Run `fork_probe.py` followed by `target_calibration_report.py OUTPUT_DIR`. The CPU tests are `test_target_reset.py` and `test_target_calibration.py`.
