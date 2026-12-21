@@ -34,6 +34,20 @@ Training retains the upstream binary reward, uncapped actions and 350-step limit
 
 The correction targets the reset law and the conditional resampling events. PPO reuses a weight-normalized draw per rank after advantage computation. Observation normalization, time spent in long episodes, PPO clipping, policy changes and finite-batch normalization can all affect the learned policy. Matching starts alone cannot establish an unbiased policy gradient for a capped, 15-second success objective.
 
+## Short integration check
+
+The three [36-update runs](targetSmoke.json) used independent seeds 966/967 and 9,437,184 simulator steps each, with zero solver faults. The two rank catalogs and material digests matched across arms. The ordinary and recursive runs also had identical initial observation digests. The guided proposal chose high-scoring slots on 54.95% of resets. Correcting by p/q returned the high group to 9.99% of the weighted reset mass, with relative reset effective sample size 55.04%. This check concerns only the start weights.
+
+| Method | Completions | Raw failures | Safety | Other timeouts | Failed roots | Distinct failing slots |
+|---|---:|---:|---:|---:|---:|---:|
+| Ordinary | 148,089 | 2,549 | 2,222 | 327 | 2,549 | 1,833 |
+| Recursive | 114,431 | 5,270 | 2,325 | 2,945 | 2,509 | 1,749 |
+| Guided reset | 141,523 | 3,383 | 2,879 | 504 | 3,383 | 1,578 |
+
+Recursive branching produced 31,850 copies across 20,706 events. Of these events 10,301 were further splits. Raw failure yield was 2.07× ordinary, with 2,618 of the 2,721 additional failures attributable to the timeout category. Among all failures, counting each start only once removed 2,761 entries. Those consisted of 2,299 repeated timeouts, 342 repeated safety failures and 120 cases with both categories on the same root. Of 1,209 branching roots with a failed leaf, 1,087 also had at least one successful descendant. Thus shared roots can carry different terminal outcomes.
+
+Run `target_smoke.py TRAINING_DIR` next to the three logs with the prefix `smokeTarget`. The integration check tests instrumentation and weight accounting. It covers fewer than four maximum episode lengths per lane and has no paired final-policy evaluation.
+
 ## Reproduction
 
 Use the pinned setup in [README.md](README.md) and the dual launch dimensions in [BALANCED.md](BALANCED.md). Leave `NIST_RJ40` unset. Set `NIST_REWARD=five-official`, `NIST_CAP=0`, `NIST_CONTINUE` to the verified model at 53,000 and `NIST_RISK_PREFIX` to StableScale20 without its extension. Set `NIST_TARGET_DIR` to a fresh directory under the bulk `target20` folder. Use this directory for all three arms. Run `NIST_RISK_MODE=control` first to write each rank's catalog. Then run `tree` with the audit prefix in [TREE.md](TREE.md) and `guided` without it. Use separate seed-966 smoke and seed-66 production directories. Training logs are named `TargetControlStableA.log`, `TargetTreeStableA.log` and `TargetGuidedStableA.log`. Evaluation keys use the corresponding stem followed by `-54000`. Run `target_report.py VALIDATION_DIR TRAINING_DIR control tree guided` alongside stable.path and the logs.
