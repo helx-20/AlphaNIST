@@ -19,6 +19,20 @@ Coverage counts separate failed terminal transitions, different resets that led 
 
 The CPU test compares a full update with all weights equal to one against the installed PPO implementation. It checks losses, model and optimizer states, normalization inputs and random state. A separate calculation explicitly replicates six weight levels in integer proportions and compares losses and gradients. In a synthetic draw with missing terminals the coverage test also rejects a broken lineage.
 
+## Short online check
+
+The [36-update audit](coverageSmoke.json) uses 9,437,184 simulated transitions per arm, with no solver faults. The [ordinary reference](targetSmoke.json) uses the same start catalogs. Split runs here rank only safety risk. The earlier binary tree is reported in [TARGET.md](TARGET.md).
+
+| Arm | Raw failures (safety / timeout) | Distinct failed terminals used | Failed starts used | Failing slots used | Safety terminals used | Safety starts used |
+|---|---:|---:|---:|---:|---:|---:|
+| Ordinary | 2,549 (2,222 / 327) | 2,549 | 2,549 | 1,833 | 2,222 | 2,222 |
+| Recursive, draw | 4,136 (2,877 / 1,259) | 1,961 | 1,888 | 1,398 | 1,730 | 1,686 |
+| Recursive, full loss | 4,087 (2,736 / 1,351) | 4,087 | 2,579 | 1,744 | 2,736 | 2,156 |
+
+The draw arm collected 2,690 failed starts in 1,806 slots. Its 2,746 failed-terminal appearances per pass include 785 repeats and omit 2,175 of the original 4,136 transitions. The full-loss arm included all 4,087 distinct failures in each of the five passes. Applying its unused systematic draw to the same rows would have retained 1,836 distinct failures from 1,765 starts and 1,313 slots. Those are the results for one recorded draw. The optimizer and the trajectories in a separate draw run can differ.
+
+Full loss increased distinct failed terminals by 60.3% relative to ordinary, while failed starts increased by only 1.2%. For safety alone the number of used starts fell by 66. Recursion generated different continuations of shared starts, including 1,176 roots with both a success and a failure in each run. This short integration check cannot establish a difference in policy quality.
+
 ## Reproduction
 
 Use the same [target settings](TARGET.md) and the original all-step safety model for both recursive arms. The reduction adapter is local to this repository. The simulator and installed runner stay unchanged.
