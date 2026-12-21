@@ -74,6 +74,19 @@ def test(folder):
             pass
         else:
             raise AssertionError('Corrupt cohort accepted')
+    joint=one(clone,actor,net,step,lambda:None,cfg['seed'],'combo',high,torch.ones(7)*.99,375,k)
+    combined=dict(cfg=cfg,mode='combo',cells=cells,high=high,**joint)
+    row=check(combined)[0]['overall']
+    assert row['roulette_survivors']>0 and row['dropped']>0
+    assert .16<row['high_start_share']<.24 and .08<row['high_weighted_start']<.12
+    assert .96<row['mean_terminal_mass']<1.04
+    combined['observations'][0,3]*=2
+    try:
+        check(combined)
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError('Broken joint weight accepted')
     r=run(folder)
     assert r['arms']['control']['overall']['leaves']==k*5
     assert r['arms']['tree']['overall']['dropped']>0

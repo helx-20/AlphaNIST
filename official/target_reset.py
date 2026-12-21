@@ -2,8 +2,10 @@
 import torch
 
 
-def probabilities(cells,high=None):
+def probabilities(cells,high=None,*,mix=.5):
     """Construct joint target p and proposal q for a rank-local catalog."""
+    if not 0<=mix<=.5:
+        raise ValueError('Use at most half proposal mass')
     task=cells.long()%5
     if cells.ndim!=1 or not len(cells) or (cells<0).any():
         raise ValueError('Expected a vector of assigned cells')
@@ -19,7 +21,7 @@ def probabilities(cells,high=None):
         z=torch.zeros(5,dtype=p.dtype,device=p.device).scatter_add_(0,task,h)
         if (z<=0).any():
             raise ValueError('Missing high-risk support')
-        q=.5*p+.1*h/z[task]
+        q=(1-mix)*p+(.2*mix)*h/z[task]
     for prob in (p,q):
         mass=prob.new_zeros(5).scatter_add_(0,task,prob)
         torch.testing.assert_close(mass,torch.full_like(mass,.2),rtol=0,atol=1e-12)
@@ -30,10 +32,10 @@ def probabilities(cells,high=None):
 class TestStarts:
     """Use a private random stream indexed by reset order, independent of reset batches."""
     __test__=False
-    def __init__(self,cells,seed,high=None):
+    def __init__(self,cells,seed,high=None,*,mix=.5):
         self.seed=seed
         self.task=cells.long()%5
-        self.p,self.q=probabilities(cells,high)
+        self.p,self.q=probabilities(cells,high,mix=mix)
         self.ratio=(self.p/self.q).float()
         self.order=self.task.argsort(stable=True)
         self.cdf=self.q[self.order].cumsum(0)
@@ -57,10 +59,10 @@ class TestStarts:
         self.counts.index_add_(0,slots,torch.ones_like(slots))
         return slots
 
-    def attach(self,acc,tickets=None):
+    def attach(self,acc,tickets=None,*,record_weight=True):
         """Inject a fresh explicit request on every reset including the first one."""
         reset=acc._sampler.reset
-        if self.guided:
+        if self.guided and record_weight:
             acc.episode_ratio=torch.ones_like(acc.sampled_slots,dtype=torch.float32)
         def explicit(*,env_ids):
             ids=self.draw(len(env_ids))
@@ -71,7 +73,7 @@ class TestStarts:
             result=reset(env_ids=env_ids,state_ids=requests)
             actual=result.torch if hasattr(result,'torch') else result
             torch._assert_async((actual[env_ids]==ids).all(),'Requested slots differ from assignments')
-            if self.guided:
+            if self.guided and record_weight:
                 acc.episode_ratio[env_ids]=self.ratio[ids]
             return result
         acc._sampler.reset=explicit

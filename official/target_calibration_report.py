@@ -18,7 +18,8 @@ def check(a,*,by_cause=False):
     tape=a['issued']
     selected=a['wanted']
     cells=a['cells']
-    p,q=probabilities(cells,a['high'] if tag=='guided' else None)
+    joint=tag=='combo'
+    p,q=probabilities(cells,a['high'] if tag in ('guided','combo') else None,mix=1/9 if joint else .5)
     torch.testing.assert_close(a['p'],p,rtol=1e-11,atol=1e-13)
     torch.testing.assert_close(a['q'],q,rtol=1e-11,atol=1e-13)
     task=cells[tape]%5
@@ -42,15 +43,16 @@ def check(a,*,by_cause=False):
     pairs=a['pairs'].numpy()
     assert pairs.shape==(a['copies'],2)
     assert (pairs>=0).all() and (pairs<a['total']).all()
-    if tag=='tree':
+    if tag in ('tree','combo'):
         assert a['copies']>a['events']>a['repeats']>0
         assert len(np.unique(pairs))==pairs.size
         drop,keep=pairs.T
         both=(drop<count)&(keep<count)
         assert torch.equal(task[drop[both]],task[keep[both]])
         expected[drop[drop<count]]=0.
-        expected[keep[keep<count]]=2.
-        assert np.isin(weight,[1/16,1/8,1/4,1/2,1,2]).all()
+        expected[keep[keep<count]]*=2.
+        assert np.array_equal(ratio[drop[both]],ratio[keep[both]])
+        assert np.isin(weight/ratio[root],[1/16,1/8,1/4,1/2,1,2]).all()
     else:
         assert not len(pairs) and a['repeats']==a['copies']==a['events']==0
         assert np.array_equal(weight,ratio[root])
@@ -59,7 +61,7 @@ def check(a,*,by_cause=False):
     mass=roots(weight)
     assert np.array_equal(mass,expected)
     leaves=roots(np.ones_like(weight))
-    assert (leaves<=16).all() and (leaves[expected==2]==1).all()
+    assert (leaves<=16).all() and (leaves[expected==2*ratio]==1).all()
     score=(a['high'].numpy()>0).astype(float)
     first=tape.numpy()
     gain=roots(weight*failure)
@@ -83,7 +85,7 @@ def check(a,*,by_cause=False):
                                              ('timeout',failure-safety,gain-loss)]}
         # For a fixed number of accepted starts, a killed root contributes zero.
         return dict(starts=n,failure_weights=losses,high_group=rates,dropped=int((mass[z]==0).sum()),weight_two=int((mass[z]==2).sum()),
-                    roulette_survivors=int((mass[z]==2).sum()) if tag=='tree' else 0,
+                    roulette_survivors=int((mass[z]==2*ratio[z]).sum()) if tag in ('tree','combo') else 0,
                     leaves=int(m.sum()),branched=int((leaves[z]>1).sum()),
                     failed_leaves=int(raw[z].sum()),failed_roots=int((raw[z]>0).sum()),
                     raw_leaf_fraction=float(raw[z].sum()/m.sum()),weighted_failures=float(f.sum()),

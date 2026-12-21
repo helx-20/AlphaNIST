@@ -26,14 +26,18 @@ def one(clone,actor,net,step,cool,seed,mode,high,cap,horizon,k):
     env,acc=clone.env,clone.acc
     n=env.num_envs
     zeros=torch.zeros(n,dtype=torch.long,device=env.device)
-    tape=TestStarts(acc.state_cell_indices,seed+27000,high if mode=='guided' else None)
+    assert mode in (*MODES,'combo')
+    joint=mode=='combo'
+    proposal=high if mode in ('guided','combo') else None
+    mix=1/9 if joint else .5
+    tape=TestStarts(acc.state_cell_indices,seed+27000,proposal,mix=mix)
     issued=tape.draw(65536)
     wanted=selection(tape.task[issued],k)
     cutoff=len(wanted)
     issued=issued[:cutoff].clone()
-    sampler=TestStarts(acc.state_cell_indices,seed+27000,high if mode=='guided' else None)
+    sampler=TestStarts(acc.state_cell_indices,seed+27000,proposal,mix=mix)
     ticket=zeros.clone()
-    original=sampler.attach(acc,ticket)
+    original=sampler.attach(acc,ticket,record_weight=not joint)
     rows=[]
     pairs=[]
     cap_count=copies=events=repeats=0
@@ -46,22 +50,29 @@ def one(clone,actor,net,step,cool,seed,mode,high,cap,horizon,k):
         w=acc.episode_ratio if mode=='guided' else torch.ones(n,device=env.device)
         end=None
         for t in range(8192):
-            if mode=='tree' and t and t%32==0:
+            if mode in ('tree','combo') and t and t%(8 if joint else 32)==0:
                 cloud=obs['perception'].reshape(n,768,3)[:,::16].flatten(1)
                 score=net(torch.cat((obs['policy'],cloud),1)).softmax(1)[:,1]
-                p=plan(acc.sampled_cells%5,age,w,score,gen)
+                origin=sampler.ratio[acc.sampled_slots.long()] if joint else None
+                p=plan(acc.sampled_cells%5,age,w,score,gen,origin=origin)
                 if len(p.dst):
                     pairs.append(torch.stack((ticket[p.dst],ticket[p.keep]),1))
                     old=w.double().sum()
+                    if joint:
+                        torch._assert_async((origin[p.dst]==origin[p.keep]).all(),'unmatched low pair')
+                        before=(w*origin).double().sum()
                     copies+=len(p.dst)
                     events+=len(p.src)
                     repeats+=(w[p.src]<1).long().sum()
                     clone.copy(p.src[p.owner],p.dst,obs)
                     transfer(w,ticket,p)
                     torch._assert_async(old==w.double().sum(),'mass mismatch')
+                    if joint:
+                        after=(w*sampler.ratio[acc.sampled_slots.long()]).double().sum()
+                        torch._assert_async(before==after,'joint mass mismatch')
             slots=acc.sampled_slots.clone()
             roots=ticket.clone()
-            weight=w.clone()
+            weight=w*sampler.ratio[slots.long()] if joint else w.clone()
             lengths=age.long().clone()+1
             a=actor(obs,stochastic_output=True)
             sent=execute(a,cap)

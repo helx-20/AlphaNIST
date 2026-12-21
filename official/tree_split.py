@@ -17,7 +17,24 @@ class Plan(NamedTuple):
     keep: torch.Tensor       # randomly retained partner, weight 2
 
 
-def plan(task,age,weight,score,generator):
+def equal_pairs(pool,ratio,score):
+    """Retain equal-reset-weight pairs in increasing order of their higher risk."""
+    if not len(pool):
+        return pool
+    ids=pool[ratio[pool].argsort(stable=True)]
+    w=ratio[ids]
+    # The pool already runs from low to high score. Pair neighbors within
+    # each exact p/q stratum and leave an unmatched last entry untouched.
+    ix=torch.arange(len(ids),device=pool.device)
+    begin=torch.ones_like(ix,dtype=torch.bool)
+    begin[1:]=w[1:]!=w[:-1]
+    local=ix-torch.where(begin,ix,0).cummax(0).values
+    left=ix[:-1][(local[:-1]%2==0)&~begin[1:]]
+    paired=torch.stack((ids[left],ids[left+1]),1)
+    return paired[score[paired[:,1]].argsort(stable=True)].flatten()
+
+
+def plan(task,age,weight,score,generator,*,origin=None):
     """Rank active high candidates locally, with at most sixteen leaves per root."""
     torch._assert_async((torch.isfinite(score) & (score>=0) & (score<=1)).all(),'invalid risk')
     eligible=(age>0)&(weight>WEIGHTS[0])&(weight<=1)
@@ -33,6 +50,8 @@ def plan(task,age,weight,score,generator):
         # untreated unit lanes supply capacity. The higher score gets priority.
         rest=ranked[len(high):].flip(0)
         pool=rest[weight[rest]==1]
+        if origin is not None:
+            pool=equal_pairs(pool,origin,score)
         demand=torch.minimum(tier,(16*weight[high]).long())-1
         room=len(pool)//2-(demand.cumsum(0)-demand)
         cap=torch.minimum(demand,room)
