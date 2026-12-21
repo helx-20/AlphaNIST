@@ -137,7 +137,8 @@ def analyze(log,root,planned,updates,reduction):
             f=f'{key}-{seed}.pt'
             assert sha(root/f)==sha(ref/f)
     result['forest']=forest(folder,planned,ticks,seeds,lines,e,row)
-    e['coverage']=coverage(folder,'tree',seeds,ticks,reduction=='loss',e,row)
+    e['coverage']=coverage(folder,'tree',seeds,ticks,reduction=='loss',e,row,
+                           control=root if ticks<=32000 else None)
     result['exposure']=e
     return result
 

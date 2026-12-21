@@ -19,6 +19,14 @@ Coverage counts separate failed terminal transitions, different resets that led 
 
 The CPU test compares a full update with all weights equal to one against the installed PPO implementation. It checks losses, model and optimizer states, normalization inputs and random state. A separate calculation explicitly replicates six weight levels in integer proportions and compares losses and gradients. In a synthetic draw with missing terminals the coverage test also rejects a broken lineage.
 
+### Weight concentration after selecting the rows
+
+The sampling weights in [TARGET.md](TARGET.md) describe collection. The separate `coverage.coefficients.per_epoch` table reconstructs what one PPO pass uses. For a draw, the coefficient of a terminal is its multiplicity in the fixed index list, including zero for an omission. For full loss it is aᵢ cast to float32 as in the minibatch. Ordinary uses 1. For each recorded rollout the report calculates both reductions and names the active one in `actual`. Using another reduction on the same data describes its coverage for that batch. It cannot predict the subsequent behavior of a retrained policy.
+
+For each cause compute (Σ c)² / Σ c² across terminal coefficients c. Also sum c within each original reset or initial slot **before squaring**. Multiplying every coefficient by five for repeated passes leaves each ratio unchanged. These counts describe how concentrated loss coefficients are. They ignore individual loss magnitudes, clipping and gradient covariance. The counts give no guarantee of independent information.
+
+Support changes compare slots where at least one failed terminal of the given type reaches PPO with the ordinary arm at equal steps. A newly covered slot can be known to both arms from successful trajectories. Each comparison distinguishes added and lost slots, and records distinct terminals on each side. Early failures are within actions 1–5 of the **original reset**. A later safety failure can come from the same reset on a different descendant. Cause and age counts add at the terminal level only.
+
 ## Short online check
 
 The [36-update audit](coverageSmoke.json) uses 9,437,184 simulated transitions per arm, with no solver faults. The [ordinary reference](targetSmoke.json) uses the same start catalogs. Split runs here rank only safety risk. The earlier binary tree is reported in [TARGET.md](TARGET.md).
@@ -35,6 +43,8 @@ Full loss increased distinct failed terminals by 60.3% relative to ordinary, whi
 
 ## Reproduction
 
+For the full-length comparison, follow [the combined experiment](JOINT.md). The two long runs share the equal-episode model, guided resets and eight-step inspection interval. The procedure below refers to the earlier 32-step integration design. Only the 36-update runs compare both reductions in that design.
+
 Use the same [target settings](TARGET.md) and the original all-step safety model for both recursive arms. The reduction adapter is local to this repository. The simulator and installed runner stay unchanged.
 
 1. Run the ordinary arm first in `target20/runA`. Use `NIST_PPO_REDUCTION=draw` for the recursive and guided runs there. Verify all model digests.
@@ -42,4 +52,4 @@ Use the same [target settings](TARGET.md) and the original all-step safety model
 3. Run `target_report.py VALIDATION_DIR TARGET20/runA control tree guided loss` alongside the training logs and stable.path. The full report checks the two reference copies and independently reconstructs both split forests.
 4. For quick integration checks use seeds 966/967 and 36 updates. Copy the ordinary references from `checkA` to separate `checkB` (draw) and `checkC` (loss) directories. Name the logs `smokeTargetTreeStableB.log` and `smokeTargetLossStableC.log`. Run `coverage_smoke.py TARGET20` from their directory.
 
-Run `test_weighted_ppo.py`, `test_draw_parity.py` and `test_coverage_report.py` in the pinned CPU environment.
+Run `test_weighted_ppo.py`, `test_draw_parity.py` and `test_coverage_report.py` in the pinned CPU environment. Check concentration and age accounting with `test_admitted_mass.py`.

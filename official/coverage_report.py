@@ -1,6 +1,7 @@
 """Reconcile actual PPO coverage with the other reduction on identical rollouts."""
 import numpy as np
 from matched import sha
+from admitted_mass import ordinary,profile
 from state_risk import load
 from risk_coverage import FIELDS
 from tree_split import WEIGHTS
@@ -24,9 +25,10 @@ def summarize(rows,use,draw,loss):
                 actual_appearances=5*(n if loss else count))
 
 
-def check(folder,mode,seeds,ticks,loss,ledger,training=None):
+def check(folder,mode,seeds,ticks,loss,ledger,training=None,*,control=None):
     assert mode in ('tree','guided') and (not loss or mode=='tree')
     workers=[]
+    ages=[]
     tasks=[]
     all_steps=[]
     lineage=[]
@@ -66,6 +68,7 @@ def check(folder,mode,seeds,ticks,loss,ledger,training=None):
         else:
             assert np.array_equal(w,(d['p']/d['q']).float().numpy()[slot.astype(int)])
             assert len(np.unique(root))==len(root)
+        ages.append((j//n-root//n+1).astype(np.int64))
         rows[:,1]+=rank*(ticks+1)*n
         rows[:,2]+=rank*8192
         counts=a['step_draws'].numpy()
@@ -98,6 +101,19 @@ def check(folder,mode,seeds,ticks,loss,ledger,training=None):
         target=ledger['failure_weights'][name]
         assert r['raw']==target['events'] and r['raw_roots']==target['roots'] and r['raw_slots']==target['slots']
         np.testing.assert_allclose(r['weighted_mass'],target['mass'],rtol=1e-10)
+    reference=ordinary(control,seeds,ticks) if control is not None else None
+    coef=profile(rows,np.concatenate(ages),loss,reference)
+    out['coefficients']=coef
+    for key in ('any','safety','timeout'):
+        v=coef['per_epoch'][key]
+        r=out[key]
+        for level,column in [('events','unique'),('roots','roots'),('slots','slots')]:
+            assert v[coef['actual']][level]==r['actual_'+column]
+            assert v['draw'][level]==r['draw_hits' if level=='events' else 'draw_'+column]
+        assert v['draw']['mass']==r['draw_total']
+        np.testing.assert_allclose(v['loss']['mass'],r['normalized_mass'],rtol=6e-8)
+    if 'all' in ledger:
+        assert coef['per_epoch']['early']['loss']['events']==ledger['all']['failed_in_five']
     if training is not None:
         result=out['any']
         for actual,recorded in zip(out['by_task'],training['tasks'],strict=True):

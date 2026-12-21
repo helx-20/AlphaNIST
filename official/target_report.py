@@ -213,7 +213,7 @@ def run(bank,root,modes=MODES):
             assert sorted(s for s in lines if s.startswith('PPO_REDUCTION '))==[
                 f'PPO_REDUCTION {seed} {reduction} rollout' for seed in (66,67)]
             assert len([s for s in lines if s.startswith('PPO_COVERAGE ')])==2
-            ledger['coverage']=audit_coverage(folder,mode,(66,67),32000,arm=='loss',ledger,row)
+            ledger['coverage']=audit_coverage(folder,mode,(66,67),32000,arm=='loss',ledger,row,control=root)
             row['reduction']=reduction
         else:
             assert not any(s.startswith('PPO_REDUCTION ') for s in lines)

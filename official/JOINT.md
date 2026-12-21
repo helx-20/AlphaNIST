@@ -60,7 +60,7 @@ First, [repeat both original draw and actor seeds](isolate53.json) in a shared s
 | Uniform starts and safety splits | 71.56 | 68.38 |
 | Repeat combined | 61.75 | 65.95 |
 
-Initial observation hashes matched between the two combined runs per seed. Yet 42 and 34 of the first 2,560 lanes already differed in early termination time or outcome through action eight, before any split. The refresh comparison also had 49 and 36 such differences against the proposal alone. These runs cannot isolate a causal effect of refreshing or writing simulator state.
+Initial observation hashes matched between the two combined runs per seed. Yet 42 and 34 of the first 2,560 lanes already differed in early termination time or outcome through action eight, before any split. The refresh comparison also had 49 and 36 such differences against the proposal alone. These runs cannot isolate a causal effect of refreshing or writing simulator state. In the pinned Isaac Lab revision, a reset writes the selected worlds and the forward call clears their solver history. The training configuration records `deterministic: false` and `deterministic_mode: not_guaranteed`. Identical initial observations do not ensure bitwise reproducibility.
 
 Next, use one 4090, four prespecified new streams and both orders equally often. Each arm enrolls 163,840 starts in total. The two arms share a seed within each stream. The 95% intervals below use a paired t statistic across the four stream differences with three degrees of freedom. All changes are weighted combined minus ordinary per enrolled start.
 
@@ -74,6 +74,20 @@ Next, use one 4090, four prespecified new streams and both orders equally often.
 RJ45 timeout masses were 67 → 67.49, 53 → 71.74, 59 → 68.59 and 55 → 65.74. All streams share the policy and the diagnostic catalog. The intervals describe stream variation only.
 
 As a separate check, fix each slot's empirical timeout rate from the first two **ordinary** streams. For the 61,962 low pairs with both starts enrolled in the new comparisons, the mean of this proxy was 0.347% in discarded lanes and 0.360% in retained lanes. For the 13,585 RJ45 pairs, the means were 0.863% and 0.900%. The signed sum of discarded minus retained scores divided by the square root of the sum of squared differences was −0.60 overall and −0.55 for RJ45. These are descriptive balance checks on a noisy external proxy. They do not observe discarded futures.
+
+## Training integration
+
+The [36-update check](smokeJointLoss.json) starts at 53,000 on two workers with seeds 966 and 967. Each worker runs 4,096 environments for 32 actions per update. Of 143,985 starts including those still active, 20.02% used a high-scoring slot. The weighted share was 10.01%. All 9,437,184 transitions entered each PPO pass. No solver fault occurred.
+
+Across 24,378 splits, 12,900 split a previous child again. The 2-, 4- and 8-way counts were 15,212, 6,209 and 2,957, creating 54,538 extra copies. A copy replaces a low-scoring lane. At a rollout boundary the previous batch has already bootstrapped the displaced lane from its own last observation. Inside a batch, at ticks 8, 16 or 24, add γV of that observation to its previous reward in learner storage and mark the previous transition done **before** inserting the copy. This prevents advantage estimates from using rewards from an unrelated trajectory. None of the 41,404 such cuts count as physical failures. The audit reconstructs the cuts from the split times.
+
+| Same short budget | Failure terminals used per pass | Original resets represented | Initial slots represented | Safety terminals | Safety resets | Safety slots |
+|---|---:|---:|---:|---:|---:|---:|
+| Ordinary | 2,549 | 2,549 | 1,833 | 2,222 | 2,222 | 1,649 |
+| Combined, full loss | 5,122 | 3,189 | 1,523 | 4,579 | 2,926 | 1,410 |
+| Recorded unused draw on combined data | 1,457 | 1,427 | 1,079 | 1,290 | 1,269 | 975 |
+
+Full loss admitted more failed trajectories and original resets than ordinary. Fewer initial slots produced a failure. The unused draw illustrates how many of those transitions systematic sampling could miss in one run. The [coefficient audit](COVERAGE.md) gives safety counts of 1,182 for full loss, 1,035 for the unused draw and 2,222 for ordinary after grouping by original reset. The short check verifies the bookkeeping. Success rates require a separate held-out evaluation.
 
 ## Reproduction
 
@@ -97,4 +111,24 @@ for name in comboCalibration53 comboRepeat53 isolate53 freshJoint53; do
   fi
 done
 python3 "$a/qualify_joint.py" . "$b/../rollouts/StableEqual20.pt"
+```
+
+After qualification, use the [two-worker launch](BALANCED.md) and [ordinary target references](TARGET.md). Denote the bulk target20 directory by `t`. Set `NIST_RISK_MODE=tree`, `NIST_COMBINED=1`, `NIST_BRANCH_CAUSE` to StableEqual20.pt, `NIST_RISK_PREFIX` to StableScale20 without its extension, `NIST_CONTINUE` to the same verified 53,000 start, `NIST_REWARD=five-official` and `NIST_CAP=0`. The binary probe still runs as an instrumentation check. Both sampling decisions use the equal-episode safety score. Unset `NIST_RJ40`.
+
+| Training directory under t | Copy references from | Base seed | Updates | NIST_PPO_REDUCTION | Log stem |
+|---|---|---:|---:|---|---|
+| checkJoint | checkA | 966 | 36 | loss | smokeJointLossA |
+| jointA | runA | 66 | 2,000 | loss | JointLossStableA |
+| jointB | runA and jointA | 66 | 1,000 | draw | JointDrawStableA |
+
+Start with new directories. Copy the two catalog and control files from each ordinary reference byte for byte. For jointB also copy both proposal files from jointA. Set `NIST_TARGET_DIR` to the selected directory and `NIST_SPLIT_AUDIT` to the prefix `tree-N` inside it, where N is the planned number of updates. Set `NIST_HALF=1` only for jointA. Its first 1,000 updates write separate ledgers under `half/` without resetting the optimizer, the environment or the counters. A checkpoint becomes eligible for evaluation after the solver check has cleared its outstanding trajectories.
+
+Run these commands from the log directory. Use validation8741 with keys composed of the log stem, a hyphen and the verified update number for each production checkpoint. The final command also requires the ordinary and 32-step results in `target20.json`.
+
+```bash
+./pyfast "$a/joint_report.py" smokeJointLossA.log "$t/checkJoint" 36 36 loss
+./pyfast "$a/joint_report.py" JointLossStableA.log "$t/jointA" 2000 1000 loss
+./pyfast "$a/joint_report.py" JointLossStableA.log "$t/jointA" 2000 2000 loss
+./pyfast "$a/joint_report.py" JointDrawStableA.log "$t/jointB" 1000 1000 draw
+./pyfast "$a/joint_compare.py" "$t/../validation8741" "$t" loss extended draw
 ```
