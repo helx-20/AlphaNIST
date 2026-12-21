@@ -2,7 +2,7 @@
 
 ## Held-out results
 
-**At 1,000 updates full loss exposed more distinct safety failures to the learner, yet finished 97 successes below ordinary training on the held-out bank.**
+**At 1,000 updates, full loss used 146,273 distinct safety failures per pass against 49,439 for matched draw. Its validation success was 0.107 percentage points higher [−0.155, +0.375]. Both policies finished below ordinary training.**
 
 Each model faced the same 20,480 stochastic trials, with 4,096 trials per task, seeds 8741–8748, a 15-second horizon and the 0.9 action cap. The [matched audit](jointComparison.json) checks checkpoint digests, the common initial assignments and disjoint training and validation catalogs. No solver faults were observed.
 
@@ -11,6 +11,7 @@ Each model faced the same 20,480 stochastic trials, with 4,096 trials per task, 
 | Start at 53,000 | 98.78 | 99.05 | 99.39 | 99.39 | 96.78 | 20,209 | 98.677% | 206 | 65 |
 | Ordinary | 98.14 | 99.07 | 99.49 | 99.37 | 96.88 | 20,191 | 98.589% | 247 | 42 |
 | Full loss | 98.17 | 98.90 | 99.22 | 99.34 | 94.95 | 20,094 | 98.115% | 330 | 56 |
+| Matched draw | 97.66 | 98.95 | 99.27 | 99.07 | 95.09 | 20,072 | 98.008% | 348 | 60 |
 | Full loss 2k | 98.14 | 99.17 | 99.29 | 98.78 | 94.97 | 20,085 | 98.071% | 349 | 46 |
 
 The first model in each row is compared with the second. The counts refer to changes in clean success on matched trials. Changes are in percentage points with 95% intervals from 5,000 paired resamples of initial slots within task. A positive change in safety failures or timeouts means more failures. Each arm has one training trajectory. These intervals only measure validation uncertainty conditional on those trajectories.
@@ -18,14 +19,21 @@ The first model in each row is compared with the second. The counts refer to cha
 | Comparison | Gained | Lost | Success, pp | Safety failures, pp | Timeouts, pp |
 |---|---:|---:|---:|---:|---:|
 | Full loss vs Ordinary | 243 | 340 | −0.474 [−0.718, −0.233] | +0.405 [+0.184, +0.624] | +0.068 [−0.023, +0.162] |
+| Matched draw vs Ordinary | 250 | 369 | −0.581 [−0.836, −0.321] | +0.493 [+0.261, +0.728] | +0.088 [−0.010, +0.186] |
+| Matched draw vs Full loss | 327 | 349 | −0.107 [−0.375, +0.155] | +0.088 [−0.150, +0.332] | +0.020 [−0.086, +0.126] |
 | Full loss 2k vs Full loss | 324 | 333 | −0.044 [−0.308, +0.209] | +0.093 [−0.147, +0.339] | −0.049 [−0.152, +0.052] |
 | Full loss vs Start at 53,000 | 223 | 338 | −0.562 [−0.800, −0.327] | +0.605 [+0.388, +0.817] | −0.044 [−0.149, +0.064] |
+| Matched draw vs Start at 53,000 | 227 | 364 | −0.669 [−0.917, −0.418] | +0.693 [+0.473, +0.918] | −0.024 [−0.137, +0.092] |
 | Full loss 2k vs Start at 53,000 | 228 | 352 | −0.605 [−0.863, −0.370] | +0.698 [+0.478, +0.930] | −0.093 [−0.200, +0.014] |
 | Full loss 2k vs Ordinary | 257 | 363 | −0.518 [−0.778, −0.263] | +0.498 [+0.262, +0.749] | +0.020 [−0.070, +0.111] |
 
-RJ45 accounts for 79 of the 97 missing successes. It had 178 safety failures and 29 timeouts, compared with 106 and 22 for ordinary. The RJ45 success change was −1.929 percentage points [−2.806, −1.029]. Across all five tasks, 73 of the 83 additional safety failures were in actions 33–350. The overall change cannot be assigned to the loss reduction alone because reset sampling and branching also changed.
+Matched draw collected a similar number of safety failures to full loss. Full loss used nearly three times as many distinct safety failures and more than twice as many original starts with safety failures per pass. On validation, full loss gained 349 trials and lost 327 relative to matched draw. The interval spans zero. There is no clear advantage in task success from the extra coverage in these runs.
+
+Matched draw lost 119 net successes relative to ordinary, including 73 on RJ45. For full loss relative to ordinary, RJ45 accounts for 79 of the 97 missing successes. It had 178 safety failures and 29 timeouts, compared with 106 and 22 for ordinary. The RJ45 success change was −1.929 percentage points [−2.806, −1.029]. Across all five tasks, 73 of the 83 additional safety failures were in actions 33–350. The overall change cannot be assigned to the loss reduction alone because reset sampling and branching also changed.
 
 The second 1,000 updates continued the same run. Compared with the midpoint, 324 trials switched to success and 333 to failure. The net change was −9 successes, with 19 more safety failures and 10 fewer timeouts. RJ45 gained one success. The 8 mm rod lost 23 while the two peg tasks gained 14 in total. There was no clear recovery in the equal-task mean. Only the full-loss arm trained for 2,000 updates, using 524,288,000 simulator steps.
+
+The [reward and duration audit](REWARD.md) also finds slower completion on joint successes and a smaller discounted success component for each combined policy than for ordinary continuation. The trial records omit the per-step penalties.
 
 ### When did held-out safety failures occur?
 
@@ -36,24 +44,25 @@ These descriptive counts use the first terminating action, indexed from the rese
 | Start at 53,000 | 19 | 15 | 63 | 109 | 0 | 206 | 198 | 175 | 5 |
 | Ordinary | 11 | 24 | 79 | 132 | 1 | 247 | 237 | 218 | 5 |
 | Full loss | 11 | 32 | 81 | 205 | 1 | 330 | 322 | 293 | 5 |
+| Matched draw | 13 | 36 | 100 | 199 | 0 | 348 | 340 | 305 | 6 |
 | Full loss 2k | 14 | 26 | 97 | 212 | 0 | 349 | 341 | 299 | 6 |
 
-The bank contains 7,474 visited initial slots across the five tasks. Omitting all evaluations of any one slot and recomputing the equal-task mean places the full-loss change versus ordinary between −0.489 and −0.455 percentage points. These ranges describe sensitivity to a single slot. The paired bootstrap intervals above address uncertainty from resampling the full set of slots.
+The bank contains 7,474 visited initial slots across the five tasks. Omitting all evaluations of any one slot and recomputing the equal-task mean places the full-loss change versus ordinary between −0.489 and −0.455 percentage points. The corresponding range for matched draw minus full loss is −0.122 to −0.078 percentage points. These ranges describe sensitivity to a single slot. The paired bootstrap intervals above address uncertainty from resampling the full set of slots.
 
 ### Which RJ45 starts account for the difference?
 
 Each entry gives **safety failures / timeouts** on the same trials. These groups use the simulator’s reset categories, which differ from the classifier’s high and other sets. This breakdown is descriptive.
 
-| Initial category | Trials | Start | Ordinary | Full loss | Full loss 2k |
-|---|---:|---:|---:|---:|---:|
-| Random | 980 | 15 / 13 | 27 / 8 | 46 / 10 | 54 / 15 |
-| Assembled | 773 | 3 / 0 | 4 / 0 | 2 / 0 | 3 / 0 |
-| Near assembled | 409 | 33 / 8 | 25 / 4 | 41 / 6 | 44 / 1 |
-| Pick | 332 | 11 / 5 | 12 / 0 | 14 / 2 | 11 / 2 |
-| Grasped near goal | 320 | 7 / 1 | 5 / 0 | 10 / 0 | 11 / 1 |
-| Grasped | 388 | 7 / 0 | 10 / 0 | 21 / 0 | 13 / 3 |
-| Near grasped | 894 | 18 / 11 | 23 / 10 | 44 / 11 | 39 / 9 |
-| All | 4,096 | 94 / 38 | 106 / 22 | 178 / 29 | 175 / 31 |
+| Initial category | Trials | Start | Ordinary | Full loss | Matched draw | Full loss 2k |
+|---|---:|---:|---:|---:|---:|---:|
+| Random | 980 | 15 / 13 | 27 / 8 | 46 / 10 | 46 / 15 | 54 / 15 |
+| Assembled | 773 | 3 / 0 | 4 / 0 | 2 / 0 | 3 / 0 | 3 / 0 |
+| Near assembled | 409 | 33 / 8 | 25 / 4 | 41 / 6 | 27 / 3 | 44 / 1 |
+| Pick | 332 | 11 / 5 | 12 / 0 | 14 / 2 | 18 / 1 | 11 / 2 |
+| Grasped near goal | 320 | 7 / 1 | 5 / 0 | 10 / 0 | 10 / 2 | 11 / 1 |
+| Grasped | 388 | 7 / 0 | 10 / 0 | 21 / 0 | 12 / 1 | 13 / 3 |
+| Near grasped | 894 | 18 / 11 | 23 / 10 | 44 / 11 | 49 / 14 | 39 / 9 |
+| All | 4,096 | 94 / 38 | 106 / 22 | 178 / 29 | 165 / 36 | 175 / 31 |
 
 After 1,000 updates, full loss had more safety failures than ordinary in six of the seven categories. Near-grasped, random and near-assembled starts together account for 56 of the net increase of 72 safety failures. These changes compare outcomes across trained policies. They do not isolate a training mechanism.
 
@@ -61,7 +70,7 @@ After 1,000 updates, full loss had more safety failures than ordinary in six of 
 
 Ordinary and full loss each use 262,144,000 simulated actions for 1,000 updates. Full loss combines safety-guided starts with recursive safety checks every eight actions. All 164,014 failure terminals reached the optimizer in every pass. Collapsing shared prefixes leaves 99,791 distinct starts with safety failures versus 67,669 in ordinary training. The count of initial slots yielding those failures fell from 11,344 to 10,249.
 
-A separate 1,000-update comparison uses the same reset proposal and inspection settings with systematic resampling. Its evaluation is pending. The earlier [32-step run](TARGET.md#matched-1000-update-results) used a different classifier, initial distribution and inspection schedule.
+The matched draw run restarts at 53,000 with the same combined sampling settings and uses the previous weighted draw in place of loss weighting. It admits 49,439 of 147,503 safety terminals per pass across 48,764 starts. The earlier [32-step run](TARGET.md#matched-1000-update-results) used a different classifier, initial distribution and inspection schedule. The two matched runs had different outcomes even in the first rollout, before their first policy update.
 
 See the [coverage and branch results](JOINT_RESULTS.md) for step budgets, coefficient concentration and the additional safety failures seen only on later copies. The [PPO implementation](COVERAGE.md) explains which quantities the learner weights.
 

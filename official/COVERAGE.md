@@ -53,6 +53,7 @@ The [offline check](actorAudit.json) asks how much the learned action means chan
 | Ordinary | 8,650,883,072 | 4.0702 | 0.6692 | 0.5474 | 1,247,790 | 10.95% | 0.99% |
 | Earlier 32-step draw | 8,650,883,072 | 3.8852 | 0.6941 | 0.5656 | 1,287,019 | 11.03% | 1.12% |
 | Full loss | 8,650,883,072 | 3.9712 | 0.7145 | 0.5863 | 1,307,980 | 10.45% | 1.04% |
+| Matched draw | 8,650,883,072 | 3.8743 | 0.7215 | 0.5935 | 1,317,966 | 10.30% | 1.10% |
 | Full loss 2k | 8,913,027,072 | 4.0296 | 0.7267 | 0.5954 | 1,292,880 | 10.82% | 1.14% |
 
 Learning rate (LR) is sampled at the end of each update. The audit reads the next update’s starting rate and the saved optimizer’s last rate, checking every value against the runner log. Changes within individual minibatches are unobserved. The noise scale σ is the learned Gaussian standard deviation before capping. The last two columns count validation actions with at least one of seven arm components exceeding the corresponding limit before clipping, through the first terminal action of each trial. The gripper is excluded. Only the 0.9 cap was applied.
@@ -68,6 +69,8 @@ For the remaining columns, divide each raw arm coordinate by its own reference a
 | Ordinary vs Start | 0.00847 | 1.17% | 1.1567 | 0.0467 | 1.1545 | 0.0881 |
 | Earlier 32-step draw vs Ordinary | 0.00230 | 0.25% | 1.1858 | 0.0215 | 1.1836 | 0.0488 |
 | Full loss vs Ordinary | 0.00251 | 0.64% | 1.2374 | 0.0247 | 1.2350 | 0.0889 |
+| Matched draw vs Ordinary | 0.00273 | 0.65% | 1.1927 | 0.0256 | 1.1917 | 0.1134 |
+| Matched draw vs Full loss | 0.00055 | 0.07% | 1.1755 | 0.0031 | 1.1751 | 0.0315 |
 | Full loss 2k vs Full loss | 0.00628 | 0.87% | 1.0218 | 0.0363 | 1.0230 | 0.0387 |
 
 The next check uses full loss and ordinary after 1,000 updates. Guided tickets came from the equal-episode score on the same live stream. They may repeat a source frame. The last two rows use [archived observations](BALANCED.md) with five actions remaining through a safety failure under the starting policy. Neither sample represents the full validation distribution. RJ45 rows are subsets.

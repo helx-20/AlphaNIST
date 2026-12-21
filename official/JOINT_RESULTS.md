@@ -4,6 +4,7 @@ The [held-out comparison](JOINT.md#held-out-results) evaluates the resulting pol
 
 - **Ordinary** draws tasks equally and initial slots uniformly within task. It uses every transition with coefficient one.
 - **Full loss** assigns about 20% of starts to the highest-scoring tenth and inspects live trajectories every eight steps. It uses every transition in each of five passes, with the normalized sampling weight in the loss.
+- **Matched draw** starts a separate training run from the same model with the same catalogs, reset proposal, inspection schedule and optimizer budget as full loss. It draws a list proportional to the weights once per rollout and reuses that list for five passes.
 - **Full loss 2k** includes the first 1,000 full-loss updates and the next 1,000. It has twice the simulation budget and shares its first half with full loss.
 
 ## Collection
@@ -14,6 +15,7 @@ A safety failure takes precedence over simultaneous success or timeout. A timeou
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Ordinary | 4,363,884 | 77,404 | 67,669 | 9,735 | 2.953 | 2.581 | 1.000× | 1.000× |
 | Full loss | 3,856,804 | 164,014 | 146,273 | 17,741 | 6.257 | 5.580 | 2.119× | 2.162× |
+| Matched draw | 3,817,782 | 165,202 | 147,503 | 17,699 | 6.302 | 5.627 | 2.134× | 2.180× |
 | Full loss 2k | 7,753,930 | 322,093 | 285,484 | 36,609 | 6.143 | 5.445 | 2.081× | 2.109× |
 
 The last two ratios compare counts per step against ordinary. The next table gives the task breakdown as **collected failures / collected safety failures / distinct failures used**.
@@ -22,6 +24,7 @@ The last two ratios compare counts per step against ordinary. The next table giv
 |---|---:|---:|---:|---:|---:|
 | Ordinary | 12,841 / 12,661 / 12,841 | 10,110 / 9,008 / 10,110 | 9,215 / 8,262 / 9,215 | 9,431 / 8,023 / 9,431 | 35,807 / 29,715 / 35,807 |
 | Full loss | 36,186 / 34,532 / 36,186 | 20,328 / 18,754 / 20,328 | 18,065 / 16,699 / 18,065 | 18,908 / 16,469 / 18,908 | 70,527 / 59,819 / 70,527 |
+| Matched draw | 37,936 / 36,477 / 9,693 | 18,105 / 16,522 / 6,803 | 18,396 / 16,922 / 6,964 | 20,937 / 18,542 / 6,845 | 69,828 / 59,040 / 25,333 |
 | Full loss 2k | 67,945 / 64,404 / 67,945 | 37,565 / 34,707 / 37,565 | 34,708 / 32,016 / 34,708 | 36,050 / 31,837 / 36,050 | 145,825 / 122,520 / 145,825 |
 
 ## Coverage in a PPO pass
@@ -32,12 +35,14 @@ A **reset** is one start on one worker at a particular time and lane. All of its
 |---|---:|---:|---:|---:|---:|---:|
 | Ordinary | 77,404 | 77,404 | 11,453 | 67,669 | 67,669 | 11,344 |
 | Full loss | 164,014 | 109,414 | 10,406 | 146,273 | 99,791 | 10,249 |
+| Matched draw | 55,638 | 54,836 | 10,336 | 49,439 | 48,764 | 10,158 |
 | Full loss 2k | 322,093 | 219,636 | 12,030 | 285,484 | 200,407 | 11,969 |
 
 | Run | Collected steps | Distinct steps used | Failure appearances | Failures omitted | Repeat appearances | Failure coefficient sum | Safety coefficient sum |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Ordinary | 262,144,000 | 262,144,000 | 77,404 | 0 | 0 | 77,404 | 67,669 |
 | Full loss | 262,144,000 | 262,144,000 | 164,014 | 0 | 0 | 99,331 | 87,334 |
+| Matched draw | 262,144,000 | 132,534,942 | 99,917 | 109,564 | 44,279 | 99,917 | 87,456 |
 | Full loss 2k | 524,288,000 | 524,288,000 | 322,093 | 0 | 0 | 204,393 | 179,894 |
 
 Each worker collects one 32-action rollout per environment each update. The training budget counts each action once. Multiply appearances by five to recover optimizer visits. Counting a terminal does not measure its gradient. Earlier actions may receive credit through advantage estimates as well.
@@ -46,6 +51,7 @@ Each worker collects one 32-action rollout per environment each update. The trai
 |---|---:|---:|---:|---:|
 | Ordinary | 9,071 | 58,598 | 58,598 | 11,039 |
 | Full loss | 17,285 | 128,988 | 86,283 | 9,867 |
+| Matched draw | 8,442 | 40,997 | 40,382 | 9,763 |
 | Full loss 2k | 32,583 | 252,901 | 174,557 | 11,673 |
 
 The age in this table runs from the **original reset**. Full loss includes 128,988 later safety failures from 86,283 resets, compared with 58,598 from as many resets in ordinary training. The increase extends beyond immediate contact at reset.
@@ -55,9 +61,12 @@ The age in this table runs from the **original reset**. Full loss includes 128,9
 | Run supplying the data | All rows, safety | Resets | Slots | Reset ESS | Draw, safety | Resets | Slots | Reset ESS |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Full loss | 146,273 | 99,791 | 10,249 | 44,666 | 49,331 | 48,674 | 10,149 | 40,578 |
+| Matched draw | 147,503 | 100,880 | 10,243 | 44,703 | 49,439 | 48,764 | 10,158 | 40,575 |
 | Full loss 2k | 285,484 | 200,407 | 11,969 | 90,985 | 100,463 | 99,213 | 11,934 | 83,022 |
 
-Each row holds the collected batches fixed. In the full-loss run, the recorded draw was unused. Comparing the two sets of columns in one row isolates which data survive selection. Changing the reduction during training can also change every future rollout.
+Each row holds the collected batches fixed. In the full-loss run, the recorded draw was unused. In the matched draw run, it was the actual optimizer input. Comparing the two sets of columns in one row isolates which data survive selection. Changing the reduction during training can also change every future rollout.
+
+The first collection already differed **before any update**. With the same model, seed settings, initial observations and proposal, full loss completed 2,343 trajectories with 220 safety failures. Matched draw completed 2,345 with 212. One of the latter also raised the success flag. The training sessions are matched by configuration. Only the within-row comparison holds the sampled transitions fixed.
 
 ### How many distinct terminals should a draw keep?
 
@@ -68,6 +77,9 @@ For each worker and rollout, let a be the transition weight divided by the mean 
 | Full loss | All failures | 164,014 | 99,331 | 99,493 | 55,307 | 55,374 | 44,119 |
 | Full loss | Safety | 146,273 | 87,334 | 87,402 | 49,320 | 49,331 | 38,071 |
 | Full loss | Timeout | 17,741 | 11,997 | 12,091 | 5,987 | 6,043 | 6,048 |
+| Matched draw | All failures | 165,202 | 99,770 | 99,917 | 55,585 | 55,638 | 44,279 |
+| Matched draw | Safety | 147,503 | 87,294 | 87,456 | 49,411 | 49,439 | 38,017 |
+| Matched draw | Timeout | 17,699 | 12,475 | 12,461 | 6,174 | 6,199 | 6,262 |
 | Full loss 2k | All failures | 322,093 | 204,393 | 204,624 | 112,520 | 112,672 | 91,952 |
 | Full loss 2k | Safety | 285,484 | 179,894 | 179,997 | 100,387 | 100,463 | 79,534 |
 | Full loss 2k | Timeout | 36,609 | 24,499 | 24,627 | 12,134 | 12,209 | 12,418 |
@@ -82,6 +94,7 @@ The high set includes 1,639 of the 16,384 worker-specific slots, determined by t
 |---|---:|---:|---:|---:|---:|
 | Ordinary | 10.01% | 10.01% | 12.57% | 12.57% | 23.88% |
 | Full loss | 20.00% | 10.00% | 56.65% | 12.51% | 20.49% |
+| Matched draw | 20.00% | 10.00% | 57.10% | 12.56% | 21.16% |
 | Full loss 2k | 19.99% | 10.00% | 56.68% | 12.47% | 19.66% |
 
 | Run | Set | Available slots | Safety collected | Safety used | Resets used | Slots used | Slots gained | Slots lost |
@@ -90,6 +103,8 @@ The high set includes 1,639 of the 16,384 worker-specific slots, determined by t
 | Ordinary | Other | 14,745 | 51,507 | 51,507 | 51,507 | 9,831 | — | — |
 | Full loss | High | 1,639 | 104,005 | 104,005 | 64,297 | 1,584 | 106 | 35 |
 | Full loss | Other | 14,745 | 42,268 | 42,268 | 35,494 | 8,665 | 817 | 1,983 |
+| Matched draw | High | 1,639 | 106,074 | 17,884 | 17,499 | 1,557 | 102 | 58 |
+| Matched draw | Other | 14,745 | 41,429 | 31,555 | 31,265 | 8,601 | 803 | 2,033 |
 | Full loss 2k | High | 1,639 | 199,499 | 199,499 | 127,271 | 1,625 | — | — |
 | Full loss 2k | Other | 14,745 | 85,985 | 85,985 | 73,136 | 10,344 | — | — |
 
@@ -99,13 +114,13 @@ Gains and losses count slots with at least one safety failure entering PPO relat
 
 Each reset column splits the number of original starts with a safety failure in PPO into **high / other**. Slot counts combine both groups. The comparison covers 1,000 updates per arm.
 
-| Task | Ordinary resets | Full loss resets | Ordinary slots | Full loss slots |
-|---|---:|---:|---:|---:|
-| Large gear | 4,224 / 8,437 | 14,405 / 6,154 | 1,843 | 1,602 |
-| 16 mm peg | 2,062 / 6,946 | 9,017 / 4,714 | 2,176 | 1,928 |
-| 12 mm peg | 2,089 / 6,173 | 9,381 / 4,231 | 2,276 | 2,052 |
-| 8 mm rod | 1,779 / 6,244 | 7,724 / 4,242 | 2,263 | 1,931 |
-| RJ45 | 6,008 / 23,707 | 23,770 / 16,153 | 2,786 | 2,736 |
+| Task | Ordinary resets | Full loss resets | Draw resets | Ordinary slots | Full loss slots | Draw slots |
+|---|---:|---:|---:|---:|---:|---:|
+| Large gear | 4,224 / 8,437 | 14,405 / 6,154 | 4,085 / 5,204 | 1,843 | 1,602 | 1,560 |
+| 16 mm peg | 2,062 / 6,946 | 9,017 / 4,714 | 2,144 / 3,966 | 2,176 | 1,928 | 1,906 |
+| 12 mm peg | 2,089 / 6,173 | 9,381 / 4,231 | 2,568 / 3,793 | 2,276 | 2,052 | 1,982 |
+| 8 mm rod | 1,779 / 6,244 | 7,724 / 4,242 | 2,129 / 3,855 | 2,263 | 1,931 | 1,987 |
+| RJ45 | 6,008 / 23,707 | 23,770 / 16,153 | 6,573 / 14,447 | 2,786 | 2,736 | 2,723 |
 
 Full loss represents more high-scoring safety resets and fewer other safety resets in every task. RJ45 accounts for only 50 of the net decrease of 1,095 slots. Its high set already had a safety failure in all 336 slots during ordinary training. More failures from those slots mainly give additional paths from known initial conditions.
 
@@ -131,6 +146,7 @@ For each cause, sum the per-pass coefficients within an individual terminal, a r
 |---|---:|---:|---:|---:|---:|---:|
 | Ordinary | 77,404 | 77,404 | 2,722 | 67,669 | 67,669 | 2,800 |
 | Full loss | 50,572 | 50,112 | 3,503 | 45,067 | 44,666 | 3,648 |
+| Matched draw | 46,244 | 45,857 | 3,376 | 40,906 | 40,575 | 3,570 |
 | Full loss 2k | 102,909 | 102,078 | 3,834 | 91,701 | 90,985 | 4,084 |
 
 At 1,000 updates, full loss covers more resets with safety failures than ordinary. Its loss coefficients concentrate on fewer resets. At the slot level its safety ESS increases despite a smaller number of covered slots. The coefficients are more evenly distributed across the slots that remain.
@@ -140,6 +156,9 @@ At 1,000 updates, full loss covers more resets with safety failures than ordinar
 | Full loss | Split | 102,923 | 102,923 | 56,441 | 9,562 | 10.95% | 1.92% |
 | Full loss | Untouched | 12,800 | 12,800 | 12,800 | 10,339 | 11.84% | 5.72% |
 | Full loss | Retained | 30,550 | 30,550 | 30,550 | 67,433 | 77.21% | 92.36% |
+| Matched draw | Split | 104,100 | 9,716 | 9,041 | 9,716 | 11.11% | 5.96% |
+| Matched draw | Untouched | 12,858 | 9,178 | 9,178 | 10,330 | 11.81% | 6.70% |
+| Matched draw | Retained | 30,545 | 30,545 | 30,545 | 67,410 | 77.08% | 87.33% |
 | Full loss 2k | Split | 196,786 | 196,786 | 111,709 | 18,508 | 10.29% | 1.75% |
 | Full loss 2k | Untouched | 24,665 | 24,665 | 24,665 | 20,075 | 11.16% | 5.37% |
 | Full loss 2k | Retained | 64,033 | 64,033 | 64,033 | 141,310 | 78.55% | 92.88% |
@@ -152,6 +171,7 @@ Split trajectories end with branch multiplier below one. Untouched trajectories 
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Ordinary | 262,144,000 | 77,404 | 2.953 | 100.000% | 67,669 | 67,669 | 67,669 | 2,800 |
 | Full loss | 239,052,939 | 90,563 | 3.788 | 46.678% | 79,624 | 45,080 | 44,679 | 3,646 |
+| Matched draw | 238,387,483 | 90,699 | 3.805 | 46.511% | 79,354 | 45,119 | 44,722 | 3,585 |
 | Full loss 2k | 478,353,016 | 186,470 | 3.898 | 46.693% | 164,114 | 91,721 | 91,004 | 4,083 |
 
 These weights multiply the reset ratio by the current branch multiplier. Their empirical sum can change as episodes end. The table uses those products before normalization or integer resampling. It is separate from the coefficient tables above. Neither set of counts is a validation success rate.
@@ -165,11 +185,14 @@ The [path and source audit](jointTiers.json) covers only resets that split. It t
 | Full loss | Original | 307,839 | 23,495,287 | 14,925 | 14,925 | 0 | 3,864 |
 | Full loss | First copies | 964,565 | 77,168,995 | 55,592 | 30,755 | 30,413 | 4,325 |
 | Full loss | Later copies | 510,855 | 41,191,504 | 32,406 | 10,761 | 10,577 | 698 |
+| Matched draw | Original | 301,667 | 23,382,903 | 15,252 | 15,252 | 0 | 3,919 |
+| Matched draw | First copies | 950,531 | 77,254,432 | 57,064 | 31,415 | 31,066 | 4,385 |
+| Matched draw | Later copies | 511,207 | 41,553,053 | 31,784 | 10,810 | 10,664 | 737 |
 | Full loss 2k | Original | 621,592 | 47,084,952 | 28,868 | 28,868 | 0 | 7,286 |
 | Full loss 2k | First copies | 1,949,144 | 155,303,679 | 106,568 | 61,751 | 61,047 | 8,640 |
 | Full loss 2k | Later copies | 1,013,286 | 81,307,752 | 61,350 | 21,090 | 20,717 | 1,374 |
 
-The last two columns describe the resets newly credited to that row. “Original succeeded” counts cases where the continuing original path finished successfully. “Resets in draw” requires some safety failure from that reset to enter a single systematic draw. Full loss uses all rows and records this draw for comparison. Identical failure records can make reset matches ambiguous. When necessary, the table gives the minimum and maximum compatible counts using the [matching rule](TREE.md#distinct-paths-in-a-combined-run).
+The last two columns describe the resets newly credited to that row. “Original succeeded” counts cases where the continuing original path finished successfully. “Resets in draw” requires some safety failure from that reset to enter a single systematic draw. Only the matched draw run trains on this draw. Identical failure records can make reset matches ambiguous. When necessary, the table gives the minimum and maximum compatible counts using the [matching rule](TREE.md#distinct-paths-in-a-combined-run).
 
 In the 1,000-update full-loss run, 10,761 resets had a safety failure **only on a path added at a later split**. Of those, 10,577 original paths succeeded, 165 timed out and 19 were still active. Full loss used the safety failures from all 10,761 resets. A draw on the same data represented 698. Splitting consumed lanes that could otherwise have produced new starts. This accounting cannot estimate the net effect of removing later splits.
 
@@ -178,6 +201,7 @@ Restricting the comparison to starts with all 350 actions available removes the 
 | Run | Eligible split resets | Original | First copies needed | Later copies needed | Original succeeded among later group |
 |---|---:|---:|---:|---:|---:|
 | Full loss | 304,527 | 14,791 | 30,443 | 10,670 | 10,505 |
+| Matched draw | 298,447 | 15,100 | 31,106 | 10,728 | 10,605 |
 | Full loss 2k | 618,083 | 28,727 | 61,434 | 20,999 | 20,647 |
 
 ## What the scores selected
@@ -185,6 +209,7 @@ Restricting the comparison to starts with all 350 actions available removes the 
 | Run | Splits | Further splits | Extra copies | Within-rollout cuts | Resets with success and failure | High starts | Weighted high starts |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Full loss | 661,400 | 353,561 | 1,475,420 | 1,106,096 | 58,864 | 20.002% | 10.003% |
+| Matched draw | 657,000 | 355,333 | 1,461,738 | 1,097,190 | 59,847 | 20.001% | 10.003% |
 | Full loss 2k | 1,321,484 | 699,892 | 2,962,430 | 2,221,244 | 117,034 | 19.994% | 9.999% |
 
 Internal cuts stop an advantage estimate before a replaced lane continues from an unrelated state. The computation uses the last value prediction for the displaced lane. The cut contributes no failure label.
@@ -205,6 +230,7 @@ For observed splits only, the branch weight floor and the supply of low-risk pai
 | Run | Copies lost to floor | Copies lost to capacity | Source safety by event | Copy safety by event | Safety by copy | Timeout by copy |
 |---|---:|---:|---:|---:|---:|---:|
 | Full loss | 376,762 | 21,144 | 5.48% | 5.49% | 5.97% | 0.78% |
+| Matched draw | 377,294 | 21,210 | 5.54% | 5.56% | 6.09% | 0.77% |
 | Full loss 2k | 750,590 | 42,868 | 5.25% | 5.26% | 5.67% | 0.81% |
 
 The pooled copy rate differs from the event average because the top band supplies more copies. Ancestor and descendant events may describe overlapping futures. Use the path table for disjoint counts and the conditional rates here to assess the ranking. Neither identifies how changing the inspection schedule would affect a new policy.
