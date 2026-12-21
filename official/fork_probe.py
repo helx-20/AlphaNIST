@@ -171,7 +171,7 @@ def probe(self, **kwargs):
     reference = os.getenv('FORK_UNIFORM_REFERENCE') or harvest or calibration or ranking
     if ranking:
         assert not os.getenv('FORK_UNIFORM_REFERENCE') and not harvest and not calibration
-        assert folder.name=='rank53' and factor==0.
+        assert folder.name in ('rank53','branchGate53') and factor==0.
     if calibration:
         assert not os.getenv('FORK_UNIFORM_REFERENCE') and not harvest
         assert folder.name in ('calibration53','calibrationRepeat53')
@@ -208,6 +208,10 @@ def probe(self, **kwargs):
                 assert ('sampling' in load(source)['summary'])==(key=='equal')
                 nets[key]=network(source,classifier['summary'],env.device)
                 digests[key]=digest(source)
+        if folder.name=='branchGate53':
+            from branch_gate import run as gate
+            del nets['binary'],digests['binary']
+            return gate(clone,actor,nets,step,cool,folder,cfg,digests)
         return rank_stream(clone,actor,nets,step,cool,folder,cfg,digests)
     if calibration:
         from target_calibration import run as calibrate
