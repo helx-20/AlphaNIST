@@ -14,7 +14,7 @@ def test(folder):
         counts[0,1,2:4]=2
         counts[1,2,2:4]=1
         counts[2,2,2:4]=1
-        torch.save(dict(slots=dict(counts=counts)),folder/f'tree-{seed}.pt')
+        torch.save(dict(slots=dict(counts=counts,cells=torch.arange(8192))),folder/f'tree-{seed}.pt')
         rows=torch.tensor([[n*32,0,1,1,.5,.5,1],[n*32+1,0,1,1,.5,.5,0],
                            [n*32+2,2,2,1,1,1,1],[n*32+3,3,2,1,2,2,2]],dtype=torch.double)
         step=torch.tensor([[32*n,32*n,0],[32*n-1,32*n,1]])
@@ -24,6 +24,7 @@ def test(folder):
     ledger=dict(failure_weights=dict(any=any_failure,safety=any_failure,timeout=dict(events=0,roots=0,slots=0,mass=0)))
     training=dict(all=dict(steps=ticks*2*n,failed_terminal_appearances=40),
                   draw_summary=dict(unique_terminals=8,absent_terminals=0,conditional_expected_one_epoch=8))
+    training['tasks']=[dict(failed=f,failed_terminal_appearances=5*f) for f in (0,4,4,0,0)]
     d=check(folder,'tree',(66,67),ticks,True,ledger,training)
     assert d['actual_distinct_steps']==ticks*2*n and d['distinct_draw_steps']==ticks*2*n-2
     r=d['any']

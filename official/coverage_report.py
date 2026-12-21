@@ -27,6 +27,7 @@ def summarize(rows,use,draw,loss):
 def check(folder,mode,seeds,ticks,loss,ledger,training=None):
     assert mode in ('tree','guided') and (not loss or mode=='tree')
     workers=[]
+    tasks=[]
     all_steps=[]
     digests=[]
     for rank,seed in enumerate(seeds):
@@ -48,6 +49,7 @@ def check(folder,mode,seeds,ticks,loss,ledger,training=None):
         assert ((np.diff(root[order])!=0)|(np.diff(slot[order])==0)).all()
         d=load(folder/f'{mode}-{seed}.pt')
         raw=d['slots']['counts'].numpy()
+        tasks.append(d['slots']['cells'].numpy()[slot.astype(int)]%5)
         group=(w>=1).astype(int)+(w==2) if mode=='tree' else np.ones(len(j),dtype=int)
         key=group*8192+slot.astype(int)
         for k,sel in ((2,np.ones(len(slot),dtype=bool)),(3,safe==1)):
@@ -66,6 +68,7 @@ def check(folder,mode,seeds,ticks,loss,ledger,training=None):
         all_steps.append(counts.sum(0))
         workers.append(rows)
     rows=np.concatenate(workers)
+    task=np.concatenate(tasks)
     steps=np.sum(all_steps,axis=0)
     mask=rows[:,3]==1
     all_events=rows[:,0]>=0
@@ -76,6 +79,10 @@ def check(folder,mode,seeds,ticks,loss,ledger,training=None):
              steps=int(steps[1]),distinct_draw_steps=int(steps[0]),draw_steps_seen_more_than_once=int(steps[2]),
              actual_distinct_steps=int(steps[1] if loss else steps[0]),
              any=tally(all_events),safety=tally(mask),timeout=tally(~mask))
+    out['by_task']=[tally(task==i) for i in range(5)]
+    out['nongear']=tally(task!=0)
+    for key in ('raw','raw_roots','raw_slots','actual_unique','actual_roots','actual_slots','actual_appearances'):
+        assert sum(a[key] for a in out['by_task'])==out['any'][key]
     if mode=='tree':
         out['by_weight']={str(w):tally(rows[:,4]==w) for w in WEIGHTS}
     for name in ('any','safety','timeout'):
@@ -85,6 +92,9 @@ def check(folder,mode,seeds,ticks,loss,ledger,training=None):
         np.testing.assert_allclose(r['weighted_mass'],target['mass'],rtol=1e-10)
     if training is not None:
         result=out['any']
+        for actual,recorded in zip(out['by_task'],training['tasks'],strict=True):
+            assert recorded['failed_terminal_appearances']==actual['actual_appearances']
+            assert recorded['failed']==actual['raw']
         d=training['draw_summary']
         assert training['all']['failed_terminal_appearances']==result['actual_appearances']
         assert training['all']['steps']==out['steps']
