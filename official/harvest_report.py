@@ -28,6 +28,19 @@ def aggregate(counts,records,mask,drop):
                 failures_by_group=counts[:,mask,2].sum(1).tolist())
 
 
+def first_window(records,baseline):
+    """Compare terminal events by tick and lane before the first possible split."""
+    def events(r):
+        return {tuple(row[:2]):tuple(row[2:]) for row in r[r[:,0]<=32]}
+    a=events(baseline)
+    b=events(records)
+    common=a.keys()&b.keys()
+    matched=sum(a[k]==b[k] for k in common)
+    diff=(a.keys()^b.keys())|{k for k in common if a[k]!=b[k]}
+    return dict(terminals=len(b),failed=sum(int(x[-1]==2) for x in b.values()),
+                matched_with_control=matched,first_difference=int(min(diff)[0]) if diff else None)
+
+
 def run(folder):
     table={}
     reference=None
@@ -75,8 +88,10 @@ def run(folder):
         else:
             assert d['copies']>d['decisions']>d['repeat_events']>0
         data={k:d[k] for k in ['copies','decisions','repeat_events']}
-        data.update(digest=sha(path),slot_totals=stats,
+        window=first_window(r,baseline)
+        data.update(digest=sha(path),slot_totals=stats,first_32=window,
                     same_first_32_terminals=bool(np.array_equal(r[tick<=32],baseline[baseline[:,0]<=32])))
+        assert data['same_first_32_terminals']==(window['first_difference'] is None)
         for name,counts,items in [('all',z[-1],r),('last640',z[-1]-z[0],r[tick>320])]:
             masks=[('overall',cells>=0),('nongear',cells%5!=0)]
             masks.extend((key,cells%5==i) for i,key in enumerate(d['cfg']['tasks']))

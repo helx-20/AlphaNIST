@@ -1,0 +1,3242 @@
+{
+  "config": {
+    "n": 2560,
+    "seed": 512500,
+    "sha": "95cc37b7206a80ddf1cd6890c95b71652fabf048fad1bb41a540fafec4fad0fd",
+    "factor": 0.0,
+    "horizon": 350,
+    "tasks": [
+      "gear_mesh_large",
+      "peg_insert_16mm",
+      "peg_insert_12mm",
+      "rod_insert_8mm",
+      "rj45"
+    ],
+    "flags": [
+      "solver_fault",
+      "abnormal",
+      "assembly_contact_force",
+      "oob",
+      "success",
+      "time_out"
+    ],
+    "classifier": "230fee1ad8efe25aafde77d7bcb50c07a7315bf86fe306480ab128cb5082b2f6",
+    "source_sampler": "upstream_matched",
+    "reference_panel": "6b3987c144d5f52cfc26a7a25e72d553a7408d441b7c8fe8c8b35ce77aa6a931",
+    "sensitivity_slots": [
+      1944,
+      4360
+    ],
+    "matching_material_rows": 5900,
+    "reference_rows": 5900,
+    "warmup": 0,
+    "ticks": 960,
+    "reset_seed": 535500,
+    "actor_seed": 536500
+  },
+  "initial_signature": "860106505a2d390d1cfe9e3e97a89959d29be4eff8e5e809c391525a5f2fc637",
+  "control_top_5": [
+    4360,
+    4135,
+    4606,
+    4831,
+    6307
+  ],
+  "arms": {
+    "control": {
+      "copies": 0,
+      "decisions": 0,
+      "repeat_events": 0,
+      "digest": "ce500bcb07a32b1eb23210e3c64ef179da6f2b5b98ca39803ab3cd5cbb48a3a9",
+      "slot_totals": {
+        "all": {
+          "steps": 2457600,
+          "completed": 33017,
+          "failed": 2400,
+          "safety": 2187,
+          "contact": 1785,
+          "contact_on_first": 6,
+          "contact_in_five": 55,
+          "failed_in_five": 116,
+          "available": 8192,
+          "seen": 5582,
+          "failed_slots": 130,
+          "repeated_slots": 60,
+          "top_five_failures": 1459,
+          "top_one_percent_failures": 2352,
+          "largest": [
+            {
+              "rank": 0,
+              "slot": 4360,
+              "tag": "start_pick",
+              "failed_by_group": {
+                "branch": 0,
+                "ordinary": 570,
+                "low_survivor": 0
+              },
+              "steps": 38094,
+              "completed": 1059,
+              "failed": 570,
+              "safety": 570,
+              "contact": 570,
+              "contact_on_first": 0,
+              "contact_in_five": 0,
+              "failed_in_five": 0
+            },
+            {
+              "rank": 0,
+              "slot": 4135,
+              "tag": "start_near_assembled",
+              "failed_by_group": {
+                "branch": 0,
+                "ordinary": 454,
+                "low_survivor": 0
+              },
+              "steps": 53255,
+              "completed": 1108,
+              "failed": 454,
+              "safety": 453,
+              "contact": 453,
+              "contact_on_first": 0,
+              "contact_in_five": 0,
+              "failed_in_five": 0
+            },
+            {
+              "rank": 0,
+              "slot": 4606,
+              "tag": "start_pick",
+              "failed_by_group": {
+                "branch": 0,
+                "ordinary": 185,
+                "low_survivor": 0
+              },
+              "steps": 148755,
+              "completed": 501,
+              "failed": 185,
+              "safety": 96,
+              "contact": 4,
+              "contact_on_first": 0,
+              "contact_in_five": 0,
+              "failed_in_five": 0
+            },
+            {
+              "rank": 0,
+              "slot": 4831,
+              "tag": "grasped_near_goal",
+              "failed_by_group": {
+                "branch": 0,
+                "ordinary": 135,
+                "low_survivor": 0
+              },
+              "steps": 61271,
+              "completed": 1828,
+              "failed": 135,
+              "safety": 135,
+              "contact": 130,
+              "contact_on_first": 0,
+              "contact_in_five": 0,
+              "failed_in_five": 1
+            },
+            {
+              "rank": 0,
+              "slot": 6307,
+              "tag": "start_grasped",
+              "failed_by_group": {
+                "branch": 0,
+                "ordinary": 115,
+                "low_survivor": 0
+              },
+              "steps": 74633,
+              "completed": 918,
+              "failed": 115,
+              "safety": 112,
+              "contact": 12,
+              "contact_on_first": 0,
+              "contact_in_five": 0,
+              "failed_in_five": 43
+            }
+          ]
+        },
+        "by_task": [
+          {
+            "steps": 253904,
+            "completed": 6853,
+            "failed": 915,
+            "safety": 911,
+            "contact": 900,
+            "contact_on_first": 3,
+            "contact_in_five": 12,
+            "failed_in_five": 13,
+            "available": 1629,
+            "seen": 1100,
+            "failed_slots": 21,
+            "repeated_slots": 11,
+            "top_five_failures": 854,
+            "top_one_percent_failures": 911,
+            "largest": [
+              {
+                "rank": 0,
+                "slot": 4360,
+                "tag": "start_pick",
+                "failed_by_group": {
+                  "branch": 0,
+                  "ordinary": 570,
+                  "low_survivor": 0
+                },
+                "steps": 38094,
+                "completed": 1059,
+                "failed": 570,
+                "safety": 570,
+                "contact": 570,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 4831,
+                "tag": "grasped_near_goal",
+                "failed_by_group": {
+                  "branch": 0,
+                  "ordinary": 135,
+                  "low_survivor": 0
+                },
+                "steps": 61271,
+                "completed": 1828,
+                "failed": 135,
+                "safety": 135,
+                "contact": 130,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 1
+              },
+              {
+                "rank": 0,
+                "slot": 6362,
+                "tag": "start_near_grasped",
+                "failed_by_group": {
+                  "branch": 0,
+                  "ordinary": 72,
+                  "low_survivor": 0
+                },
+                "steps": 23663,
+                "completed": 318,
+                "failed": 72,
+                "safety": 71,
+                "contact": 70,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 6534,
+                "tag": "start_near_grasped",
+                "failed_by_group": {
+                  "branch": 0,
+                  "ordinary": 39,
+                  "low_survivor": 0
+                },
+                "steps": 19139,
+                "completed": 324,
+                "failed": 39,
+                "safety": 39,
+                "contact": 38,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 5686,
+                "tag": "start_grasped",
+                "failed_by_group": {
+                  "branch": 0,
+                  "ordinary": 38,
+                  "low_survivor": 0
+                },
+                "steps": 12663,
+                "completed": 383,
+                "failed": 38,
+                "safety": 38,
+                "contact": 38,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              }
+            ]
+          },
+          {
+            "steps": 518691,
+            "completed": 6528,
+            "failed": 143,
+            "safety": 125,
+            "contact": 35,
+            "contact_on_first": 0,
+            "contact_in_five": 4,
+            "failed_in_five": 10,
+            "available": 1597,
+            "seen": 1240,
+            "failed_slots": 23,
+            "repeated_slots": 9,
+            "top_five_failures": 110,
+            "top_one_percent_failures": 136,
+            "largest": [
+              {
+                "rank": 0,
+                "slot": 6839,
+                "tag": "start_near_grasped",
+                "failed_by_group": {
+                  "branch": 0,
+                  "ordinary": 68,
+                  "low_survivor": 0
+                },
+                "steps": 64180,
+                "completed": 555,
+                "failed": 68,
+                "safety": 66,
+                "contact": 7,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 587,
+                "tag": "start_random",
+                "failed_by_group": {
+                  "branch": 0,
+                  "ordinary": 16,
+                  "low_survivor": 0
+                },
+                "steps": 102178,
+                "completed": 593,
+                "failed": 16,
+                "safety": 5,
+                "contact": 3,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 5093,
+                "tag": "grasped_near_goal",
+                "failed_by_group": {
+                  "branch": 0,
+                  "ordinary": 11,
+                  "low_survivor": 0
+                },
+                "steps": 24146,
+                "completed": 371,
+                "failed": 11,
+                "safety": 11,
+                "contact": 0,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 4
+              },
+              {
+                "rank": 0,
+                "slot": 6668,
+                "tag": "start_near_grasped",
+                "failed_by_group": {
+                  "branch": 0,
+                  "ordinary": 8,
+                  "low_survivor": 0
+                },
+                "steps": 29736,
+                "completed": 270,
+                "failed": 8,
+                "safety": 6,
+                "contact": 6,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 3867,
+                "tag": "start_near_assembled",
+                "failed_by_group": {
+                  "branch": 0,
+                  "ordinary": 7,
+                  "low_survivor": 0
+                },
+                "steps": 57738,
+                "completed": 544,
+                "failed": 7,
+                "safety": 6,
+                "contact": 3,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              }
+            ]
+          },
+          {
+            "steps": 484498,
+            "completed": 6676,
+            "failed": 97,
+            "safety": 88,
+            "contact": 63,
+            "contact_on_first": 0,
+            "contact_in_five": 30,
+            "failed_in_five": 34,
+            "available": 1611,
+            "seen": 1211,
+            "failed_slots": 18,
+            "repeated_slots": 9,
+            "top_five_failures": 77,
+            "top_one_percent_failures": 96,
+            "largest": [
+              {
+                "rank": 0,
+                "slot": 3932,
+                "tag": "start_near_assembled",
+                "failed_by_group": {
+                  "branch": 0,
+                  "ordinary": 33,
+                  "low_survivor": 0
+                },
+                "steps": 41014,
+                "completed": 597,
+                "failed": 33,
+                "safety": 33,
+                "contact": 33,
+                "contact_on_first": 0,
+                "contact_in_five": 28,
+                "failed_in_five": 28
+              },
+              {
+                "rank": 0,
+                "slot": 3942,
+                "tag": "start_near_assembled",
+                "failed_by_group": {
+                  "branch": 0,
+                  "ordinary": 22,
+                  "low_survivor": 0
+                },
+                "steps": 48369,
+                "completed": 508,
+                "failed": 22,
+                "safety": 22,
+                "contact": 19,
+                "contact_on_first": 0,
+                "contact_in_five": 2,
+                "failed_in_five": 5
+              },
+              {
+                "rank": 0,
+                "slot": 987,
+                "tag": "start_random",
+                "failed_by_group": {
+                  "branch": 0,
+                  "ordinary": 11,
+                  "low_survivor": 0
+                },
+                "steps": 88264,
+                "completed": 729,
+                "failed": 11,
+                "safety": 7,
+                "contact": 5,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 5935,
+                "tag": "start_grasped",
+                "failed_by_group": {
+                  "branch": 0,
+                  "ordinary": 7,
+                  "low_survivor": 0
+                },
+                "steps": 47192,
+                "completed": 568,
+                "failed": 7,
+                "safety": 7,
+                "contact": 0,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 1
+              },
+              {
+                "rank": 0,
+                "slot": 5977,
+                "tag": "start_grasped",
+                "failed_by_group": {
+                  "branch": 0,
+                  "ordinary": 4,
+                  "low_survivor": 0
+                },
+                "steps": 14732,
+                "completed": 219,
+                "failed": 4,
+                "safety": 4,
+                "contact": 0,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              }
+            ]
+          },
+          {
+            "steps": 493707,
+            "completed": 6520,
+            "failed": 785,
+            "safety": 692,
+            "contact": 581,
+            "contact_on_first": 1,
+            "contact_in_five": 5,
+            "failed_in_five": 12,
+            "available": 1681,
+            "seen": 1189,
+            "failed_slots": 23,
+            "repeated_slots": 10,
+            "top_five_failures": 758,
+            "top_one_percent_failures": 779,
+            "largest": [
+              {
+                "rank": 0,
+                "slot": 4135,
+                "tag": "start_near_assembled",
+                "failed_by_group": {
+                  "branch": 0,
+                  "ordinary": 454,
+                  "low_survivor": 0
+                },
+                "steps": 53255,
+                "completed": 1108,
+                "failed": 454,
+                "safety": 453,
+                "contact": 453,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 4606,
+                "tag": "start_pick",
+                "failed_by_group": {
+                  "branch": 0,
+                  "ordinary": 185,
+                  "low_survivor": 0
+                },
+                "steps": 148755,
+                "completed": 501,
+                "failed": 185,
+                "safety": 96,
+                "contact": 4,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 7750,
+                "tag": "start_near_grasped",
+                "failed_by_group": {
+                  "branch": 0,
+                  "ordinary": 92,
+                  "low_survivor": 0
+                },
+                "steps": 32256,
+                "completed": 553,
+                "failed": 92,
+                "safety": 92,
+                "contact": 92,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 5330,
+                "tag": "grasped_near_goal",
+                "failed_by_group": {
+                  "branch": 0,
+                  "ordinary": 17,
+                  "low_survivor": 0
+                },
+                "steps": 34262,
+                "completed": 372,
+                "failed": 17,
+                "safety": 17,
+                "contact": 14,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 4637,
+                "tag": "start_pick",
+                "failed_by_group": {
+                  "branch": 0,
+                  "ordinary": 10,
+                  "low_survivor": 0
+                },
+                "steps": 30326,
+                "completed": 482,
+                "failed": 10,
+                "safety": 10,
+                "contact": 4,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 2
+              }
+            ]
+          },
+          {
+            "steps": 706800,
+            "completed": 6440,
+            "failed": 460,
+            "safety": 371,
+            "contact": 206,
+            "contact_on_first": 2,
+            "contact_in_five": 4,
+            "failed_in_five": 47,
+            "available": 1674,
+            "seen": 842,
+            "failed_slots": 45,
+            "repeated_slots": 21,
+            "top_five_failures": 301,
+            "top_one_percent_failures": 428,
+            "largest": [
+              {
+                "rank": 0,
+                "slot": 6307,
+                "tag": "start_grasped",
+                "failed_by_group": {
+                  "branch": 0,
+                  "ordinary": 115,
+                  "low_survivor": 0
+                },
+                "steps": 74633,
+                "completed": 918,
+                "failed": 115,
+                "safety": 112,
+                "contact": 12,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 43
+              },
+              {
+                "rank": 0,
+                "slot": 5538,
+                "tag": "grasped_near_goal",
+                "failed_by_group": {
+                  "branch": 0,
+                  "ordinary": 57,
+                  "low_survivor": 0
+                },
+                "steps": 44089,
+                "completed": 492,
+                "failed": 57,
+                "safety": 57,
+                "contact": 52,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 1752,
+                "tag": "start_random",
+                "failed_by_group": {
+                  "branch": 0,
+                  "ordinary": 52,
+                  "low_survivor": 0
+                },
+                "steps": 46364,
+                "completed": 141,
+                "failed": 52,
+                "safety": 3,
+                "contact": 3,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 3450,
+                "tag": "start_assembled",
+                "failed_by_group": {
+                  "branch": 0,
+                  "ordinary": 46,
+                  "low_survivor": 0
+                },
+                "steps": 126124,
+                "completed": 989,
+                "failed": 46,
+                "safety": 40,
+                "contact": 33,
+                "contact_on_first": 0,
+                "contact_in_five": 1,
+                "failed_in_five": 1
+              },
+              {
+                "rank": 0,
+                "slot": 1768,
+                "tag": "start_random",
+                "failed_by_group": {
+                  "branch": 0,
+                  "ordinary": 31,
+                  "low_survivor": 0
+                },
+                "steps": 42495,
+                "completed": 208,
+                "failed": 31,
+                "safety": 20,
+                "contact": 20,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              }
+            ]
+          }
+        ],
+        "gear_by_label": {
+          "start_random": {
+            "steps": 24178,
+            "completed": 433,
+            "failed": 5,
+            "safety": 4,
+            "contact": 1,
+            "contact_on_first": 0,
+            "contact_in_five": 0,
+            "failed_in_five": 0
+          },
+          "start_assembled": {
+            "steps": 1880,
+            "completed": 717,
+            "failed": 4,
+            "safety": 4,
+            "contact": 4,
+            "contact_on_first": 3,
+            "contact_in_five": 4,
+            "failed_in_five": 4
+          },
+          "start_near_assembled": {
+            "steps": 33480,
+            "completed": 750,
+            "failed": 17,
+            "safety": 15,
+            "contact": 15,
+            "contact_on_first": 0,
+            "contact_in_five": 7,
+            "failed_in_five": 7
+          },
+          "start_pick": {
+            "steps": 44962,
+            "completed": 1254,
+            "failed": 570,
+            "safety": 570,
+            "contact": 570,
+            "contact_on_first": 0,
+            "contact_in_five": 0,
+            "failed_in_five": 0
+          },
+          "grasped_near_goal": {
+            "steps": 65102,
+            "completed": 1981,
+            "failed": 135,
+            "safety": 135,
+            "contact": 130,
+            "contact_on_first": 0,
+            "contact_in_five": 0,
+            "failed_in_five": 1
+          },
+          "start_grasped": {
+            "steps": 19686,
+            "completed": 618,
+            "failed": 39,
+            "safety": 39,
+            "contact": 39,
+            "contact_on_first": 0,
+            "contact_in_five": 0,
+            "failed_in_five": 0
+          },
+          "start_near_grasped": {
+            "steps": 64616,
+            "completed": 1100,
+            "failed": 145,
+            "safety": 144,
+            "contact": 141,
+            "contact_on_first": 0,
+            "contact_in_five": 1,
+            "failed_in_five": 1
+          }
+        },
+        "gear_by_group": {
+          "branch": {
+            "steps": 0,
+            "completed": 0,
+            "failed": 0,
+            "safety": 0,
+            "contact": 0,
+            "contact_on_first": 0,
+            "contact_in_five": 0,
+            "failed_in_five": 0
+          },
+          "ordinary": {
+            "steps": 253904,
+            "completed": 6853,
+            "failed": 915,
+            "safety": 911,
+            "contact": 900,
+            "contact_on_first": 3,
+            "contact_in_five": 12,
+            "failed_in_five": 13
+          },
+          "low_survivor": {
+            "steps": 0,
+            "completed": 0,
+            "failed": 0,
+            "safety": 0,
+            "contact": 0,
+            "contact_on_first": 0,
+            "contact_in_five": 0,
+            "failed_in_five": 0
+          }
+        }
+      },
+      "first_32": {
+        "terminals": 714,
+        "failed": 33,
+        "matched_with_control": 714,
+        "first_difference": null
+      },
+      "same_first_32_terminals": true,
+      "all": {
+        "overall": {
+          "steps": 2457600,
+          "completed": 33017,
+          "failed": 2400,
+          "raw10k": 9.765625,
+          "initial_slots": 130,
+          "failed_roots": 2400,
+          "repeated_slots": 60,
+          "largest": 570,
+          "effective_slots": 9.102402022756005,
+          "cap_at_five": 321,
+          "excluding_control_top_1": 1830,
+          "excluding_control_top_5": 941,
+          "failures_by_group": [
+            0,
+            2400,
+            0
+          ]
+        },
+        "nongear": {
+          "steps": 2203696,
+          "completed": 26164,
+          "failed": 1485,
+          "raw10k": 6.738679019247664,
+          "initial_slots": 109,
+          "failed_roots": 1485,
+          "repeated_slots": 49,
+          "largest": 454,
+          "effective_slots": 7.860503662514035,
+          "cap_at_five": 264,
+          "excluding_control_top_1": 1485,
+          "excluding_control_top_5": 731,
+          "failures_by_group": [
+            0,
+            1485,
+            0
+          ]
+        },
+        "gear_mesh_large": {
+          "steps": 253904,
+          "completed": 6853,
+          "failed": 915,
+          "raw10k": 36.03724242233285,
+          "initial_slots": 21,
+          "failed_roots": 915,
+          "repeated_slots": 11,
+          "largest": 570,
+          "effective_slots": 2.3767583142893645,
+          "cap_at_five": 57,
+          "excluding_control_top_1": 345,
+          "excluding_control_top_5": 210,
+          "failures_by_group": [
+            0,
+            915,
+            0
+          ]
+        },
+        "peg_insert_16mm": {
+          "steps": 518691,
+          "completed": 6528,
+          "failed": 143,
+          "raw10k": 2.7569400664364716,
+          "initial_slots": 23,
+          "failed_roots": 143,
+          "repeated_slots": 9,
+          "largest": 68,
+          "effective_slots": 3.9121867227855365,
+          "cap_at_five": 56,
+          "excluding_control_top_1": 143,
+          "excluding_control_top_5": 143,
+          "failures_by_group": [
+            0,
+            143,
+            0
+          ]
+        },
+        "peg_insert_12mm": {
+          "steps": 484498,
+          "completed": 6676,
+          "failed": 97,
+          "raw10k": 2.002072247976256,
+          "initial_slots": 18,
+          "failed_roots": 97,
+          "repeated_slots": 9,
+          "largest": 33,
+          "effective_slots": 5.230127848804892,
+          "cap_at_five": 44,
+          "excluding_control_top_1": 97,
+          "excluding_control_top_5": 97,
+          "failures_by_group": [
+            0,
+            97,
+            0
+          ]
+        },
+        "rod_insert_8mm": {
+          "steps": 493707,
+          "completed": 6520,
+          "failed": 785,
+          "raw10k": 15.900118896430474,
+          "initial_slots": 23,
+          "failed_roots": 785,
+          "repeated_slots": 10,
+          "largest": 454,
+          "effective_slots": 2.4722871941360784,
+          "cap_at_five": 52,
+          "excluding_control_top_1": 785,
+          "excluding_control_top_5": 146,
+          "failures_by_group": [
+            0,
+            785,
+            0
+          ]
+        },
+        "rj45": {
+          "steps": 706800,
+          "completed": 6440,
+          "failed": 460,
+          "raw10k": 6.508205998868138,
+          "initial_slots": 45,
+          "failed_roots": 460,
+          "repeated_slots": 21,
+          "largest": 115,
+          "effective_slots": 8.720019780763208,
+          "cap_at_five": 112,
+          "excluding_control_top_1": 460,
+          "excluding_control_top_5": 345,
+          "failures_by_group": [
+            0,
+            460,
+            0
+          ]
+        }
+      },
+      "last640": {
+        "overall": {
+          "steps": 1638400,
+          "completed": 21193,
+          "failed": 1945,
+          "raw10k": 11.871337890625,
+          "initial_slots": 72,
+          "failed_roots": 1945,
+          "repeated_slots": 45,
+          "largest": 462,
+          "effective_slots": 8.008758132021907,
+          "cap_at_five": 215,
+          "excluding_control_top_1": 1483,
+          "excluding_control_top_5": 705,
+          "failures_by_group": [
+            0,
+            1945,
+            0
+          ]
+        },
+        "nongear": {
+          "steps": 1477323,
+          "completed": 16968,
+          "failed": 1228,
+          "raw10k": 8.312332509545984,
+          "initial_slots": 59,
+          "failed_roots": 1228,
+          "repeated_slots": 36,
+          "largest": 432,
+          "effective_slots": 6.175504119776566,
+          "cap_at_five": 173,
+          "excluding_control_top_1": 1228,
+          "excluding_control_top_5": 541,
+          "failures_by_group": [
+            0,
+            1228,
+            0
+          ]
+        },
+        "gear_mesh_large": {
+          "steps": 161077,
+          "completed": 4225,
+          "failed": 717,
+          "raw10k": 44.5128727254667,
+          "initial_slots": 13,
+          "failed_roots": 717,
+          "repeated_slots": 9,
+          "largest": 462,
+          "effective_slots": 2.2530667519820486,
+          "cap_at_five": 42,
+          "excluding_control_top_1": 255,
+          "excluding_control_top_5": 164,
+          "failures_by_group": [
+            0,
+            717,
+            0
+          ]
+        },
+        "peg_insert_16mm": {
+          "steps": 346914,
+          "completed": 4196,
+          "failed": 102,
+          "raw10k": 2.9402099655822482,
+          "initial_slots": 12,
+          "failed_roots": 102,
+          "repeated_slots": 7,
+          "largest": 59,
+          "effective_slots": 2.6981327800829877,
+          "cap_at_five": 34,
+          "excluding_control_top_1": 102,
+          "excluding_control_top_5": 102,
+          "failures_by_group": [
+            0,
+            102,
+            0
+          ]
+        },
+        "peg_insert_12mm": {
+          "steps": 306432,
+          "completed": 4456,
+          "failed": 67,
+          "raw10k": 2.1864557226399333,
+          "initial_slots": 11,
+          "failed_roots": 67,
+          "repeated_slots": 6,
+          "largest": 21,
+          "effective_slots": 4.632610939112487,
+          "cap_at_five": 30,
+          "excluding_control_top_1": 67,
+          "excluding_control_top_5": 67,
+          "failures_by_group": [
+            0,
+            67,
+            0
+          ]
+        },
+        "rod_insert_8mm": {
+          "steps": 341005,
+          "completed": 4043,
+          "failed": 714,
+          "raw10k": 20.938109411885456,
+          "initial_slots": 11,
+          "failed_roots": 714,
+          "repeated_slots": 7,
+          "largest": 432,
+          "effective_slots": 2.2578324992249437,
+          "cap_at_five": 32,
+          "excluding_control_top_1": 714,
+          "excluding_control_top_5": 97,
+          "failures_by_group": [
+            0,
+            714,
+            0
+          ]
+        },
+        "rj45": {
+          "steps": 482972,
+          "completed": 4273,
+          "failed": 345,
+          "raw10k": 7.143271245538044,
+          "initial_slots": 25,
+          "failed_roots": 345,
+          "repeated_slots": 16,
+          "largest": 70,
+          "effective_slots": 8.76924777131069,
+          "cap_at_five": 77,
+          "excluding_control_top_1": 345,
+          "excluding_control_top_5": 275,
+          "failures_by_group": [
+            0,
+            345,
+            0
+          ]
+        }
+      }
+    },
+    "split": {
+      "copies": 4490,
+      "decisions": 4490,
+      "repeat_events": 0,
+      "digest": "7175efc97fdc934f3f71b11b611726d59127ffbf253c1c6a02c038092a287107",
+      "slot_totals": {
+        "all": {
+          "steps": 2457600,
+          "completed": 25595,
+          "failed": 1891,
+          "safety": 1379,
+          "contact": 1084,
+          "contact_on_first": 5,
+          "contact_in_five": 47,
+          "failed_in_five": 92,
+          "available": 8192,
+          "seen": 5276,
+          "failed_slots": 134,
+          "repeated_slots": 69,
+          "top_five_failures": 918,
+          "top_one_percent_failures": 1839,
+          "largest": [
+            {
+              "rank": 0,
+              "slot": 4149,
+              "tag": "start_near_assembled",
+              "failed_by_group": {
+                "branch": 80,
+                "ordinary": 178,
+                "low_survivor": 0
+              },
+              "steps": 23584,
+              "completed": 489,
+              "failed": 258,
+              "safety": 257,
+              "contact": 255,
+              "contact_on_first": 0,
+              "contact_in_five": 0,
+              "failed_in_five": 0
+            },
+            {
+              "rank": 0,
+              "slot": 4135,
+              "tag": "start_near_assembled",
+              "failed_by_group": {
+                "branch": 8,
+                "ordinary": 176,
+                "low_survivor": 0
+              },
+              "steps": 22993,
+              "completed": 459,
+              "failed": 184,
+              "safety": 184,
+              "contact": 184,
+              "contact_on_first": 0,
+              "contact_in_five": 0,
+              "failed_in_five": 0
+            },
+            {
+              "rank": 0,
+              "slot": 1030,
+              "tag": "start_random",
+              "failed_by_group": {
+                "branch": 168,
+                "ordinary": 0,
+                "low_survivor": 0
+              },
+              "steps": 145660,
+              "completed": 407,
+              "failed": 168,
+              "safety": 5,
+              "contact": 1,
+              "contact_on_first": 0,
+              "contact_in_five": 0,
+              "failed_in_five": 0
+            },
+            {
+              "rank": 0,
+              "slot": 3845,
+              "tag": "start_near_assembled",
+              "failed_by_group": {
+                "branch": 34,
+                "ordinary": 121,
+                "low_survivor": 0
+              },
+              "steps": 42567,
+              "completed": 431,
+              "failed": 155,
+              "safety": 147,
+              "contact": 142,
+              "contact_on_first": 0,
+              "contact_in_five": 7,
+              "failed_in_five": 7
+            },
+            {
+              "rank": 0,
+              "slot": 4606,
+              "tag": "start_pick",
+              "failed_by_group": {
+                "branch": 134,
+                "ordinary": 0,
+                "low_survivor": 19
+              },
+              "steps": 108135,
+              "completed": 385,
+              "failed": 153,
+              "safety": 75,
+              "contact": 0,
+              "contact_on_first": 0,
+              "contact_in_five": 0,
+              "failed_in_five": 0
+            }
+          ]
+        },
+        "by_task": [
+          {
+            "steps": 266781,
+            "completed": 5300,
+            "failed": 250,
+            "safety": 214,
+            "contact": 195,
+            "contact_on_first": 1,
+            "contact_in_five": 29,
+            "failed_in_five": 30,
+            "available": 1629,
+            "seen": 995,
+            "failed_slots": 18,
+            "repeated_slots": 8,
+            "top_five_failures": 228,
+            "top_one_percent_failures": 249,
+            "largest": [
+              {
+                "rank": 0,
+                "slot": 5658,
+                "tag": "start_grasped",
+                "failed_by_group": {
+                  "branch": 2,
+                  "ordinary": 59,
+                  "low_survivor": 3
+                },
+                "steps": 37175,
+                "completed": 838,
+                "failed": 64,
+                "safety": 64,
+                "contact": 64,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 4831,
+                "tag": "grasped_near_goal",
+                "failed_by_group": {
+                  "branch": 7,
+                  "ordinary": 55,
+                  "low_survivor": 0
+                },
+                "steps": 29457,
+                "completed": 766,
+                "failed": 62,
+                "safety": 62,
+                "contact": 62,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 229,
+                "tag": "start_random",
+                "failed_by_group": {
+                  "branch": 42,
+                  "ordinary": 4,
+                  "low_survivor": 0
+                },
+                "steps": 73016,
+                "completed": 397,
+                "failed": 46,
+                "safety": 17,
+                "contact": 16,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 3718,
+                "tag": "start_near_assembled",
+                "failed_by_group": {
+                  "branch": 10,
+                  "ordinary": 34,
+                  "low_survivor": 0
+                },
+                "steps": 26265,
+                "completed": 762,
+                "failed": 44,
+                "safety": 37,
+                "contact": 37,
+                "contact_on_first": 0,
+                "contact_in_five": 25,
+                "failed_in_five": 25
+              },
+              {
+                "rank": 0,
+                "slot": 6474,
+                "tag": "start_near_grasped",
+                "failed_by_group": {
+                  "branch": 6,
+                  "ordinary": 6,
+                  "low_survivor": 0
+                },
+                "steps": 30477,
+                "completed": 434,
+                "failed": 12,
+                "safety": 12,
+                "contact": 3,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              }
+            ]
+          },
+          {
+            "steps": 515991,
+            "completed": 5278,
+            "failed": 286,
+            "safety": 212,
+            "contact": 174,
+            "contact_on_first": 0,
+            "contact_in_five": 7,
+            "failed_in_five": 10,
+            "available": 1597,
+            "seen": 1184,
+            "failed_slots": 22,
+            "repeated_slots": 9,
+            "top_five_failures": 259,
+            "top_one_percent_failures": 280,
+            "largest": [
+              {
+                "rank": 0,
+                "slot": 3845,
+                "tag": "start_near_assembled",
+                "failed_by_group": {
+                  "branch": 34,
+                  "ordinary": 121,
+                  "low_survivor": 0
+                },
+                "steps": 42567,
+                "completed": 431,
+                "failed": 155,
+                "safety": 147,
+                "contact": 142,
+                "contact_on_first": 0,
+                "contact_in_five": 7,
+                "failed_in_five": 7
+              },
+              {
+                "rank": 0,
+                "slot": 4482,
+                "tag": "start_pick",
+                "failed_by_group": {
+                  "branch": 39,
+                  "ordinary": 10,
+                  "low_survivor": 2
+                },
+                "steps": 154878,
+                "completed": 907,
+                "failed": 51,
+                "safety": 30,
+                "contact": 15,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 401,
+                "tag": "start_random",
+                "failed_by_group": {
+                  "branch": 31,
+                  "ordinary": 0,
+                  "low_survivor": 0
+                },
+                "steps": 54488,
+                "completed": 239,
+                "failed": 31,
+                "safety": 0,
+                "contact": 0,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 6934,
+                "tag": "start_near_grasped",
+                "failed_by_group": {
+                  "branch": 6,
+                  "ordinary": 8,
+                  "low_survivor": 0
+                },
+                "steps": 39926,
+                "completed": 379,
+                "failed": 14,
+                "safety": 10,
+                "contact": 10,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 506,
+                "tag": "start_random",
+                "failed_by_group": {
+                  "branch": 8,
+                  "ordinary": 0,
+                  "low_survivor": 0
+                },
+                "steps": 29768,
+                "completed": 140,
+                "failed": 8,
+                "safety": 0,
+                "contact": 0,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              }
+            ]
+          },
+          {
+            "steps": 527706,
+            "completed": 4903,
+            "failed": 235,
+            "safety": 40,
+            "contact": 20,
+            "contact_on_first": 0,
+            "contact_in_five": 0,
+            "failed_in_five": 2,
+            "available": 1611,
+            "seen": 1142,
+            "failed_slots": 18,
+            "repeated_slots": 8,
+            "top_five_failures": 216,
+            "top_one_percent_failures": 234,
+            "largest": [
+              {
+                "rank": 0,
+                "slot": 1030,
+                "tag": "start_random",
+                "failed_by_group": {
+                  "branch": 168,
+                  "ordinary": 0,
+                  "low_survivor": 0
+                },
+                "steps": 145660,
+                "completed": 407,
+                "failed": 168,
+                "safety": 5,
+                "contact": 1,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 7317,
+                "tag": "start_near_grasped",
+                "failed_by_group": {
+                  "branch": 24,
+                  "ordinary": 0,
+                  "low_survivor": 0
+                },
+                "steps": 64923,
+                "completed": 372,
+                "failed": 24,
+                "safety": 2,
+                "contact": 1,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 3977,
+                "tag": "start_near_assembled",
+                "failed_by_group": {
+                  "branch": 1,
+                  "ordinary": 8,
+                  "low_survivor": 0
+                },
+                "steps": 24759,
+                "completed": 120,
+                "failed": 9,
+                "safety": 8,
+                "contact": 6,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 7162,
+                "tag": "start_near_grasped",
+                "failed_by_group": {
+                  "branch": 3,
+                  "ordinary": 6,
+                  "low_survivor": 0
+                },
+                "steps": 31068,
+                "completed": 358,
+                "failed": 9,
+                "safety": 8,
+                "contact": 5,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 7108,
+                "tag": "start_near_grasped",
+                "failed_by_group": {
+                  "branch": 5,
+                  "ordinary": 1,
+                  "low_survivor": 0
+                },
+                "steps": 24267,
+                "completed": 114,
+                "failed": 6,
+                "safety": 1,
+                "contact": 0,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              }
+            ]
+          },
+          {
+            "steps": 440662,
+            "completed": 5068,
+            "failed": 662,
+            "safety": 577,
+            "contact": 478,
+            "contact_on_first": 1,
+            "contact_in_five": 4,
+            "failed_in_five": 11,
+            "available": 1681,
+            "seen": 1124,
+            "failed_slots": 24,
+            "repeated_slots": 12,
+            "top_five_failures": 627,
+            "top_one_percent_failures": 655,
+            "largest": [
+              {
+                "rank": 0,
+                "slot": 4149,
+                "tag": "start_near_assembled",
+                "failed_by_group": {
+                  "branch": 80,
+                  "ordinary": 178,
+                  "low_survivor": 0
+                },
+                "steps": 23584,
+                "completed": 489,
+                "failed": 258,
+                "safety": 257,
+                "contact": 255,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 4135,
+                "tag": "start_near_assembled",
+                "failed_by_group": {
+                  "branch": 8,
+                  "ordinary": 176,
+                  "low_survivor": 0
+                },
+                "steps": 22993,
+                "completed": 459,
+                "failed": 184,
+                "safety": 184,
+                "contact": 184,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 4606,
+                "tag": "start_pick",
+                "failed_by_group": {
+                  "branch": 134,
+                  "ordinary": 0,
+                  "low_survivor": 19
+                },
+                "steps": 108135,
+                "completed": 385,
+                "failed": 153,
+                "safety": 75,
+                "contact": 0,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 7721,
+                "tag": "start_near_grasped",
+                "failed_by_group": {
+                  "branch": 0,
+                  "ordinary": 18,
+                  "low_survivor": 0
+                },
+                "steps": 6620,
+                "completed": 88,
+                "failed": 18,
+                "safety": 18,
+                "contact": 18,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 4677,
+                "tag": "start_pick",
+                "failed_by_group": {
+                  "branch": 10,
+                  "ordinary": 3,
+                  "low_survivor": 1
+                },
+                "steps": 72884,
+                "completed": 644,
+                "failed": 14,
+                "safety": 12,
+                "contact": 8,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              }
+            ]
+          },
+          {
+            "steps": 706460,
+            "completed": 5046,
+            "failed": 458,
+            "safety": 336,
+            "contact": 217,
+            "contact_on_first": 3,
+            "contact_in_five": 7,
+            "failed_in_five": 39,
+            "available": 1674,
+            "seen": 831,
+            "failed_slots": 52,
+            "repeated_slots": 32,
+            "top_five_failures": 205,
+            "top_one_percent_failures": 366,
+            "largest": [
+              {
+                "rank": 0,
+                "slot": 6307,
+                "tag": "start_grasped",
+                "failed_by_group": {
+                  "branch": 0,
+                  "ordinary": 50,
+                  "low_survivor": 3
+                },
+                "steps": 28113,
+                "completed": 281,
+                "failed": 53,
+                "safety": 52,
+                "contact": 3,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 21
+              },
+              {
+                "rank": 0,
+                "slot": 6264,
+                "tag": "start_grasped",
+                "failed_by_group": {
+                  "branch": 29,
+                  "ordinary": 23,
+                  "low_survivor": 0
+                },
+                "steps": 40968,
+                "completed": 415,
+                "failed": 52,
+                "safety": 40,
+                "contact": 40,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 1803,
+                "tag": "start_random",
+                "failed_by_group": {
+                  "branch": 35,
+                  "ordinary": 12,
+                  "low_survivor": 0
+                },
+                "steps": 35018,
+                "completed": 203,
+                "failed": 47,
+                "safety": 37,
+                "contact": 30,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 4269,
+                "tag": "start_near_assembled",
+                "failed_by_group": {
+                  "branch": 6,
+                  "ordinary": 21,
+                  "low_survivor": 0
+                },
+                "steps": 32836,
+                "completed": 363,
+                "failed": 27,
+                "safety": 26,
+                "contact": 7,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 7843,
+                "tag": "start_near_grasped",
+                "failed_by_group": {
+                  "branch": 25,
+                  "ordinary": 1,
+                  "low_survivor": 0
+                },
+                "steps": 26891,
+                "completed": 109,
+                "failed": 26,
+                "safety": 13,
+                "contact": 13,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              }
+            ]
+          }
+        ],
+        "gear_by_label": {
+          "start_random": {
+            "steps": 101970,
+            "completed": 820,
+            "failed": 58,
+            "safety": 29,
+            "contact": 19,
+            "contact_on_first": 0,
+            "contact_in_five": 0,
+            "failed_in_five": 1
+          },
+          "start_assembled": {
+            "steps": 1955,
+            "completed": 653,
+            "failed": 2,
+            "safety": 2,
+            "contact": 2,
+            "contact_on_first": 1,
+            "contact_in_five": 2,
+            "failed_in_five": 2
+          },
+          "start_near_assembled": {
+            "steps": 32304,
+            "completed": 964,
+            "failed": 44,
+            "safety": 37,
+            "contact": 37,
+            "contact_on_first": 0,
+            "contact_in_five": 25,
+            "failed_in_five": 25
+          },
+          "start_pick": {
+            "steps": 6640,
+            "completed": 166,
+            "failed": 0,
+            "safety": 0,
+            "contact": 0,
+            "contact_on_first": 0,
+            "contact_in_five": 0,
+            "failed_in_five": 0
+          },
+          "grasped_near_goal": {
+            "steps": 37377,
+            "completed": 1043,
+            "failed": 64,
+            "safety": 64,
+            "contact": 64,
+            "contact_on_first": 0,
+            "contact_in_five": 0,
+            "failed_in_five": 0
+          },
+          "start_grasped": {
+            "steps": 41079,
+            "completed": 965,
+            "failed": 64,
+            "safety": 64,
+            "contact": 64,
+            "contact_on_first": 0,
+            "contact_in_five": 0,
+            "failed_in_five": 0
+          },
+          "start_near_grasped": {
+            "steps": 45456,
+            "completed": 689,
+            "failed": 18,
+            "safety": 18,
+            "contact": 9,
+            "contact_on_first": 0,
+            "contact_in_five": 2,
+            "failed_in_five": 2
+          }
+        },
+        "gear_by_group": {
+          "branch": {
+            "steps": 92331,
+            "completed": 981,
+            "failed": 74,
+            "safety": 40,
+            "contact": 30,
+            "contact_on_first": 0,
+            "contact_in_five": 2,
+            "failed_in_five": 2
+          },
+          "ordinary": {
+            "steps": 168369,
+            "completed": 3781,
+            "failed": 172,
+            "safety": 170,
+            "contact": 161,
+            "contact_on_first": 1,
+            "contact_in_five": 27,
+            "failed_in_five": 28
+          },
+          "low_survivor": {
+            "steps": 6081,
+            "completed": 538,
+            "failed": 4,
+            "safety": 4,
+            "contact": 4,
+            "contact_on_first": 0,
+            "contact_in_five": 0,
+            "failed_in_five": 0
+          }
+        }
+      },
+      "first_32": {
+        "terminals": 699,
+        "failed": 32,
+        "matched_with_control": 437,
+        "first_difference": 2
+      },
+      "same_first_32_terminals": false,
+      "all": {
+        "overall": {
+          "steps": 2457600,
+          "completed": 25595,
+          "failed": 1891,
+          "raw10k": 7.694498697916667,
+          "initial_slots": 134,
+          "failed_roots": 1666,
+          "repeated_slots": 69,
+          "largest": 258,
+          "effective_slots": 17.388780556595652,
+          "cap_at_five": 359,
+          "excluding_control_top_1": 1891,
+          "excluding_control_top_5": 1439,
+          "failures_by_group": [
+            859,
+            987,
+            45
+          ]
+        },
+        "nongear": {
+          "steps": 2190819,
+          "completed": 20295,
+          "failed": 1641,
+          "raw10k": 7.490349499433774,
+          "initial_slots": 116,
+          "failed_roots": 1430,
+          "repeated_slots": 61,
+          "largest": 258,
+          "effective_slots": 13.920798374715032,
+          "cap_at_five": 313,
+          "excluding_control_top_1": 1641,
+          "excluding_control_top_5": 1251,
+          "failures_by_group": [
+            785,
+            815,
+            41
+          ]
+        },
+        "gear_mesh_large": {
+          "steps": 266781,
+          "completed": 5300,
+          "failed": 250,
+          "raw10k": 9.370982191385444,
+          "initial_slots": 18,
+          "failed_roots": 236,
+          "repeated_slots": 8,
+          "largest": 64,
+          "effective_slots": 5.122950819672131,
+          "cap_at_five": 46,
+          "excluding_control_top_1": 250,
+          "excluding_control_top_5": 188,
+          "failures_by_group": [
+            74,
+            172,
+            4
+          ]
+        },
+        "peg_insert_16mm": {
+          "steps": 515991,
+          "completed": 5278,
+          "failed": 286,
+          "raw10k": 5.5427323344787025,
+          "initial_slots": 22,
+          "failed_roots": 264,
+          "repeated_slots": 9,
+          "largest": 155,
+          "effective_slots": 2.9279782359679265,
+          "cap_at_five": 49,
+          "excluding_control_top_1": 286,
+          "excluding_control_top_5": 286,
+          "failures_by_group": [
+            122,
+            160,
+            4
+          ]
+        },
+        "peg_insert_12mm": {
+          "steps": 527706,
+          "completed": 4903,
+          "failed": 235,
+          "raw10k": 4.453237219209181,
+          "initial_slots": 18,
+          "failed_roots": 171,
+          "repeated_slots": 8,
+          "largest": 168,
+          "effective_slots": 1.9018838034232186,
+          "cap_at_five": 44,
+          "excluding_control_top_1": 235,
+          "excluding_control_top_5": 235,
+          "failures_by_group": [
+            206,
+            27,
+            2
+          ]
+        },
+        "rod_insert_8mm": {
+          "steps": 440662,
+          "completed": 5068,
+          "failed": 662,
+          "raw10k": 15.022851981791032,
+          "initial_slots": 24,
+          "failed_roots": 570,
+          "repeated_slots": 12,
+          "largest": 258,
+          "effective_slots": 3.520993685022416,
+          "cap_at_five": 57,
+          "excluding_control_top_1": 662,
+          "excluding_control_top_5": 325,
+          "failures_by_group": [
+            235,
+            401,
+            26
+          ]
+        },
+        "rj45": {
+          "steps": 706460,
+          "completed": 5046,
+          "failed": 458,
+          "raw10k": 6.483028055374685,
+          "initial_slots": 52,
+          "failed_roots": 425,
+          "repeated_slots": 32,
+          "largest": 53,
+          "effective_slots": 17.474508497167612,
+          "cap_at_five": 163,
+          "excluding_control_top_1": 458,
+          "excluding_control_top_5": 405,
+          "failures_by_group": [
+            222,
+            227,
+            9
+          ]
+        }
+      },
+      "last640": {
+        "overall": {
+          "steps": 1638400,
+          "completed": 15154,
+          "failed": 1581,
+          "raw10k": 9.649658203125,
+          "initial_slots": 76,
+          "failed_roots": 1364,
+          "repeated_slots": 60,
+          "largest": 222,
+          "effective_slots": 14.841148075358774,
+          "cap_at_five": 275,
+          "excluding_control_top_1": 1581,
+          "excluding_control_top_5": 1184,
+          "failures_by_group": [
+            788,
+            755,
+            38
+          ]
+        },
+        "nongear": {
+          "steps": 1462525,
+          "completed": 12116,
+          "failed": 1388,
+          "raw10k": 9.490436060922036,
+          "initial_slots": 66,
+          "failed_roots": 1183,
+          "repeated_slots": 53,
+          "largest": 222,
+          "effective_slots": 12.084100659858995,
+          "cap_at_five": 241,
+          "excluding_control_top_1": 1388,
+          "excluding_control_top_5": 1053,
+          "failures_by_group": [
+            725,
+            627,
+            36
+          ]
+        },
+        "gear_mesh_large": {
+          "steps": 175875,
+          "completed": 3038,
+          "failed": 193,
+          "raw10k": 10.973702914001422,
+          "initial_slots": 10,
+          "failed_roots": 181,
+          "repeated_slots": 7,
+          "largest": 62,
+          "effective_slots": 4.141999332814411,
+          "cap_at_five": 34,
+          "excluding_control_top_1": 193,
+          "excluding_control_top_5": 131,
+          "failures_by_group": [
+            63,
+            128,
+            2
+          ]
+        },
+        "peg_insert_16mm": {
+          "steps": 346190,
+          "completed": 3153,
+          "failed": 271,
+          "raw10k": 7.8280712903318985,
+          "initial_slots": 11,
+          "failed_roots": 249,
+          "repeated_slots": 7,
+          "largest": 155,
+          "effective_slots": 2.642618113777842,
+          "cap_at_five": 36,
+          "excluding_control_top_1": 271,
+          "excluding_control_top_5": 271,
+          "failures_by_group": [
+            118,
+            149,
+            4
+          ]
+        },
+        "peg_insert_12mm": {
+          "steps": 359140,
+          "completed": 2763,
+          "failed": 217,
+          "raw10k": 6.042211950771287,
+          "initial_slots": 11,
+          "failed_roots": 153,
+          "repeated_slots": 6,
+          "largest": 168,
+          "effective_slots": 1.6274062554000346,
+          "cap_at_five": 30,
+          "excluding_control_top_1": 217,
+          "excluding_control_top_5": 217,
+          "failures_by_group": [
+            203,
+            12,
+            2
+          ]
+        },
+        "rod_insert_8mm": {
+          "steps": 284315,
+          "completed": 2974,
+          "failed": 569,
+          "raw10k": 20.013013734766016,
+          "initial_slots": 11,
+          "failed_roots": 483,
+          "repeated_slots": 9,
+          "largest": 222,
+          "effective_slots": 3.3628771747598027,
+          "cap_at_five": 38,
+          "excluding_control_top_1": 569,
+          "excluding_control_top_5": 264,
+          "failures_by_group": [
+            209,
+            338,
+            22
+          ]
+        },
+        "rj45": {
+          "steps": 472880,
+          "completed": 3226,
+          "failed": 331,
+          "raw10k": 6.999661647775334,
+          "initial_slots": 33,
+          "failed_roots": 298,
+          "repeated_slots": 31,
+          "largest": 37,
+          "effective_slots": 17.04698926404232,
+          "cap_at_five": 137,
+          "excluding_control_top_1": 331,
+          "excluding_control_top_5": 301,
+          "failures_by_group": [
+            195,
+            128,
+            8
+          ]
+        }
+      }
+    },
+    "tree": {
+      "copies": 7404,
+      "decisions": 4936,
+      "repeat_events": 3052,
+      "digest": "91076198bf2488188321508c9ed86011fde37b58d4b2a7c4bd205333b46b2ed8",
+      "slot_totals": {
+        "all": {
+          "steps": 2457600,
+          "completed": 23578,
+          "failed": 3617,
+          "safety": 1656,
+          "contact": 830,
+          "contact_on_first": 43,
+          "contact_in_five": 113,
+          "failed_in_five": 153,
+          "available": 8192,
+          "seen": 4739,
+          "failed_slots": 124,
+          "repeated_slots": 69,
+          "top_five_failures": 2082,
+          "top_one_percent_failures": 3575,
+          "largest": [
+            {
+              "rank": 0,
+              "slot": 4606,
+              "tag": "start_pick",
+              "failed_by_group": {
+                "branch": 1061,
+                "ordinary": 10,
+                "low_survivor": 164
+              },
+              "steps": 269063,
+              "completed": 1615,
+              "failed": 1235,
+              "safety": 660,
+              "contact": 4,
+              "contact_on_first": 0,
+              "contact_in_five": 0,
+              "failed_in_five": 0
+            },
+            {
+              "rank": 0,
+              "slot": 1030,
+              "tag": "start_random",
+              "failed_by_group": {
+                "branch": 389,
+                "ordinary": 7,
+                "low_survivor": 0
+              },
+              "steps": 100062,
+              "completed": 551,
+              "failed": 396,
+              "safety": 0,
+              "contact": 0,
+              "contact_on_first": 0,
+              "contact_in_five": 0,
+              "failed_in_five": 0
+            },
+            {
+              "rank": 0,
+              "slot": 5674,
+              "tag": "start_grasped",
+              "failed_by_group": {
+                "branch": 5,
+                "ordinary": 175,
+                "low_survivor": 5
+              },
+              "steps": 74868,
+              "completed": 1047,
+              "failed": 185,
+              "safety": 185,
+              "contact": 185,
+              "contact_on_first": 0,
+              "contact_in_five": 2,
+              "failed_in_five": 2
+            },
+            {
+              "rank": 0,
+              "slot": 506,
+              "tag": "start_random",
+              "failed_by_group": {
+                "branch": 157,
+                "ordinary": 0,
+                "low_survivor": 0
+              },
+              "steps": 85659,
+              "completed": 411,
+              "failed": 157,
+              "safety": 2,
+              "contact": 1,
+              "contact_on_first": 0,
+              "contact_in_five": 0,
+              "failed_in_five": 0
+            },
+            {
+              "rank": 0,
+              "slot": 7828,
+              "tag": "start_near_grasped",
+              "failed_by_group": {
+                "branch": 109,
+                "ordinary": 0,
+                "low_survivor": 0
+              },
+              "steps": 79949,
+              "completed": 383,
+              "failed": 109,
+              "safety": 11,
+              "contact": 6,
+              "contact_on_first": 0,
+              "contact_in_five": 0,
+              "failed_in_five": 0
+            }
+          ]
+        },
+        "by_task": [
+          {
+            "steps": 287477,
+            "completed": 4966,
+            "failed": 426,
+            "safety": 336,
+            "contact": 333,
+            "contact_on_first": 1,
+            "contact_in_five": 16,
+            "failed_in_five": 16,
+            "available": 1629,
+            "seen": 871,
+            "failed_slots": 14,
+            "repeated_slots": 7,
+            "top_five_failures": 406,
+            "top_one_percent_failures": 426,
+            "largest": [
+              {
+                "rank": 0,
+                "slot": 5674,
+                "tag": "start_grasped",
+                "failed_by_group": {
+                  "branch": 5,
+                  "ordinary": 175,
+                  "low_survivor": 5
+                },
+                "steps": 74868,
+                "completed": 1047,
+                "failed": 185,
+                "safety": 185,
+                "contact": 185,
+                "contact_on_first": 0,
+                "contact_in_five": 2,
+                "failed_in_five": 2
+              },
+              {
+                "rank": 0,
+                "slot": 4831,
+                "tag": "grasped_near_goal",
+                "failed_by_group": {
+                  "branch": 16,
+                  "ordinary": 79,
+                  "low_survivor": 0
+                },
+                "steps": 42758,
+                "completed": 1051,
+                "failed": 95,
+                "safety": 95,
+                "contact": 95,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 290,
+                "tag": "start_random",
+                "failed_by_group": {
+                  "branch": 59,
+                  "ordinary": 0,
+                  "low_survivor": 0
+                },
+                "steps": 52393,
+                "completed": 280,
+                "failed": 59,
+                "safety": 1,
+                "contact": 1,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 3718,
+                "tag": "start_near_assembled",
+                "failed_by_group": {
+                  "branch": 37,
+                  "ordinary": 17,
+                  "low_survivor": 0
+                },
+                "steps": 44080,
+                "completed": 617,
+                "failed": 54,
+                "safety": 22,
+                "contact": 22,
+                "contact_on_first": 0,
+                "contact_in_five": 12,
+                "failed_in_five": 12
+              },
+              {
+                "rank": 0,
+                "slot": 6489,
+                "tag": "start_near_grasped",
+                "failed_by_group": {
+                  "branch": 1,
+                  "ordinary": 12,
+                  "low_survivor": 0
+                },
+                "steps": 8702,
+                "completed": 207,
+                "failed": 13,
+                "safety": 13,
+                "contact": 12,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              }
+            ]
+          },
+          {
+            "steps": 471943,
+            "completed": 4720,
+            "failed": 301,
+            "safety": 99,
+            "contact": 64,
+            "contact_on_first": 0,
+            "contact_in_five": 0,
+            "failed_in_five": 3,
+            "available": 1597,
+            "seen": 1003,
+            "failed_slots": 20,
+            "repeated_slots": 13,
+            "top_five_failures": 252,
+            "top_one_percent_failures": 297,
+            "largest": [
+              {
+                "rank": 0,
+                "slot": 506,
+                "tag": "start_random",
+                "failed_by_group": {
+                  "branch": 157,
+                  "ordinary": 0,
+                  "low_survivor": 0
+                },
+                "steps": 85659,
+                "completed": 411,
+                "failed": 157,
+                "safety": 2,
+                "contact": 1,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 3838,
+                "tag": "start_near_assembled",
+                "failed_by_group": {
+                  "branch": 18,
+                  "ordinary": 33,
+                  "low_survivor": 2
+                },
+                "steps": 51433,
+                "completed": 338,
+                "failed": 53,
+                "safety": 51,
+                "contact": 45,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 560,
+                "tag": "start_random",
+                "failed_by_group": {
+                  "branch": 15,
+                  "ordinary": 1,
+                  "low_survivor": 0
+                },
+                "steps": 19364,
+                "completed": 124,
+                "failed": 16,
+                "safety": 1,
+                "contact": 0,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 553,
+                "tag": "start_random",
+                "failed_by_group": {
+                  "branch": 12,
+                  "ordinary": 2,
+                  "low_survivor": 0
+                },
+                "steps": 29210,
+                "completed": 250,
+                "failed": 14,
+                "safety": 3,
+                "contact": 3,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 5093,
+                "tag": "grasped_near_goal",
+                "failed_by_group": {
+                  "branch": 0,
+                  "ordinary": 7,
+                  "low_survivor": 5
+                },
+                "steps": 22875,
+                "completed": 308,
+                "failed": 12,
+                "safety": 12,
+                "contact": 0,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 2
+              }
+            ]
+          },
+          {
+            "steps": 442956,
+            "completed": 4703,
+            "failed": 558,
+            "safety": 118,
+            "contact": 110,
+            "contact_on_first": 0,
+            "contact_in_five": 1,
+            "failed_in_five": 1,
+            "available": 1611,
+            "seen": 1090,
+            "failed_slots": 14,
+            "repeated_slots": 7,
+            "top_five_failures": 547,
+            "top_one_percent_failures": 558,
+            "largest": [
+              {
+                "rank": 0,
+                "slot": 1030,
+                "tag": "start_random",
+                "failed_by_group": {
+                  "branch": 389,
+                  "ordinary": 7,
+                  "low_survivor": 0
+                },
+                "steps": 100062,
+                "completed": 551,
+                "failed": 396,
+                "safety": 0,
+                "contact": 0,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 4001,
+                "tag": "start_near_assembled",
+                "failed_by_group": {
+                  "branch": 0,
+                  "ordinary": 88,
+                  "low_survivor": 11
+                },
+                "steps": 26703,
+                "completed": 299,
+                "failed": 99,
+                "safety": 97,
+                "contact": 96,
+                "contact_on_first": 0,
+                "contact_in_five": 1,
+                "failed_in_five": 1
+              },
+              {
+                "rank": 0,
+                "slot": 7317,
+                "tag": "start_near_grasped",
+                "failed_by_group": {
+                  "branch": 35,
+                  "ordinary": 2,
+                  "low_survivor": 3
+                },
+                "steps": 66418,
+                "completed": 345,
+                "failed": 40,
+                "safety": 3,
+                "contact": 1,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 7233,
+                "tag": "start_near_grasped",
+                "failed_by_group": {
+                  "branch": 4,
+                  "ordinary": 1,
+                  "low_survivor": 2
+                },
+                "steps": 49785,
+                "completed": 323,
+                "failed": 7,
+                "safety": 5,
+                "contact": 4,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 716,
+                "tag": "start_random",
+                "failed_by_group": {
+                  "branch": 4,
+                  "ordinary": 0,
+                  "low_survivor": 1
+                },
+                "steps": 43861,
+                "completed": 375,
+                "failed": 5,
+                "safety": 4,
+                "contact": 3,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              }
+            ]
+          },
+          {
+            "steps": 523617,
+            "completed": 4736,
+            "failed": 1483,
+            "safety": 792,
+            "contact": 122,
+            "contact_on_first": 40,
+            "contact_in_five": 92,
+            "failed_in_five": 96,
+            "available": 1681,
+            "seen": 1005,
+            "failed_slots": 21,
+            "repeated_slots": 10,
+            "top_five_failures": 1448,
+            "top_one_percent_failures": 1479,
+            "largest": [
+              {
+                "rank": 0,
+                "slot": 4606,
+                "tag": "start_pick",
+                "failed_by_group": {
+                  "branch": 1061,
+                  "ordinary": 10,
+                  "low_survivor": 164
+                },
+                "steps": 269063,
+                "completed": 1615,
+                "failed": 1235,
+                "safety": 660,
+                "contact": 4,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 4130,
+                "tag": "start_near_assembled",
+                "failed_by_group": {
+                  "branch": 0,
+                  "ordinary": 88,
+                  "low_survivor": 1
+                },
+                "steps": 9604,
+                "completed": 160,
+                "failed": 89,
+                "safety": 89,
+                "contact": 89,
+                "contact_on_first": 40,
+                "contact_in_five": 87,
+                "failed_in_five": 87
+              },
+              {
+                "rank": 0,
+                "slot": 7637,
+                "tag": "start_near_grasped",
+                "failed_by_group": {
+                  "branch": 26,
+                  "ordinary": 26,
+                  "low_survivor": 7
+                },
+                "steps": 44259,
+                "completed": 178,
+                "failed": 59,
+                "safety": 3,
+                "contact": 1,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 1
+              },
+              {
+                "rank": 0,
+                "slot": 1187,
+                "tag": "start_random",
+                "failed_by_group": {
+                  "branch": 46,
+                  "ordinary": 2,
+                  "low_survivor": 1
+                },
+                "steps": 52062,
+                "completed": 308,
+                "failed": 49,
+                "safety": 5,
+                "contact": 1,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 7563,
+                "tag": "start_near_grasped",
+                "failed_by_group": {
+                  "branch": 16,
+                  "ordinary": 0,
+                  "low_survivor": 0
+                },
+                "steps": 4864,
+                "completed": 16,
+                "failed": 16,
+                "safety": 0,
+                "contact": 0,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              }
+            ]
+          },
+          {
+            "steps": 731607,
+            "completed": 4453,
+            "failed": 849,
+            "safety": 311,
+            "contact": 201,
+            "contact_on_first": 2,
+            "contact_in_five": 4,
+            "failed_in_five": 37,
+            "available": 1674,
+            "seen": 770,
+            "failed_slots": 55,
+            "repeated_slots": 32,
+            "top_five_failures": 412,
+            "top_one_percent_failures": 727,
+            "largest": [
+              {
+                "rank": 0,
+                "slot": 7828,
+                "tag": "start_near_grasped",
+                "failed_by_group": {
+                  "branch": 109,
+                  "ordinary": 0,
+                  "low_survivor": 0
+                },
+                "steps": 79949,
+                "completed": 383,
+                "failed": 109,
+                "safety": 11,
+                "contact": 6,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 5535,
+                "tag": "grasped_near_goal",
+                "failed_by_group": {
+                  "branch": 83,
+                  "ordinary": 2,
+                  "low_survivor": 2
+                },
+                "steps": 61031,
+                "completed": 247,
+                "failed": 87,
+                "safety": 3,
+                "contact": 3,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 5491,
+                "tag": "grasped_near_goal",
+                "failed_by_group": {
+                  "branch": 50,
+                  "ordinary": 28,
+                  "low_survivor": 3
+                },
+                "steps": 51181,
+                "completed": 234,
+                "failed": 81,
+                "safety": 43,
+                "contact": 42,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              },
+              {
+                "rank": 0,
+                "slot": 6307,
+                "tag": "start_grasped",
+                "failed_by_group": {
+                  "branch": 5,
+                  "ordinary": 60,
+                  "low_survivor": 9
+                },
+                "steps": 33099,
+                "completed": 326,
+                "failed": 74,
+                "safety": 65,
+                "contact": 4,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 29
+              },
+              {
+                "rank": 0,
+                "slot": 6264,
+                "tag": "start_grasped",
+                "failed_by_group": {
+                  "branch": 24,
+                  "ordinary": 31,
+                  "low_survivor": 6
+                },
+                "steps": 40475,
+                "completed": 334,
+                "failed": 61,
+                "safety": 40,
+                "contact": 39,
+                "contact_on_first": 0,
+                "contact_in_five": 0,
+                "failed_in_five": 0
+              }
+            ]
+          }
+        ],
+        "gear_by_label": {
+          "start_random": {
+            "steps": 57929,
+            "completed": 356,
+            "failed": 60,
+            "safety": 2,
+            "contact": 1,
+            "contact_on_first": 0,
+            "contact_in_five": 0,
+            "failed_in_five": 0
+          },
+          "start_assembled": {
+            "steps": 1385,
+            "completed": 542,
+            "failed": 1,
+            "safety": 1,
+            "contact": 1,
+            "contact_on_first": 1,
+            "contact_in_five": 1,
+            "failed_in_five": 1
+          },
+          "start_near_assembled": {
+            "steps": 66360,
+            "completed": 1065,
+            "failed": 63,
+            "safety": 31,
+            "contact": 31,
+            "contact_on_first": 0,
+            "contact_in_five": 13,
+            "failed_in_five": 13
+          },
+          "start_pick": {
+            "steps": 5537,
+            "completed": 129,
+            "failed": 0,
+            "safety": 0,
+            "contact": 0,
+            "contact_on_first": 0,
+            "contact_in_five": 0,
+            "failed_in_five": 0
+          },
+          "grasped_near_goal": {
+            "steps": 45766,
+            "completed": 1162,
+            "failed": 95,
+            "safety": 95,
+            "contact": 95,
+            "contact_on_first": 0,
+            "contact_in_five": 0,
+            "failed_in_five": 0
+          },
+          "start_grasped": {
+            "steps": 79157,
+            "completed": 1173,
+            "failed": 185,
+            "safety": 185,
+            "contact": 185,
+            "contact_on_first": 0,
+            "contact_in_five": 2,
+            "failed_in_five": 2
+          },
+          "start_near_grasped": {
+            "steps": 31343,
+            "completed": 539,
+            "failed": 22,
+            "safety": 22,
+            "contact": 20,
+            "contact_on_first": 0,
+            "contact_in_five": 0,
+            "failed_in_five": 0
+          }
+        },
+        "gear_by_group": {
+          "branch": {
+            "steps": 113839,
+            "completed": 1185,
+            "failed": 123,
+            "safety": 33,
+            "contact": 33,
+            "contact_on_first": 0,
+            "contact_in_five": 1,
+            "failed_in_five": 1
+          },
+          "ordinary": {
+            "steps": 159151,
+            "completed": 2816,
+            "failed": 297,
+            "safety": 297,
+            "contact": 294,
+            "contact_on_first": 1,
+            "contact_in_five": 15,
+            "failed_in_five": 15
+          },
+          "low_survivor": {
+            "steps": 14487,
+            "completed": 965,
+            "failed": 6,
+            "safety": 6,
+            "contact": 6,
+            "contact_on_first": 0,
+            "contact_in_five": 0,
+            "failed_in_five": 0
+          }
+        }
+      },
+      "first_32": {
+        "terminals": 704,
+        "failed": 35,
+        "matched_with_control": 429,
+        "first_difference": 2
+      },
+      "same_first_32_terminals": false,
+      "all": {
+        "overall": {
+          "steps": 2457600,
+          "completed": 23578,
+          "failed": 3617,
+          "raw10k": 14.717610677083334,
+          "initial_slots": 124,
+          "failed_roots": 1535,
+          "repeated_slots": 69,
+          "largest": 1235,
+          "effective_slots": 7.139050821449639,
+          "cap_at_five": 366,
+          "excluding_control_top_1": 3617,
+          "excluding_control_top_5": 2212,
+          "failures_by_group": [
+            2545,
+            796,
+            276
+          ]
+        },
+        "nongear": {
+          "steps": 2170123,
+          "completed": 18612,
+          "failed": 3191,
+          "raw10k": 14.704235658531797,
+          "initial_slots": 110,
+          "failed_roots": 1182,
+          "repeated_slots": 62,
+          "largest": 1235,
+          "effective_slots": 5.712007157903003,
+          "cap_at_five": 324,
+          "excluding_control_top_1": 3191,
+          "excluding_control_top_5": 1881,
+          "failures_by_group": [
+            2422,
+            499,
+            270
+          ]
+        },
+        "gear_mesh_large": {
+          "steps": 287477,
+          "completed": 4966,
+          "failed": 426,
+          "raw10k": 14.818576790491065,
+          "initial_slots": 14,
+          "failed_roots": 353,
+          "repeated_slots": 7,
+          "largest": 185,
+          "effective_slots": 3.636210627554701,
+          "cap_at_five": 42,
+          "excluding_control_top_1": 426,
+          "excluding_control_top_5": 331,
+          "failures_by_group": [
+            123,
+            297,
+            6
+          ]
+        },
+        "peg_insert_16mm": {
+          "steps": 471943,
+          "completed": 4720,
+          "failed": 301,
+          "raw10k": 6.377888855221923,
+          "initial_slots": 20,
+          "failed_roots": 124,
+          "repeated_slots": 13,
+          "largest": 157,
+          "effective_slots": 3.196366202152055,
+          "cap_at_five": 64,
+          "excluding_control_top_1": 301,
+          "excluding_control_top_5": 301,
+          "failures_by_group": [
+            231,
+            54,
+            16
+          ]
+        },
+        "peg_insert_12mm": {
+          "steps": 442956,
+          "completed": 4703,
+          "failed": 558,
+          "raw10k": 12.597187982553573,
+          "initial_slots": 14,
+          "failed_roots": 199,
+          "repeated_slots": 7,
+          "largest": 396,
+          "effective_slots": 1.8499875227264626,
+          "cap_at_five": 36,
+          "excluding_control_top_1": 558,
+          "excluding_control_top_5": 558,
+          "failures_by_group": [
+            436,
+            103,
+            19
+          ]
+        },
+        "rod_insert_8mm": {
+          "steps": 523617,
+          "completed": 4736,
+          "failed": 1483,
+          "raw10k": 28.322227887940993,
+          "initial_slots": 21,
+          "failed_roots": 480,
+          "repeated_slots": 10,
+          "largest": 1235,
+          "effective_slots": 1.4286023297643538,
+          "cap_at_five": 53,
+          "excluding_control_top_1": 1483,
+          "excluding_control_top_5": 247,
+          "failures_by_group": [
+            1154,
+            155,
+            174
+          ]
+        },
+        "rj45": {
+          "steps": 731607,
+          "completed": 4453,
+          "failed": 849,
+          "raw10k": 11.60459098942465,
+          "initial_slots": 55,
+          "failed_roots": 379,
+          "repeated_slots": 32,
+          "largest": 109,
+          "effective_slots": 15.4927673293928,
+          "cap_at_five": 171,
+          "excluding_control_top_1": 849,
+          "excluding_control_top_5": 775,
+          "failures_by_group": [
+            601,
+            187,
+            61
+          ]
+        }
+      },
+      "last640": {
+        "overall": {
+          "steps": 1638400,
+          "completed": 14601,
+          "failed": 3285,
+          "raw10k": 20.050048828125,
+          "initial_slots": 68,
+          "failed_roots": 1227,
+          "repeated_slots": 59,
+          "largest": 1230,
+          "effective_slots": 6.029550382936354,
+          "cap_at_five": 273,
+          "excluding_control_top_1": 3285,
+          "excluding_control_top_5": 1950,
+          "failures_by_group": [
+            2486,
+            554,
+            245
+          ]
+        },
+        "nongear": {
+          "steps": 1452974,
+          "completed": 11604,
+          "failed": 2960,
+          "raw10k": 20.372009409665967,
+          "initial_slots": 60,
+          "failed_roots": 971,
+          "repeated_slots": 53,
+          "largest": 1230,
+          "effective_slots": 4.985807837897512,
+          "cap_at_five": 243,
+          "excluding_control_top_1": 2960,
+          "excluding_control_top_5": 1689,
+          "failures_by_group": [
+            2375,
+            345,
+            240
+          ]
+        },
+        "gear_mesh_large": {
+          "steps": 185426,
+          "completed": 2997,
+          "failed": 325,
+          "raw10k": 17.52720761921198,
+          "initial_slots": 8,
+          "failed_roots": 256,
+          "repeated_slots": 6,
+          "largest": 153,
+          "effective_slots": 3.258522289063705,
+          "cap_at_five": 30,
+          "excluding_control_top_1": 325,
+          "excluding_control_top_5": 261,
+          "failures_by_group": [
+            111,
+            209,
+            5
+          ]
+        },
+        "peg_insert_16mm": {
+          "steps": 314529,
+          "completed": 2760,
+          "failed": 273,
+          "raw10k": 8.679644802228093,
+          "initial_slots": 13,
+          "failed_roots": 100,
+          "repeated_slots": 10,
+          "largest": 157,
+          "effective_slots": 2.6572895496844584,
+          "cap_at_five": 50,
+          "excluding_control_top_1": 273,
+          "excluding_control_top_5": 273,
+          "failures_by_group": [
+            224,
+            38,
+            11
+          ]
+        },
+        "peg_insert_12mm": {
+          "steps": 285505,
+          "completed": 2866,
+          "failed": 517,
+          "raw10k": 18.10826430360239,
+          "initial_slots": 7,
+          "failed_roots": 158,
+          "repeated_slots": 6,
+          "largest": 396,
+          "effective_slots": 1.633546218487395,
+          "cap_at_five": 24,
+          "excluding_control_top_1": 517,
+          "excluding_control_top_5": 517,
+          "failures_by_group": [
+            429,
+            73,
+            15
+          ]
+        },
+        "rod_insert_8mm": {
+          "steps": 367980,
+          "completed": 3021,
+          "failed": 1445,
+          "raw10k": 39.26843850209251,
+          "initial_slots": 8,
+          "failed_roots": 449,
+          "repeated_slots": 7,
+          "largest": 1230,
+          "effective_slots": 1.3679185023830192,
+          "cap_at_five": 32,
+          "excluding_control_top_1": 1445,
+          "excluding_control_top_5": 215,
+          "failures_by_group": [
+            1143,
+            130,
+            172
+          ]
+        },
+        "rj45": {
+          "steps": 484960,
+          "completed": 2957,
+          "failed": 725,
+          "raw10k": 14.94968657208842,
+          "initial_slots": 32,
+          "failed_roots": 264,
+          "repeated_slots": 30,
+          "largest": 108,
+          "effective_slots": 13.405039402208564,
+          "cap_at_five": 137,
+          "excluding_control_top_1": 725,
+          "excluding_control_top_5": 684,
+          "failures_by_group": [
+            579,
+            104,
+            42
+          ]
+        }
+      }
+    }
+  },
+  "ratios": {
+    "split_over_control": {
+      "all_overall": {
+        "failed": 0.7879166666666667,
+        "raw10k": 0.7879166666666667,
+        "initial_slots": 1.0307692307692307,
+        "failed_roots": 0.6941666666666667,
+        "cap_at_five": 1.118380062305296,
+        "excluding_control_top_1": 1.0333333333333334,
+        "excluding_control_top_5": 1.5292242295430394
+      },
+      "all_nongear": {
+        "failed": 1.105050505050505,
+        "raw10k": 1.1115456720878254,
+        "initial_slots": 1.0642201834862386,
+        "failed_roots": 0.9629629629629629,
+        "cap_at_five": 1.1856060606060606,
+        "excluding_control_top_1": 1.105050505050505,
+        "excluding_control_top_5": 1.7113543091655268
+      },
+      "last640_overall": {
+        "failed": 0.8128534704370179,
+        "raw10k": 0.8128534704370179,
+        "initial_slots": 1.0555555555555556,
+        "failed_roots": 0.7012853470437018,
+        "cap_at_five": 1.2790697674418605,
+        "excluding_control_top_1": 1.0660822656776803,
+        "excluding_control_top_5": 1.6794326241134752
+      },
+      "last640_nongear": {
+        "failed": 1.1302931596091206,
+        "raw10k": 1.1417295987646192,
+        "initial_slots": 1.11864406779661,
+        "failed_roots": 0.9633550488599348,
+        "cap_at_five": 1.393063583815029,
+        "excluding_control_top_1": 1.1302931596091206,
+        "excluding_control_top_5": 1.9463955637707948
+      }
+    },
+    "tree_over_control": {
+      "all_overall": {
+        "failed": 1.5070833333333333,
+        "raw10k": 1.5070833333333333,
+        "initial_slots": 0.9538461538461539,
+        "failed_roots": 0.6395833333333333,
+        "cap_at_five": 1.1401869158878504,
+        "excluding_control_top_1": 1.9765027322404372,
+        "excluding_control_top_5": 2.3506907545164717
+      },
+      "all_nongear": {
+        "failed": 2.148821548821549,
+        "raw10k": 2.1820650036204636,
+        "initial_slots": 1.0091743119266054,
+        "failed_roots": 0.795959595959596,
+        "cap_at_five": 1.2272727272727273,
+        "excluding_control_top_1": 2.148821548821549,
+        "excluding_control_top_5": 2.573187414500684
+      },
+      "last640_overall": {
+        "failed": 1.6889460154241644,
+        "raw10k": 1.6889460154241644,
+        "initial_slots": 0.9444444444444444,
+        "failed_roots": 0.6308483290488431,
+        "cap_at_five": 1.2697674418604652,
+        "excluding_control_top_1": 2.215104517869184,
+        "excluding_control_top_5": 2.765957446808511
+      },
+      "last640_nongear": {
+        "failed": 2.41042345276873,
+        "raw10k": 2.450817431361234,
+        "initial_slots": 1.0169491525423728,
+        "failed_roots": 0.7907166123778502,
+        "cap_at_five": 1.4046242774566473,
+        "excluding_control_top_1": 2.41042345276873,
+        "excluding_control_top_5": 3.1219963031423292
+      }
+    }
+  }
+}

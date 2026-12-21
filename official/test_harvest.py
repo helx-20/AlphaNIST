@@ -4,10 +4,19 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace as Obj
 import torch
 from frozen_harvest import compare
-from harvest_report import run
+from harvest_report import run,first_window
+import numpy as np
 
 
 def test(folder):
+    a=np.array([[1,0,1,1,1,16,1],[2,1,3,4,2,16,2],[33,3,4,4,33,8,1]])
+    b=a.copy()
+    b[1,0]=3
+    assert first_window(b,a)==dict(terminals=2,failed=1,matched_with_control=1,first_difference=2)
+    b[1,0]=2
+    b[1,6]=1
+    assert first_window(b,a)['first_difference']==2
+    assert first_window(a[:2],a)['first_difference'] is None
     n=2560
     ids=torch.arange(n)
     cells=ids%5

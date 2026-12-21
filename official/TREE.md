@@ -4,7 +4,7 @@ This arm changes the number of children and allows high-risk states to split aga
 
 ## Rule at each rollout boundary
 
-Run the frozen 819,200-episode classifier after the preceding rollout's advantage estimates are complete. Keep the inspection period at 32 actions and the whole-episode labels. The training comparison draws new starts using the evaluation task and slot probabilities from the very first reset. No candidate policy action is ranked. Each active lane starts with weight one at reset.
+Run the frozen 819,200-episode classifier after the preceding rollout's advantage estimates are complete. Production ranks the safety output of a three-class model. The earlier integration runs and adaptive diagnostic used the binary failure score. Keep the inspection period at 32 actions and the whole-episode labels. The training comparison draws new starts using the evaluation task and slot probabilities from the very first reset. No candidate policy action is ranked. Each active lane starts with weight one at reset.
 
 Within each worker and task, rank active lanes with age above zero and weight greater than 1/16 and at most 1. The requested number includes the continuing source lane. Threshold counts use integer floors.
 
@@ -32,8 +32,22 @@ A per-segment safety flag distinguishes a safety failure at the horizon from a t
 
 Within one branching root let S count safety failures and T count other timeouts. The number of additional failures after counting the first one is max(S − 1, 0) + max(T − 1, 0) + 1{S > 0 and T > 0}. This splits the extra count into repeated safety failures, repeated timeouts and one extra event for each root that exhibited both causes. Descendants can disagree on the outcome. Sharing an initial prefix does not imply identical behavior.
 
+## Frozen adaptive comparison
+
+The [three generation runs](harvest53.json) used the same policy at update 53,000, the old binary score, uncapped actions, a 350-action limit and an empty adaptive history. Each ran 2,560 lanes for 960 actions or 2,457,600 steps. No training or PPO draw occurred.
+
+| Method | Completed | Raw failures | Safety | Per 10k steps | Failed roots | Failing slots | Largest single slot |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Ordinary | 33,017 | 2,400 | 2,187 | 9.77 | 2,400 | 130 | 570 |
+| One split | 25,595 | 1,891 | 1,379 | 7.69 | 1,666 | 134 | 258 |
+| Recursive | 23,578 | 3,617 | 1,656 | 14.72 | 1,535 | 124 | 1,235 |
+
+The raw ratios to ordinary were 0.79× and 1.51×. Changing the count to one per failing root gives 0.69× and 0.64×. Capping the contribution of each initial slot at five failures gives 321, 359 and 366 events. Removing the five largest ordinary slots leaves 941, 1,439 and 2,212 failures. Those sensitivity checks retain the original simulation budgets. They show how strongly a few slots affect these single runs.
+
+The three arms shared the same initial slots, material arrays, observation signature and RNG seeds. **They already diverged at action two**, before the first split was possible. Through action 32 the ordinary arm had 714 terminals, the one-split arm 699 and the recursive arm 704. Only 437 and 429 terminal records respectively agreed exactly with ordinary. The cause of the early divergence is unresolved. Later adaptive reset histories also differ. These counts describe three runs with matched initial conditions. They cannot isolate a causal effect of branching.
+
 ## Reproduction
 
-Use [the target-distribution settings](TARGET.md) with `NIST_RISK_MODE=tree` and a fresh `NIST_SPLIT_AUDIT` prefix ending in `tree-1000` inside the shared training directory. Run `test_tree_split.py` and `test_tree_report.py` for CPU checks. For a 36-update smoke test use a separate directory and prefix ending in `tree-36` and seed 966. Inspect that run with `tree_report.py LOG PREFIX 1152`. It checks the segment tables before a full 100-update window is available. Production uses seed 66, 1,000 updates and the usual 20,480-episode paired validation.
+Use [the target-distribution settings](TARGET.md) with `NIST_RISK_MODE=tree`, `NIST_BRANCH_CAUSE` pointing to StableCause20.pt and a fresh `NIST_SPLIT_AUDIT` prefix ending in `tree-1000` inside the shared training directory. Run `test_tree_split.py` and `test_tree_report.py` for CPU checks. For a 36-update smoke test use a separate directory and prefix ending in `tree-36` and seed 966. Inspect that run with `tree_report.py LOG PREFIX 1152`. It checks the segment tables before a full 100-update window is available. Production uses seed 66, 1,000 updates and the usual 20,480-episode paired validation.
 
 For the separate adaptive diagnostic, set `FORK_MATCH_REFERENCE` to the original adaptive replay panel and `FORK_ROLLING=1`. Reuse the replay settings from [BALANCED.md](BALANCED.md), with a new output directory ending in `balanced20/harvest53`. The panel is used only for catalog and physical-parameter matching. Each generation arm runs 960 steps per lane starting with an empty reset history. Run `harvest_report.py OUTPUT_DIR` for the comparison.
