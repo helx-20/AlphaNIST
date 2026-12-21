@@ -10,6 +10,20 @@ All new training runs start with the same verified model and optimizer at 53,000
 - Compare at index 54,000 on validation8741 with eight matched random seeds and 4,096 episodes per task. This evaluation uses a 0.9 execution cap and a 375-step horizon. A safety termination overrides success. Discard entire solver-fault episodes. In training, solver faults invalidate pending updates.
 - Interval estimates pair the same initial slots within task across checkpoints using 5,000 bootstrap draws. They describe validation variation for the trained checkpoints. Each training arm has only one trajectory.
 
+## Fixed-bank results
+
+Each task has 4,096 valid trials, for a total of 20,480. All comparisons in [balanced20.json](balanced20.json) check identical initial observations and reset slots. For the old 40% quota, see also [dualCheck53.json](dualCheck53.json).
+
+| Model | Large gear | 16 mm peg | 12 mm peg | 8 mm rod | RJ45 | Clean successes | Five-task mean |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Start at 53,000 | 98.78% | 99.05% | 99.39% | 99.39% | 96.78% | 20,209 | 98.68% |
+| Ordinary, RJ45 at 40% | 98.66% | 98.90% | 99.58% | 99.44% | 97.19% | 20,225 | 98.75% |
+| Ordinary, balanced | 98.75% | 99.12% | 99.37% | 99.44% | 96.07% | 20,183 | 98.55% |
+
+The balanced ordinary run had 26 fewer successes than the start, a change of −0.127 percentage points [−0.355, +0.099]. It had 42 fewer successes than the 40% RJ45 continuation, a change of −0.205 [−0.431, +0.023]. RJ45 accounted for 46 fewer successes on its own, or −1.123 points [−1.896, −0.343]. The other four tasks together gained four successes. Each comparison uses one training run per arm.
+
+The balanced ordinary run completed 3,642,784 episodes, split 20.01%, 20.02%, 19.99%, 20.01% and 19.97% in the table's task order. It collected 129,594 failures (4.944 per 10,000 steps). The earlier ordinary arm completed 3,249,152 episodes with 128,458 failures (4.900 per 10,000 steps). In the balanced run, every one of the 129,594 failure terminals entered all five PPO epochs exactly once per epoch. Neither training run had a solver fault.
+
 ## What one split costs
 
 On each rank, before the first action of each rollout after the first, rank active unit-weight lanes with age above zero within task. Select the highest tenth and pair each source with two low-scoring lanes from the bottom fifth. Overwrite one low-scoring lane chosen uniformly and keep the other. The two descendants each have weight 0.5 and the survivor has weight 2. Resets return to weight 1. The split can occur only once per lineage. Weighted PPO draws use the recorded step weights after GAE. Normalization and the reset monitor still observe the altered sample population.

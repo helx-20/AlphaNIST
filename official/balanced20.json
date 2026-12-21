@@ -1,0 +1,844 @@
+{
+  "bank": "3dab54f39b8247f86ef75a69f02b16b72c0799987c1f479ed7df41c41ce88f69",
+  "stats": {
+    "valid-53000": {
+      "sha": "95cc37b7206a80ddf1cd6890c95b71652fabf048fad1bb41a540fafec4fad0fd",
+      "tasks": {
+        "gear_mesh_large": {
+          "valid": 4096,
+          "success": 4046,
+          "timeout_only": 2,
+          "speed": 0,
+          "contact": 46,
+          "bounds": 2,
+          "timeout": 2,
+          "excluded": 0,
+          "rate": 0.98779296875
+        },
+        "peg_insert_16mm": {
+          "valid": 4096,
+          "success": 4057,
+          "timeout_only": 7,
+          "speed": 0,
+          "contact": 30,
+          "bounds": 2,
+          "timeout": 7,
+          "excluded": 0,
+          "rate": 0.990478515625
+        },
+        "peg_insert_12mm": {
+          "valid": 4096,
+          "success": 4071,
+          "timeout_only": 14,
+          "speed": 0,
+          "contact": 11,
+          "bounds": 0,
+          "timeout": 14,
+          "excluded": 0,
+          "rate": 0.993896484375
+        },
+        "rod_insert_8mm": {
+          "valid": 4096,
+          "success": 4071,
+          "timeout_only": 4,
+          "speed": 0,
+          "contact": 20,
+          "bounds": 1,
+          "timeout": 4,
+          "excluded": 0,
+          "rate": 0.993896484375
+        },
+        "rj45": {
+          "valid": 4096,
+          "success": 3964,
+          "timeout_only": 38,
+          "speed": 0,
+          "contact": 91,
+          "bounds": 3,
+          "timeout": 38,
+          "excluded": 0,
+          "rate": 0.9677734375
+        }
+      },
+      "rj45_by_start": [
+        {
+          "tag": 0,
+          "name": "start_random",
+          "valid": 980,
+          "success": 952,
+          "timeout_only": 13,
+          "rate": 0.9714285714285714
+        },
+        {
+          "tag": 1,
+          "name": "start_assembled",
+          "valid": 773,
+          "success": 770,
+          "timeout_only": 0,
+          "rate": 0.9961190168175937
+        },
+        {
+          "tag": 2,
+          "name": "start_near_assembled",
+          "valid": 409,
+          "success": 368,
+          "timeout_only": 8,
+          "rate": 0.8997555012224939
+        },
+        {
+          "tag": 3,
+          "name": "start_pick",
+          "valid": 332,
+          "success": 316,
+          "timeout_only": 5,
+          "rate": 0.9518072289156626
+        },
+        {
+          "tag": 4,
+          "name": "grasped_near_goal",
+          "valid": 320,
+          "success": 312,
+          "timeout_only": 1,
+          "rate": 0.975
+        },
+        {
+          "tag": 5,
+          "name": "start_grasped",
+          "valid": 388,
+          "success": 381,
+          "timeout_only": 0,
+          "rate": 0.9819587628865979
+        },
+        {
+          "tag": 6,
+          "name": "start_near_grasped",
+          "valid": 894,
+          "success": 865,
+          "timeout_only": 11,
+          "rate": 0.9675615212527964
+        }
+      ],
+      "macro": 0.986767578125
+    },
+    "dualStableA-54000": {
+      "sha": "cbb9f31704eb995ec9ae45fe5770ae63cd5f4e7c8aed1574895acb3654c84eec",
+      "tasks": {
+        "gear_mesh_large": {
+          "valid": 4096,
+          "success": 4041,
+          "timeout_only": 1,
+          "speed": 0,
+          "contact": 52,
+          "bounds": 2,
+          "timeout": 1,
+          "excluded": 0,
+          "rate": 0.986572265625
+        },
+        "peg_insert_16mm": {
+          "valid": 4096,
+          "success": 4051,
+          "timeout_only": 9,
+          "speed": 0,
+          "contact": 30,
+          "bounds": 6,
+          "timeout": 9,
+          "excluded": 0,
+          "rate": 0.989013671875
+        },
+        "peg_insert_12mm": {
+          "valid": 4096,
+          "success": 4079,
+          "timeout_only": 6,
+          "speed": 0,
+          "contact": 11,
+          "bounds": 0,
+          "timeout": 7,
+          "excluded": 0,
+          "rate": 0.995849609375
+        },
+        "rod_insert_8mm": {
+          "valid": 4096,
+          "success": 4073,
+          "timeout_only": 2,
+          "speed": 0,
+          "contact": 21,
+          "bounds": 0,
+          "timeout": 2,
+          "excluded": 0,
+          "rate": 0.994384765625
+        },
+        "rj45": {
+          "valid": 4096,
+          "success": 3981,
+          "timeout_only": 27,
+          "speed": 0,
+          "contact": 85,
+          "bounds": 3,
+          "timeout": 28,
+          "excluded": 0,
+          "rate": 0.971923828125
+        }
+      },
+      "rj45_by_start": [
+        {
+          "tag": 0,
+          "name": "start_random",
+          "valid": 980,
+          "success": 950,
+          "timeout_only": 9,
+          "rate": 0.9693877551020408
+        },
+        {
+          "tag": 1,
+          "name": "start_assembled",
+          "valid": 773,
+          "success": 771,
+          "timeout_only": 1,
+          "rate": 0.9974126778783958
+        },
+        {
+          "tag": 2,
+          "name": "start_near_assembled",
+          "valid": 409,
+          "success": 372,
+          "timeout_only": 6,
+          "rate": 0.9095354523227384
+        },
+        {
+          "tag": 3,
+          "name": "start_pick",
+          "valid": 332,
+          "success": 327,
+          "timeout_only": 0,
+          "rate": 0.9849397590361446
+        },
+        {
+          "tag": 4,
+          "name": "grasped_near_goal",
+          "valid": 320,
+          "success": 317,
+          "timeout_only": 1,
+          "rate": 0.990625
+        },
+        {
+          "tag": 5,
+          "name": "start_grasped",
+          "valid": 388,
+          "success": 378,
+          "timeout_only": 0,
+          "rate": 0.9742268041237113
+        },
+        {
+          "tag": 6,
+          "name": "start_near_grasped",
+          "valid": 894,
+          "success": 866,
+          "timeout_only": 10,
+          "rate": 0.9686800894854586
+        }
+      ],
+      "macro": 0.987548828125
+    },
+    "balancedStableA-54000": {
+      "sha": "fb34561c5fd136cfea94c099ce41580b67157316d94f562fd9d3fbcdd55984cc",
+      "tasks": {
+        "gear_mesh_large": {
+          "valid": 4096,
+          "success": 4045,
+          "timeout_only": 1,
+          "speed": 0,
+          "contact": 49,
+          "bounds": 1,
+          "timeout": 1,
+          "excluded": 0,
+          "rate": 0.987548828125
+        },
+        "peg_insert_16mm": {
+          "valid": 4096,
+          "success": 4060,
+          "timeout_only": 14,
+          "speed": 0,
+          "contact": 20,
+          "bounds": 2,
+          "timeout": 14,
+          "excluded": 0,
+          "rate": 0.9912109375
+        },
+        "peg_insert_12mm": {
+          "valid": 4096,
+          "success": 4070,
+          "timeout_only": 6,
+          "speed": 0,
+          "contact": 20,
+          "bounds": 0,
+          "timeout": 6,
+          "excluded": 0,
+          "rate": 0.99365234375
+        },
+        "rod_insert_8mm": {
+          "valid": 4096,
+          "success": 4073,
+          "timeout_only": 3,
+          "speed": 0,
+          "contact": 17,
+          "bounds": 3,
+          "timeout": 3,
+          "excluded": 0,
+          "rate": 0.994384765625
+        },
+        "rj45": {
+          "valid": 4096,
+          "success": 3935,
+          "timeout_only": 33,
+          "speed": 0,
+          "contact": 122,
+          "bounds": 6,
+          "timeout": 33,
+          "excluded": 0,
+          "rate": 0.960693359375
+        }
+      },
+      "rj45_by_start": [
+        {
+          "tag": 0,
+          "name": "start_random",
+          "valid": 980,
+          "success": 929,
+          "timeout_only": 10,
+          "rate": 0.9479591836734694
+        },
+        {
+          "tag": 1,
+          "name": "start_assembled",
+          "valid": 773,
+          "success": 771,
+          "timeout_only": 0,
+          "rate": 0.9974126778783958
+        },
+        {
+          "tag": 2,
+          "name": "start_near_assembled",
+          "valid": 409,
+          "success": 375,
+          "timeout_only": 5,
+          "rate": 0.9168704156479217
+        },
+        {
+          "tag": 3,
+          "name": "start_pick",
+          "valid": 332,
+          "success": 322,
+          "timeout_only": 1,
+          "rate": 0.9698795180722891
+        },
+        {
+          "tag": 4,
+          "name": "grasped_near_goal",
+          "valid": 320,
+          "success": 305,
+          "timeout_only": 5,
+          "rate": 0.953125
+        },
+        {
+          "tag": 5,
+          "name": "start_grasped",
+          "valid": 388,
+          "success": 377,
+          "timeout_only": 0,
+          "rate": 0.9716494845360825
+        },
+        {
+          "tag": 6,
+          "name": "start_near_grasped",
+          "valid": 894,
+          "success": 856,
+          "timeout_only": 12,
+          "rate": 0.9574944071588367
+        }
+      ],
+      "macro": 0.985498046875
+    }
+  },
+  "pairs": {
+    "rj40_minus_start": {
+      "gear_mesh_large": {
+        "gained": 40,
+        "lost": 45,
+        "slots": 1482,
+        "pp": -0.1220703125,
+        "interval": [
+          -0.6021303448006833,
+          0.34696836599909475
+        ]
+      },
+      "peg_insert_16mm": {
+        "gained": 32,
+        "lost": 38,
+        "slots": 1439,
+        "pp": -0.146484375,
+        "interval": [
+          -0.6298921184635471,
+          0.3005827950616827
+        ]
+      },
+      "peg_insert_12mm": {
+        "gained": 22,
+        "lost": 14,
+        "slots": 1496,
+        "pp": 0.1953125,
+        "interval": [
+          -0.09789525208027411,
+          0.5021766873415464
+        ]
+      },
+      "rod_insert_8mm": {
+        "gained": 24,
+        "lost": 22,
+        "slots": 1525,
+        "pp": 0.048828125,
+        "interval": [
+          -0.26455822717561217,
+          0.36328848946646325
+        ]
+      },
+      "rj45": {
+        "gained": 118,
+        "lost": 101,
+        "slots": 1532,
+        "pp": 0.4150390625,
+        "interval": [
+          -0.33941249226963516,
+          1.1411161202403663
+        ]
+      },
+      "macro": {
+        "pp": 0.078125,
+        "interval": [
+          -0.14178790869531432,
+          0.29369709987757764
+        ]
+      }
+    },
+    "control_minus_start": {
+      "gear_mesh_large": {
+        "gained": 35,
+        "lost": 36,
+        "slots": 1482,
+        "pp": -0.0244140625,
+        "interval": [
+          -0.481811611659841,
+          0.4405367263640688
+        ]
+      },
+      "peg_insert_16mm": {
+        "gained": 31,
+        "lost": 28,
+        "slots": 1439,
+        "pp": 0.0732421875,
+        "interval": [
+          -0.3143171477926596,
+          0.45784513203598454
+        ]
+      },
+      "peg_insert_12mm": {
+        "gained": 24,
+        "lost": 25,
+        "slots": 1496,
+        "pp": -0.0244140625,
+        "interval": [
+          -0.38344947226260806,
+          0.34357941125423497
+        ]
+      },
+      "rod_insert_8mm": {
+        "gained": 23,
+        "lost": 21,
+        "slots": 1525,
+        "pp": 0.048828125,
+        "interval": [
+          -0.29506868061423985,
+          0.3643429681807141
+        ]
+      },
+      "rj45": {
+        "gained": 114,
+        "lost": 143,
+        "slots": 1532,
+        "pp": -0.7080078125,
+        "interval": [
+          -1.4791591669347635,
+          0.1216574640636277
+        ]
+      },
+      "macro": {
+        "pp": -0.126953125,
+        "interval": [
+          -0.3553518112996341,
+          0.09851317426511949
+        ]
+      }
+    },
+    "control_minus_rj40": {
+      "gear_mesh_large": {
+        "gained": 42,
+        "lost": 38,
+        "slots": 1482,
+        "pp": 0.09765625,
+        "interval": [
+          -0.41163724774132643,
+          0.5697370573741835
+        ]
+      },
+      "peg_insert_16mm": {
+        "gained": 35,
+        "lost": 26,
+        "slots": 1439,
+        "pp": 0.2197265625,
+        "interval": [
+          -0.21877051478128806,
+          0.6804415589478714
+        ]
+      },
+      "peg_insert_12mm": {
+        "gained": 17,
+        "lost": 26,
+        "slots": 1496,
+        "pp": -0.2197265625,
+        "interval": [
+          -0.5602991542684521,
+          0.1214506088357318
+        ]
+      },
+      "rod_insert_8mm": {
+        "gained": 21,
+        "lost": 21,
+        "slots": 1525,
+        "pp": 0.0,
+        "interval": [
+          -0.3370387768060141,
+          0.33088381048833876
+        ]
+      },
+      "rj45": {
+        "gained": 99,
+        "lost": 145,
+        "slots": 1532,
+        "pp": -1.123046875,
+        "interval": [
+          -1.8959880516183707,
+          -0.3434676787037944
+        ]
+      },
+      "macro": {
+        "pp": -0.205078125,
+        "interval": [
+          -0.4313135813050525,
+          0.023095223669601424
+        ]
+      }
+    }
+  },
+  "training": {
+    "control": {
+      "nongear": {
+        "steps": 233740639,
+        "done": 2914025,
+        "failed": 101547,
+        "weighted_failed": 101547.0,
+        "weighted_steps": 233740639.0,
+        "raw10k": 4.344430666162421,
+        "normalized10k": 4.344430666162421,
+        "failed_terminal_appearances": 507735,
+        "outside10k": 4.4836384038182935,
+        "inside10k": 3.7951117056797874,
+        "relative_step_ess": 1.0
+      },
+      "probes": {
+        "67": {
+          "sha": "230fee1ad8efe25aafde77d7bcb50c07a7315bf86fe306480ab128cb5082b2f6",
+          "mean": 0.01923821121454239,
+          "peak": 0.9337685704231262
+        },
+        "66": {
+          "sha": "230fee1ad8efe25aafde77d7bcb50c07a7315bf86fe306480ab128cb5082b2f6",
+          "mean": 0.019499976187944412,
+          "peak": 0.6707316040992737
+        }
+      },
+      "all": {
+        "steps": 262144000,
+        "done": 3642784,
+        "failed": 129594,
+        "weighted_failed": 129594.0,
+        "weighted_steps": 262144000.0,
+        "raw10k": 4.9436187744140625,
+        "normalized10k": 4.9436187744140625,
+        "failed_terminal_appearances": 647970,
+        "outside10k": 5.000779845594245,
+        "inside10k": 4.715257138047756,
+        "relative_step_ess": 1.0
+      },
+      "tasks": [
+        {
+          "steps": 28403361,
+          "done": 728759,
+          "failed": 28047,
+          "weighted_failed": 28047.0,
+          "weighted_steps": 28403361.0,
+          "raw10k": 9.874535622738449,
+          "normalized10k": 9.874535622738449,
+          "failed_terminal_appearances": 140235,
+          "outside10k": 9.16102151860799,
+          "inside10k": 13.041546833533108,
+          "relative_step_ess": 1.0
+        },
+        {
+          "steps": 52131248,
+          "done": 729431,
+          "failed": 25728,
+          "weighted_failed": 25728.0,
+          "weighted_steps": 52131248.0,
+          "raw10k": 4.93523577260226,
+          "normalized10k": 4.93523577260226,
+          "failed_terminal_appearances": 128640,
+          "outside10k": 5.442562382930364,
+          "inside10k": 3.30842252558036,
+          "relative_step_ess": 1.0
+        },
+        {
+          "steps": 56084730,
+          "done": 728149,
+          "failed": 15687,
+          "weighted_failed": 15687.0,
+          "weighted_steps": 56084730.0,
+          "raw10k": 2.7970180118545636,
+          "normalized10k": 2.7970180118545636,
+          "failed_terminal_appearances": 78435,
+          "outside10k": 2.6358346658981193,
+          "inside10k": 3.2984513550991053,
+          "relative_step_ess": 1.0
+        },
+        {
+          "steps": 46628732,
+          "done": 728807,
+          "failed": 17080,
+          "weighted_failed": 17080.0,
+          "weighted_steps": 46628732.0,
+          "raw10k": 3.6629775821482773,
+          "normalized10k": 3.6629775821482773,
+          "failed_terminal_appearances": 85400,
+          "outside10k": 3.666605010957405,
+          "inside10k": 3.6397912890409625,
+          "relative_step_ess": 1.0
+        },
+        {
+          "steps": 78895929,
+          "done": 727638,
+          "failed": 43052,
+          "weighted_failed": 43052.0,
+          "weighted_steps": 78895929.0,
+          "raw10k": 5.4568088044187935,
+          "normalized10k": 5.4568088044187935,
+          "failed_terminal_appearances": 215260,
+          "outside10k": 5.628684588149572,
+          "inside10k": 4.719496057856369,
+          "relative_step_ess": 1.0
+        }
+      ],
+      "windows": [
+        {
+          "steps": 26214400,
+          "done": 360330,
+          "failed": 14350,
+          "weighted_failed": 14350.0,
+          "weighted_steps": 26214400.0,
+          "raw10k": 5.474090576171875,
+          "normalized10k": 5.474090576171875,
+          "failed_terminal_appearances": 71750,
+          "outside10k": 5.36990421824278,
+          "inside10k": 5.936192257156761,
+          "relative_step_ess": 1.0
+        },
+        {
+          "steps": 26214400,
+          "done": 360169,
+          "failed": 13274,
+          "weighted_failed": 13274.0,
+          "weighted_steps": 26214400.0,
+          "raw10k": 5.063629150390625,
+          "normalized10k": 5.063629150390625,
+          "failed_terminal_appearances": 66370,
+          "outside10k": 4.998742151222385,
+          "inside10k": 5.333376351836798,
+          "relative_step_ess": 1.0
+        },
+        {
+          "steps": 26214400,
+          "done": 352664,
+          "failed": 12236,
+          "weighted_failed": 12236.0,
+          "weighted_steps": 26214400.0,
+          "raw10k": 4.66766357421875,
+          "normalized10k": 4.66766357421875,
+          "failed_terminal_appearances": 61180,
+          "outside10k": 4.720199447945618,
+          "inside10k": 4.380690645339581,
+          "relative_step_ess": 1.0
+        },
+        {
+          "steps": 26214400,
+          "done": 368742,
+          "failed": 12246,
+          "weighted_failed": 12246.0,
+          "weighted_steps": 26214400.0,
+          "raw10k": 4.671478271484375,
+          "normalized10k": 4.671478271484375,
+          "failed_terminal_appearances": 61230,
+          "outside10k": 4.608664606238454,
+          "inside10k": 4.9554452192695,
+          "relative_step_ess": 1.0
+        },
+        {
+          "steps": 26214400,
+          "done": 359574,
+          "failed": 11989,
+          "weighted_failed": 11989.0,
+          "weighted_steps": 26214400.0,
+          "raw10k": 4.5734405517578125,
+          "normalized10k": 4.5734405517578125,
+          "failed_terminal_appearances": 59945,
+          "outside10k": 4.792522901018853,
+          "inside10k": 3.950890547728839,
+          "relative_step_ess": 1.0
+        },
+        {
+          "steps": 26214400,
+          "done": 358118,
+          "failed": 11532,
+          "weighted_failed": 11532.0,
+          "weighted_steps": 26214400.0,
+          "raw10k": 4.39910888671875,
+          "normalized10k": 4.39910888671875,
+          "failed_terminal_appearances": 57660,
+          "outside10k": 4.453157749979368,
+          "inside10k": 4.221334723864989,
+          "relative_step_ess": 1.0
+        },
+        {
+          "steps": 26214400,
+          "done": 364295,
+          "failed": 13257,
+          "weighted_failed": 13257.0,
+          "weighted_steps": 26214400.0,
+          "raw10k": 5.0571441650390625,
+          "normalized10k": 5.0571441650390625,
+          "failed_terminal_appearances": 66285,
+          "outside10k": 4.948592415537776,
+          "inside10k": 5.483120385768231,
+          "relative_step_ess": 1.0
+        },
+        {
+          "steps": 26214400,
+          "done": 373015,
+          "failed": 12860,
+          "weighted_failed": 12860.0,
+          "weighted_steps": 26214400.0,
+          "raw10k": 4.90570068359375,
+          "normalized10k": 4.90570068359375,
+          "failed_terminal_appearances": 64300,
+          "outside10k": 4.909130926748916,
+          "inside10k": 4.891423782401744,
+          "relative_step_ess": 1.0
+        },
+        {
+          "steps": 26214400,
+          "done": 371134,
+          "failed": 13769,
+          "weighted_failed": 13769.0,
+          "weighted_steps": 26214400.0,
+          "raw10k": 5.2524566650390625,
+          "normalized10k": 5.2524566650390625,
+          "failed_terminal_appearances": 68845,
+          "outside10k": 5.490480754098158,
+          "inside10k": 4.395240993134894,
+          "relative_step_ess": 1.0
+        },
+        {
+          "steps": 26214400,
+          "done": 374743,
+          "failed": 14081,
+          "weighted_failed": 14081.0,
+          "weighted_steps": 26214400.0,
+          "raw10k": 5.3714752197265625,
+          "normalized10k": 5.3714752197265625,
+          "failed_terminal_appearances": 70405,
+          "outside10k": 5.690199239379307,
+          "inside10k": 3.9257814026084166,
+          "relative_step_ess": 1.0
+        }
+      ],
+      "updates": 1000,
+      "ranks": 2,
+      "initial_lr": 5.0625003495952114e-05,
+      "solver_faults": 0,
+      "draw_summary": {
+        "raw_windows": {
+          "n": 10,
+          "mean": 12959.4,
+          "sd": 897.5533633160759,
+          "cv": 0.06925886717873327
+        },
+        "drawn_windows_one_epoch": {
+          "n": 10,
+          "mean": 12959.4,
+          "sd": 897.5533633160759,
+          "cv": 0.06925886717873327
+        },
+        "unique_terminals": 129594,
+        "repeated_presentations_one_epoch": 0,
+        "absent_terminals": 0,
+        "update_bounds": {
+          "simultaneous": 295,
+          "minimum": {
+            "n": 1000,
+            "mean": 129.594,
+            "sd": 30.909078989837273,
+            "cv": 0.2385070218516079
+          },
+          "maximum": {
+            "n": 1000,
+            "mean": 129.594,
+            "sd": 32.613419998522076,
+            "cv": 0.251658410100175
+          }
+        },
+        "after_first_100_bounds": {
+          "simultaneous": 247,
+          "minimum": {
+            "n": 900,
+            "mean": 128.04888888888888,
+            "sd": 18.891263380165057,
+            "cv": 0.1475316462648689
+          },
+          "maximum": {
+            "n": 900,
+            "mean": 128.04888888888888,
+            "sd": 20.243403559044143,
+            "cv": 0.1580912082463272
+          }
+        }
+      }
+    }
+  },
+  "split_audit": null,
+  "accounting": {},
+  "control_minus_rj40": {
+    "raw_difference": 1136,
+    "change_in_completion_count": 393632,
+    "per_episode_at_method_volume": -14426.577391270088,
+    "volume_at_control_rate": 15562.577391270092,
+    "step_mix_at_control_task_rates": 1299.5531270671127,
+    "within_task_at_method_mix": -163.5531270671163,
+    "failure_draw_difference": 5680
+  }
+}
