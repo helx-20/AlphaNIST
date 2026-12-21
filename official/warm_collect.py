@@ -110,7 +110,8 @@ def collect(self,**kwargs):
               seed=seed,ticks=tick+1,horizon=HORIZON,cap=0.,signature=sig,flags=list(FLAGS),
               material=bank['material'],sampler=sampler.audit(),solver=0,actor_frozen=True,cooling='16/4')
     summary=pack(folder,stream,features[:tick+1],k,bank['cells'],meta)
-    print('WARM_PACKED',rank,tick+1,summary,flush=True)
+    # Do not expose even aggregate check-set labels before development is locked.
+    print('WARM_PACKED',rank,tick+1,summary if rank!=967 else 'sealed',flush=True)
 
 
 make=gym.make
