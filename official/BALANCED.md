@@ -37,3 +37,21 @@ Use the pinned Isaac Lab runtime and environment setup from [README.md](README.m
 Run `balanced_report.py VALIDATION_DIR control split` from the directory containing stable.path, the previous dualStableA.log and the new balancedStableA.log and splitBalancedStableA.log. An optional final `guided` argument includes guidedBalancedStableA.log. The script verifies the stored checkpoint and evaluation bank hashes, slot pairing, training totals and split event files.
 
 For the independent replay use a single visible GPU, `MODEL` set to the frozen start, a new `FORK_DIR` under the bulk balanced20 directory, `FORK_SEED=512500`, `WARMUP=700`, `FORK_TICKS=640`, `LANES=2560`, `NIST_CAP=0` and `FORK_ROLLING=1`. Run `fork_probe.py`, then `fork_report.py FORK_DIR`. The rolling replay fills available lanes every 16 steps, checking that ongoing trials retain their state and solver warm start. Each new group gets 32 destinations. Only the first 30 stochastic continuations count for each group. The two extra destinations for controls are ignored. Raw states, action sequences, weights and simulator assets stay outside Git.
+
+## Timing on held-out trajectories
+
+A source can be high risk and still be many steps from its terminal outcome. For a controlled comparison, score the exact same 20,480 frozen diagnostic episodes with both classifiers. They contain 249 safety failures and 56 other failures by timeout. Use the separate 20,480-episode classifier validation catalog to set two fixed thresholds within each task over active, non-reset decision steps. Approximate the selected and discarded groups using the top 10% and bottom 20%, respectively. Repeat with thresholds at 1% and 2%. The tables use the larger classifier unless stated otherwise.
+
+For period P, give each episode all P possible alignments with the next inspection, with equal weight. Only the first threshold crossing at an inspection can use the episode. A first low crossing disqualifies the episode because the overwritten lane disappears and the survivor has weight 2. The table divides counts of failure episodes and alignments by all 305 × P failure alignments. The opportunity and high-score columns ignore prior interventions. The last column of this sequence enforces the one-intervention rule.
+
+| Inspection period | Opportunity in final 5 actions | Above high threshold there | First intervention is high there | Eventual failure among selected sources | Mean remaining actions |
+|---|---:|---:|---:|---:|---:|
+| 32 | 14.17% | 4.64% | 1.77% | 4.48% | 88.3 |
+| 8 | 56.68% | 18.57% | 3.93% | 3.26% | 83.0 |
+| 1 | 96.39% | 37.05% | 7.54% | 2.94% | 79.9 |
+
+At period 32, the first high intervention occurs during the final 10 actions of 3.24% of failures, or during the final 20 actions of 5.58%. The change in the 10-action fraction from the 409,600-episode classifier is −0.29 percentage points [−1.01, +0.41]. The interval resamples 263 distinct failed slots 5,000 times with paired trajectories and fixed thresholds. The 32 alignments are dependent counterfactuals for each episode.
+
+Tightening the high threshold to the top 1% at period 32 raises eventual failure among selected sources from 4.48% to 29.28%. However, **1,268 of the 1,366 selected failure alignments (92.8%) are timeouts**. Those selected timeouts still have 278 actions left on average. Safety failures per 10,000 selected suffix steps fall from 2.69 to 1.33. Increasing frequency or narrowing the selected group alone does not guarantee more near-term safety failures.
+
+This diagnostic uses a capped 15-second policy, uniformly drawn starts within each task, fixed thresholds, no physical copies and no policy updates. Training uses adaptive starts and re-ranks the current unit-weight pool at every inspection. These estimates isolate the timing mechanism under the frozen approximation. They do not predict end-to-end training success. Run `trigger_clock.py OLD_PREFIX NEW_PREFIX OUTPUT.json` for [triggerClock53.json](triggerClock53.json).
