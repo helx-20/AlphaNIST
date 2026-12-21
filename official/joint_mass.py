@@ -44,5 +44,6 @@ def rebuild(data,ratios,duration,root,branch,failed):
     masses=dict(any=pool(failed,idle[:,2]),safety=pool(safety,idle[:,3]),
                 timeout=pool(failed&~safety,idle[:,2]-idle[:,3]))
     assert np.isclose(masses['any']['mass'],masses['safety']['mass']+masses['timeout']['mass'])
-    return dict(steps_by_task=tasks(steps).tolist(),squares_by_task=tasks(step_sq).tolist(),
+    return dict(steps_by_slot=steps.tolist(),steps_by_task=tasks(steps).tolist(),
+                squares_by_task=tasks(step_sq).tolist(),
                 failures_by_task=tasks(failed_mass).tolist(),failure_weights=masses)

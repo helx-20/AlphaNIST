@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import numpy as np
 import torch
 from coverage_report import check as coverage
+from safety_support import audit as safety_support
 from draw_report import summarize
 from failure_mass import combine
 from matched import sha
@@ -86,7 +87,7 @@ def forest(folder,planned,ticks,seeds,lines,ledger,training):
         for i,w in enumerate(training['windows']):
             assert actual[i].sum((0,1)).tolist()==[w[k] for k in ('steps','done','failed')]
         out['by_multiplier']=group(actual.sum((0,2)))
-    return out
+    return out,[v['steps_by_slot'] for v in vals]
 
 
 def analyze(log,root,planned,updates,reduction):
@@ -136,9 +137,13 @@ def analyze(log,root,planned,updates,reduction):
         for key in ('catalog','control'):
             f=f'{key}-{seed}.pt'
             assert sha(root/f)==sha(ref/f)
-    result['forest']=forest(folder,planned,ticks,seeds,lines,e,row)
+    result['forest'],step_mass=forest(folder,planned,ticks,seeds,lines,e,row)
     e['coverage']=coverage(folder,'tree',seeds,ticks,reduction=='loss',e,row,
                            control=root if ticks<=32000 else None)
+    e['safety_support'],e['safety_by_lineage']=safety_support(root,folder,seeds,ticks,e,step_mass)
+    if row is not None:
+        total_weight=sum(k['weighted_steps'] for k in e['safety_support'].values())
+        np.testing.assert_allclose(total_weight,row['all']['weighted_steps'],rtol=1e-10)
     result['exposure']=e
     return result
 

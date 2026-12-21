@@ -27,6 +27,12 @@ For each cause compute (Σ c)² / Σ c² across terminal coefficients c. Also su
 
 Support changes compare slots where at least one failed terminal of the given type reaches PPO with the ordinary arm at equal steps. A newly covered slot can be known to both arms from successful trajectories. Each comparison distinguishes added and lost slots, and records distinct terminals on each side. Early failures are within actions 1–5 of the **original reset**. A later safety failure can come from the same reset on a different descendant. Cause and age counts add at the terminal level only.
 
+### Initial scores and terminal weights
+
+The [combined audit](JOINT.md) partitions the common catalog using each worker's frozen **safety** proposal, including any ties with positive proposal mass. Apply that same partition to ordinary failure counts. `safety_support` records the raw and weighted step budgets, starts, distinct failures reaching the learner, roots, slots and per-pass coefficients. A split can increase the number of terminations credited to a high-scoring slot while removing a different trajectory before it reaches a terminal state. This is why the proportion of steps spent on high-scoring starts can differ markedly from their proportion of resets.
+
+`safety_by_lineage` then groups safety failures by the branch multiplier before multiplying by the reset ratio. Split descendants have a multiplier below 1. Untouched trajectories have 1. A retained low partner has 2. A reset can have only one of these three classifications among its terminal descendants. The audit reconstructs the mass and both the terminal and reset sums of squares from these categories. Distinct resets in the same slot can have different classifications, so slot sums of squares cannot be added the same way. Run `test_safety_support.py` to check the group assignments, omissions and repeated draws.
+
 ## Short online check
 
 The [36-update audit](coverageSmoke.json) uses 9,437,184 simulated transitions per arm, with no solver faults. The [ordinary reference](targetSmoke.json) uses the same start catalogs. Split runs here rank only safety risk. The earlier binary tree is reported in [TARGET.md](TARGET.md).
