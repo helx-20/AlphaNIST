@@ -187,7 +187,10 @@ def probe(self, **kwargs):
     assert type(score) is BalancedVariantScore and score.cfg.num_variants == 5 and score.cfg.num_labels == 7
     assert acc._sampler.cfg.uniform_weight == 0 and list(acc.variant_names)==list(TASKS)
     info = dict(tasks=list(acc.variant_names), tags=list(acc.state_tag_names), assets=acc.reset_assets)
-    reference = os.getenv('FORK_UNIFORM_REFERENCE')
+    harvest = os.getenv('FORK_MATCH_REFERENCE')
+    reference = os.getenv('FORK_UNIFORM_REFERENCE') or harvest
+    if harvest:
+        assert not os.getenv('FORK_UNIFORM_REFERENCE') and folder.name=='harvest53'
     if reference:
         ref = Path(reference).resolve(strict=True)
         assert ref.is_relative_to(root/'balanced20') and ref.parent!=folder.resolve()
@@ -205,6 +208,10 @@ def probe(self, **kwargs):
             & (clone.friction.cpu()[x['lane']]==x['friction']).flatten(1).all(1)).sum())
         cfg['reference_rows']=len(x['lane'])
         del previous,x
+    if harvest:
+        from frozen_harvest import compare
+        cfg.update(source_sampler='upstream_matched')
+        return compare(clone,actor,net,step,cool,folder,digest(ref),cfg)
     path = folder/'panel.pt'
     if not path.exists():
         bank = dict(info=info, state=acc.state_data.cpu(), cells=acc.state_cell_indices.cpu())
