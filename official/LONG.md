@@ -4,6 +4,8 @@
 
 ![Five-task success and paired differences at each 1,000-update reading](longCurve.png)
 
+[中文图表](longCurveCN.png)
+
 ## Matched validation
 
 The starting checkpoint completed 20,209 of 20,480 trials cleanly (98.677%). Each reading uses the same trials and adds 262,144,000 training actions per arm. The ordinary arm uses equal reset probabilities within each task. The other arm adds only the limited safety splits described in the [original protocol](#protocol-fixed-before-training).
