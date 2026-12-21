@@ -2,6 +2,7 @@
 import numpy as np
 
 from start_groups import N,charges,reduce_cells,group
+from start_rates import parts
 
 
 def rejects(f):
@@ -40,6 +41,18 @@ def run():
         broken=a.copy()
         broken[i,j]=x
         rejects(lambda:charges(broken,slots))
+    # First cell changes only exposure. Second cell changes only the rate.
+    x=[dict(steps=4,failed=1),dict(steps=5,failed=1),dict(steps=10,failed=5)]
+    y=[dict(steps=8,failed=2),dict(steps=5,failed=2),dict(steps=6,failed=1)]
+    pieces=lambda a,b:parts(a,b,'failed',lambda i:i)
+    m=pieces(x,y)
+    assert m['groups'][0]['rate']==0 and m['groups'][0]['allocation']==1
+    assert m['groups'][1]['rate']==1 and m['groups'][1]['allocation']==0
+    assert m['totals']['net']==-2
+    assert parts(x,y,'failed',lambda i:0)['totals']['allocation']==0
+    for k,v in m['totals'].items():
+        assert abs(pieces(y,x)['totals'][k]+v)<1.e-12
+    rejects(lambda:pieces(x,[dict(steps=0,failed=0)]+y[1:]))
     print('START_GROUPS_OK')
 
 

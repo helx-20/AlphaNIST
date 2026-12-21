@@ -41,3 +41,26 @@ The [long comparison](LONG.md) finished with 25 more successes than ordinary PPO
 The [underlying counts](longStarts.json) include all 35 combinations of task and starting type. Regenerate from the archived records and public summaries with the following CPU command.
 
     ./pyfast "$a/start_groups.py" "$root" long > longStarts.json
+
+### Separating action counts from failure rates
+
+Each cell is one task paired with one starting type. Within a cell, let $B$ count training actions and let $r$ be failures per action. Subscripts 1 and 0 refer to the method and ordinary PPO. The exact identity
+
+$$
+B_1 r_1-B_0 r_0=(B_1-B_0)\frac{r_1+r_0}{2}+(r_1-r_0)\frac{B_1+B_0}{2}
+$$
+
+separates a change in failure counts into two terms. The first measures changes in the allocation of simulator actions at the average local rate. The second measures changes in rates at the average local action count. We add each term across all 35 cells before rounding. These are descriptions of observed policies. Variation within a cell can still reflect different initial slots, branching schedules, episode lengths and policy changes.
+
+| Failure group | Net count | From changes in action counts | From changes in failure rates |
+|---|---:|---:|---:|
+| All failures | +79,342 | +20,975 | +58,367 |
+| Safety | +56,817 | +19,149 | +37,668 |
+| Of which by action 5 | +602 | +4,470 | −3,868 |
+| Pure timeout | +22,525 | +1,826 | +20,699 |
+
+The 35-cell rate term accounts for about 74% of the total difference. At a coarser level, the near-assembly category alone had 5.396 failures per 10,000 actions under ordinary PPO and 5.390 with splitting. Its extra failures came almost entirely from greater exposure. The attribution depends on how finely the trajectories are grouped.
+
+Use [start_rates.py](start_rates.py) with the corresponding starting-type JSON to reproduce the decomposition by task, by starting type and by their combinations. The calculation uses only the published counts.
+
+    ./pyfast "$a/start_rates.py" "$a/longStarts.json"
