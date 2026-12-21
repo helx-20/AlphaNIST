@@ -76,6 +76,7 @@ class TreeAudit:
         self.safety=torch.zeros_like(self.end)
         self.n=0
         self.rows=[]
+        self.segment_slots=[]
         self.bucket=torch.zeros((len(WEIGHTS)*5,3),device=device,dtype=torch.long)
         self.levels=torch.tensor(WEIGHTS,device=device)
         self.pre_mass=None
@@ -120,7 +121,9 @@ class TreeAudit:
         self.pre_mass=w.double().sum()
         return ids
 
-    def check_transfer(self,w,ids):
+    def check_transfer(self,w,ids,slots):
+        # Snapshot after copying so each segment has its own effective initial slot.
+        self.segment_slots.append(slots[ids].int())
         torch._assert_async(self.pre_mass==w.double().sum(),'split changed weight sum')
         torch._assert_async((w[ids]==self.rows[-1][:,3]).all(),'split weight mismatch')
         self.pre_mass=None
@@ -152,7 +155,10 @@ class TreeAudit:
         assert int((end==0).sum())==int((self.ids>0).sum())
         safety=self.safety[1:self.n+1].cpu()
         assert ((safety==0)|((safety==1)&(end>0)&(end%2==1))).all()
+        origin=torch.cat(self.segment_slots).cpu() if self.segment_slots else torch.empty(0,dtype=torch.int32)
+        assert origin.shape==end.shape
         with dest.open('xb') as stream:
             torch.save(dict(ticks=tick,rank=rank,fields=list(FIELDS),rows=rows,end=end,safety=safety.bool(),
+                            segment_slots=origin,
                             slot_totals=self.slots.data() if self.slots is not None else None),stream)
         print('TREE_EVENTS',rank,self.n,int((end<0).sum()),int((end==0).sum()),flush=True)

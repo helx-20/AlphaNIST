@@ -51,8 +51,21 @@ def test(root):
     assert q['repeat_events']>0 and all(v>0 for v in q['actual_fan'].values())
     assert q['failed_lineages']==report['weights']['all']['failed']-q['extra_failures_on_same_root']
     assert report['weights']['all']['steps']==8192*ticks
+    info=q['failure_weights']['any']
+    assert 0<info['slot_ess']<=info['root_ess']<=info['leaf_ess']<=info['events']
+    assert info['roots']==q['failed_lineages'] and info['slots']==q['distinct_failed_slots']
     p=root/'tree-0.pt'
     data=torch.load(p,weights_only=True)
+    backup=data['segment_slots'].clone()
+    data['segment_slots'][0]=-1
+    torch.save(data,p)
+    try:
+        check(log,prefix,ticks,block)
+    except AssertionError:
+        pass
+    else:
+        raise RuntimeError('Corrupt slot accepted')
+    data['segment_slots']=backup
     bc=q['branch_causes']
     assert bc['repeat_safety']+bc['repeat_timeout']+bc['with_both_causes']==q['extra_failures_on_same_root']
     ix=torch.where(data['safety'])[0][0]

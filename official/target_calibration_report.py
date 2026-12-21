@@ -6,6 +6,7 @@ import math
 import torch
 import numpy as np
 from matched import sha
+from failure_mass import from_cohort
 from target_reset import probabilities
 from target_calibration import MODES,selection
 
@@ -71,8 +72,11 @@ def check(a):
         assert n and m.any()
         f=gain[z]
         assert (f<=mass[z]).all()
+        losses={name:from_cohort(weight[m]*terminal[m],total[z],first[z])
+                for name,terminal,total in [('any',failure,gain),('safety',safety,loss),
+                                             ('timeout',failure-safety,gain-loss)]}
         # For a fixed number of accepted starts, a killed root contributes zero.
-        return dict(starts=n,dropped=int((mass[z]==0).sum()),kept_twice=int((mass[z]==2).sum()),
+        return dict(starts=n,failure_weights=losses,dropped=int((mass[z]==0).sum()),kept_twice=int((mass[z]==2).sum()),
                     leaves=int(m.sum()),branched=int((leaves[z]>1).sum()),
                     failed_leaves=int(raw[z].sum()),failed_roots=int((raw[z]>0).sum()),
                     raw_leaf_fraction=float(raw[z].sum()/m.sum()),weighted_failures=float(f.sum()),

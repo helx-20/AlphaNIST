@@ -86,7 +86,7 @@ def simulate(prefix,rank,n=500,ticks=1280,block=None):
                 scores[p.dst]=scores[p.src[p.owner]]
                 slots[p.dst]=slots[p.src[p.owner]]
                 transfer(weight,last,p)
-                audit.check_transfer(weight,ids)
+                audit.check_transfer(weight,ids,slots)
                 copies+=len(p.dst)
                 for t in range(5):
                     assert weight[task==t].sum()==before[task==t].sum()

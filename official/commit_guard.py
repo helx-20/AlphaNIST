@@ -137,7 +137,7 @@ def install(runner, factor):
                         ids=audit.open(ticks,task,age,scores,weight,p)
                         splitter.copy(p.src[p.owner],p.dst,obs)
                         tree_transfer(weight,last,p)
-                        audit.check_transfer(weight,ids)
+                        audit.check_transfer(weight,ids,reset_info.sampled_slots)
                         branches+=len(p.dst)
                 else:
                     src,dst,keep=plan(reset_info.sampled_cells%5,raw.episode_length_buf,weight,scores,coin)

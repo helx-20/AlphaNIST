@@ -8,6 +8,7 @@ import torch
 from matched import sha
 from tree_split import WEIGHTS, FIELDS
 from tree_slots import summarize_slots
+from failure_mass import summary as concentration,combine
 
 
 def rate(z):
@@ -59,10 +60,44 @@ def causes(data,root,task,branch,src,repeat,failed,closed,age,duration,weight):
         return dict(safety=int(safety[mask].sum()),timeout=int(timeout[mask].sum()),
                     weighted_safety=float(weight[mask&safety].astype(float).sum()),
                     weighted_timeout=float(weight[mask&timeout].astype(float).sum()))
+    # Ordinary terminals each have a separate unit-weight root. Low survivors
+    # also have separate roots, even though their group id references a source.
+    slots=data['slot_totals']['counts'].numpy()
+    origin=None
+    if 'segment_slots' in data:
+        origin=data['segment_slots'].numpy()
+        cells=data['slot_totals']['cells'].numpy()
+        assert origin.shape==root.shape and ((0<=origin)&(origin<len(cells))).all()
+        assert np.array_equal(cells[origin]%5,task)
+        assert np.array_equal(origin[branch],origin[root[branch]])
+        for sel,i in ((branch,0),(~branch,2)):
+            for outcome,col in ((closed,1),(failed,2),(safety,3)):
+                assert np.array_equal(np.bincount(origin[sel&outcome],minlength=len(cells)),slots[i,:,col])
+    def mass(mask,ordinary):
+        leaf=weight[mask].astype(float)
+        use=mask & branch
+        by_root=np.bincount(root[use],weights=weight[use],minlength=len(root))[first]
+        assert (by_root<=1).all()
+        surv=int((mask & ~branch).sum())
+        extra=int(ordinary.sum())
+        roots=np.count_nonzero(by_root)+surv+extra
+        total=extra+leaf.sum()
+        assert total==extra+by_root.sum()+2*surv
+        slot_sq=n_slots=None
+        if origin is not None:
+            pooled=ordinary+np.bincount(origin[mask],weights=leaf,minlength=len(ordinary))
+            assert pooled.sum()==total
+            slot_sq=pooled@pooled
+            n_slots=np.count_nonzero(pooled)
+        return concentration(len(leaf)+extra,roots,n_slots,total,extra+leaf@leaf,
+                             extra+4*surv+by_root@by_root,slot_sq)
+    masses=dict(any=mass(failed,slots[1,:,2]),safety=mass(safety,slots[1,:,3]),
+                timeout=mass(timeout,slots[1,:,2]-slots[1,:,3]))
+    assert masses['any']['mass']==masses['safety']['mass']+masses['timeout']['mass']
     z=group_stats(np.ones(len(first),dtype=bool))
     assert z['failures']-int(((sf+to)>0).sum())==z['repeat_timeout']+z['repeat_safety']+z['with_both_causes']
     return dict(method='recorded' if 'safety' in data else 'reconstructed_and_checked',
-                all=z,by_task=[group_stats(task[first]==j) for j in range(5)],
+                failure_weights=masses,all=z,by_task=[group_stats(task[first]==j) for j in range(5)],
                 branch=total(branch),survivor=total(~branch),
                 ordinary=dict(safety=int(groups[1,3]),timeout=int(groups[1,2]-groups[1,3])),
                 by_children={str(m):group_stats(sf+to+ok+alive==m) for m in range(2,17)})
@@ -197,6 +232,8 @@ def check(log,prefix,ticks=32000,block=3200):
     assert all('slot_totals' in r for r in reports)
     tally=[r['causes']['all'] for r in reports]
     agg['branch_causes']={k:sum(q[k] for q in tally) for k in tally[0]}
+    agg['failure_weights']={name:combine([q['causes']['failure_weights'][name] for q in reports])
+                            for name in ('any','safety','timeout')}
     bc=agg['branch_causes']
     assert bc['repeat_timeout']+bc['repeat_safety']+bc['with_both_causes']==agg['extra_failures_on_same_root']
     assert bc['failures']==agg['failed_leaves']
@@ -205,6 +242,10 @@ def check(log,prefix,ticks=32000,block=3200):
     agg['first_contact_failures']=sum(a['contact_on_first'] for a in slot_rows)
     agg['five_action_contact_failures']=sum(a['contact_in_five'] for a in slot_rows)
     assert sum(a['steps'] for a in slot_rows)==8192*ticks
+    m=agg['failure_weights']['any']
+    assert m['events']==sum(a['failed'] for a in slot_rows)
+    assert m['roots']==m['events']-agg['extra_failures_on_same_root']
+    assert m['slots'] in (None,agg['distinct_failed_slots'])
     windows=[s.split(' ',2)[1:] for s in lines if s.startswith('TREE_BUCKETS ')]
     assert [int(t) for t,_ in windows]==list(range(block,ticks+1,block))
     if not windows:
@@ -229,6 +270,9 @@ def check(log,prefix,ticks=32000,block=3200):
         assert sum(a['failed'] for a in slot_rows)==groups['all']['failed']
         assert groups['branch']['failed']==agg['failed_leaves']
         agg['failed_lineages']=groups['all']['failed']-agg['extra_failures_on_same_root']
+        assert m['roots']==agg['failed_lineages']
+        assert m['mass']==np.asarray(WEIGHTS)@total[:,:,2].sum(1)
+        assert m['leaf_sq']==np.square(WEIGHTS)@total[:,:,2].sum(1)
     return dict(counts=agg,ranks=reports,weights=groups,
                 by_window=[group(x.sum(1)) for x in z],by_task=[group(total[:,i]) for i in range(5)])
 

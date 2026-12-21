@@ -13,6 +13,7 @@ from state_risk import load,check_disjoint
 from target_reset import probabilities
 from tree_slots import summarize_slots
 from tree_report import check as check_tree
+from failure_mass import from_counts
 
 MODES=('control','tree','guided')
 
@@ -117,6 +118,9 @@ def exposure(root,mode,row,ticks,seeds=(66,67)):
                  slots_total=len(tags),distinct=sum(sum(r['draw']['unique']) for r in meta))
     output=dict(ranks=list(meta),draw=profile,all=diversity(a,base,tags>=0),
                 nongear=diversity(a,base,tags!=0),by_task=[diversity(a,base,tags==i) for i in range(5)])
+    if mode!='tree':
+        output['failure_weights']=dict(any=from_counts(a[:,2],weights),safety=from_counts(a[:,3],weights),
+                                       timeout=from_counts(a[:,2]-a[:,3],weights))
     return output
 
 
@@ -166,11 +170,17 @@ def run(bank,root,modes=MODES):
             row['branch_classifier']=dict(sha=cause_sha,score='safety')
             forest=check_tree(log,root/'tree-1000')
             c=forest['counts']
+            ledger['failure_weights']=c['failure_weights']
             assert c['copies']==row['splits'] and c['distinct_failed_slots']==ledger['all']['failed_slots']
             assert c['first_contact_failures']==ledger['all']['contact_first'] and c['repeat_events']>0
             assert all(forest['weights']['all'][k]==row['all'][k] for k in ('steps','done','failed'))
         else:
             assert not any(s.startswith(('CAUSE_START ','SPLIT_FINAL ','TREE_BUCKETS ','SPLIT_BUCKETS ')) for s in lines)
+        mass=ledger['failure_weights']
+        assert mass['any']['events']==row['all']['failed']
+        assert mass['safety']['events']==ledger['all']['safety']
+        assert mass['any']['slots']==ledger['all']['failed_slots']
+        np.testing.assert_allclose(mass['any']['mass'],sum(r['weighted_failed'] for r in row['tasks']),rtol=1e-10)
         ledgers[mode]=ledger
         arms[mode]=row
         keys.append(stem+'-54000')
