@@ -1,0 +1,53 @@
+"""Slot multiplicity, bank strata, paired dependence and strict decision tests."""
+import numpy as np
+from matched import compare
+from search_screen import select
+from search_scoring import contrasts,decide,confirmation
+
+
+def same_samples():
+    rng=np.random.default_rng(2026)
+    slots=rng.integers(0,31,(5,128))
+    a,b=rng.integers(0,2,(2,5,128))
+    ref=compare(a,b,slots)
+    x=np.stack([b-a,a-b,np.zeros_like(a)],axis=-1)
+    r=contrasts(x[None],slots[None],['forward','backward','same'])
+    for k in ref:
+        for field in ('pp','interval'):
+            np.testing.assert_allclose(r['forward'][k][field],ref[k][field],atol=1.e-11)
+        np.testing.assert_allclose(r['backward'][k]['interval'],-np.array(ref[k]['interval'])[::-1],atol=1.e-11)
+        assert r['same'][k]=={'pp':0.,'interval':[0.,0.]}
+
+
+def strata():
+    slots=np.zeros((4,5,4096),dtype=np.int64)
+    z=np.zeros_like(slots)
+    z[0,0,:]=1
+    q=contrasts(z[:,:,:,None],slots,['a'],reps=200)
+    np.testing.assert_allclose(q['a']['macro']['interval'],[5.,5.])
+    assert q['a']['macro']['pp']==5.
+    # If two paired contrasts are opposites the pooled interval must vanish.
+    slots[:,:,2048:]=1
+    d=slots.copy()
+    opposite=confirmation(dict(start=z,c1=z,m1=d,c2=d,m2=z),slots)
+    assert opposite['contrasts']['pooled']['macro']=={'pp':0.,'interval':[0.,0.]}
+    assert not opposite['passed']
+    yes=confirmation(dict(start=z,c1=z,m1=d,c2=z,m2=d),slots)
+    assert yes['passed'] and yes['net_success']==[36864,36864]
+
+
+def choices():
+    assert select(dict(split=0,mean=-2)) is None
+    assert select(dict(split=7,mean=7))=='split'
+    assert select(dict(split=7,mean=8))=='mean'
+    assert not decide([-1,100],[.1,.7])
+    assert not decide([0,100],[.1,.7])
+    assert not decide([1,100],[0.,.7])
+    assert decide([1,100],[.001,.7])
+
+
+if __name__=='__main__':
+    same_samples()
+    strata()
+    choices()
+    print('SEARCH_SCORING_OK')

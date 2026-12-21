@@ -1,0 +1,64 @@
+"""Compare all prespecified endpoints on the development bank only."""
+from pathlib import Path
+import json
+import sys
+import numpy as np
+from five import TASKS
+from joint_compare import verified
+from light_report import START,STEPS
+from search_trial import Trial
+from search_scoring import audit,contrasts,SCREEN
+from search_training import run as training,pair
+from state_risk import digest
+
+
+def select(net):
+    """Two predeclared arms versus a shared control. Positive ties favor plain splits."""
+    assert set(net)=={'split','mean'}
+    if max(net.values())<=0:
+        return None
+    return 'split' if net['split']>=net['mean'] else 'mean'
+
+
+def screen(root):
+    bank=root/'validation8741'
+    assert digest(bank/'bank.pt')==SCREEN
+    start=Path(Path('stable.path').read_text().strip())
+    assert digest(start)==START
+    old=verified(Path('LongControlStableA.log'),54000)
+    models={'start':('valid-53000',start),'ordinary_default':('LongControlStableA-54000',old)}
+    results={}
+    for name in ('ordinary','split','mean'):
+        t=Trial(name,66,1000)
+        row=training(root/'target20',t)
+        assert row['total']['steps']==1000*STEPS
+        if name!='ordinary':
+            pair(results['ordinary'],row)
+        results[name]=row
+        model=verified(Path(t.stem+'.log'),54000)
+        assert digest(model)==row['model']['sha']
+        key=t.stem+'-54000'
+        lines=Path('quick-'+key+'.log').read_text().splitlines()
+        assert f'EVAL_VERIFIED {t.stem} 54000' in lines
+        assert sum(s.startswith('EVAL_DONE 2560 ') for s in lines)==8
+        models[name]=(key,model)
+    summary,y,slots=audit(bank,8741,models)
+    diffs={}
+    for a in results:
+        for b in ('start','ordinary_default','ordinary','split'):
+            if a==b:
+                break
+            diffs[a+'_minus_'+b]=y[a]-y[b]
+    paired=contrasts(np.stack(list(diffs.values()),axis=-1)[None],slots[None],list(diffs))
+    net={k:int(diffs[k+'_minus_ordinary'].sum()) for k in ('split','mean')}
+    for k,z in diffs.items():
+        gap=paired[k]
+        gap['won']=int((z==1).sum())
+        gap['lost']=int((z==-1).sum())
+        assert abs(100.*z.mean()-gap['macro']['pp'])<1.e-11
+    return dict(tasks=list(TASKS),updates=1000,steps=1000*STEPS,selection_only=True,
+                training=results,evaluation=summary,paired=paired,net=net,nomination=select(net))
+
+
+if __name__=='__main__':
+    print(json.dumps(screen(Path(sys.argv[1])),allow_nan=False,indent=2))
