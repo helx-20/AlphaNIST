@@ -5,14 +5,23 @@ import json
 import sys
 
 
-def report(log,mode,stable=False,details=False):
+def report(log,mode,stable=False,details=False,*,joint_updates=None):
     updates,lanes=(2000,4096) if stable else (1000,8192)
+    if joint_updates is not None:
+        assert joint_updates in (1000,2000) and not stable and mode=='tree'
+        updates=joint_updates
     split_count=None
     windows={}
     probes={}
     final=False
     start=set()
     for line in log.read_text().splitlines():
+        if joint_updates and line.startswith('JOINT_COUNTS ') and int(line.split()[1])==updates*32:
+            split_count=sum(literal_eval(line.split(' ',2)[2].split(']')[0]+']'))
+        if joint_updates and line.startswith('SPLIT_FINAL '):
+            if int(line.split()[1])==updates*32:
+                assert split_count==int(line.split()[2])
+            continue
         if line.startswith('SPLIT_FINAL '):
             assert mode in ('split','tree') and int(line.split()[1])==updates*32
             split_count=int(line.split()[2])
@@ -26,6 +35,8 @@ def report(log,mode,stable=False,details=False):
             final=True
         if line.startswith(('RISK_WINDOW ','RISK_SUPPORT ','RISK_DRAWS ','FIVE_WINDOW ')):
             key,t,data=line.split(' ',2)
+            if joint_updates and int(t)>updates*32:
+                continue
             row=windows.setdefault(int(t),{})
             assert key not in row
             row[key]=literal_eval(data)

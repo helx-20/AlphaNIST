@@ -90,7 +90,7 @@ def test_plan():
     assert (keep.min(0).values!=keep.max(0).values).all()
 
 
-def simulate(prefix,rank,n=500,ticks=1280,block=None):
+def simulate(prefix,rank,n=500,ticks=1280,block=None,*,period=32,ratios=None):
     task=torch.arange(n)%5
     age=torch.zeros(n,dtype=torch.long)
     scores=torch.arange(n)/n
@@ -103,8 +103,9 @@ def simulate(prefix,rank,n=500,ticks=1280,block=None):
     copies=0
     blocks=[]
     for tick in range(ticks):
-        if tick and tick%32==0:
-            p=plan(task,age,weight,scores,gen)
+        if tick and tick%period==0:
+            origin=ratios[slots] if ratios is not None else None
+            p=plan(task,age,weight,scores,gen,origin=origin)
             if len(p.src):
                 before=weight.clone()
                 ids=audit.open(tick,task,age,scores,weight,p)

@@ -32,18 +32,20 @@ def bounds(base, totals):
                 minimum=variation(np.concatenate(minima)),maximum=variation(np.concatenate(maxima)))
 
 
-def summarize(log, row, mode):
+def summarize(log, row, mode, *,updates=1000):
+    assert updates in (1000,2000)
+    blocks=updates//100
     windows=row['windows']
     observed=np.array([w['failed'] for w in windows])
     appearances=np.array([w['failed_terminal_appearances'] for w in windows])
-    assert len(windows)==10 and (appearances%5==0).all()
+    assert len(windows)==blocks and (appearances%5==0).all()
     assert observed.sum()==row['all']['failed'] and appearances.sum()==row['all']['failed_terminal_appearances']
     lines=log.read_text().splitlines()
     audits=[s.split(' lr ')[0].split(' ',2)[1:] for s in lines if s.startswith('AUDIT ')]
-    assert [int(t) for t,_ in audits]==list(range(32,32001,32))
+    assert [int(t) for t,_ in audits]==list(range(32,updates*32+1,32))
     counts=np.array([literal_eval(v) for _,v in audits])
     # AUDIT gives binary successes before the override by safety failures.
-    x=np.diff(counts[:,1]-counts[:,3],prepend=0).reshape(10,100)
+    x=np.diff(counts[:,1]-counts[:,3],prepend=0).reshape(blocks,100)
     assert (x>=0).all() and (x.sum(1)<=observed).all()
     result=dict(raw_windows=variation(observed),drawn_windows_one_epoch=variation(appearances/5))
     records=[s.split(' ',2)[1:] for s in lines if s.startswith('RISK_TRACE ')]
@@ -54,9 +56,9 @@ def summarize(log, row, mode):
                       after_first_100_bounds=bounds(x[1:],observed[1:]))
         return result
     assert mode in ('split','guided','tree')
-    assert [int(t) for t,_ in records]==list(range(3200,32001,3200))
+    assert [int(t) for t,_ in records]==list(range(3200,updates*32+1,3200))
     data=np.array([literal_eval(v) for _,v in records])
-    assert data.shape==(10,100,4) and np.isfinite(data).all() and (data>=0).all()
+    assert data.shape==(blocks,100,4) and np.isfinite(data).all() and (data>=0).all()
     raw,draws,unique,expected=np.moveaxis(data,2,0)
     assert np.array_equal(data[:,:,:3],data[:,:,:3].astype(int))
     assert (draws%5==0).all() and (unique<=raw).all() and (unique<=draws/5).all()

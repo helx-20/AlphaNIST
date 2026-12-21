@@ -103,7 +103,8 @@ def causes(data,root,task,branch,src,repeat,failed,closed,age,duration,weight):
                 by_children={str(m):group_stats(sf+to+ok+alive==m) for m in range(2,17)})
 
 
-def rank_check(path,rank,ticks,block=3200):
+def rank_check(path,rank,ticks,block=3200,*,period=32,ratios=None):
+    assert period in (8,32)
     data=torch.load(path,map_location='cpu',weights_only=True)
     assert data['rank']==rank and data['ticks']==ticks and data['fields']==list(FIELDS)
     x=data['rows'].numpy()
@@ -117,7 +118,7 @@ def rank_check(path,rank,ticks,block=3200):
     weight=x[:,3]
     score=x[:,8]
     low=x[:,10]
-    assert ((t>=32)&(t%32==0)&(t<ticks)).all() and (np.diff(t)>=0).all()
+    assert ((t>=period)&(t%period==0)&(t<ticks)).all() and (np.diff(t)>=0).all()
     assert ((task>=0)&(task<5)&(age>0)&(age<350)).all()
     assert ((score>=0)&(score<=1)&(low>=0)&(low<=1)).all()
     assert np.isin(tier,[2,4,8]).all() and np.isin(role,[0,1,2]).all()
@@ -182,7 +183,7 @@ def rank_check(path,rank,ticks,block=3200):
         done=closed & (stop>lo) & (stop<=hi)
         z=np.stack([np.bincount(key,weights=y,minlength=nw*5) for y in (steps,done,done&failed)],1)
         buckets.append(z.reshape(nw,5,3).astype(np.int64))
-    # Checks occur 32 actions apart. A child cannot split again within its first 20 actions.
+    # Time since the latest split. These are segment-local counts even at short periods.
     def summary(mask):
         return dict(segments=int(mask.sum()),steps=int(duration[mask].sum()),done=int((mask&closed).sum()),
                     failed=int((mask&failed).sum()),resplit=int((mask&(end<0)).sum()),
@@ -204,6 +205,10 @@ def rank_check(path,rank,ticks,block=3200):
         assert np.array_equal(by_group[0],total[:4].sum(0))
         assert np.array_equal(by_group[2],total[5])
         out['causes']=causes(data,root,task,branch,src,repeat,failed,closed,age,duration,weight)
+        if ratios is not None:
+            from joint_mass import rebuild
+            out['joint']=rebuild(data,ratios,duration,root,branch,failed)
+            out['joint']['cuts']=int((cp&(t%32!=0)).sum())
         out['slot_totals']=summary_slots
         out['ordinary_slots_by_task']=by_group[1].tolist()
     return np.stack(buckets),out

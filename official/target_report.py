@@ -20,14 +20,16 @@ from coverage_report import check as audit_coverage
 MODES=('control','tree','guided')
 
 
-def rank(root,mode,seed,ticks):
-    path=root/f'{mode}-{seed}.pt'
+def rank(root,mode,seed,ticks,*,joint_folder=None,plan_updates=None):
+    folder=joint_folder or root
+    path=folder/f'{mode}-{seed}.pt'
     catalog=root/f'catalog-{seed}.pt'
     record=load(path)
     ref=load(catalog)
     baseline=load(root/f'control-{seed}.pt')
     assert record['mode']==mode and record['seed']==seed==ref['seed']
-    assert record['ticks']==ticks==baseline['ticks']
+    assert record['ticks']==ticks
+    assert baseline['ticks']==(min(ticks,32000) if joint_folder else ticks)
     assert record['bank']==sha(catalog)==baseline['bank']
     assert record['material']==ref['material']==baseline['material']
     cells=ref['cells']
@@ -35,13 +37,26 @@ def rank(root,mode,seed,ticks):
     assert torch.equal(cells,data['cells']) and data['tags']==ref['info']['tags']
     task,high=high_risk(cells,ref['scores'])
     torch.testing.assert_close(high,ref['high'])
-    p,q=probabilities(cells,ref['high'] if mode=='guided' else None)
+    if joint_folder:
+        assert mode=='tree' and plan_updates in (36,1000,2000)
+        mask=root/f'proposal-{seed}.pt'
+        proposal=load(mask)
+        meta=record['proposal']
+        assert proposal['bank']==record['bank'] and sha(mask)==meta['sha']
+        assert proposal['model']==meta['model']==sha(root.parents[1]/'rollouts/StableEqual20.pt')
+        assert meta['period']==8 and meta['mix']==1/9
+        _,high=high_risk(cells,proposal['scores'])
+        torch.testing.assert_close(high,proposal['high'])
+        p,q=probabilities(cells,high,mix=meta['mix'])
+    else:
+        assert record.get('proposal') is None
+        p,q=probabilities(cells,ref['high'] if mode=='guided' else None)
     for name,v in [('p',p),('q',q)]:
         torch.testing.assert_close(record[name],v,rtol=1e-11,atol=1e-13)
     first=record['first'].long()
     assert first.shape==(4096,) and ((first>=0)&(first<len(cells))).all()
     assert torch.equal(task[first],task[baseline['first'].long()])
-    if mode!='guided':
+    if mode!='guided' and not joint_folder:
         assert torch.equal(first,baseline['first']) and record['initial']==baseline['initial']
     held=record['draws']
     assert (held>=torch.bincount(first,minlength=len(cells))).all()
@@ -63,19 +78,21 @@ def rank(root,mode,seed,ticks):
     raw=data['counts'].sum(0)
     assert len(cells)==8192 and int(raw[:,0].sum())==ticks*4096
     if mode=='tree':
-        stored=load(root/f'tree-{ticks//32}-{seed%2}.pt')['slot_totals']
+        stored=load(folder/f'tree-{plan_updates or ticks//32}-{seed%2}.pt')['slot_totals']
         assert torch.equal(data['counts'],stored['counts']) and torch.equal(cells,stored['cells'])
     else:
         assert not data['counts'][[0,2]].any()
         # Trials are neither killed nor copied in the other arms.
         assert (held>=raw[:,1]).all() and int((held-raw[:,1]).sum())==4096
-    support=ref['high']>0
+    support=high>0
     summary=dict(seed=seed,bank=record['bank'],material=record['material'],ledger=sha(path),
                  initial=record['initial'],max_score_change=record['max_score_change'],
                  support_changes=record['support_changes'],draw=info,
                  high_under_p=float(p[support].sum()),high_under_q=float(q[support].sum()),
                  high_draws=int(held[support].sum()),weighted_high=float((w*held)[support].sum()),
                  weight_sum=reset_mass,weight_sq=reset_squares,slot_totals=slot_summary)
+    if joint_folder:
+        summary['proposal']=meta
     return summary,task.numpy(),raw.numpy(),groups.sum(0),w.float().double().numpy()
 
 
@@ -94,10 +111,10 @@ def diversity(raw,base,mask):
                 failed_in_five=int(raw[mask,7].sum()),safety=int(raw[mask,3].sum()))
 
 
-def exposure(root,mode,row,ticks,seeds=(66,67)):
+def exposure(root,mode,row,ticks,seeds=(66,67),*,joint_folder=None,plan_updates=None):
     ranks=[]
     for seed in seeds:
-        ranks.append(rank(root,mode,seed,ticks))
+        ranks.append(rank(root,mode,seed,ticks,joint_folder=joint_folder,plan_updates=plan_updates))
     meta,task,counts,subtotals,w=zip(*ranks,strict=True)
     assert len({r['bank'] for r in meta})==2
     tags=np.concatenate(task)

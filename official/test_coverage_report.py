@@ -31,6 +31,21 @@ def test(folder):
     assert r['draw_hits']==6 and r['draw_roots']==6 and r['draw_slots']==4
     assert r['draw_duplicates']==2 and r['actual_unique']==8 and r['actual_roots']==6
     assert d['by_weight']['0.5']['draw_absent']==2
+    # The same branch multipliers now straddle an initial ratio below and
+    # above one. Group labels must remain unchanged after multiplication.
+    for seed in (66,67):
+        path=folder/f'tree-{seed}.pt'
+        data=torch.load(path,weights_only=True)
+        data.update(proposal={'mix':1/9,'period':8},p=torch.tensor([1.,.5,1.125]),q=torch.ones(3))
+        torch.save(data,path)
+        path=folder/f'coverage-tree-{seed}.pt'
+        v=torch.load(path,weights_only=True)
+        v['rows'][:,4:6]*=torch.tensor([.5,.5,1.125,1.125])[:,None]
+        torch.save(v,path)
+    any_failure['mass']=7.75
+    result=check(folder,'tree',(66,67),ticks,True,ledger,training)
+    assert result['by_weight']['0.5']['raw']==4 and result['by_weight']['2.0']['raw']==2
+    assert result['by_weight']['2.0']['weighted_mass']==4.5
     path=folder/'coverage-tree-66.pt'
     corrupt=torch.load(path,weights_only=True)
     corrupt['rows'][0,1]=1.

@@ -29,6 +29,7 @@ def check(folder,mode,seeds,ticks,loss,ledger,training=None):
     workers=[]
     tasks=[]
     all_steps=[]
+    lineage=[]
     digests=[]
     for rank,seed in enumerate(seeds):
         path=folder/f'coverage-{mode}-{seed}.pt'
@@ -50,13 +51,18 @@ def check(folder,mode,seeds,ticks,loss,ledger,training=None):
         d=load(folder/f'{mode}-{seed}.pt')
         raw=d['slots']['counts'].numpy()
         tasks.append(d['slots']['cells'].numpy()[slot.astype(int)]%5)
-        group=(w>=1).astype(int)+(w==2) if mode=='tree' else np.ones(len(j),dtype=int)
+        b=w
+        if d.get('proposal') is not None:
+            assert mode=='tree' and d['proposal']['period']==8 and d['proposal']['mix']==1/9
+            b=w/(d['p']/d['q']).float().numpy()[slot.astype(int)]
+        lineage.append(b)
+        group=(b>=1).astype(int)+(b==2) if mode=='tree' else np.ones(len(j),dtype=int)
         key=group*8192+slot.astype(int)
         for k,sel in ((2,np.ones(len(slot),dtype=bool)),(3,safe==1)):
             assert np.array_equal(np.bincount(key[sel],minlength=3*8192),raw[:,:,k].flatten())
         if mode=='tree':
-            assert np.isin(w,WEIGHTS).all()
-            assert np.all(np.bincount(np.unique(root,return_inverse=True)[1],weights=w)<=2)
+            assert np.isin(b,WEIGHTS).all()
+            assert np.all(np.bincount(np.unique(root,return_inverse=True)[1],weights=b)<=2)
         else:
             assert np.array_equal(w,(d['p']/d['q']).float().numpy()[slot.astype(int)])
             assert len(np.unique(root))==len(root)
@@ -84,7 +90,9 @@ def check(folder,mode,seeds,ticks,loss,ledger,training=None):
     for key in ('raw','raw_roots','raw_slots','actual_unique','actual_roots','actual_slots','actual_appearances'):
         assert sum(a[key] for a in out['by_task'])==out['any'][key]
     if mode=='tree':
-        out['by_weight']={str(w):tally(rows[:,4]==w) for w in WEIGHTS}
+        # The bins refer to branch multipliers. Mass fields always include p/q.
+        b=np.concatenate(lineage)
+        out['by_weight']={str(w):tally(b==w) for w in WEIGHTS}
     for name in ('any','safety','timeout'):
         r=out[name]
         target=ledger['failure_weights'][name]
