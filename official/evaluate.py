@@ -226,7 +226,7 @@ def trial(env,actor,cap,variant,seed,recorder=None):
     if pause:
         from device_cooling import cool
     for t in range(int(env.max_episode_length)):
-        if pause and t%64==0:
+        if pause and t%32==0:
             cool()
         if recorder is not None:
             recorder.record(obs)
