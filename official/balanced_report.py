@@ -184,7 +184,15 @@ def pairs(log, prefix, expected):
              by_age_pairs={f'{a}-{b-1}':summary((age>=a)&(age<b))
                            for a,b in ((1,11),(11,33),(33,101),(101,301),(301,350))},
              highest_score_within_task={str(f):top(f) for f in (.01,.1,.25,.5)},
-             dropped_prefix_steps=int(dropped.sum()),source_prefix_steps=int(age.sum()))
+             # Upstream randomizes the initial episode clock on the first batch.
+             # Once-only sources and victims have never been overwritten, so their
+             # actual prefix length is the smaller of wall ticks and episode age.
+             dropped_prefix_steps=int(np.minimum(ticks,dropped).sum()),
+             source_prefix_steps=int(np.minimum(ticks,age).sum()),
+             initial_age_adjustment=dict(source=int((age-ticks).clip(min=0).sum()),
+                                         dropped=int((dropped-ticks).clip(min=0).sum()),
+                                         source_count=int((age>ticks).sum()),
+                                         dropped_count=int((dropped>ticks).sum())))
     for j,name in enumerate(('source','copy','survivor')):
         out[name]=rate((steps[:,j].sum(),closed[:,j].sum(),failed[:,j].sum()))
     assert out['score_profile']['1.0']['events']==out['near_failure']['sources_with_full_followup']

@@ -357,6 +357,125 @@
         }
       ],
       "macro": 0.985498046875
+    },
+    "splitBalancedStableA-54000": {
+      "sha": "4f9cca3687a63d44fa998466ce3c9bfd619c99e94a1ea8e3feb7e3632775a82a",
+      "tasks": {
+        "gear_mesh_large": {
+          "valid": 4096,
+          "success": 4024,
+          "timeout_only": 1,
+          "speed": 0,
+          "contact": 70,
+          "bounds": 1,
+          "timeout": 1,
+          "excluded": 0,
+          "rate": 0.982421875
+        },
+        "peg_insert_16mm": {
+          "valid": 4096,
+          "success": 4055,
+          "timeout_only": 10,
+          "speed": 1,
+          "contact": 28,
+          "bounds": 2,
+          "timeout": 10,
+          "excluded": 0,
+          "rate": 0.989990234375
+        },
+        "peg_insert_12mm": {
+          "valid": 4096,
+          "success": 4055,
+          "timeout_only": 11,
+          "speed": 0,
+          "contact": 29,
+          "bounds": 1,
+          "timeout": 11,
+          "excluded": 0,
+          "rate": 0.989990234375
+        },
+        "rod_insert_8mm": {
+          "valid": 4096,
+          "success": 4076,
+          "timeout_only": 4,
+          "speed": 0,
+          "contact": 14,
+          "bounds": 2,
+          "timeout": 4,
+          "excluded": 0,
+          "rate": 0.9951171875
+        },
+        "rj45": {
+          "valid": 4096,
+          "success": 3935,
+          "timeout_only": 26,
+          "speed": 2,
+          "contact": 132,
+          "bounds": 1,
+          "timeout": 26,
+          "excluded": 0,
+          "rate": 0.960693359375
+        }
+      },
+      "rj45_by_start": [
+        {
+          "tag": 0,
+          "name": "start_random",
+          "valid": 980,
+          "success": 925,
+          "timeout_only": 12,
+          "rate": 0.9438775510204082
+        },
+        {
+          "tag": 1,
+          "name": "start_assembled",
+          "valid": 773,
+          "success": 769,
+          "timeout_only": 0,
+          "rate": 0.9948253557567918
+        },
+        {
+          "tag": 2,
+          "name": "start_near_assembled",
+          "valid": 409,
+          "success": 375,
+          "timeout_only": 2,
+          "rate": 0.9168704156479217
+        },
+        {
+          "tag": 3,
+          "name": "start_pick",
+          "valid": 332,
+          "success": 316,
+          "timeout_only": 0,
+          "rate": 0.9518072289156626
+        },
+        {
+          "tag": 4,
+          "name": "grasped_near_goal",
+          "valid": 320,
+          "success": 312,
+          "timeout_only": 1,
+          "rate": 0.975
+        },
+        {
+          "tag": 5,
+          "name": "start_grasped",
+          "valid": 388,
+          "success": 375,
+          "timeout_only": 2,
+          "rate": 0.9664948453608248
+        },
+        {
+          "tag": 6,
+          "name": "start_near_grasped",
+          "valid": 894,
+          "success": 863,
+          "timeout_only": 9,
+          "rate": 0.9653243847874721
+        }
+      ],
+      "macro": 0.983642578125
     }
   },
   "pairs": {
@@ -534,6 +653,183 @@
         "interval": [
           -0.4313135813050525,
           0.023095223669601424
+        ]
+      }
+    },
+    "split_minus_start": {
+      "gear_mesh_large": {
+        "gained": 39,
+        "lost": 61,
+        "slots": 1482,
+        "pp": -0.537109375,
+        "interval": [
+          -1.0493051464700769,
+          -0.02464845160697557
+        ]
+      },
+      "peg_insert_16mm": {
+        "gained": 34,
+        "lost": 36,
+        "slots": 1439,
+        "pp": -0.048828125,
+        "interval": [
+          -0.5067781931677872,
+          0.39321700663553694
+        ]
+      },
+      "peg_insert_12mm": {
+        "gained": 19,
+        "lost": 35,
+        "slots": 1496,
+        "pp": -0.390625,
+        "interval": [
+          -0.8860511828545933,
+          0.04797949752912895
+        ]
+      },
+      "rod_insert_8mm": {
+        "gained": 24,
+        "lost": 19,
+        "slots": 1525,
+        "pp": 0.1220703125,
+        "interval": [
+          -0.17324707198971734,
+          0.41822479846686533
+        ]
+      },
+      "rj45": {
+        "gained": 112,
+        "lost": 141,
+        "slots": 1532,
+        "pp": -0.7080078125,
+        "interval": [
+          -1.5039766466842213,
+          0.096646379746557
+        ]
+      },
+      "macro": {
+        "pp": -0.3125,
+        "interval": [
+          -0.5450111405150924,
+          -0.08089478733293662
+        ]
+      }
+    },
+    "split_minus_rj40": {
+      "gear_mesh_large": {
+        "gained": 40,
+        "lost": 57,
+        "slots": 1482,
+        "pp": -0.4150390625,
+        "interval": [
+          -0.9138341237252168,
+          0.09855191481207734
+        ]
+      },
+      "peg_insert_16mm": {
+        "gained": 36,
+        "lost": 32,
+        "slots": 1439,
+        "pp": 0.09765625,
+        "interval": [
+          -0.38697361290138954,
+          0.6396114968258687
+        ]
+      },
+      "peg_insert_12mm": {
+        "gained": 15,
+        "lost": 39,
+        "slots": 1496,
+        "pp": -0.5859375,
+        "interval": [
+          -1.1333547572734535,
+          -0.12453300124533001
+        ]
+      },
+      "rod_insert_8mm": {
+        "gained": 21,
+        "lost": 18,
+        "slots": 1525,
+        "pp": 0.0732421875,
+        "interval": [
+          -0.24438077003306738,
+          0.3895930173634357
+        ]
+      },
+      "rj45": {
+        "gained": 104,
+        "lost": 150,
+        "slots": 1532,
+        "pp": -1.123046875,
+        "interval": [
+          -1.922644025559234,
+          -0.3137389744850131
+        ]
+      },
+      "macro": {
+        "pp": -0.390625,
+        "interval": [
+          -0.639468224720628,
+          -0.1430708296957013
+        ]
+      }
+    },
+    "split_minus_control": {
+      "gear_mesh_large": {
+        "gained": 39,
+        "lost": 60,
+        "slots": 1482,
+        "pp": -0.5126953125,
+        "interval": [
+          -1.0127882180616006,
+          0.024056823879593413
+        ]
+      },
+      "peg_insert_16mm": {
+        "gained": 32,
+        "lost": 37,
+        "slots": 1439,
+        "pp": -0.1220703125,
+        "interval": [
+          -0.5719767165732503,
+          0.31715052451817516
+        ]
+      },
+      "peg_insert_12mm": {
+        "gained": 24,
+        "lost": 39,
+        "slots": 1496,
+        "pp": -0.3662109375,
+        "interval": [
+          -0.9218881738615047,
+          0.12099072780239285
+        ]
+      },
+      "rod_insert_8mm": {
+        "gained": 20,
+        "lost": 17,
+        "slots": 1525,
+        "pp": 0.0732421875,
+        "interval": [
+          -0.23770048583068254,
+          0.3753983559386455
+        ]
+      },
+      "rj45": {
+        "gained": 151,
+        "lost": 151,
+        "slots": 1532,
+        "pp": 0.0,
+        "interval": [
+          -0.9165505839339285,
+          0.8729441873825077
+        ]
+      },
+      "macro": {
+        "pp": -0.185546875,
+        "interval": [
+          -0.4384224649650423,
+          0.06384576747153983
         ]
       }
     }
@@ -889,10 +1185,1966 @@
           }
         }
       }
+    },
+    "split": {
+      "nongear": {
+        "steps": 238206915,
+        "done": 2485461,
+        "failed": 102768,
+        "weighted_failed": 80044.0,
+        "weighted_steps": 205035143.0,
+        "raw10k": 4.314232439473892,
+        "normalized10k": 3.9039161203696677,
+        "failed_terminal_appearances": 460790,
+        "outside10k": 4.162927968792289,
+        "inside10k": 4.788382990326696,
+        "relative_step_ess": 0.8506462295420762
+      },
+      "splits": 532016,
+      "probes": {
+        "67": {
+          "sha": "230fee1ad8efe25aafde77d7bcb50c07a7315bf86fe306480ab128cb5082b2f6",
+          "mean": 0.01939341053366661,
+          "peak": 0.9337685704231262
+        },
+        "66": {
+          "sha": "230fee1ad8efe25aafde77d7bcb50c07a7315bf86fe306480ab128cb5082b2f6",
+          "mean": 0.01964578777551651,
+          "peak": 0.7058686017990112
+        }
+      },
+      "all": {
+        "steps": 262144000,
+        "done": 3106008,
+        "failed": 171129,
+        "weighted_failed": 145071.0,
+        "weighted_steps": 226881868.0,
+        "raw10k": 6.528053283691406,
+        "normalized10k": 6.394120485644097,
+        "failed_terminal_appearances": 836065,
+        "outside10k": 6.918216709475535,
+        "inside10k": 5.236001996440605,
+        "relative_step_ess": 0.8558558934072673
+      },
+      "tasks": [
+        {
+          "steps": 23937085,
+          "done": 620547,
+          "failed": 68361,
+          "weighted_failed": 65027.0,
+          "weighted_steps": 21846725.0,
+          "raw10k": 28.558615219856552,
+          "normalized10k": 29.76510209196115,
+          "failed_terminal_appearances": 375275,
+          "outside10k": 30.883219919698522,
+          "inside10k": 13.359262437703228,
+          "relative_step_ess": 0.9077323380470557
+        },
+        {
+          "steps": 52506934,
+          "done": 621588,
+          "failed": 19894,
+          "weighted_failed": 16119.5,
+          "weighted_steps": 45879877.5,
+          "raw10k": 3.788832918715079,
+          "normalized10k": 3.5134139144116068,
+          "failed_terminal_appearances": 93310,
+          "outside10k": 3.6241757434838506,
+          "inside10k": 4.301296584032745,
+          "relative_step_ess": 0.859756551337963
+        },
+        {
+          "steps": 55294688,
+          "done": 621597,
+          "failed": 17250,
+          "weighted_failed": 14082.5,
+          "weighted_steps": 48835624.5,
+          "raw10k": 3.1196486722196535,
+          "normalized10k": 2.8836531004123844,
+          "failed_terminal_appearances": 80885,
+          "outside10k": 2.782883839936979,
+          "inside10k": 4.024440005440595,
+          "relative_step_ess": 0.8458764853275222
+        },
+        {
+          "steps": 46643952,
+          "done": 622116,
+          "failed": 17977,
+          "weighted_failed": 13747.0,
+          "weighted_steps": 40440828.5,
+          "raw10k": 3.8540902366077385,
+          "normalized10k": 3.3992874305233385,
+          "failed_terminal_appearances": 79240,
+          "outside10k": 3.5656158235077955,
+          "inside10k": 4.6373924695660165,
+          "relative_step_ess": 0.870685561074502
+        },
+        {
+          "steps": 83761341,
+          "done": 620160,
+          "failed": 47647,
+          "weighted_failed": 36095.0,
+          "weighted_steps": 69878812.5,
+          "raw10k": 5.688423732375536,
+          "normalized10k": 5.165371120180383,
+          "failed_terminal_appearances": 207355,
+          "outside10k": 5.6282559514849275,
+          "inside10k": 5.91950593074623,
+          "relative_step_ess": 0.8378378259323729
+        }
+      ],
+      "windows": [
+        {
+          "steps": 26214400,
+          "done": 304157,
+          "failed": 15318,
+          "weighted_failed": 12452.0,
+          "weighted_steps": 22652232.5,
+          "raw10k": 5.843353271484375,
+          "normalized10k": 5.497029928507047,
+          "failed_terminal_appearances": 71180,
+          "outside10k": 5.213063153196139,
+          "inside10k": 8.259099758126364,
+          "relative_step_ess": 0.8578627745839613
+        },
+        {
+          "steps": 26214400,
+          "done": 301624,
+          "failed": 15256,
+          "weighted_failed": 12391.0,
+          "weighted_steps": 22621179.0,
+          "raw10k": 5.8197021484375,
+          "normalized10k": 5.477610163466723,
+          "failed_terminal_appearances": 71395,
+          "outside10k": 5.835523396661954,
+          "inside10k": 5.758799002745465,
+          "relative_step_ess": 0.8562831064588263
+        },
+        {
+          "steps": 26214400,
+          "done": 299435,
+          "failed": 16635,
+          "weighted_failed": 13668.0,
+          "weighted_steps": 22524496.5,
+          "raw10k": 6.3457489013671875,
+          "normalized10k": 6.068060167293861,
+          "failed_terminal_appearances": 79140,
+          "outside10k": 6.376565910174919,
+          "inside10k": 6.25155805384046,
+          "relative_step_ess": 0.8525508734206032
+        },
+        {
+          "steps": 26214400,
+          "done": 305297,
+          "failed": 18615,
+          "weighted_failed": 15914.5,
+          "weighted_steps": 22557547.0,
+          "raw10k": 7.1010589599609375,
+          "normalized10k": 7.055066758810256,
+          "failed_terminal_appearances": 92335,
+          "outside10k": 7.645981071579245,
+          "inside10k": 5.01254241718843,
+          "relative_step_ess": 0.8555318242795208
+        },
+        {
+          "steps": 26214400,
+          "done": 307499,
+          "failed": 19337,
+          "weighted_failed": 16568.5,
+          "weighted_steps": 22693820.5,
+          "raw10k": 7.3764801025390625,
+          "normalized10k": 7.300886159736744,
+          "failed_terminal_appearances": 95680,
+          "outside10k": 7.903090772355633,
+          "inside10k": 5.712089123191939,
+          "relative_step_ess": 0.8525943997901169
+        },
+        {
+          "steps": 26214400,
+          "done": 316799,
+          "failed": 17052,
+          "weighted_failed": 14446.5,
+          "weighted_steps": 22731902.5,
+          "raw10k": 6.50482177734375,
+          "normalized10k": 6.355165389258554,
+          "failed_terminal_appearances": 83330,
+          "outside10k": 7.207456029081564,
+          "inside10k": 4.263827353986686,
+          "relative_step_ess": 0.8590160333000076
+        },
+        {
+          "steps": 26214400,
+          "done": 317588,
+          "failed": 17243,
+          "weighted_failed": 14942.0,
+          "weighted_steps": 22719270.5,
+          "raw10k": 6.5776824951171875,
+          "normalized10k": 6.576795676604141,
+          "failed_terminal_appearances": 86250,
+          "outside10k": 7.216390525249437,
+          "inside10k": 4.352751049833954,
+          "relative_step_ess": 0.8565565634850294
+        },
+        {
+          "steps": 26214400,
+          "done": 318936,
+          "failed": 17898,
+          "weighted_failed": 15323.0,
+          "weighted_steps": 22840997.0,
+          "raw10k": 6.827545166015625,
+          "normalized10k": 6.708551294849345,
+          "failed_terminal_appearances": 87595,
+          "outside10k": 7.43715351411548,
+          "inside10k": 4.549688360802213,
+          "relative_step_ess": 0.8555168336440294
+        },
+        {
+          "steps": 26214400,
+          "done": 318538,
+          "failed": 17018,
+          "weighted_failed": 14695.0,
+          "weighted_steps": 22801917.5,
+          "raw10k": 6.491851806640625,
+          "normalized10k": 6.444633439271061,
+          "failed_terminal_appearances": 84935,
+          "outside10k": 7.230350746553584,
+          "inside10k": 4.450281140300175,
+          "relative_step_ess": 0.8563070543171096
+        },
+        {
+          "steps": 26214400,
+          "done": 316135,
+          "failed": 16757,
+          "weighted_failed": 14670.5,
+          "weighted_steps": 22738505.0,
+          "raw10k": 6.3922882080078125,
+          "normalized10k": 6.451831375897404,
+          "failed_terminal_appearances": 84225,
+          "outside10k": 7.199288634838242,
+          "inside10k": 4.253141287431717,
+          "relative_step_ess": 0.8564770212139144
+        }
+      ],
+      "updates": 1000,
+      "ranks": 2,
+      "initial_lr": 5.0625003495952114e-05,
+      "solver_faults": 0,
+      "training_catalog": {
+        "tag_by_task": [
+          [
+            689,
+            739,
+            716,
+            773,
+            718
+          ],
+          [
+            645,
+            662,
+            725,
+            628,
+            634
+          ],
+          [
+            503,
+            222,
+            247,
+            314,
+            346
+          ],
+          [
+            248,
+            66,
+            109,
+            238,
+            260
+          ],
+          [
+            261,
+            306,
+            316,
+            312,
+            317
+          ],
+          [
+            272,
+            321,
+            306,
+            301,
+            319
+          ],
+          [
+            667,
+            778,
+            801,
+            836,
+            789
+          ]
+        ],
+        "by_task": [
+          3285,
+          3094,
+          3220,
+          3402,
+          3383
+        ],
+        "total": 16384
+      },
+      "draw_summary": {
+        "raw_windows": {
+          "n": 10,
+          "mean": 17112.9,
+          "sd": 1219.579636596151,
+          "cv": 0.071266683998396
+        },
+        "drawn_windows_one_epoch": {
+          "n": 10,
+          "mean": 16721.3,
+          "sd": 1510.7144038500462,
+          "cv": 0.0903467077230865
+        },
+        "unique_terminals": 145784,
+        "repeated_presentations_one_epoch": 21429,
+        "absent_terminals": 25345,
+        "conditional_expected_one_epoch": 167478.3659891803,
+        "update": {
+          "raw": {
+            "n": 1000,
+            "mean": 171.129,
+            "sd": 36.0176673175818,
+            "cv": 0.21047085717547465
+          },
+          "drawn_one_epoch": {
+            "n": 1000,
+            "mean": 167.213,
+            "sd": 38.66786302603236,
+            "cv": 0.23124914346391942
+          },
+          "unique": {
+            "n": 1000,
+            "mean": 145.784,
+            "sd": 34.929032966860106,
+            "cv": 0.2395944202852172
+          },
+          "expected_one_epoch": {
+            "n": 1000,
+            "mean": 167.4783659891803,
+            "sd": 38.30491340555923,
+            "cv": 0.2287155906932712
+          }
+        },
+        "after_first_100": {
+          "raw": {
+            "n": 900,
+            "mean": 173.12333333333333,
+            "sd": 28.34958965017542,
+            "cv": 0.16375371883344486
+          },
+          "drawn_one_epoch": {
+            "n": 900,
+            "mean": 169.97444444444446,
+            "sd": 31.29981207295771,
+            "cv": 0.1841442234169969
+          },
+          "unique": {
+            "n": 900,
+            "mean": 147.95444444444445,
+            "sd": 26.823313496165614,
+            "cv": 0.1812944085382817
+          },
+          "expected_one_epoch": {
+            "n": 900,
+            "mean": 170.22611005676234,
+            "sd": 30.831851151612398,
+            "cv": 0.18112292609712716
+          }
+        },
+        "draw_minus_expected_rmse": 5.381516063521093
+      }
     }
   },
-  "split_audit": null,
-  "accounting": {},
+  "split_audit": {
+    "ranks": [
+      269162,
+      262854
+    ],
+    "sidecar_sha": [
+      "8bb51d7765da4bc4ff3a301e7574f342872c540a22ea4b3d0358dbce32298191",
+      "cabd3153716a00b66702c39c7f3dd41435602f6bdc1c2f8a114ea5b0f17ebe38"
+    ],
+    "weights": {
+      "branch": {
+        "steps": 97436064,
+        "done": 1061662,
+        "failed": 60078,
+        "raw10k": 6.165889459574229,
+        "per_completion": 0.05658863178676453
+      },
+      "unit": {
+        "steps": 151252036,
+        "done": 1512546,
+        "failed": 107070,
+        "raw10k": 7.078912974103701,
+        "per_completion": 0.0707879297555248
+      },
+      "survivor": {
+        "steps": 13455900,
+        "done": 531800,
+        "failed": 3981,
+        "raw10k": 2.9585534969790204,
+        "per_completion": 0.007485896953742009
+      },
+      "nonbranch": {
+        "steps": 164707936,
+        "done": 2044346,
+        "failed": 111051,
+        "raw10k": 6.7422980760319895,
+        "per_completion": 0.054321039589188914
+      },
+      "all": {
+        "steps": 262144000,
+        "done": 3106008,
+        "failed": 171129,
+        "raw10k": 6.528053283691406,
+        "per_completion": 0.055096123384099464
+      }
+    },
+    "by_task": {
+      "gear_mesh_large": {
+        "branch": {
+          "steps": 5732830,
+          "done": 118195,
+          "failed": 7424,
+          "raw10k": 12.949974096563128,
+          "per_completion": 0.06281145564533187
+        },
+        "unit": {
+          "steps": 17428200,
+          "done": 443203,
+          "failed": 60559,
+          "raw10k": 34.74770773803376,
+          "per_completion": 0.13663941805448068
+        },
+        "survivor": {
+          "steps": 776055,
+          "done": 59149,
+          "failed": 378,
+          "raw10k": 4.870788797185766,
+          "per_completion": 0.006390640585639656
+        },
+        "nonbranch": {
+          "steps": 18204255,
+          "done": 502352,
+          "failed": 60937,
+          "raw10k": 33.474042195080216,
+          "per_completion": 0.12130338885880816
+        },
+        "all": {
+          "steps": 23937085,
+          "done": 620547,
+          "failed": 68361,
+          "raw10k": 28.558615219856552,
+          "per_completion": 0.11016248567795832
+        }
+      },
+      "peg_insert_16mm": {
+        "branch": {
+          "steps": 18670443,
+          "done": 217529,
+          "failed": 8741,
+          "raw10k": 4.6817314404377015,
+          "per_completion": 0.040183147994060565
+        },
+        "unit": {
+          "steps": 31128326,
+          "done": 295115,
+          "failed": 10557,
+          "raw10k": 3.391444821028924,
+          "per_completion": 0.03577249546786846
+        },
+        "survivor": {
+          "steps": 2708165,
+          "done": 108944,
+          "failed": 596,
+          "raw10k": 2.2007521698271706,
+          "per_completion": 0.005470700543398444
+        },
+        "nonbranch": {
+          "steps": 33836491,
+          "done": 404059,
+          "failed": 11153,
+          "raw10k": 3.2961455725417865,
+          "per_completion": 0.027602404599328317
+        },
+        "all": {
+          "steps": 52506934,
+          "done": 621588,
+          "failed": 19894,
+          "raw10k": 3.788832918715079,
+          "per_completion": 0.032005122364009604
+        }
+      },
+      "peg_insert_12mm": {
+        "branch": {
+          "steps": 20096375,
+          "done": 224305,
+          "failed": 7867,
+          "raw10k": 3.914636346107196,
+          "per_completion": 0.03507278036601948
+        },
+        "unit": {
+          "steps": 31609189,
+          "done": 284935,
+          "failed": 8617,
+          "raw10k": 2.7261060067058347,
+          "per_completion": 0.03024198501412603
+        },
+        "survivor": {
+          "steps": 3589124,
+          "done": 112357,
+          "failed": 766,
+          "raw10k": 2.1342255101802,
+          "per_completion": 0.0068175547584930175
+        },
+        "nonbranch": {
+          "steps": 35198313,
+          "done": 397292,
+          "failed": 9383,
+          "raw10k": 2.6657527592302506,
+          "per_completion": 0.023617389728461686
+        },
+        "all": {
+          "steps": 55294688,
+          "done": 621597,
+          "failed": 17250,
+          "raw10k": 3.1196486722196535,
+          "per_completion": 0.027751099184841626
+        }
+      },
+      "rod_insert_8mm": {
+        "branch": {
+          "steps": 16314111,
+          "done": 196687,
+          "failed": 9238,
+          "raw10k": 5.6625825336115465,
+          "per_completion": 0.04696802533975301
+        },
+        "unit": {
+          "steps": 28375909,
+          "done": 326964,
+          "failed": 8350,
+          "raw10k": 2.9426370094434686,
+          "per_completion": 0.02553797971642138
+        },
+        "survivor": {
+          "steps": 1953932,
+          "done": 98465,
+          "failed": 389,
+          "raw10k": 1.9908574095720835,
+          "per_completion": 0.003950642360229523
+        },
+        "nonbranch": {
+          "steps": 30329841,
+          "done": 425429,
+          "failed": 8739,
+          "raw10k": 2.88132074282882,
+          "per_completion": 0.020541617990310956
+        },
+        "all": {
+          "steps": 46643952,
+          "done": 622116,
+          "failed": 17977,
+          "raw10k": 3.8540902366077385,
+          "per_completion": 0.02889654019507616
+        }
+      },
+      "rj45": {
+        "branch": {
+          "steps": 36622305,
+          "done": 304946,
+          "failed": 26808,
+          "raw10k": 7.320129085266479,
+          "per_completion": 0.08791064647511362
+        },
+        "unit": {
+          "steps": 42710412,
+          "done": 162329,
+          "failed": 18987,
+          "raw10k": 4.445520216475551,
+          "per_completion": 0.11696616131436774
+        },
+        "survivor": {
+          "steps": 4428624,
+          "done": 152885,
+          "failed": 1852,
+          "raw10k": 4.181885840839051,
+          "per_completion": 0.012113680217156687
+        },
+        "nonbranch": {
+          "steps": 47139036,
+          "done": 315214,
+          "failed": 20839,
+          "raw10k": 4.420752261459059,
+          "per_completion": 0.06611064229380675
+        },
+        "all": {
+          "steps": 83761341,
+          "done": 620160,
+          "failed": 47647,
+          "raw10k": 5.688423732375536,
+          "per_completion": 0.07683017285861714
+        }
+      }
+    },
+    "by_window": [
+      {
+        "branch": {
+          "steps": 9719205,
+          "done": 102917,
+          "failed": 6426,
+          "raw10k": 6.611651878934542,
+          "per_completion": 0.062438664166269905
+        },
+        "unit": {
+          "steps": 15197760,
+          "done": 148678,
+          "failed": 8545,
+          "raw10k": 5.622539111026888,
+          "per_completion": 0.057473197110534176
+        },
+        "survivor": {
+          "steps": 1297435,
+          "done": 52562,
+          "failed": 347,
+          "raw10k": 2.6745077788097285,
+          "per_completion": 0.006601727483733496
+        },
+        "nonbranch": {
+          "steps": 16495195,
+          "done": 201240,
+          "failed": 8892,
+          "raw10k": 5.390660734838236,
+          "per_completion": 0.044186046511627906
+        },
+        "all": {
+          "steps": 26214400,
+          "done": 304157,
+          "failed": 15318,
+          "raw10k": 5.843353271484375,
+          "per_completion": 0.050362148495678216
+        }
+      },
+      {
+        "branch": {
+          "steps": 9816034,
+          "done": 106371,
+          "failed": 6468,
+          "raw10k": 6.589219230495738,
+          "per_completion": 0.060806046760865276
+        },
+        "unit": {
+          "steps": 15083570,
+          "done": 142071,
+          "failed": 8419,
+          "raw10k": 5.581569880339999,
+          "per_completion": 0.05925910284294472
+        },
+        "survivor": {
+          "steps": 1314796,
+          "done": 53182,
+          "failed": 369,
+          "raw10k": 2.8065190341315307,
+          "per_completion": 0.006938437817306607
+        },
+        "nonbranch": {
+          "steps": 16398366,
+          "done": 195253,
+          "failed": 8788,
+          "raw10k": 5.3590705317834715,
+          "per_completion": 0.045008271319774855
+        },
+        "all": {
+          "steps": 26214400,
+          "done": 301624,
+          "failed": 15256,
+          "raw10k": 5.8197021484375,
+          "per_completion": 0.0505795294804127
+        }
+      },
+      {
+        "branch": {
+          "steps": 10075427,
+          "done": 104152,
+          "failed": 6780,
+          "raw10k": 6.729243336287385,
+          "per_completion": 0.06509716568092787
+        },
+        "unit": {
+          "steps": 14791163,
+          "done": 143118,
+          "failed": 9432,
+          "raw10k": 6.376780514148887,
+          "per_completion": 0.06590365991699157
+        },
+        "survivor": {
+          "steps": 1347810,
+          "done": 52165,
+          "failed": 423,
+          "raw10k": 3.1384245553898547,
+          "per_completion": 0.008108885267899933
+        },
+        "nonbranch": {
+          "steps": 16138973,
+          "done": 195283,
+          "failed": 9855,
+          "raw10k": 6.106336506046574,
+          "per_completion": 0.050465222267171234
+        },
+        "all": {
+          "steps": 26214400,
+          "done": 299435,
+          "failed": 16635,
+          "raw10k": 6.3457489013671875,
+          "per_completion": 0.055554627882512066
+        }
+      },
+      {
+        "branch": {
+          "steps": 9926342,
+          "done": 105760,
+          "failed": 6191,
+          "raw10k": 6.2369400530427015,
+          "per_completion": 0.05853819969742814
+        },
+        "unit": {
+          "steps": 14981740,
+          "done": 146800,
+          "failed": 12029,
+          "raw10k": 8.029107433448985,
+          "per_completion": 0.08194141689373297
+        },
+        "survivor": {
+          "steps": 1306318,
+          "done": 52737,
+          "failed": 395,
+          "raw10k": 3.023766035528868,
+          "per_completion": 0.0074899975349375205
+        },
+        "nonbranch": {
+          "steps": 16288058,
+          "done": 199537,
+          "failed": 12424,
+          "raw10k": 7.627674213831999,
+          "per_completion": 0.06226414148754366
+        },
+        "all": {
+          "steps": 26214400,
+          "done": 305297,
+          "failed": 18615,
+          "raw10k": 7.1010589599609375,
+          "per_completion": 0.06097341277510097
+        }
+      },
+      {
+        "branch": {
+          "steps": 9853347,
+          "done": 105366,
+          "failed": 6413,
+          "raw10k": 6.508448347551345,
+          "per_completion": 0.06086403583698726
+        },
+        "unit": {
+          "steps": 14954959,
+          "done": 149499,
+          "failed": 12486,
+          "raw10k": 8.34907003088407,
+          "per_completion": 0.08351895330403548
+        },
+        "survivor": {
+          "steps": 1406094,
+          "done": 52634,
+          "failed": 438,
+          "raw10k": 3.1150122253561996,
+          "per_completion": 0.008321617205608542
+        },
+        "nonbranch": {
+          "steps": 16361053,
+          "done": 202133,
+          "failed": 12924,
+          "raw10k": 7.89924707168909,
+          "per_completion": 0.06393810016177467
+        },
+        "all": {
+          "steps": 26214400,
+          "done": 307499,
+          "failed": 19337,
+          "raw10k": 7.3764801025390625,
+          "per_completion": 0.06288475734880439
+        }
+      },
+      {
+        "branch": {
+          "steps": 9573771,
+          "done": 108000,
+          "failed": 5947,
+          "raw10k": 6.211763368896123,
+          "per_completion": 0.055064814814814816
+        },
+        "unit": {
+          "steps": 15336241,
+          "done": 154825,
+          "failed": 10737,
+          "raw10k": 7.001063689596427,
+          "per_completion": 0.06934926529953173
+        },
+        "survivor": {
+          "steps": 1304388,
+          "done": 53974,
+          "failed": 368,
+          "raw10k": 2.821246438943014,
+          "per_completion": 0.006818097602549375
+        },
+        "nonbranch": {
+          "steps": 16640629,
+          "done": 208799,
+          "failed": 11105,
+          "raw10k": 6.673425625918347,
+          "per_completion": 0.05318512061839377
+        },
+        "all": {
+          "steps": 26214400,
+          "done": 316799,
+          "failed": 17052,
+          "raw10k": 6.50482177734375,
+          "per_completion": 0.053825927480831696
+        }
+      },
+      {
+        "branch": {
+          "steps": 9678059,
+          "done": 106988,
+          "failed": 5410,
+          "raw10k": 5.589963855355707,
+          "per_completion": 0.05056641866377538
+        },
+        "unit": {
+          "steps": 15192441,
+          "done": 157071,
+          "failed": 11429,
+          "raw10k": 7.522820065583931,
+          "per_completion": 0.07276327266013459
+        },
+        "survivor": {
+          "steps": 1343900,
+          "done": 53529,
+          "failed": 404,
+          "raw10k": 3.0061760547659797,
+          "per_completion": 0.007547310803489697
+        },
+        "nonbranch": {
+          "steps": 16536341,
+          "done": 210600,
+          "failed": 11833,
+          "raw10k": 7.155754710186492,
+          "per_completion": 0.05618708452041785
+        },
+        "all": {
+          "steps": 26214400,
+          "done": 317588,
+          "failed": 17243,
+          "raw10k": 6.5776824951171875,
+          "per_completion": 0.05429361310880764
+        }
+      },
+      {
+        "branch": {
+          "steps": 9558120,
+          "done": 107446,
+          "failed": 5996,
+          "raw10k": 6.273200169070905,
+          "per_completion": 0.055804776352772555
+        },
+        "unit": {
+          "steps": 15250623,
+          "done": 157887,
+          "failed": 11479,
+          "raw10k": 7.526905622150649,
+          "per_completion": 0.07270389582422872
+        },
+        "survivor": {
+          "steps": 1405657,
+          "done": 53603,
+          "failed": 423,
+          "raw10k": 3.009268975290558,
+          "per_completion": 0.007891349364774359
+        },
+        "nonbranch": {
+          "steps": 16656280,
+          "done": 211490,
+          "failed": 11902,
+          "raw10k": 7.145653171056202,
+          "per_completion": 0.05627689252446924
+        },
+        "all": {
+          "steps": 26214400,
+          "done": 318936,
+          "failed": 17898,
+          "raw10k": 6.827545166015625,
+          "per_completion": 0.05611784182406502
+        }
+      },
+      {
+        "branch": {
+          "steps": 9579867,
+          "done": 107432,
+          "failed": 5450,
+          "raw10k": 5.6890142629328775,
+          "per_completion": 0.050729763943703925
+        },
+        "unit": {
+          "steps": 15257082,
+          "done": 157208,
+          "failed": 11166,
+          "raw10k": 7.318568517885661,
+          "per_completion": 0.07102691974963106
+        },
+        "survivor": {
+          "steps": 1377451,
+          "done": 53898,
+          "failed": 402,
+          "raw10k": 2.9184341221575214,
+          "per_completion": 0.007458532784147835
+        },
+        "nonbranch": {
+          "steps": 16634533,
+          "done": 211106,
+          "failed": 11568,
+          "raw10k": 6.954207851822471,
+          "per_completion": 0.054797116140706564
+        },
+        "all": {
+          "steps": 26214400,
+          "done": 318538,
+          "failed": 17018,
+          "raw10k": 6.491851806640625,
+          "per_completion": 0.05342533700845739
+        }
+      },
+      {
+        "branch": {
+          "steps": 9655892,
+          "done": 107230,
+          "failed": 4997,
+          "raw10k": 5.175078594499607,
+          "per_completion": 0.046600764711368085
+        },
+        "unit": {
+          "steps": 15206457,
+          "done": 155389,
+          "failed": 11348,
+          "raw10k": 7.46261933335293,
+          "per_completion": 0.07302962243144624
+        },
+        "survivor": {
+          "steps": 1352051,
+          "done": 53516,
+          "failed": 412,
+          "raw10k": 3.047222331110291,
+          "per_completion": 0.0076986321847671724
+        },
+        "nonbranch": {
+          "steps": 16558508,
+          "done": 208905,
+          "failed": 11760,
+          "raw10k": 7.102089149577969,
+          "per_completion": 0.05629353055216486
+        },
+        "all": {
+          "steps": 26214400,
+          "done": 316135,
+          "failed": 16757,
+          "raw10k": 6.3922882080078125,
+          "per_completion": 0.05300583611431825
+        }
+      }
+    ],
+    "all_pairs": {
+      "events": 532016,
+      "settled_pairs": 530600,
+      "src_fail_by_copy_fail": [
+        [
+          480630,
+          20009
+        ],
+        [
+          19883,
+          10078
+        ]
+      ],
+      "copy_failure_given_src_failure": 0.33637061513300626,
+      "copy_failure_given_src_success": 0.039966922273334676,
+      "source_score_mean": 0.0963248685002327,
+      "source_score_p10_p50_p90_p99": [
+        0.023058662191033363,
+        0.06265240907669067,
+        0.18766478449106216,
+        0.7005019217729563
+      ],
+      "age_p10_p50_p90": [
+        4.0,
+        24.0,
+        71.0
+      ],
+      "suffix": {
+        "steps": 97436064,
+        "done": 1061662,
+        "failed": 60078,
+        "raw10k": 6.165889459574229,
+        "per_completion": 0.05658863178676453
+      },
+      "failures_by_lead": {
+        "5": 4646,
+        "10": 7847,
+        "20": 12526
+      }
+    },
+    "near_failure": {
+      "sources_with_full_followup": 526846,
+      "5": {
+        "within": {
+          "sources": 2335,
+          "copy_failed": 1109,
+          "copy_failure_rate": 0.4749464668094218,
+          "copy_failed_by_k": 952,
+          "copy_failed_before_horizon": 1072,
+          "copy_median_remaining": 22.0
+        },
+        "exact": {
+          "sources": 386,
+          "copy_failed": 156,
+          "copy_failure_rate": 0.40414507772020725,
+          "copy_failed_by_k": 119,
+          "copy_failed_before_horizon": 149,
+          "copy_median_remaining": 33.0
+        },
+        "before_horizon": {
+          "sources": 2323,
+          "copy_failed": 1097,
+          "copy_failure_rate": 0.4722341799397331,
+          "copy_failed_by_k": 940,
+          "copy_failed_before_horizon": 1072,
+          "copy_median_remaining": 22.0
+        },
+        "exact_before_horizon": {
+          "sources": 384,
+          "copy_failed": 154,
+          "copy_failure_rate": 0.4010416666666667,
+          "copy_failed_by_k": 117,
+          "copy_failed_before_horizon": 149,
+          "copy_median_remaining": 33.5
+        },
+        "horizon": {
+          "sources": 12,
+          "copy_failed": 12,
+          "copy_failure_rate": 1.0,
+          "copy_failed_by_k": 12,
+          "copy_failed_before_horizon": 0,
+          "copy_median_remaining": 2.5
+        },
+        "not_failed_by_k": {
+          "sources": 524511,
+          "copy_failed": 28882,
+          "copy_failure_rate": 0.05506462209562812,
+          "copy_failed_by_k": 1321,
+          "copy_failed_before_horizon": 15619,
+          "copy_median_remaining": 78.0
+        }
+      },
+      "10": {
+        "within": {
+          "sources": 3960,
+          "copy_failed": 1704,
+          "copy_failure_rate": 0.4303030303030303,
+          "copy_failed_by_k": 1474,
+          "copy_failed_before_horizon": 1639,
+          "copy_median_remaining": 32.0
+        },
+        "exact": {
+          "sources": 293,
+          "copy_failed": 101,
+          "copy_failure_rate": 0.3447098976109215,
+          "copy_failed_by_k": 62,
+          "copy_failed_before_horizon": 96,
+          "copy_median_remaining": 42.0
+        },
+        "before_horizon": {
+          "sources": 3938,
+          "copy_failed": 1682,
+          "copy_failure_rate": 0.4271203656678517,
+          "copy_failed_by_k": 1452,
+          "copy_failed_before_horizon": 1639,
+          "copy_median_remaining": 32.0
+        },
+        "exact_before_horizon": {
+          "sources": 293,
+          "copy_failed": 101,
+          "copy_failure_rate": 0.3447098976109215,
+          "copy_failed_by_k": 62,
+          "copy_failed_before_horizon": 96,
+          "copy_median_remaining": 42.0
+        },
+        "horizon": {
+          "sources": 22,
+          "copy_failed": 22,
+          "copy_failure_rate": 1.0,
+          "copy_failed_by_k": 22,
+          "copy_failed_before_horizon": 0,
+          "copy_median_remaining": 5.0
+        },
+        "not_failed_by_k": {
+          "sources": 522886,
+          "copy_failed": 28287,
+          "copy_failure_rate": 0.054097833944683926,
+          "copy_failed_by_k": 2362,
+          "copy_failed_before_horizon": 15052,
+          "copy_median_remaining": 78.0
+        }
+      },
+      "20": {
+        "within": {
+          "sources": 6287,
+          "copy_failed": 2414,
+          "copy_failure_rate": 0.38396691585811993,
+          "copy_failed_by_k": 2121,
+          "copy_failed_before_horizon": 2293,
+          "copy_median_remaining": 41.0
+        },
+        "exact": {
+          "sources": 168,
+          "copy_failed": 48,
+          "copy_failure_rate": 0.2857142857142857,
+          "copy_failed_by_k": 27,
+          "copy_failed_before_horizon": 41,
+          "copy_median_remaining": 70.0
+        },
+        "before_horizon": {
+          "sources": 6236,
+          "copy_failed": 2363,
+          "copy_failure_rate": 0.3789288005131495,
+          "copy_failed_by_k": 2070,
+          "copy_failed_before_horizon": 2293,
+          "copy_median_remaining": 41.0
+        },
+        "exact_before_horizon": {
+          "sources": 165,
+          "copy_failed": 45,
+          "copy_failure_rate": 0.2727272727272727,
+          "copy_failed_by_k": 24,
+          "copy_failed_before_horizon": 41,
+          "copy_median_remaining": 71.0
+        },
+        "horizon": {
+          "sources": 51,
+          "copy_failed": 51,
+          "copy_failure_rate": 1.0,
+          "copy_failed_by_k": 51,
+          "copy_failed_before_horizon": 0,
+          "copy_median_remaining": 12.0
+        },
+        "not_failed_by_k": {
+          "sources": 520559,
+          "copy_failed": 27577,
+          "copy_failure_rate": 0.052975743383554985,
+          "copy_failed_by_k": 4031,
+          "copy_failed_before_horizon": 14398,
+          "copy_median_remaining": 78.0
+        }
+      }
+    },
+    "score_profile": {
+      "1.0": {
+        "events": 526846,
+        "source_failures": 29863,
+        "failures_at_horizon": 13280,
+        "source_steps": 48321244,
+        "source_steps_until_failed": 4750948,
+        "near": {
+          "5": {
+            "failed": 2335,
+            "before_horizon": 2323
+          },
+          "10": {
+            "failed": 3960,
+            "before_horizon": 3938
+          },
+          "20": {
+            "failed": 6287,
+            "before_horizon": 6236
+          }
+        }
+      },
+      "0.5": {
+        "events": 263466,
+        "source_failures": 18139,
+        "failures_at_horizon": 9427,
+        "source_steps": 25624905,
+        "source_steps_until_failed": 3220698,
+        "near": {
+          "5": {
+            "failed": 1169,
+            "before_horizon": 1161
+          },
+          "10": {
+            "failed": 2024,
+            "before_horizon": 2008
+          },
+          "20": {
+            "failed": 3285,
+            "before_horizon": 3250
+          }
+        }
+      },
+      "0.1": {
+        "events": 52871,
+        "source_failures": 6000,
+        "failures_at_horizon": 4069,
+        "source_steps": 5964207,
+        "source_steps_until_failed": 1296012,
+        "near": {
+          "5": {
+            "failed": 290,
+            "before_horizon": 288
+          },
+          "10": {
+            "failed": 466,
+            "before_horizon": 464
+          },
+          "20": {
+            "failed": 742,
+            "before_horizon": 738
+          }
+        }
+      }
+    },
+    "by_task_score_profile": {
+      "gear_mesh_large": {
+        "events": 58580,
+        "source_failures": 3693,
+        "failures_at_horizon": 406,
+        "source_steps": 2836474,
+        "source_steps_until_failed": 174384,
+        "near": {
+          "5": {
+            "failed": 1149,
+            "before_horizon": 1148
+          },
+          "10": {
+            "failed": 1778,
+            "before_horizon": 1775
+          },
+          "20": {
+            "failed": 2474,
+            "before_horizon": 2470
+          }
+        }
+      },
+      "peg_insert_16mm": {
+        "events": 107996,
+        "source_failures": 4339,
+        "failures_at_horizon": 1578,
+        "source_steps": 9264513,
+        "source_steps_until_failed": 564033,
+        "near": {
+          "5": {
+            "failed": 325,
+            "before_horizon": 322
+          },
+          "10": {
+            "failed": 586,
+            "before_horizon": 582
+          },
+          "20": {
+            "failed": 1036,
+            "before_horizon": 1026
+          }
+        }
+      },
+      "peg_insert_12mm": {
+        "events": 111226,
+        "source_failures": 3915,
+        "failures_at_horizon": 2353,
+        "source_steps": 9959472,
+        "source_steps_until_failed": 771608,
+        "near": {
+          "5": {
+            "failed": 165,
+            "before_horizon": 164
+          },
+          "10": {
+            "failed": 325,
+            "before_horizon": 321
+          },
+          "20": {
+            "failed": 550,
+            "before_horizon": 539
+          }
+        }
+      },
+      "rod_insert_8mm": {
+        "events": 97505,
+        "source_failures": 4589,
+        "failures_at_horizon": 2764,
+        "source_steps": 8092827,
+        "source_steps_until_failed": 918753,
+        "near": {
+          "5": {
+            "failed": 283,
+            "before_horizon": 281
+          },
+          "10": {
+            "failed": 492,
+            "before_horizon": 488
+          },
+          "20": {
+            "failed": 825,
+            "before_horizon": 818
+          }
+        }
+      },
+      "rj45": {
+        "events": 151539,
+        "source_failures": 13327,
+        "failures_at_horizon": 6179,
+        "source_steps": 18167958,
+        "source_steps_until_failed": 2322170,
+        "near": {
+          "5": {
+            "failed": 413,
+            "before_horizon": 408
+          },
+          "10": {
+            "failed": 779,
+            "before_horizon": 772
+          },
+          "20": {
+            "failed": 1402,
+            "before_horizon": 1383
+          }
+        }
+      }
+    },
+    "by_task_pairs": {
+      "gear_mesh_large": {
+        "events": 59156,
+        "settled_pairs": 59086,
+        "src_fail_by_copy_fail": [
+          [
+            53165,
+            2208
+          ],
+          [
+            2214,
+            1499
+          ]
+        ],
+        "copy_failure_given_src_failure": 0.40371667115539994,
+        "copy_failure_given_src_success": 0.039875029346432375,
+        "source_score_mean": 0.061754632741212845,
+        "source_score_p10_p50_p90_p99": [
+          0.02683913242071867,
+          0.04763503558933735,
+          0.10696075484156609,
+          0.26393350958823913
+        ],
+        "age_p10_p50_p90": [
+          3.0,
+          12.0,
+          38.0
+        ],
+        "suffix": {
+          "steps": 5732830,
+          "done": 118195,
+          "failed": 7424,
+          "raw10k": 12.949974096563128,
+          "per_completion": 0.06281145564533187
+        },
+        "failures_by_lead": {
+          "5": 2291,
+          "10": 3536,
+          "20": 4947
+        }
+      },
+      "peg_insert_16mm": {
+        "events": 109017,
+        "settled_pairs": 108725,
+        "src_fail_by_copy_fail": [
+          [
+            101448,
+            2932
+          ],
+          [
+            2883,
+            1462
+          ]
+        ],
+        "copy_failure_given_src_failure": 0.3364787111622555,
+        "copy_failure_given_src_success": 0.0280896723510251,
+        "source_score_mean": 0.0679125040769577,
+        "source_score_p10_p50_p90_p99": [
+          0.024444834515452384,
+          0.041446153074502945,
+          0.12305230051279069,
+          0.5204205393791197
+        ],
+        "age_p10_p50_p90": [
+          4.0,
+          25.0,
+          74.0
+        ],
+        "suffix": {
+          "steps": 18670443,
+          "done": 217529,
+          "failed": 8741,
+          "raw10k": 4.6817314404377015,
+          "per_completion": 0.040183147994060565
+        },
+        "failures_by_lead": {
+          "5": 670,
+          "10": 1192,
+          "20": 2116
+        }
+      },
+      "peg_insert_12mm": {
+        "events": 112380,
+        "settled_pairs": 112110,
+        "src_fail_by_copy_fail": [
+          [
+            105553,
+            2621
+          ],
+          [
+            2629,
+            1307
+          ]
+        ],
+        "copy_failure_given_src_failure": 0.3320630081300813,
+        "copy_failure_given_src_success": 0.024229482130641373,
+        "source_score_mean": 0.0670321136713028,
+        "source_score_p10_p50_p90_p99": [
+          0.016902048885822297,
+          0.0335713978856802,
+          0.14808220416307458,
+          0.5390445905923833
+        ],
+        "age_p10_p50_p90": [
+          5.0,
+          31.0,
+          77.0
+        ],
+        "suffix": {
+          "steps": 20096375,
+          "done": 224305,
+          "failed": 7867,
+          "raw10k": 3.914636346107196,
+          "per_completion": 0.03507278036601948
+        },
+        "failures_by_lead": {
+          "5": 328,
+          "10": 636,
+          "20": 1052
+        }
+      },
+      "rod_insert_8mm": {
+        "events": 98502,
+        "settled_pairs": 98316,
+        "src_fail_by_copy_fail": [
+          [
+            91216,
+            2500
+          ],
+          [
+            2462,
+            2138
+          ]
+        ],
+        "copy_failure_given_src_failure": 0.4647826086956522,
+        "copy_failure_given_src_success": 0.02667634128643988,
+        "source_score_mean": 0.11342435330152512,
+        "source_score_p10_p50_p90_p99": [
+          0.02184525988996029,
+          0.05294744670391083,
+          0.28276061713695533,
+          0.846025372743607
+        ],
+        "age_p10_p50_p90": [
+          4.0,
+          18.0,
+          55.0
+        ],
+        "suffix": {
+          "steps": 16314111,
+          "done": 196687,
+          "failed": 9238,
+          "raw10k": 5.6625825336115465,
+          "per_completion": 0.04696802533975301
+        },
+        "failures_by_lead": {
+          "5": 560,
+          "10": 983,
+          "20": 1654
+        }
+      },
+      "rj45": {
+        "events": 152961,
+        "settled_pairs": 152363,
+        "src_fail_by_copy_fail": [
+          [
+            129248,
+            9748
+          ],
+          [
+            9695,
+            3672
+          ]
+        ],
+        "copy_failure_given_src_failure": 0.2747063664247774,
+        "copy_failure_given_src_success": 0.07013151457595902,
+        "source_score_mean": 0.14045411348342896,
+        "source_score_p10_p50_p90_p99": [
+          0.07258108258247375,
+          0.10023356974124908,
+          0.24107575416564941,
+          0.7551678776741017
+        ],
+        "age_p10_p50_p90": [
+          6.0,
+          31.0,
+          81.0
+        ],
+        "suffix": {
+          "steps": 36622305,
+          "done": 304946,
+          "failed": 26808,
+          "raw10k": 7.320129085266479,
+          "per_completion": 0.08791064647511362
+        },
+        "failures_by_lead": {
+          "5": 797,
+          "10": 1500,
+          "20": 2757
+        }
+      }
+    },
+    "by_age_pairs": {
+      "1-10": {
+        "events": 137977,
+        "settled_pairs": 137579,
+        "src_fail_by_copy_fail": [
+          [
+            125759,
+            5185
+          ],
+          [
+            5039,
+            1596
+          ]
+        ],
+        "copy_failure_given_src_failure": 0.240542577241899,
+        "copy_failure_given_src_success": 0.03959707966764418,
+        "source_score_mean": 0.05960379168391228,
+        "source_score_p10_p50_p90_p99": [
+          0.02214510403573513,
+          0.044137973338365555,
+          0.11005508899688723,
+          0.2393205791711791
+        ],
+        "age_p10_p50_p90": [
+          1.0,
+          5.0,
+          9.0
+        ],
+        "suffix": {
+          "steps": 24526661,
+          "done": 275275,
+          "failed": 13428,
+          "raw10k": 5.47485856309589,
+          "per_completion": 0.048780310598492416
+        },
+        "failures_by_lead": {
+          "5": 2347,
+          "10": 3662,
+          "20": 5352
+        }
+      },
+      "11-32": {
+        "events": 187147,
+        "settled_pairs": 186662,
+        "src_fail_by_copy_fail": [
+          [
+            170778,
+            6656
+          ],
+          [
+            6742,
+            2486
+          ]
+        ],
+        "copy_failure_given_src_failure": 0.2693974859124404,
+        "copy_failure_given_src_success": 0.03751253987398131,
+        "source_score_mean": 0.0918474793434143,
+        "source_score_p10_p50_p90_p99": [
+          0.022623133659362794,
+          0.06285768002271652,
+          0.17003687024116515,
+          0.6368807899951945
+        ],
+        "age_p10_p50_p90": [
+          12.0,
+          20.0,
+          30.0
+        ],
+        "suffix": {
+          "steps": 34583177,
+          "done": 373478,
+          "failed": 18377,
+          "raw10k": 5.313855346488265,
+          "per_completion": 0.049205040189783604
+        },
+        "failures_by_lead": {
+          "5": 1405,
+          "10": 2467,
+          "20": 4051
+        }
+      },
+      "33-100": {
+        "events": 188209,
+        "settled_pairs": 187739,
+        "src_fail_by_copy_fail": [
+          [
+            168859,
+            7011
+          ],
+          [
+            6958,
+            4911
+          ]
+        ],
+        "copy_failure_given_src_failure": 0.4137669559356306,
+        "copy_failure_given_src_success": 0.03986467276965941,
+        "source_score_mean": 0.1262613832950592,
+        "source_score_p10_p50_p90_p99": [
+          0.024496063217520715,
+          0.07945024222135544,
+          0.27386471033096316,
+          0.860795519351962
+        ],
+        "age_p10_p50_p90": [
+          36.0,
+          51.0,
+          80.0
+        ],
+        "suffix": {
+          "steps": 34941037,
+          "done": 375645,
+          "failed": 23799,
+          "raw10k": 6.811188803583591,
+          "per_completion": 0.06335502934951882
+        },
+        "failures_by_lead": {
+          "5": 814,
+          "10": 1526,
+          "20": 2744
+        }
+      },
+      "101-300": {
+        "events": 18529,
+        "settled_pairs": 18466,
+        "src_fail_by_copy_fail": [
+          [
+            15219,
+            1155
+          ],
+          [
+            1143,
+            949
+          ]
+        ],
+        "copy_failure_given_src_failure": 0.45363288718929257,
+        "copy_failure_given_src_success": 0.07053865884939538,
+        "source_score_mean": 0.11111033707857132,
+        "source_score_p10_p50_p90_p99": [
+          0.026111878082156183,
+          0.0777873545885086,
+          0.23093491494655619,
+          0.6720308876037617
+        ],
+        "age_p10_p50_p90": [
+          103.0,
+          119.0,
+          167.0
+        ],
+        "suffix": {
+          "steps": 3377241,
+          "done": 36956,
+          "failed": 4199,
+          "raw10k": 12.43322581953731,
+          "per_completion": 0.11362160406970451
+        },
+        "failures_by_lead": {
+          "5": 56,
+          "10": 148,
+          "20": 276
+        }
+      },
+      "301-349": {
+        "events": 154,
+        "settled_pairs": 154,
+        "src_fail_by_copy_fail": [
+          [
+            15,
+            2
+          ],
+          [
+            1,
+            136
+          ]
+        ],
+        "copy_failure_given_src_failure": 0.9927007299270073,
+        "copy_failure_given_src_success": 0.11764705882352941,
+        "source_score_mean": 0.07236087322235107,
+        "source_score_p10_p50_p90_p99": [
+          0.015550518687814475,
+          0.0423485841602087,
+          0.11396618038415911,
+          0.7007916426658626
+        ],
+        "age_p10_p50_p90": [
+          304.0,
+          323.0,
+          343.0
+        ],
+        "suffix": {
+          "steps": 7948,
+          "done": 308,
+          "failed": 275,
+          "raw10k": 345.9989934574736,
+          "per_completion": 0.8928571428571429
+        },
+        "failures_by_lead": {
+          "5": 24,
+          "10": 44,
+          "20": 103
+        }
+      }
+    },
+    "highest_score_within_task": {
+      "0.01": {
+        "events": 5321,
+        "settled_pairs": 5286,
+        "src_fail_by_copy_fail": [
+          [
+            3256,
+            344
+          ],
+          [
+            334,
+            1352
+          ]
+        ],
+        "copy_failure_given_src_failure": 0.8018979833926453,
+        "copy_failure_given_src_success": 0.09555555555555556,
+        "source_score_mean": 0.7765275835990906,
+        "source_score_p10_p50_p90_p99": [
+          0.5408318638801575,
+          0.8441503047943115,
+          0.9752580523490906,
+          0.9941999435424805
+        ],
+        "age_p10_p50_p90": [
+          25.0,
+          45.0,
+          78.0
+        ],
+        "suffix": {
+          "steps": 1772134,
+          "done": 10582,
+          "failed": 3384,
+          "raw10k": 19.095621437205086,
+          "per_completion": 0.3197883197883198
+        },
+        "failures_by_lead": {
+          "5": 130,
+          "10": 168,
+          "20": 252
+        }
+      },
+      "0.1": {
+        "events": 53202,
+        "settled_pairs": 53056,
+        "src_fail_by_copy_fail": [
+          [
+            43780,
+            2802
+          ],
+          [
+            2765,
+            3709
+          ]
+        ],
+        "copy_failure_given_src_failure": 0.5729070126660488,
+        "copy_failure_given_src_success": 0.06015199003907089,
+        "source_score_mean": 0.36532214283943176,
+        "source_score_p10_p50_p90_p99": [
+          0.14407948553562164,
+          0.3032638430595398,
+          0.7005029141902924,
+          0.9752576237916946
+        ],
+        "age_p10_p50_p90": [
+          14.0,
+          39.0,
+          77.0
+        ],
+        "suffix": {
+          "steps": 12557938,
+          "done": 106165,
+          "failed": 12990,
+          "raw10k": 10.344054891814245,
+          "per_completion": 0.12235670889652898
+        },
+        "failures_by_lead": {
+          "5": 515,
+          "10": 840,
+          "20": 1404
+        }
+      },
+      "0.25": {
+        "events": 133004,
+        "settled_pairs": 132654,
+        "src_fail_by_copy_fail": [
+          [
+            114449,
+            6327
+          ],
+          [
+            6371,
+            5507
+          ]
+        ],
+        "copy_failure_given_src_failure": 0.4636302407812763,
+        "copy_failure_given_src_success": 0.05238623567596211,
+        "source_score_mean": 0.22361519932746887,
+        "source_score_p10_p50_p90_p99": [
+          0.07580422833561898,
+          0.161354698240757,
+          0.4706601619720459,
+          0.9314009422063828
+        ],
+        "age_p10_p50_p90": [
+          9.0,
+          35.0,
+          77.0
+        ],
+        "suffix": {
+          "steps": 28443843,
+          "done": 265433,
+          "failed": 23721,
+          "raw10k": 8.33959039922981,
+          "per_completion": 0.08936718493932555
+        },
+        "failures_by_lead": {
+          "5": 1028,
+          "10": 1808,
+          "20": 3133
+        }
+      },
+      "0.5": {
+        "events": 266007,
+        "settled_pairs": 265161,
+        "src_fail_by_copy_fail": [
+          [
+            235252,
+            11272
+          ],
+          [
+            11304,
+            7333
+          ]
+        ],
+        "copy_failure_given_src_failure": 0.39346461340344474,
+        "copy_failure_given_src_success": 0.04572374292158167,
+        "source_score_mean": 0.14835749566555023,
+        "source_score_p10_p50_p90_p99": [
+          0.04687679633498192,
+          0.10366079956293106,
+          0.3032636523246765,
+          0.8451300191879273
+        ],
+        "age_p10_p50_p90": [
+          6.0,
+          30.0,
+          75.0
+        ],
+        "suffix": {
+          "steps": 52781717,
+          "done": 530610,
+          "failed": 37256,
+          "raw10k": 7.058504747013061,
+          "per_completion": 0.07021352782646388
+        },
+        "failures_by_lead": {
+          "5": 2094,
+          "10": 3613,
+          "20": 6027
+        }
+      }
+    },
+    "dropped_prefix_steps": 30801969,
+    "source_prefix_steps": 17187974,
+    "initial_age_adjustment": {
+      "source": 124081,
+      "dropped": 155622,
+      "source_count": 795,
+      "dropped_count": 1037
+    },
+    "source": {
+      "steps": 48697049,
+      "done": 530826,
+      "failed": 29974,
+      "raw10k": 6.1551984392319135,
+      "per_completion": 0.05646671413984997
+    },
+    "copy": {
+      "steps": 48739015,
+      "done": 530836,
+      "failed": 30104,
+      "raw10k": 6.176571274573358,
+      "per_completion": 0.05671054713696886
+    },
+    "survivor": {
+      "steps": 13455900,
+      "done": 531800,
+      "failed": 3981,
+      "raw10k": 2.9585534969790204,
+      "per_completion": 0.007485896953742009
+    }
+  },
+  "accounting": {
+    "split": {
+      "raw_difference": 41535,
+      "change_in_completion_count": -536776,
+      "per_episode_at_method_volume": 60631.09489445435,
+      "volume_at_control_rate": -19096.094894454352,
+      "step_mix_at_control_task_rates": -1785.2690623112403,
+      "within_task_at_method_mix": 43320.26906231125,
+      "failure_draw_difference": 188095,
+      "raw_minus_weighted_failures": 26058.0,
+      "weighted_step_difference_at_control_rate": -17432.25377810669,
+      "weighted_rate_residual": 32909.25377810669,
+      "pairs_both_failed": 10078,
+      "failed_lineages_counting_siblings_once": 161051
+    }
+  },
   "rj40_training_catalog": {
     "tag_by_task": [
       [

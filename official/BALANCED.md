@@ -20,10 +20,13 @@ Each task has 4,096 valid trials, for a total of 20,480. All comparisons in [bal
 | Start at 53,000 | 98.78% | 99.05% | 99.39% | 99.39% | 96.78% | 20,209 | 98.68% |
 | Ordinary, RJ45 at 40% | 98.66% | 98.90% | 99.58% | 99.44% | 97.19% | 20,225 | 98.75% |
 | Ordinary, balanced | 98.75% | 99.12% | 99.37% | 99.44% | 96.07% | 20,183 | 98.55% |
+| Split, balanced | 98.24% | 99.00% | 99.00% | 99.51% | 96.07% | 20,145 | 98.36% |
 
 The balanced ordinary run had 26 fewer successes than the start, a change of −0.127 percentage points [−0.355, +0.099]. It had 42 fewer successes than the 40% RJ45 continuation, a change of −0.205 [−0.431, +0.023]. RJ45 accounted for 46 fewer successes on its own, or −1.123 points [−1.896, −0.343]. The other four tasks together gained four successes. Each comparison uses one training run per arm.
 
 The balanced ordinary run completed 3,642,784 episodes, split 20.01%, 20.02%, 19.99%, 20.01% and 19.97% in the table's task order. It collected 129,594 failures (4.944 per 10,000 steps). The earlier ordinary arm completed 3,249,152 episodes with 128,458 failures (4.900 per 10,000 steps). In the balanced run, every one of the 129,594 failure terminals entered all five PPO epochs exactly once per epoch. Neither training run had a solver fault.
+
+The split run finished 38 successes below ordinary balanced training (−0.186 percentage points [−0.438, +0.064]) and 64 below the 53,000 start (−0.313 [−0.545, −0.081]). Both balanced runs had 3,935 RJ45 successes. The validation interval for split versus ordinary spans zero. Increased raw failure yield did not translate into a higher observed validation mean. No solver-fault episode was excluded.
 
 ## What one split costs
 
@@ -54,6 +57,47 @@ The last row uses the logged pre-action weights. Raw minus weighted failures equ
 For each method update, `RISK_TRACE` logs raw failure terminals, presentations over all five epochs, distinct terminal transitions retained, and the conditional expected number of presentations for one epoch. On rank j, with n transitions before resampling, the conditional expectation is n × Σ(weight × failure) / Σ(weight) for that rank. Sum the two expectations. The five epochs reuse a single index sequence. Report the number of distinct retained transitions once. A repeated transition in PPO differs from a new stochastic branch in the simulator.
 
 For the ordinary arm, the unweighted permutation presents each failure once per epoch. Only the 100-update log gives its exact clean-failure count. The per-update binary success count includes some simultaneous safety failures. Subtract binary successes from completions in each update and then allocate the known number of ties within each block. Adding each tie to the smallest current count minimizes the sum of squares. Assigning all ties to the largest count maximizes it. This gives conservative bounds on the population coefficient of variation (standard deviation divided by mean). Show the last 900 updates separately to reduce sensitivity to the synchronized start. These count summaries do not estimate gradient variance, contribution from earlier steps or learning progress.
+
+## One split under adaptive training
+
+**Raw yield before PPO resampling was 1.321× ordinary continuation**, 171,129 versus 129,594 failures over 262,144,000 steps per arm. Large gear contributed 40,314 of the 41,535 additional failures (97.1%). Of its 68,361 failures, 60,559 occurred at unit weight, 7,424 on descendants and 378 on low-score survivors. The arms generated different training catalogs and adapted to different outcomes, so a causal effect of copying cannot be inferred. Outside gear, counts were 102,768 versus 101,547 (1.012×). Normalizing by each arm's own non-gear steps yields 4.314 versus 4.344 failures per 10,000 steps.
+
+| Task | Ordinary failures | Split failures | Ordinary per 10k | Split per 10k | Split weighted failures | Per 10k weighted steps | Presented per PPO epoch |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Large gear | 28,047 | 68,361 | 9.875 | 28.559 | 65,027 | 29.765 | 75,055 |
+| 16 mm peg | 25,728 | 19,894 | 4.935 | 3.789 | 16,119.5 | 3.513 | 18,662 |
+| 12 mm peg | 15,687 | 17,250 | 2.797 | 3.120 | 14,082.5 | 2.884 | 16,177 |
+| 8 mm rod | 17,080 | 17,977 | 3.663 | 3.854 | 13,747 | 3.399 | 15,848 |
+| RJ45 | 43,052 | 47,647 | 5.457 | 5.688 | 36,095 | 5.165 | 41,471 |
+| All | 129,594 | 171,129 | 4.944 | 6.528 | 145,071 | 6.394 | 167,213 |
+
+Split completed 3,106,008 episodes, down 14.7% from 3,642,784. Failure per completion rose from 3.558% to 5.510%. At split volume, the higher failure rate accounts for +60,631 failures. Fewer completions at the ordinary rate account for −19,096. These are arithmetic decompositions. The initial PPO batch in both arms used the upstream random episode clock, so some first episodes had shorter horizons.
+
+| Segment (weight) | Steps | Completions | Failures | Per completion | Per 10k steps |
+|---|---:|---:|---:|---:|---:|
+| Both descendants (0.5) | 97,436,064 | 1,061,662 | 60,078 | 5.66% | 6.166 |
+| Unit weight (1) | 151,252,036 | 1,512,546 | 107,070 | 7.08% | 7.079 |
+| Low-score survivor (2) | 13,455,900 | 531,800 | 3,981 | 0.75% | 2.959 |
+
+The 532,016 overwritten lanes had consumed 30,801,969 actual prefix steps. For initial episodes the simulation clock can begin above zero. Limiting each age to the elapsed training steps removed 155,622 artificial steps from 1,037 overwritten prefixes and 124,081 from 795 source prefixes. Among 530,600 fully observed pairs, both failed 10,078 times. Counting a pair of failed siblings once leaves 161,051 failed lineages, including observed failures with an unfinished sibling. The copy failed 33.64% of the time given source failure, versus 4.00% given source success. Siblings share a prefix and can receive different actions.
+
+### Timing after a real split
+
+The following results use the 526,846 events with full possible follow-up. Column three conditions on a source failure within k actions and column four on no such failure. Column six restricts the source failure to before the horizon.
+
+| k | Sources failing by k | Copy fails by k given source does | Copy fails by k given source does not | Copy fails eventually given source fails by k | Same, source before horizon |
+|---:|---:|---:|---:|---:|---:|
+| 5 | 2,335 | 40.77% | 0.25% | 47.49% | 47.22% |
+| 10 | 3,960 | 37.22% | 0.45% | 43.03% | 42.71% |
+| 20 | 6,287 | 33.74% | 0.77% | 38.40% | 37.89% |
+
+Of the 52,871 highest-ranked tenth of selected sources within inspection and task, 6,000 failed eventually, 4,069 of those at the horizon. Just 290 failed within five actions (0.55%). Across all 526,846 selected sources, 29,863 failed eventually and 2,335 failed within five actions (0.44%). This ranking conditions on the realized rollout and cannot predict the dynamics of another allocation rule.
+
+### Failure terminals after resampling
+
+The relative step effective sample size was 85.59%. The 145,071 weighted failure terminals and 226,881,868 weighted steps correspond to 6.394 per 10,000 weighted steps. Per epoch, PPO presented 167,213 failure terminals (conditional expectation 167,478), including 145,784 distinct transitions and 21,429 repetitions. Another 25,345 observed failure terminals received no draw. Ordinary PPO presented 129,594 distinct failure terminals once each per epoch. The split weights correct the individual interventions conditional on the adaptive population. They do not target the validation reset distribution.
+
+Over 1,000 updates the coefficient of variation was 21.05% for raw split failures, 23.12% for failure presentations per epoch and 23.85–25.17% for ordinary PPO. Over the last 900 updates the corresponding values were 16.38%, 18.41% and 14.75–15.81%. The apparent ordering depends on inclusion of the startup period.
 
 ## Retrospective replay design
 
