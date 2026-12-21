@@ -9,6 +9,27 @@ SCORES=('binary','safety','equal')
 COLUMNS=('ticket','slot','age','done','failure','unsafe',*SCORES)
 
 
+def catalog_scores(env,acc,nets):
+    """Use the training probe once, all models see each identical reset input."""
+    from risk_start import probe
+    from adaptive_reset import high_risk
+    assert tuple(nets)==SCORES
+    parts={k:[] for k in SCORES}
+    def record(x):
+        logits=nets['binary'](x)
+        parts['binary'].append(logits.softmax(1)[:,1])
+        for key in ('safety','equal'):
+            parts[key].append(nets[key](x).softmax(1)[:,1])
+        return logits
+    with torch.random.fork_rng(devices=[torch.cuda.current_device()] if acc.sampled_slots.is_cuda else []):
+        reference=probe(env,acc,record)
+    scores={k:torch.cat(v) for k,v in parts.items()}
+    assert torch.equal(reference,scores['binary'])
+    assert all(s.shape==acc.state_cell_indices.shape for s in scores.values())
+    high={k:high_risk(acc.state_cell_indices,s)[1].cpu() for k,s in scores.items()}
+    return dict(scores={k:s.cpu() for k,s in scores.items()},high=high)
+
+
 def collect(clone,actor,nets,step,cool,seed,horizon,k):
     """Follow an outcome-independent cohort to closure, with no copies or action selection."""
     env,acc=clone.env,clone.acc
@@ -70,7 +91,10 @@ def run(clone,actor,nets,step,cool,folder,cfg,digests):
     cfg.update(source_sampler='test_distribution',per_task=PER_TASK,score_sha=digests,
                actor_seed=cfg['seed']+24000,draw_seed=cfg['seed']+27000)
     cool()
+    catalog=catalog_scores(clone.env,clone.acc,nets)
+    print('RANK_CATALOG',{k:int((v>0).sum()) for k,v in catalog['high'].items()},flush=True)
+    cool()
     data=collect(clone,actor,nets,step,cool,cfg['seed'],cfg['horizon'],PER_TASK)
     with path.open('xb') as f:
-        torch.save(dict(cfg=cfg,**data),f)
+        torch.save(dict(cfg=cfg,catalog=catalog,**data),f)
     print('RANK_DONE',tuple(data['rows'].shape),data['signature'],flush=True)

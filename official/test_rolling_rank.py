@@ -2,7 +2,7 @@
 from types import SimpleNamespace as Obj
 import numpy as np
 import torch
-from rolling_rank import collect,SCORES
+from rolling_rank import catalog_scores,collect,SCORES
 from rolling_rank_report import report,request
 from tree_split import plan
 
@@ -71,6 +71,34 @@ def test():
         raise AssertionError('inconsistent ages accepted')
 
 
+def test_catalog():
+    n=14
+    num=51
+    cells=torch.arange(num)%5
+    ids=torch.arange(n)
+    initial=ids.flip(0).clone()
+    def assign(state_ids):
+        acc.sampled_slots.copy_(state_ids)
+    sampler=Obj(reset=assign)
+    acc=Obj(sampled_slots=initial.clone(),monitor_success_rate=torch.zeros(num),
+            state_cell_indices=cells,_sampler=sampler)
+    def observations():
+        return dict(policy=acc.sampled_slots.float()[:,None]/num,
+                    perception=torch.zeros(n,2304))
+    env=Obj(num_envs=n,device='cpu',reset=lambda:sampler.reset(),
+            get_observations=observations)
+    def net(x):
+        return torch.cat((torch.zeros_like(x[:,:1]),x[:,:1]),1)
+    def alt(x):
+        return net(-x)
+    scores=catalog_scores(env,acc,dict(binary=net,safety=alt,equal=alt))
+    assert torch.equal(acc.sampled_slots,initial) and sampler.reset is assign
+    assert torch.equal(scores['high']['safety'],scores['high']['equal'])
+    assert torch.equal(torch.where(scores['high']['binary']>0)[0],torch.arange(num-5,num))
+    assert torch.equal(torch.where(scores['high']['equal']>0)[0],torch.arange(5))
+    assert torch.allclose(scores['scores']['binary'],torch.sigmoid(torch.arange(num)/num))
+
+
 def test_rank():
     gen=torch.Generator().manual_seed(789)
     for n in (12,200,2560):
@@ -87,6 +115,7 @@ def test_rank():
 
 if __name__=='__main__':
     torch.set_num_threads(1)
+    test_catalog()
     test_rank()
     test()
     print('PASS')
