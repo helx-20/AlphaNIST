@@ -11,7 +11,7 @@ from adaptive_reset import high_risk
 
 
 def run(clone,actor,net,step,cool,folder,cfg,cap,digest):
-    assert folder.name=='comboCalibration53'
+    assert folder.name in ('comboCalibration53','comboRepeat53')
     assert cfg['matching_material_rows']==cfg['reference_rows']>0
     assert cfg['factor']==.9 and cfg['horizon']==375 and cfg['n']==2560
     cfg={k:v for k,v in cfg.items() if k not in ('warmup','ticks','copies','fresh','sensitivity_slots')}
@@ -19,6 +19,13 @@ def run(clone,actor,net,step,cool,folder,cfg,cap,digest):
                coin_seed=cfg['seed']+28000,actor_seed=cfg['seed']+24000)
     prior=load(folder.parent/'calibration53/control.pt')
     assert cfg==prior['cfg'] and torch.equal(clone.acc.state_cell_indices.cpu(),prior['cells'])
+    run_seed=cfg['seed']
+    if folder.name=='comboRepeat53':
+        run_seed+=100000
+        cfg.update(reference_cohort=sha(folder.parent/'calibration53/control.pt'),run_seed=run_seed,
+                   draw_seed=run_seed+27000,coin_seed=run_seed+28000,actor_seed=run_seed+24000)
+        repeat=load(folder.parent/'calibrationRepeat53/control.pt')
+        assert cfg==repeat['cfg'] and torch.equal(prior['cells'],repeat['cells'])
     reference=load(folder.parent/'rank53/rank.pt')
     assert torch.equal(prior['cells'],reference['cells']) and reference['cfg']['score_sha']['equal']==digest
     high=reference['catalog']['high']['equal'].to(clone.env.device)
@@ -27,7 +34,7 @@ def run(clone,actor,net,step,cool,folder,cfg,cap,digest):
     if path.exists():
         raise FileExistsError(path)
     cool()
-    data=one(clone,actor,net,step,cool,cfg['seed'],'combo',high,cap,cfg['horizon'],PER_TASK)
+    data=one(clone,actor,net,step,cool,run_seed,'combo',high,cap,cfg['horizon'],PER_TASK)
     with path.open('xb') as f:
         torch.save(dict(cfg=cfg,mode='combo',period=8,mix=1/9,score_sha=digest,cells=prior['cells'],
                         high=high.cpu(),**data),f)
@@ -36,7 +43,8 @@ def run(clone,actor,net,step,cool,folder,cfg,cap,digest):
 
 def report(folder):
     path=folder/'combo.pt'
-    origin=folder.parent/'calibration53/control.pt'
+    repeat=folder.name=='comboRepeat53'
+    origin=folder.parent/('calibrationRepeat53' if repeat else 'calibration53')/'control.pt'
     ranks=folder.parent/'rank53/rank.pt'
     control=load(origin)
     arm=load(path)
@@ -44,6 +52,15 @@ def report(folder):
     assert arm['mode']=='combo' and arm['period']==8 and arm['mix']==1/9
     assert arm['score_sha']==reference['cfg']['score_sha']['equal']==sha(folder.parents[1]/'rollouts/StableEqual20.pt')
     assert control['cfg']==arm['cfg'] and torch.equal(control['cells'],arm['cells'])
+    if repeat:
+        original=load(folder.parent/'comboCalibration53/combo.pt')
+        cfg=original['cfg']
+        seed=cfg['seed']+100000
+        assert arm['cfg']==dict(cfg,reference_cohort=sha(folder.parent/'calibration53/control.pt'),
+                               run_seed=seed,draw_seed=seed+27000,coin_seed=seed+28000,actor_seed=seed+24000)
+        for k in ('cells','high','p','q'):
+            assert torch.equal(original[k],arm[k])
+        assert not torch.equal(original['issued'][:1024],arm['issued'][:1024])
     assert torch.equal(arm['cells'],reference['cells'])
     _,high=high_risk(arm['cells'],reference['catalog']['scores']['equal'])
     torch.testing.assert_close(high,arm['high'])
