@@ -100,11 +100,12 @@ def test():
             reject(lambda:result_line(bad,5,d['lock']))
         payload = root/'confirmSynthetic53.json'
         payload.write_text(json.dumps(d))
+        (root/'parallelStudy.json').write_text('{}')
         f = slate.folder_for(root,REPEAT)
         with chdir(root), patch.object(slate,'ADMITTED',tuple(arms)), \
              patch.object(slate,'initial_refs',return_value=[payload]), \
              patch.object(slate,'run',return_value=d), \
-             patch.object(slate,'reference',return_value={}), \
+             patch.object(slate,'BASELINE',digest(root/'parallelStudy.json')), \
              patch.object(slate,'choose',side_effect=lambda *a:deepcopy(d['plan'])):
             reject(lambda:extra.lineage(root,[]))
             reject(lambda:extra.lineage(root,[payload,payload]))

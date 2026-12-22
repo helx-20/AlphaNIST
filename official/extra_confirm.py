@@ -147,6 +147,16 @@ def locked(root, stamp, wave):
     return candidate(root,stamp,wave)
 
 
+def source_reference(w):
+    if hasattr(slate, 'reference'):
+        return slate.reference(w)
+    # The execution host uses the exact primary protocol in force at launch.
+    assert w in (5, 6, 7)
+    ref = Path('parallelStudy.json')
+    assert digest(ref) == slate.BASELINE
+    return json.loads(ref.read_text())
+
+
 def verify_primary(root, last, pending):
     """Include only the explicitly named pending directory in the prior check."""
     w, stamp = last['wave'], last['lock']
@@ -165,7 +175,7 @@ def verify_primary(root, last, pending):
     assert digest(f) == stamp
     p = json.loads(f.read_text())
     assert p['wave'] == w and p['screen'] == digest(screen) and p['prior'] == prior
-    q = slate.choose(json.loads(screen.read_text()), slate.reference(w), w)
+    q = slate.choose(json.loads(screen.read_text()), source_reference(w), w)
     assert q is not None
     q.update(prior=prior,reference_tables=p['reference_tables'],screen=p['screen'])
     assert p == q
