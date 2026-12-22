@@ -5,7 +5,7 @@ import torch
 from online_starts import SPAN,CAP,FIELDS,MEMORY,options
 from reset_strata import STRATA,reconstruct,replay_order
 from slot_projection import score
-from slot_prior import PRIORS,reference
+from slot_prior import PRIORS,LONG_PRIORS,reference
 from risk_bands import BANDS,reference as band_reference
 from joint_reset import JOINT,reference as joint_reference
 from cause_tilt import TILTS,reference as cause_reference
@@ -30,7 +30,7 @@ def versions(cells,summary,first,ticks,slots,data=None,*,method=None):
         energy=episode_sums(data,ledger)[:,0]
         starts,expected_laws,_,_=replay(cells,ledger,energy,ticks)
         np.testing.assert_allclose(summary['laws'].numpy(),expected_laws,atol=1e-15,rtol=1e-12)
-    elif method in (*MEMORY,*PRIORS,*BANDS,*JOINT,*TILTS,*STRATA):
+    elif method in (*MEMORY,*PRIORS,*BANDS,*JOINT,*TILTS,*STRATA,*LONG_PRIORS):
         assert (summary['proposal'],summary['mix'],summary['half'])==(method,mix,half)
     else:
         assert 'proposal' not in summary
@@ -107,7 +107,7 @@ def versions(cells,summary,first,ticks,slots,data=None,*,method=None):
                 q=torch.from_numpy(joint_reference(cells.numpy(),hist[:,:3].numpy(),method))
             elif method in BANDS:
                 q=torch.from_numpy(band_reference(cells.numpy(),hist[:,:3].numpy(),method,summary['band_info']))
-            elif method in PRIORS:
+            elif method in (*PRIORS,*LONG_PRIORS):
                 q=torch.from_numpy(reference(cells.numpy(),hist[:,:3].numpy(),method))
             elif data is None:
                 q=probabilities(cells,score(cells,hist,'any_cost'),mix=mix,strong=method=='strong')[1]

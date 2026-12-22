@@ -11,10 +11,17 @@ import torch
 PRIORS={'cellvar':(True,True,.5),'cell':(True,False,.5),
         'variance':(False,True,.5),'softcost':(True,False,.25)}
 STRENGTH=32
+# Independent of PRIORS, whose order defines the original four-arm study.
+LONG_PRIORS={'weaklong':(False,False,8),'celllong':(True,True,32)}
 
 
 def value(cells,h,method):
-    by_cell,variance,exponent=PRIORS[method]
+    if method in LONG_PRIORS:
+        by_cell,variance,strength=LONG_PRIORS[method]
+        exponent=.5
+    else:
+        by_cell,variance,exponent=PRIORS[method]
+        strength=STRENGTH
     assert cells.ndim==1 and h.shape==(len(cells),3) and h.dtype==torch.float64
     assert ((cells>=0)&(cells<35)).all()
     cost,seen,bad=h.T
@@ -28,8 +35,8 @@ def value(cells,h,method):
         steps,total,failed=h.new_zeros((35,3)).index_add_(0,g,h)[g].T
         mean=(failed+STRENGTH*mean)/(total+STRENGTH)
         length=(steps+STRENGTH*length)/(total+STRENGTH)
-    rate=(bad+STRENGTH*mean)/(seen+STRENGTH)
-    cost=(cost+STRENGTH*length)/(seen+STRENGTH)
+    rate=(bad+strength*mean)/(seen+strength)
+    cost=(cost+strength*length)/(seen+strength)
     assert ((rate>0)&(rate<1)&(cost>0)).all()
     numerator=rate*(1.-rate) if variance else rate
     return numerator.sqrt()/cost.pow(exponent)
@@ -37,7 +44,8 @@ def value(cells,h,method):
 
 def reference(cells,h,method):
     """NumPy construction, including task totals and the uniform component."""
-    assert method in (*PRIORS,'history')
+    assert method in (*PRIORS,*LONG_PRIORS,'history')
+    strength=8 if method=='weaklong' else 32
     cell=np.asarray(cells,np.int64)
     c,n,f=np.asarray(h,np.float64).T
     assert c.shape==n.shape==f.shape==cell.shape
@@ -49,17 +57,17 @@ def reference(cells,h,method):
         v=n[mask].sum()
         p0=(f[mask].sum()+1)/(v+100)
         l0=(c[mask].sum()+640)/(v+10)
-        if method in ('cellvar','cell','softcost'):
+        if method in ('cellvar','cell','softcost','celllong'):
             group=cell[mask]//5
             def smooth(x,base):
                 return ((np.bincount(group,x[mask],minlength=7)+32*base)/
                         (np.bincount(group,n[mask],minlength=7)+32))[group]
             p0=smooth(f,p0)
             l0=smooth(c,l0)
-        prob=(f[mask]+32*p0)/(n[mask]+32)
-        duration=(c[mask]+32*l0)/(n[mask]+32)
+        prob=(f[mask]+strength*p0)/(n[mask]+strength)
+        duration=(c[mask]+strength*l0)/(n[mask]+strength)
         score=np.sqrt(prob/duration)
-        if method in ('cellvar','variance'):
+        if method in ('cellvar','variance','celllong'):
             score*=np.sqrt(1-prob)
         if method=='softcost':
             score*=np.sqrt(np.sqrt(duration))

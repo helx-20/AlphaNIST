@@ -1,7 +1,7 @@
 """Delayed feedback for uniform-target resets. No branch or action selection."""
 import torch
 from target_reset import TestStarts,probabilities
-from slot_prior import PRIORS,value
+from slot_prior import PRIORS,LONG_PRIORS,value
 from risk_bands import BANDS,score as stratified
 from joint_reset import JOINT,propose as across
 from cause_tilt import TILTS,mass
@@ -19,6 +19,8 @@ FIELDS=('end','lane','slot','length','result','ratio_bits','ticket')
 
 
 def options(method):
+    if method in LONG_PRIORS:
+        return MIX,900*32
     if method in STRATA:
         return (0. if method=='strata' else MIX),HALF
     if method in ('history','rms',*PRIORS,*BANDS,*JOINT,*TILTS):
@@ -37,7 +39,7 @@ def propose(cells,h,method='history',band_info=None):
         return across(cells,h,method)
     if method in BANDS:
         return probabilities(cells,stratified(cells,h,method,band_info),mix=MIX)[1]
-    if method in PRIORS:
+    if method in (*PRIORS,*LONG_PRIORS):
         return probabilities(cells,value(cells,h,method),mix=MIX)[1]
     cost,n,bad=h.T
     assert (bad<=n).all() and (n<=cost).all() and (cost<=CAP*n+1e-6).all()
@@ -200,6 +202,6 @@ class OnlineStarts(TestStarts):
             out['band_info']=self.band_info
         if self.strata is not None:
             out.update(self.strata.data())
-        if self.method in (*MEMORY,*PRIORS,*BANDS,*JOINT,*TILTS,*STRATA):
+        if self.method in (*MEMORY,*PRIORS,*BANDS,*JOINT,*TILTS,*STRATA,*LONG_PRIORS):
             out.update(proposal=self.method,mix=self.mix,half=self.half)
         return out

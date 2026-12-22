@@ -438,7 +438,7 @@ def run(root,arm,updates,*,trial=None):
                       score_scales=scales(),path_limit=32,period=1)
     if online:
         from online_starts import MEMORY
-        from slot_prior import PRIORS
+        from slot_prior import PRIORS,LONG_PRIORS
         from risk_bands import BANDS
         from joint_reset import JOINT
         from cause_tilt import TILTS
@@ -461,6 +461,10 @@ def run(root,arm,updates,*,trial=None):
             group,temper,cost=PRIORS[trial.name]
             result.update(proposal_mix=.5,half_life_updates=300,
                           cell_prior=group,variance_factor=temper,cost_exponent=cost)
+        if trial.name in LONG_PRIORS:
+            group,temper,strength=LONG_PRIORS[trial.name]
+            result.update(proposal_mix=.5,half_life_updates=900,cell_prior=group,
+                          variance_factor=temper,slot_prior=strength,cost_exponent=.5)
         if trial.name in MEMORY:
             result['proposal_mix'],result['half_life_updates']=MEMORY[trial.name]
         # All histories have one unbranched path per reset and continuous weights.
