@@ -9,6 +9,7 @@ from five import TASKS
 from parallel_report import check_stage,provenance,path_check,exact,LAB,JOBS,EVALUATOR
 from search_confirm import references as initial_refs,distinct,trained
 from search_trial import Trial,START,SAFETY,ONLINE
+from risk_bands import BANDS
 from search_scoring import SCREEN,audit,confirmation
 from variant_study import BASELINE
 from state_risk import digest,load
@@ -25,6 +26,8 @@ def protocol(wave):
         import blend_study as spec
     elif wave==8:
         import prior_study as spec
+    elif wave==9:
+        import band_study as spec
     else:
         raise ValueError(wave)
     return spec
@@ -85,7 +88,7 @@ def choose(source,base,wave):
         return None
     assert net[m]>0
     return dict(wave=wave,method=m,control='ordinary',updates=1000,entropy=0.,
-                start=START,classifier=None if m in ONLINE else SAFETY,
+                start=START,classifier=None if m in ONLINE and m not in BANDS else SAFETY,
                 first_seeds=seed_pair(wave),evaluation_seeds=tables(wave),
                 order=list(spec.SLATE),net=net[m],all_gains=net,baseline=reference_sha(wave))
 
