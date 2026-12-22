@@ -188,6 +188,23 @@ def state():
 
 def pilots():
     from search_confirm import retired_pilots
+    from prior_tables import PREVIOUS,require,additional
+    require(PREVIOUS)
+    rejects(lambda:require(PREVIOUS[1:]))
+    rejects(lambda:require(PREVIOUS[:-1]+PREVIOUS[:1]))
+    rejects(lambda:require(PREVIOUS[::-1]))
+    with TemporaryDirectory() as d:
+        p=Path(d)
+        assert additional(p/'unused',[]) is None
+        (p/'choice.json').write_text('{}')
+        files=[p/str(i) for i in range(8)]
+        for i,f in enumerate(files):
+            f.write_text(str(i))
+        extra=additional(p,files)
+        rejects(lambda:additional(p,files[:-1]))
+        rejects(lambda:additional(p,[files[0]]*8))
+        files[2].write_text('changed')
+        assert extra!=additional(p,files)
     with TemporaryDirectory() as folder:
         root=Path(folder)
         def catalogs(base,tag):

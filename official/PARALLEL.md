@@ -29,3 +29,18 @@ To reproduce the engineering checks, give the report directory containing the se
 
     ./pyfast "$a/parallel_report.py" engineering "$review" . >parallelChecks.json
     ./pyfast "$a/parallel_report.py" study "$root" >parallelStudy.json
+
+## Prior data and node identity
+
+Both nodes use the Isaac Lab base 2b21af5 and the training snapshot 7b3b199 for these runs. The [reader](parallel_report.py) checks the unique host header, the reserved GPU pair, the directory of every saved model and the log digest. Evaluation binds the model, state table, evaluator version, placement, raw outcomes and summary. The same worker numbers do not imply the same generated catalog. Workers 970 and 971 have only 30 and 2,296 exact task/state matches across nodes, respectively. The four 66/67 comparisons use the original catalogs copied intact.
+
+The [prior list](prior_tables.py) pins 56 training, screening, diagnostic, pilot and previously opened confirmation tables in order, including both nodes' 970/971 catalogs. They contain 448,234 distinct task/state combinations in total. The online-history selection additionally records the four training and four evaluation tables of the per-action score trial if it went to confirmation. Each new confirmation requires fresh catalogs and banks, with no intersection after dropping the start tag and normalizing signed zero.
+
+To reconstruct the reference audit, use the training directories on either node. The digest uses Python's default JSON separators and dictionary insertion order.
+
+    from search_confirm import Trial, references, load, distinct
+    from prior_tables import verify
+    paths = references(root, {'m1': Trial('score', 78, 1000)})
+    info = load(root / 'validation8741/bank.pt')['info']
+    record = distinct(info, paths, [], [])
+    verify(record)

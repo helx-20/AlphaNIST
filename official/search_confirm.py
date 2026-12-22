@@ -102,6 +102,7 @@ def locked(root,stamp,wave=1):
         assert p['original_screen']==digest(folder/'original_screen.json')
         if wave==2:
             assert p['classifier'] is None and p['first_seeds']==[74,76] and p['method']=='history'
+            assert p['prior_score']==score_tables(root)[1]
         else:
             from score_split import SWEEP,scales
             assert p['method']=='score' and p['classifier']==SAFETY and p['first_seeds']==[78,80]
@@ -152,6 +153,19 @@ def retired_pilots(root,expected=PILOT_DIGESTS):
     return [path for stamp in expected for path in entries[stamp]]
 
 
+def score_tables(root):
+    """Archive four fresh training catalogs and four evaluation banks when wave 3 ran."""
+    from prior_tables import additional
+    prior=root/'search45/wave3'
+    paths=[]
+    if prior.exists():
+        _,p,ts=locked(root,digest(prior/'choice.json'),3)
+        paths.extend(prior/str(s)/'bank.pt' for s in p['evaluation_seeds'])
+        for t in (ts['c1'],ts['c2']):
+            paths.extend(t.folder(root/'target20')/f'catalog-{s}.pt' for s in t.seeds)
+    return paths,additional(prior,paths)
+
+
 def references(root,trials):
     """Includes the risk model's train, validation and diagnostic state tables."""
     a=root/'rollouts'
@@ -181,14 +195,16 @@ def references(root,trials):
     method=trials['m1'].name
     if method in ('history','score'):
         # Wave numbers name protocols. Per-action splitting runs before history.
-        for wave in ((1,3) if method=='history' else (1,)):
-            prior=root/'search45'/f'wave{wave}'
-            if prior.is_dir():
-                _,p,ts=locked(root,digest(prior/'choice.json'),wave)
-                paths.extend(prior/str(s)/'bank.pt' for s in p['evaluation_seeds'])
-                for t in (ts['c1'],ts['c2']):
-                    paths.extend(t.folder(target)/f'catalog-{s}.pt' for s in t.seeds)
+        from prior_tables import require
+        prior=root/'search45/wave1'
+        _,p,ts=locked(root,digest(prior/'choice.json'),1)
+        paths.extend(prior/str(s)/'bank.pt' for s in p['evaluation_seeds'])
+        for t in (ts['c1'],ts['c2']):
+            paths.extend(t.folder(target)/f'catalog-{s}.pt' for s in t.seeds)
         paths.extend(root/'balanced20'/name/'panel.pt' for name in ('forkMain','forkUniform','forkSmoke'))
+        require([digest(path) for path in paths])
+        if method=='history':
+            paths.extend(score_tables(root)[0])
     return paths
 
 
@@ -364,6 +380,8 @@ def freeze_history(root,history_file,screen_file,curve_file,*,scored=False):
         assert prior['plan']['screen']==choices['original_screen']
         assert prior['plan']['curve']==digest(saved)
         choices['original_curve']=digest(saved)
+    if not scored:
+        choices['prior_score']=score_tables(root)[1]
     save_plan(root,choices,history_file,curve_file,first_file=screen_file)
 
 
