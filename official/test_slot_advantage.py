@@ -2,7 +2,8 @@
 import numpy as np
 import torch
 
-from slot_advantage import ready,replay,episode_sums,second,compare
+from slot_advantage import ready,replay,episode_sums,second,compare,scores
+from target_reset import probabilities
 from slot_advantage_report import overlap,pooled
 from test_online_starts import test as simulate,reject
 
@@ -55,7 +56,24 @@ def transitions():
     np.testing.assert_allclose(m[:,2],6.)
 
 
+def initial_law():
+    # Worker 967 exposed a last-bit mismatch when uniformity was reconstructed
+    # as a mixture of equal scores and the actual target probabilities.
+    sizes=torch.tensor([1618,1569,1663,1679,1663])
+    cells=torch.arange(5).repeat_interleave(sizes)
+    p=probabilities(cells)[0].numpy()
+    h=np.zeros((len(cells),4))
+    np.testing.assert_array_equal(scores(cells,h)[0],p)
+    h[0]=[20,1,0,17]
+    h[-1]=[50,1,1,0]
+    q=scores(cells,h)[0]
+    blank=cells.numpy()!=0
+    np.testing.assert_array_equal(q[blank],p[blank])
+    assert q[0]!=p[0]
+
+
 def test():
+    initial_law()
     clock()
     transitions()
     assert ready(1)==1953 and ready(2)==3553

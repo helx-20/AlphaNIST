@@ -63,8 +63,10 @@ def scores(cells,history):
     rms=np.sqrt((ss+PSEUDO*base*per_step)/(cost+PSEUDO*base))
     # A task without any squared advantage receives its uniform law.
     weight=np.where(sq>0,rms,1.)
-    q=probabilities(cells,torch.from_numpy(weight),mix=MIX)[1].numpy()
-    return q,rms,rate
+    p,q=probabilities(cells,torch.from_numpy(weight),mix=MIX)
+    # Use the exact unmodified law for tasks without evidence. Mixing identical
+    # laws computed in a different arithmetic order can change the final bit.
+    return np.where(sq>0,q.numpy(),p.numpy()),rms,rate
 
 
 def replay(cells,rows,energy,ticks):
