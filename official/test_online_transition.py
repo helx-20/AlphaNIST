@@ -28,7 +28,8 @@ def run(folder,method='history'):
     target.combined=False
     del acc.split_net
     acc.recursive_split=False
-    target.draw=sampler=(RmsStarts if method=='rms' else OnlineStarts)(acc.state_cell_indices,760066)
+    target.draw=sampler=(RmsStarts(acc.state_cell_indices,760066) if method=='rms' else
+                         OnlineStarts(acc.state_cell_indices,760066,method))
 
     def reset(*,env_ids,state_ids):
         acc.sampled_slots[env_ids]=state_ids[env_ids]
@@ -90,14 +91,17 @@ def run(folder,method='history'):
                 st.values.zero_()
                 raw.append(torch.stack((st.returns[...,0],st.advantages[...,0],draws.weights)))
                 agent.update()
-        assert not (acc.episode_ratio==1).all()
+        assert bool((acc.episode_ratio==1).all())==(method=='strata')
         draws.coverage.save(ticks)
         data=torch.load(draws.coverage.path,map_location='cpu',weights_only=True)
         ledger=dict(seed=66,ticks=ticks,first=target.first,slots=target.slots.data(),draws=sampler.counts,
                     draw_summary=sampler.audit(),p=sampler.p,q=sampler.q)
-        versions,rows=verify(0,ledger,data,n,torch.stack(raw) if method=='rms' else None)
+        versions,rows=verify(0,ledger,data,n,torch.stack(raw) if method=='rms' else None,method=method)
         assert len(versions)==2 and len(rows)>0 and versions[-1]['failed']>0
-        assert (rows[:,4]!=1).any() and (rows[:,5]!=1).any()
+        if method=='strata':
+            assert (rows[:,4:6]==1).all()
+        else:
+            assert (rows[:,4]!=1).any() and (rows[:,5]!=1).any()
         print('ONLINE_TRANSITION_OK',method,len(rows),versions[-1]['failed'])
 
 

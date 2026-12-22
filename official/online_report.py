@@ -3,6 +3,7 @@ import numpy as np
 import torch
 
 from online_starts import SPAN,CAP,FIELDS,MEMORY,options
+from reset_strata import STRATA,reconstruct,replay_order
 from slot_projection import score
 from slot_prior import PRIORS,reference
 from risk_bands import BANDS,reference as band_reference
@@ -29,7 +30,7 @@ def versions(cells,summary,first,ticks,slots,data=None,*,method=None):
         energy=episode_sums(data,ledger)[:,0]
         starts,expected_laws,_,_=replay(cells,ledger,energy,ticks)
         np.testing.assert_allclose(summary['laws'].numpy(),expected_laws,atol=1e-15,rtol=1e-12)
-    elif method in (*MEMORY,*PRIORS,*BANDS,*JOINT,*TILTS):
+    elif method in (*MEMORY,*PRIORS,*BANDS,*JOINT,*TILTS,*STRATA):
         assert (summary['proposal'],summary['mix'],summary['half'])==(method,mix,half)
     else:
         assert 'proposal' not in summary
@@ -70,6 +71,10 @@ def versions(cells,summary,first,ticks,slots,data=None,*,method=None):
     in_order=np.empty_like(ticket)
     in_order[ticket]=np.arange(len(ticket),dtype=ticket.dtype)
     assert (np.diff(start[in_order])>=0).all()
+    if method in STRATA:
+        u=reconstruct(method,summary,start[in_order],n,u)
+    else:
+        assert 'shuffle' not in summary and 'ranks' not in summary
     ver=np.searchsorted(starts,start,side='right')-1
     assert (ver>=0).all()
     limits=np.bincount(ver,minlength=len(starts)).cumsum()
@@ -81,6 +86,7 @@ def versions(cells,summary,first,ticks,slots,data=None,*,method=None):
     hist=torch.zeros(k,len(SLOT_FIELDS),dtype=torch.float64)
     early=np.zeros(k,np.float64)
     index=(cells.long()%5).argsort(stable=True).numpy()
+    initial_index=index
     task=(cells.numpy().astype(int)%5)[slot]
     windows=[]
     for j,boundary in enumerate(starts):
@@ -110,11 +116,15 @@ def versions(cells,summary,first,ticks,slots,data=None,*,method=None):
             torch.testing.assert_close(table[j],q,rtol=1e-12,atol=1e-15)
         chosen=ver==j
         law=table[j].numpy()
+        if method in STRATA:
+            index=replay_order(method,cells.numpy(),table[0].numpy(),law)
         cdf=summary['cdf'][j].numpy()
         np.testing.assert_allclose(cdf,law[index].cumsum(),rtol=0.,atol=1.e-12)
         assert cdf[-1]==1. and (np.diff(cdf)>0).all()
         section=slice(0 if j==0 else limits[j-1],limits[j])
         picks=index[np.searchsorted(cdf,u[section],side='right')]
+        if method in STRATA and j==0:
+            picks[:n]=initial_index[np.searchsorted(cdf,u[:n],side='right')]
         assert np.array_equal(picks,slot[in_order[section]])
         failed=chosen&(result>=2)
         w=weights[failed]

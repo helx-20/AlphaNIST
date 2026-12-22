@@ -5,6 +5,7 @@ from slot_prior import PRIORS,value
 from risk_bands import BANDS,score as stratified
 from joint_reset import JOINT,propose as across
 from cause_tilt import TILTS,mass
+from reset_strata import STRATA,ResetStrata
 
 SPAN=50*32
 CAP=350
@@ -18,6 +19,8 @@ FIELDS=('end','lane','slot','length','result','ratio_bits','ticket')
 
 
 def options(method):
+    if method in STRATA:
+        return (0. if method=='strata' else MIX),HALF
     if method in ('history','rms',*PRIORS,*BANDS,*JOINT,*TILTS):
         return MIX,HALF
     mix,updates=MEMORY[method]
@@ -28,6 +31,8 @@ def propose(cells,h,method='history',band_info=None):
     """Posterior failure probability per expected action, estimated within task."""
     assert h.dtype==torch.float64 and h.shape==(len(cells),3) and (h>=0).all()
     assert (band_info is not None)==(method in BANDS)
+    if method=='strata':
+        return probabilities(cells)[0]
     if method in JOINT:
         return across(cells,h,method)
     if method in BANDS:
@@ -63,6 +68,7 @@ class OnlineStarts(TestStarts):
         self.uniforms=[]
         self.cells=cells.cpu().clone()
         self.history=torch.zeros((len(cells),3),dtype=torch.float64)
+        self.strata=ResetStrata(self.cells,self.p,method,seed) if method in STRATA else None
         self.tables=[self.q.cpu().clone()]
         self.cdfs=[self.cdf.cpu().clone()]
         self.boundaries=[0]
@@ -92,7 +98,10 @@ class OnlineStarts(TestStarts):
             self.buffer=torch.cat((self.buffer,u))
         # Do not cache slot IDs across proposal updates.
         u,self.buffer=self.buffer[:n],self.buffer[n:]
-        ids=self.order[torch.searchsorted(self.cdf,u,right=True)]
+        if self.strata is not None and self.total and n:
+            ids=self.strata.locate(u,self.cdf,not self.sealed)
+        else:
+            ids=self.order[torch.searchsorted(self.cdf,u,right=True)]
         start=0 if self.total==0 else self.ticks+1
         self.total+=n
         self.counts.index_add_(0,ids,torch.ones_like(ids))
@@ -136,6 +145,8 @@ class OnlineStarts(TestStarts):
         self.previous=self.ratio
         self.q=q.to(self.p.device)
         self.ratio=(self.p/self.q).float()
+        if self.strata is not None:
+            self.order=self.strata.refresh(q)
         self.cdf=self.q[self.order].cumsum(0)
         assert (self.cdf.diff()>0).all() and abs(self.cdf[-1].item()-1)<1.e-10
         self.cdf[-1]=1.
@@ -187,6 +198,8 @@ class OnlineStarts(TestStarts):
                  rows=torch.cat((rows,tail)))
         if self.method in BANDS:
             out['band_info']=self.band_info
-        if self.method in (*MEMORY,*PRIORS,*BANDS,*JOINT,*TILTS):
+        if self.strata is not None:
+            out.update(self.strata.data())
+        if self.method in (*MEMORY,*PRIORS,*BANDS,*JOINT,*TILTS,*STRATA):
             out.update(proposal=self.method,mix=self.mix,half=self.half)
         return out

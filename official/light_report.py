@@ -442,6 +442,11 @@ def run(root,arm,updates,*,trial=None):
         from risk_bands import BANDS
         from joint_reset import JOINT
         from cause_tilt import TILTS
+        from reset_strata import STRATA,SHUFFLE
+        if trial.name in STRATA:
+            result.update(proposal_mix=0. if trial.name=='strata' else .5,half_life_updates=300,
+                          jitter='one per same-step stratum',shuffle_seed_offset=SHUFFLE,
+                          order='task/type' if trial.name=='strata' else 'task/q_over_p')
         if trial.name in TILTS:
             result.update(proposal_mix=.5,half_life_updates=300,cause_multipliers=list(TILTS[trial.name]))
         if trial.name in JOINT:

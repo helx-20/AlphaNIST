@@ -106,7 +106,10 @@ def test(rms=False,method='history',band_info=None):
         if len(ids):
             acc._sampler.reset(env_ids=ids)
             if t<boundaries[0]:
-                assert torch.equal(acc.sampled_slots[ids],base.draw(len(ids)))
+                if method in ('strata','stratarisk'):
+                    assert torch.equal(sam.strata.ranks[-1].sort().values,torch.arange(len(ids)))
+                else:
+                    assert torch.equal(acc.sampled_slots[ids],base.draw(len(ids)))
         sam.observe(t,slot,age,weight,done,failed,unsafe,ticket)
         count+=done
         horizon[done]=9+(count[done]*13+ids*43)%342
@@ -128,7 +131,7 @@ def test(rms=False,method='history',band_info=None):
                 new=~old
                 continuous=(s[:,None]==s[None,:])&old[:,None]&new[None,:]
                 i,j=torch.where(continuous)
-                if len(i) and (acc.episode_ratio[i]!=acc.episode_ratio[j]).any():
+                if len(i) and (method=='strata' or (acc.episode_ratio[i]!=acc.episode_ratio[j]).any()):
                     assert torch.equal(acc.episode_ratio[i],sam.previous[s[i]])
                     assert torch.equal(acc.episode_ratio[j],sam.ratio[s[j]])
                     snapshots[b]=True
@@ -159,8 +162,12 @@ def test(rms=False,method='history',band_info=None):
     parts=measures(np.concatenate((billed,other)),ticks,n)
     assert parts['any']['reset']['events']==2*len(billed)
     assert parts['safety']['loss']==parts['later_safety']['loss']
-    assert parts['any']['reset']['root_ess']<2*len(billed)
-    assert win[0]['min_ratio']==1 and win[1]['min_ratio']<1<win[1]['max_ratio']<sam.max_weight
+    if method=='strata':
+        assert parts['any']['reset']['root_ess']==2*len(billed)
+        assert all(x['min_ratio']==x['max_ratio']==1 for x in win)
+    else:
+        assert parts['any']['reset']['root_ess']<2*len(billed)
+        assert win[0]['min_ratio']==1 and win[1]['min_ratio']<1<win[1]['max_ratio']<sam.max_weight
     for key in ('laws','rows','limits','uniforms','cdf'):
         x=copy.deepcopy(result)
         a=x['draw_summary'][key]
