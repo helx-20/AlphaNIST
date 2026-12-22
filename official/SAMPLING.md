@@ -68,3 +68,67 @@ Each transition goes from the reference to the candidate on the same trial. Earl
 </details>
 
 [Pilot checks](variantsPilot.json) · [Matched development results](variantStudy.json) · [Audit code](variant_study.py)
+
+## What the extra copies cost
+
+Each split can replace some newly opened lanes within a task. The cap is 50% or 25%, rounded down at each decision. Risk / D divides the score by the product D of the split factors on the current path. The first row comes from the original host. Rows two through five share the second host’s training seed and ordinary reference. The last two rows sum two fresh pairs each, with different training seeds between rules.
+
+With the same screen seed on the second host, the 25% cap and division by D together reduced the RJ45 share of steps on copies from 54.82% to 25.76%. Their share of the loss weight rose from 9.24% to 11.90%. The run retained 74.52% of the ordinary group's fully closed starts, up from 44.63%. The corresponding shares for the independent pairs were 54.69% vs 26.14% of steps, 9.00% vs 11.93% of loss weight and 44.91% vs 73.70% of closed starts. The two rules used different seeds in those pairs. These counts describe allocation. The matched evaluation measures policy performance.
+
+### All tasks pooled
+
+| Sampling rule | Openings used | Capacity used | Steps on copies | Loss weight on copies | Closed starts vs PPO | Failures on copies | Mean copy coefficient |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Original host, risk 50% | 43.75% | 91.46% | 51.41% | 7.92% | 48.07% | 79.30% | 0.154 |
+| Risk 50% | 43.60% | 91.12% | 51.35% | 7.85% | 48.21% | 79.87% | 0.153 |
+| Risk 25% | 21.92% | 99.09% | 27.64% | 4.08% | 72.46% | 65.98% | 0.148 |
+| Risk / D 50% | 23.51% | 48.97% | 29.39% | 10.76% | 70.74% | 58.84% | 0.366 |
+| Risk / D 25% | 17.44% | 78.67% | 22.33% | 8.52% | 77.99% | 50.96% | 0.381 |
+| Risk 50%, new pairs | 43.92% | 91.74% | 51.43% | 7.74% | 48.29% | 80.28% | 0.150 |
+| Risk / D 25%, new pairs | 17.65% | 79.64% | 22.35% | 8.49% | 77.12% | 51.99% | 0.380 |
+
+### RJ45
+
+| Sampling rule | Openings used | Capacity used | Steps on copies | Loss weight on copies | Closed starts vs PPO | Failures on copies | Mean copy coefficient |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Original host, risk 50% | 47.78% | 99.87% | 54.76% | 9.37% | 44.65% | 80.43% | 0.171 |
+| Risk 50% | 47.81% | 99.91% | 54.82% | 9.24% | 44.63% | 79.41% | 0.168 |
+| Risk 25% | 22.11% | 100.00% | 27.81% | 4.22% | 72.32% | 65.03% | 0.152 |
+| Risk / D 50% | 29.08% | 60.57% | 34.24% | 15.99% | 65.62% | 57.31% | 0.467 |
+| Risk / D 25% | 21.15% | 95.40% | 25.76% | 11.90% | 74.52% | 47.56% | 0.461 |
+| Risk 50%, new pairs | 47.83% | 99.91% | 54.69% | 9.00% | 44.91% | 79.63% | 0.164 |
+| Risk / D 25%, new pairs | 21.31% | 96.08% | 26.14% | 11.93% | 73.70% | 47.96% | 0.453 |
+
+The [reconstruction](copy_traffic.py) follows each physical lane from birth to termination or cutoff. Steps after a split on the original lane stay with the original. A new copy is identified by its recorded start and ancestry even if it later occupies its ancestor’s lane. Openings include the initial batch. Capacity counts only places eligible for copies. Loss weight is the sum of the actual normalized sample coefficients across 32-step rollouts. The last column divides the sum on copies by copy steps. These coefficients alone do not measure the magnitude of a gradient.
+
+A start closes when all its descendants finish by the cutoff. The comparison divides this count by completed episodes on the matched ordinary run. It counts separate visits to the same initial state separately. Failures on copies are a share of the training failures in that row. Only the final equal-task success rate determines whether a method advances.
+
+#### Risk 50%, new pairs
+
+| Task | Openings used | Capacity used | Steps on copies | Loss weight on copies | Closed starts vs PPO | Failures on copies | Mean copy coefficient |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Large gear | 44.91% | 93.81% | 56.41% | 9.13% | 47.44% | 86.69% | 0.147 |
+| Peg 16 mm | 44.04% | 91.99% | 51.45% | 7.66% | 48.18% | 77.46% | 0.148 |
+| Peg 12 mm | 41.15% | 85.96% | 47.44% | 6.36% | 50.68% | 70.69% | 0.138 |
+| Round peg 8 mm | 41.67% | 87.03% | 46.95% | 6.47% | 50.24% | 77.05% | 0.144 |
+| RJ45 | 47.83% | 99.91% | 54.69% | 9.00% | 44.91% | 79.63% | 0.164 |
+
+#### Risk / D 25%, new pairs
+
+| Task | Openings used | Capacity used | Steps on copies | Loss weight on copies | Closed starts vs PPO | Failures on copies | Mean copy coefficient |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Large gear | 19.86% | 89.59% | 26.71% | 9.84% | 75.05% | 62.62% | 0.357 |
+| Peg 16 mm | 17.13% | 77.27% | 21.75% | 7.58% | 77.63% | 46.87% | 0.349 |
+| Peg 12 mm | 14.12% | 63.68% | 17.79% | 5.72% | 80.43% | 37.78% | 0.326 |
+| Round peg 8 mm | 15.86% | 71.58% | 19.18% | 6.28% | 78.82% | 58.40% | 0.333 |
+| RJ45 | 21.31% | 96.08% | 26.14% | 11.93% | 73.70% | 47.96% | 0.453 |
+
+### Records by worker seeds
+
+- Original host, risk 50% [66–67](copyScore66.json)
+- Risk 50% [66–67](copyHostScore66.json)
+- Risk 25% [66–67](copyHostQuarter66.json)
+- Risk / D 50% [66–67](copyHostMass66.json)
+- Risk / D 25% [66–67](copyHostThin66.json)
+- Risk 50%, new pairs [78–79](copyScore78.json), [80–81](copyScore80.json)
+- Risk / D 25%, new pairs [82–83](copyHostThin82.json), [84–85](copyHostThin84.json)
