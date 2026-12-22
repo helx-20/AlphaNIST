@@ -49,9 +49,9 @@ def test():
     assert seed_pair(2)==[74,76] and seed_pair(3)==[78,80]
     assert tables(4)==[2454000,2454100,2454200,2454300]
     parallel=base
-    for w in (4,5,6,7,8,9,10):
+    for w in (4,5,6,7,8,9,10,11):
         base=parallel
-        if w==8:
+        if w in (8,11):
             original=f.parent/'historyScreen.json'
             assert digest(original)==reference_sha(8)!=BASELINE
             base=protocol(8).baseline(json.loads(original.read_text()))
@@ -62,7 +62,7 @@ def test():
         plan=choose(d,base,w)
         t=trial_map(plan)
         from search_trial import SAFETY
-        if w==9:
+        if w in (9,11):
             for name in spec.SLATE:
                 v=deepcopy(d)
                 v['nomination']=name

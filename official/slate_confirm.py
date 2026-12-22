@@ -30,6 +30,8 @@ def protocol(wave):
         import band_study as spec
     elif wave==10:
         import mix_study as spec
+    elif wave==11:
+        import cap_study as spec
     else:
         raise ValueError(wave)
     return spec
@@ -46,14 +48,14 @@ def tables(w):
 
 
 def reference_sha(wave):
-    return protocol(8).BASELINE if wave==8 else BASELINE
+    return protocol(8).BASELINE if wave in (8,11) else BASELINE
 
 
 def reference(wave):
-    ref=Path('historyScreen.json' if wave==8 else 'parallelStudy.json')
+    ref=Path('historyScreen.json' if wave in (8,11) else 'parallelStudy.json')
     assert digest(ref)==reference_sha(wave)
     raw=json.loads(ref.read_text())
-    return protocol(8).baseline(raw) if wave==8 else raw
+    return protocol(8).baseline(raw) if wave in (8,11) else raw
 
 
 def choose(source,base,wave):
