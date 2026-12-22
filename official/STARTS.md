@@ -226,3 +226,59 @@ Weight uses the collection weights of failing transitions. Loss coefficient uses
 The [underlying counts](scoreScreenStarts.json) include all 35 combinations of task and starting type. Regenerate from the archived records and public summaries with the following CPU command.
 
     ./pyfast "$a/start_groups.py" "$root" scoreScreen > scoreScreenStarts.json
+
+## 1,000 updates with adaptive resets
+
+### Adaptive resets
+
+**Training exposure**
+
+| Start | Ordinary actions | Method actions | Ordinary failures | Method failures | Ordinary reset ESS | Method reset ESS | Change |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Random | 85,514,424 | 83,777,455 | 13,025 | 21,758 | 13,025 | 15,849 | +21.68% |
+| Assembled | 2,705,945 | 2,907,341 | 846 | 4,888 | 846 | 1,449 | +71.33% |
+| Near assembly | 28,671,816 | 32,122,555 | 11,510 | 16,844 | 11,510 | 13,115 | +13.95% |
+| Pick | 16,783,401 | 16,215,987 | 2,445 | 8,014 | 2,445 | 3,114 | +27.34% |
+| Grasp near goal | 21,994,226 | 21,717,229 | 3,072 | 6,883 | 3,072 | 3,304 | +7.54% |
+| Grasped | 23,153,844 | 22,621,740 | 3,027 | 3,536 | 3,027 | 3,261 | +7.75% |
+| Near grasp | 83,320,344 | 82,781,693 | 15,650 | 19,042 | 15,650 | 16,771 | +7.16% |
+
+**Training count difference across the 35 cells**
+
+| Failure group | Net count | From changes in action counts | From changes in failure rates |
+|---|---:|---:|---:|
+| All failures | +31,390 | +704 | +30,686 |
+| Safety | +27,116 | +615 | +26,501 |
+| Of which by action 5 | +16,629 | +614 | +16,015 |
+| Pure timeout | +4,274 | +89 | +4,185 |
+
+**Paired validation**
+
+| Start | Trials | 53k failures | Ordinary failures | Method failures | Gained | Lost | Net | Extra early | Extra later | Extra timeout |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Random | 4,762 | 61 | 50 | 59 | 40 | 49 | -9 | 0 | -2 | +11 |
+| Assembled | 4,139 | 8 | 10 | 6 | 5 | 1 | +4 | -1 | -2 | -1 |
+| Near assembly | 1,995 | 72 | 60 | 52 | 45 | 37 | +8 | +4 | -8 | -4 |
+| Pick | 1,139 | 19 | 9 | 11 | 7 | 9 | -2 | 0 | +1 | +1 |
+| Grasp near goal | 1,817 | 18 | 8 | 1 | 8 | 1 | +7 | 0 | -5 | -2 |
+| Grasped | 1,870 | 13 | 13 | 16 | 12 | 15 | -3 | -1 | +1 | +3 |
+| Near grasp | 4,758 | 80 | 90 | 71 | 74 | 55 | +19 | -4 | +3 | -18 |
+
+### Five slots with no clean completion in the ordinary run under adaptive resets
+
+We identified five slots using the ordinary training run alone. The same worker and slot IDs apply to every row. A slot with no observed success may still be solvable. Identifying the slots on one arm favors seeing improvement on another. This check is descriptive and all slots remain in the primary result.
+
+| Training run | Actions at five slots | Clean | Failures | Share of failures | Share of actions | Share of weight | Share of loss coefficient | Other failures | Other root ESS |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Ordinary | 6,173 | 0 | 1,381 | 2.79% | 0.00235% | 2.786% | 2.786% | 48,194 | 48,194 |
+| Adaptive resets | 47,970 | 0 | 14,913 | 18.42% | 0.01830% | 2.981% | 2.978% | 66,052 | 53,419 |
+
+| Method vs ordinary | Change in failures | At five slots | At all other slots | Fraction of increase at five slots |
+|---|---:|---:|---:|---:|
+| Adaptive resets | 31,390 | 13,532 | 17,858 | 43.11% |
+
+Weight uses the collection weights of failing transitions. Loss coefficient uses those same weights after the rollout normalization and precision conversion used in PPO. Other root ESS combines the loss coefficients by original start for the remaining 16,379 slots. [The calculation](fixed_slots.py) also records each slot and checks the partition against the full totals. A fraction is shown only when total failures increased.
+
+The [underlying counts](historyScreenStarts.json) include all 35 combinations of task and starting type. Regenerate from the archived records and public summaries with the following CPU command.
+
+    ./pyfast "$a/start_groups.py" "$root" historyScreen > historyScreenStarts.json
