@@ -77,3 +77,22 @@ For the [original history run](exposureHistory66.json), these are shares of the 
 | RJ45 | 29.763% | 29.559% | 29.560% | 34.403% | 36.030% | 34.670% |
 
 On the same worker rollouts, weighting the centering and scaling calculation would move the mean by 0.0054 standard deviations in absolute value on average. The mean ratio of weighted to unweighted standard deviations is 0.9422. The actual runs retain unweighted advantage standardization.
+
+## Which failures should drive resets?
+
+The [cause-specific study](tilt_study.py) separates safety failures through action five, safety failures after action five, and pure timeouts. A safety event at the horizon belongs to the second group. Each issued start contributes at most one event. The scores below only affect which slot to draw next. The loss keeps the original reward, paired starts, and importance ratio. The target assigns a fifth of starts to each task. The history branch of the proposal receives half the mass, with a half-life of 300 updates and smoothing equivalent to 32 starts. A slot receives positive probability even if none of its failures contribute to the score.
+
+| Method in tie order | Events counted | Early safety | Later safety | Timeout | Failure ESS |
+|---|---|---:|---:|---:|---:|
+| Uniform reference | None | 5,689 | 29,220 | 11,255 | 46,165 |
+| History reference | All three | 23,553 | 41,297 | 15,423 | 56,086 |
+| hazards | Both safety groups | 25,461 | 42,682 | 11,122 | 52,658 |
+| delays | Timeout | 5,996 | 30,608 | 21,833 | 48,100 |
+| afterfive | Later safety and timeout | 6,436 | 44,137 | 15,851 | 53,857 |
+| latehazard | Later safety | 6,548 | 45,910 | 11,249 | 50,556 |
+
+These counts are projections over 259,663,668 simulator actions. The [replay](tilt_replay.py) recomputes each proposal from the same fully observed cohorts in the history run. Within each worker and issuance interval, reweight by the ratio of candidate to observed sampling probability, then match the same total action cost. The failure ESS uses squared target-to-proposal ratios on failure terminations. The table cannot predict how a changing policy would react.
+
+Giving the remaining failure causes a quarter point produced a mean total variation distance of 1.09% to 3.70% between pairs of proposals, averaging the 38 noninitial updates of the two catalogs equally. Excluding them from the score raised this range to 1.84% to 9.56%. We chose this second set of four before training. For replication, the proposed first workers are 114 and 116, with four fresh evaluation catalogs starting at 2,462,000. The selection and confirmation rules remain unchanged.
+
+[Raw window summaries](tiltReplay66.json) · [Proposal calculation](cause_tilt.py) · [Replay tests](test_cause_tilt.py)
