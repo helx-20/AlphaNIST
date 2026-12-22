@@ -219,3 +219,60 @@ Each transition goes from the reference to the candidate on the same trial. Earl
 </details>
 
 Across the two pairs we observed 57 fewer safety failures and 30 more pure timeouts. RJ45 lost 55 successes in total while the other four tasks gained 82. These descriptive results motivate testing whether allocating fewer copies to RJ45 helps the shared policy. They cannot predict the effect of changing the allocation. All four tables are retired from subsequent independent checks.
+
+## Screening branch schedules
+
+The original split schedule checks each task every eight actions and selects the top 1% of eligible lanes by safety risk. We varied either the period or the percentage. Within that fraction the first quarter can receive four branches. Remaining selected states receive two if there is room. We keep three of four low-risk lanes at random to free each new copy and average downstream returns at the branch point. All four methods passed 36-update pilots before scoring.
+
+We [locked Top 2%](choiceWave5.json) for two independent training pairs. It gained 27 successes on the development table.
+
+![Success and paired change on the development table](tuneStudy.png)
+
+[中文图](tuneStudyCN.png)
+
+| Policy | Successes | Five-task mean | Safety | Timeout | Won | Lost | Δ pp [95% interval] |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Start at 53k | 20,206 | 98.662% | 214 | 60 | — | — | — |
+| Ordinary PPO | 20,254 | 98.896% | 162 | 64 | — | — | — |
+| Every 4 steps | 20,265 | 98.950% | 158 | 57 | 166 | 155 | +0.054 [−0.131, +0.232] |
+| Every 16 steps | 20,246 | 98.857% | 172 | 62 | 168 | 176 | −0.039 [−0.230, +0.145] |
+| Top 0.5% | 20,238 | 98.818% | 178 | 64 | 178 | 194 | −0.078 [−0.283, +0.123] |
+| Top 2% | 20,281 | 99.028% | 157 | 42 | 185 | 158 | +0.132 [−0.062, +0.317] |
+
+| Policy | Large gear | 16 mm peg | 12 mm peg | 8 mm rod | RJ45 |
+|---|---:|---:|---:|---:|---:|
+| Start at 53k | 98.560% | 99.219% | 99.219% | 99.438% | 96.875% |
+| Ordinary PPO | 98.315% | 99.219% | 99.365% | 99.561% | 98.022% |
+| Every 4 steps | 98.413% | 99.121% | 99.463% | 99.365% | 98.389% |
+| Every 16 steps | 98.340% | 99.121% | 99.292% | 99.585% | 97.949% |
+| Top 0.5% | 98.267% | 98.999% | 99.219% | 99.390% | 98.218% |
+| Top 2% | 98.389% | 99.243% | 99.561% | 99.463% | 98.486% |
+
+Checking every eight actions and choosing the top 2% gained 27 clean successes, including 19 on RJ45. The change comprised 22 fewer pure timeouts and five fewer safety failures. Its paired 95% interval covers zero. The four-action schedule collected the most failures during training, yet the two-percent schedule had the highest development success. All four methods had lower effective sample sizes for weighted failures per launch than ordinary PPO.
+
+| Training run | Completions | Failures | Safety | Timeout | Root ESS | Mean arm SD | Model SHA prefix |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Ordinary PPO | 4,562,800 | 51,241 | 39,402 | 11,839 | 51,241 | 0.2987 | 2695df90 |
+| Every 4 steps | 3,961,862 | 68,370 | 51,891 | 16,479 | 46,458 | 0.3045 | 037bc3d6 |
+| Every 16 steps | 4,339,086 | 58,866 | 45,314 | 13,552 | 48,761 | 0.2998 | ddb65853 |
+| Top 0.5% | 4,375,767 | 59,776 | 46,656 | 13,120 | 50,202 | 0.3002 | fe16c4f1 |
+| Top 2% | 4,053,979 | 66,352 | 50,934 | 15,418 | 45,261 | 0.3000 | 65435544 |
+
+<details>
+
+<summary>How outcomes changed on paired trials</summary>
+
+| Comparison | Early to clean | Clean to early | Later to clean | Clean to later | Timeout to clean | Clean to timeout | Safety to timeout | Timeout to safety | Net clean | Actions on common successes |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Every 4 steps | 22 | 15 | 99 | 99 | 45 | 41 | 1 | 4 | 11 | 0.23 |
+| Every 16 steps | 18 | 27 | 101 | 101 | 49 | 48 | 3 | 4 | -8 | 0.09 |
+| Top 0.5% | 25 | 28 | 103 | 115 | 50 | 51 | 1 | 2 | -16 | 0.10 |
+| Top 2% | 23 | 24 | 110 | 104 | 52 | 30 | 1 | 1 | 27 | 0.53 |
+
+Each transition goes from the reference to the candidate on the same trial. Early and later refer to safety failures by action five and after action five. Changes between safety failure and timeout do not affect clean success. The last column gives the mean change in actions where both succeeded. A negative value means earlier completion.
+
+[All transitions by task and against the starting policy](tuneStudyOutcomes.json) come from [search_outcomes.py](search_outcomes.py).
+
+</details>
+
+[Pilot checks](tunePilot.json) · [Matched development results](tuneStudy.json) · [Audit code](tune_study.py)
