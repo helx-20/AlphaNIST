@@ -100,7 +100,7 @@ The next table counts selected frames and distinct starts from the complete coho
 
 [Replay and expected overlap](timing_periodic.py) · [53k](timingPeriodic53000.json) · [54k](timingPeriodic54000.json)
 
-At 1%, Soft and Product shared 89–90% of sources at both checkpoints, and only about 20% of the replacement pool. With common random numbers, the expected overlap of actually replaced lanes was about 5%. A comparison that changes both ends of the ranking would test the full allocation rule. It would not isolate which source ranking works best.
+The coverage gain depends on the selected fraction. With 1% and a lead of two through eight actions, Soft increased coverage from 37 to 44 at 53,000 and from 26 to 32 at 54,000. With 2% at 54,000, Product covered fewer failures than Safety, 59 versus 60 for the full eight actions and 50 versus 52 excluding the last action. At 1%, Soft and Product shared 89–90% of sources at both checkpoints, and only about 20% of the replacement pool. With common random numbers, the expected overlap of actually replaced lanes was about 5%. A comparison that changes both ends of the ranking would test the full allocation rule. It would not isolate which source ranking works best.
 
 ## Do copies of the same state end differently?
 
@@ -134,6 +134,18 @@ On the top half of recorded frames, the calibrated product finds more safety fai
 | 59k | 50% | Calibrated product | 9402 | 6.90% | 157.3 | 4.39 | -0.28 [-0.54, -0.03] | 3.84 | 12.82 | 16.66 |
 
 Intervals use 2,000 paired resamples of initial-state slots, holding each selection fixed. They omit training variability and the variability of the source collection. The [complete table](continuationPairs53.json) includes six scores, each task and raw counts before averaging by source. See the [pair calculation](continuation_pairs.py).
+
+## Can the last action still change the outcome?
+
+Use the same archive as the preceding analysis. Select saved states where the original trajectory ended in a safety failure on the next action. Group duplicate tickets by tick and lane. Count a completion only if it is clean. Some states have many more continuations than others, so the final column averages the success fraction of each source frame with equal weight.
+
+| Policy | Frames | Slots | Runs | Immediate safety failure | Later safety failure | Timeout only | Clean | Frames with any clean run | Mean clean rate by frame |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 53k | 21 | 20 | 448 | 287 | 32 | 1 | 128 | 17 | 40.4% |
+| 54k | 10 | 10 | 200 | 164 | 1 | 0 | 35 | 6 | 29.1% |
+| 59k | 18 | 17 | 192 | 124 | 10 | 2 | 56 | 10 | 30.7% |
+
+An original failure on the next action does not make every continuation fail. These are small, selected samples with different numbers of runs per source. They cannot measure a general recovery probability or the effect of additional PPO training. [Calculation](last_action.py) · [Task counts](lastAction53.json)
 
 ## Calibration on eligible frames
 
