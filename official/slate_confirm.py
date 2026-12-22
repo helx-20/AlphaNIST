@@ -32,6 +32,8 @@ def protocol(wave):
         import mix_study as spec
     elif wave==11:
         import cap_study as spec
+    elif wave==12:
+        import tilt_study as spec
     else:
         raise ValueError(wave)
     return spec
