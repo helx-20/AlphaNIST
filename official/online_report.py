@@ -5,6 +5,7 @@ import torch
 from online_starts import SPAN,CAP,FIELDS,MEMORY,options
 from slot_projection import score
 from slot_prior import PRIORS,reference
+from risk_bands import BANDS,reference as band_reference
 from target_reset import probabilities
 from tree_slots import SLOT_FIELDS
 from risk_coverage import FIELDS as COVERAGE
@@ -26,10 +27,11 @@ def versions(cells,summary,first,ticks,slots,data=None,*,method=None):
         energy=episode_sums(data,ledger)[:,0]
         starts,expected_laws,_,_=replay(cells,ledger,energy,ticks)
         np.testing.assert_allclose(summary['laws'].numpy(),expected_laws,atol=1e-15,rtol=1e-12)
-    elif method in (*MEMORY,*PRIORS):
+    elif method in (*MEMORY,*PRIORS,*BANDS):
         assert (summary['proposal'],summary['mix'],summary['half'])==(method,mix,half)
     else:
         assert 'proposal' not in summary
+    assert ('band_info' in summary)==(method in BANDS)
     assert summary['boundaries']==starts.tolist()
     assert summary['fields']==list(FIELDS)
     table=summary['laws']
@@ -87,7 +89,9 @@ def versions(cells,summary,first,ticks,slots,data=None,*,method=None):
             hist.mul_(2.**(-SPAN/half))
             for col,v in enumerate((length,done,result>=2,result==3)):
                 hist[:,col]+=torch.from_numpy(np.bincount(slot[kept],v[kept],minlength=k))
-            if method in PRIORS:
+            if method in BANDS:
+                q=torch.from_numpy(band_reference(cells.numpy(),hist[:,:3].numpy(),method,summary['band_info']))
+            elif method in PRIORS:
                 q=torch.from_numpy(reference(cells.numpy(),hist[:,:3].numpy(),method))
             elif data is None:
                 q=probabilities(cells,score(cells,hist,'any_cost'),mix=mix,strong=method=='strong')[1]

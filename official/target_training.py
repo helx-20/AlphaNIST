@@ -53,7 +53,7 @@ class TargetTraining:
         assert self.acc.state_data.data_ptr()==bank['state'].data_ptr()
         assert self.acc.state_cell_indices.data_ptr()==bank['cells'].data_ptr()
 
-    def start(self,scores,high,*,combined_scores=None,model_digest=None):
+    def start(self,scores,high,*,combined_scores=None,model_digest=None,band_info=None):
         clone=self.physical
         acc=self.acc
         env=self.env
@@ -108,7 +108,7 @@ class TargetTraining:
                 self.draw=RmsStarts(acc.state_cell_indices,self.seed+760000)
             else:
                 from online_starts import OnlineStarts
-                self.draw=OnlineStarts(acc.state_cell_indices,self.seed+760000,method=method)
+                self.draw=OnlineStarts(acc.state_cell_indices,self.seed+760000,method=method,band_info=band_info)
         else:
             self.draw=TestStarts(acc.state_cell_indices,self.seed+760000,proposal,mix=1/9 if self.combined else .5)
         self.draw.attach(acc,record_weight=not self.combined and method not in BLENDS)

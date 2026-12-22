@@ -2,6 +2,7 @@
 import torch
 from target_reset import TestStarts,probabilities
 from slot_prior import PRIORS,value
+from risk_bands import BANDS,score as stratified
 
 SPAN=50*32
 CAP=350
@@ -15,15 +16,18 @@ FIELDS=('end','lane','slot','length','result','ratio_bits','ticket')
 
 
 def options(method):
-    if method in ('history','rms',*PRIORS):
+    if method in ('history','rms',*PRIORS,*BANDS):
         return MIX,HALF
     mix,updates=MEMORY[method]
     return mix,updates*32
 
 
-def propose(cells,h,method='history'):
+def propose(cells,h,method='history',band_info=None):
     """Posterior failure probability per expected action, estimated within task."""
     assert h.dtype==torch.float64 and h.shape==(len(cells),3) and (h>=0).all()
+    assert (band_info is not None)==(method in BANDS)
+    if method in BANDS:
+        return probabilities(cells,stratified(cells,h,method,band_info),mix=MIX)[1]
     if method in PRIORS:
         return probabilities(cells,value(cells,h,method),mix=MIX)[1]
     cost,n,bad=h.T
@@ -43,9 +47,11 @@ class OnlineStarts(TestStarts):
     """Draw with the latest law. A live lane keeps its original weight."""
     block=128
 
-    def __init__(self,cells,seed,method='history'):
+    def __init__(self,cells,seed,method='history',band_info=None):
         super().__init__(cells,seed)
         self.method=method
+        assert (method in BANDS)==(band_info is not None)
+        self.band_info=band_info
         self.mix,self.half=options(method)
         self.max_weight=1./(1-self.mix)
         self.guided=True
@@ -119,7 +125,7 @@ class OnlineStarts(TestStarts):
         # The last start in this cohort has now had all 350 actions.
         assert torch.equal(issued.cpu(),closed[:,1]) and int(issued.sum())>0
         self.history.mul_(2.**(-SPAN/self.half)).add_(closed)
-        self._set_law(first,propose(self.cells,self.history,self.method))
+        self._set_law(first,propose(self.cells,self.history,self.method,self.band_info))
 
     def _set_law(self,first,q):
         self.previous=self.ratio
@@ -174,6 +180,8 @@ class OnlineStarts(TestStarts):
                  limits=self.issued+[self.total],laws=torch.stack(self.tables),cdf=torch.stack(self.cdfs),
                  uniforms=torch.cat(self.uniforms)[:self.total].cpu().clone(),
                  rows=torch.cat((rows,tail)))
-        if self.method in (*MEMORY,*PRIORS):
+        if self.method in BANDS:
+            out['band_info']=self.band_info
+        if self.method in (*MEMORY,*PRIORS,*BANDS):
             out.update(proposal=self.method,mix=self.mix,half=self.half)
         return out

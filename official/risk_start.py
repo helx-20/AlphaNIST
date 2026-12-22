@@ -7,7 +7,7 @@ from adaptive_reset import high_risk,mix,record
 from state_risk import Risk,digest,load,check_disjoint
 
 
-def probe(env,acc,net):
+def probe(env,acc,net,features=None):
     n=env.num_envs
     sampler=acc._sampler
     original=acc.sampled_slots.clone()
@@ -30,6 +30,8 @@ def probe(env,acc,net):
         cloud=obs['perception'].reshape(n,768,3)[:,::16].flatten(1)
         x=torch.cat((obs['policy'],cloud),1)
         parts.append(net(x[:len(chunk)]).softmax(1)[:,1])
+        if features is not None:
+            features.append(x[:len(chunk)].detach().float().cpu().clone())
     force(original)
     torch.testing.assert_close(before,acc.monitor_success_rate,equal_nan=True,rtol=0,atol=0)
     return torch.cat(parts)
@@ -93,11 +95,20 @@ def enable(env,prefix,checkpoint,mode,*,catalog_seed=None):
         raise ValueError('Risk catalog digest mismatch')
     for ref in [root/'eval7341/five7341.pt',root/'validation8741/bank.pt',*catalogs]:
         check_disjoint(bank,load(ref))
+    from risk_bands import BANDS
+    method=os.getenv('NIST_SEARCH')
+    features=[] if method in BANDS else None
     rng=sampler._rng.numpy().copy()
     with torch.random.fork_rng(devices=[torch.cuda.current_device()]):
         net=Risk().to(env.device)
         net.load_state_dict(data['model'])
-        scores=probe(env,acc,net.eval())
+        scores=probe(env,acc,net.eval(),features)
+    band_info=None
+    if features is not None:
+        assert target is not None and mode=='control' and os.getenv('NIST_LIGHT')=='1'
+        from risk_bands import prepare
+        band_info=prepare(prefix.parent,data['summary'],features,acc.state_cell_indices.cpu(),
+                          method,digest(target.path),raw.cfg.seed)
     if not (rng==sampler._rng.numpy()).all():
         raise RuntimeError('forced slot consumed sampler RNG')
     tasks,high=high_risk(acc.state_cell_indices,scores)
@@ -141,6 +152,6 @@ def enable(env,prefix,checkpoint,mode,*,catalog_seed=None):
     elif target is not None and mode=='tree' and (light or raw.cfg.seed in (66,67)):
         raise ValueError('This production comparison requires NIST_BRANCH_CAUSE')
     if target is not None:
-        target.start(scores,high,combined_scores=combined_scores,model_digest=model_digest)
+        target.start(scores,high,combined_scores=combined_scores,model_digest=model_digest,band_info=band_info)
     elif mode=='guided':
         attach(acc,tasks,high,wp.to_torch)

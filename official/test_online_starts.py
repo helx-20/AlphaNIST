@@ -41,7 +41,7 @@ def edge():
 
 
 @torch.inference_mode()
-def test(rms=False,method='history'):
+def test(rms=False,method='history',band_info=None):
     edge()
     n=64
     ticks=4096
@@ -63,7 +63,7 @@ def test(rms=False,method='history'):
         data=torch.zeros((ticks//32,3,32,n))
         boundaries=(ready(1),ready(2))
     else:
-        sam=OnlineStarts(cells,seed+760000,method=method)
+        sam=OnlineStarts(cells,seed+760000,method=method,band_info=band_info)
         boundaries=(SPAN+CAP,2*SPAN+CAP)
     sam.attach(acc)
     base=TestStarts(cells,seed+760000)

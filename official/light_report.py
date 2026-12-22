@@ -208,6 +208,9 @@ def audit_rank(root,arm,seed,rank,ticks,bank,smoke,*,trial=None):
               record=digest(path),coverage=digest(coverage),draws=draws['total'])
     if online:
         meta['history']=history
+        from risk_bands import BANDS,verify as verify_band
+        if trial.name in BANDS:
+            meta['band']=verify_band(root.parent/'rollouts',draws['band_info'],cells,trial.name,a['bank'],seed)
     if arm=='tree':
         if not scored:
             side=folder/f'tree-{ticks//32}-{rank}.pt'
@@ -409,6 +412,11 @@ def run(root,arm,updates,*,trial=None):
     if online:
         from online_starts import MEMORY
         from slot_prior import PRIORS
+        from risk_bands import BANDS
+        if trial.name in BANDS:
+            strength,label=BANDS[trial.name]
+            result.update(proposal_mix=.5,half_life_updates=300,
+                          stratum_prior=32,slot_prior=strength,rank_by=label)
         if trial.name in PRIORS:
             group,temper,cost=PRIORS[trial.name]
             result.update(proposal_mix=.5,half_life_updates=300,
