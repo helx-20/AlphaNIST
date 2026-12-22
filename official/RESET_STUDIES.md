@@ -96,3 +96,23 @@ These counts are projections over 259,663,668 simulator actions. The [replay](ti
 Giving the remaining failure causes a quarter point produced a mean total variation distance of 1.09% to 3.70% between pairs of proposals, averaging the 38 noninitial updates of the two catalogs equally. Excluding them from the score raised this range to 1.84% to 9.56%. We chose this second set of four before training. For replication, the proposed first workers are 114 and 116, with four fresh evaluation catalogs starting at 2,462,000. The selection and confirmation rules remain unchanged.
 
 [Raw window summaries](tiltReplay66.json) · [Proposal calculation](cause_tilt.py) · [Replay tests](test_cause_tilt.py)
+
+## Would stratifying simultaneous resets help?
+
+A stratified draw could largely stabilize the number of high-priority starts. Much of that reduction disappears for failure counts after applying the reset weights. We are giving this option lower priority for a training run. These results describe observed training records and contain no new policy evaluation.
+
+The [replay](reset_noise.py) uses three completed history runs. On each worker, concatenate the five tasks and order the initial slots within each task by the proposal-to-target ratio $q_i/p_i$ at issue time. For a batch of $n$ resets, divide the cumulative probability into $n$ equal intervals. Draw independently within each interval and uniformly permute the assignments to the resetting environments. Each environment would then have the original marginal proposal. A high-probability slot can appear in several intervals. The initial simultaneous launch is unchanged.
+
+Each percentage estimates the fraction of independent-draw **variance** removed for the sum of a quantity over the starts issued together. High priority means the top tenth of slots within each task by $q_i/p_i$. The last four columns use the raw launch weight $p_i/q_i$. Energy sums the squared standardized advantages within an episode. The signed column sums those advantages without squaring. Neither is a policy gradient.
+
+| Worker seeds | Eligible starts | High priority | Failures | Weighted failures | Weighted actions | Weighted energy | Weighted signed sum |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [66/67](resetNoise66.json) | 4,308,621 | 83.93% | 14.15% | 2.84% | 48.53% | 2.50% | 0.53% |
+| [74/75](resetNoise74.json) | 4,298,728 | 83.78% | 11.81% | 2.33% | 48.05% | 2.40% | 0.55% |
+| [76/77](resetNoise76.json) | 4,292,097 | 83.87% | 6.96% | 2.29% | 48.00% | 2.38% | 0.48% |
+
+For each issue window we hold fixed the law, reset batch sizes and distribution of outcomes observed under that law. Windows begin with the first history update at tick 1,950. We include starts through tick 31,650, leaving the full 350 actions available. We reconstruct each original draw's relative position within its slot and use that position after sorting the intervals. Conditional on the slot, that position is uniform.
+
+For $n$ resets under a fixed law and outcome distribution, let $a_j$ be the conditional mean in interval $j$, and let $a$ be their average. The independent-draw variance of the sum is $n$ times the individual variance. Stratification removes $\sum_j (a_j-a)^2$. We estimate the latter with the cross-product of the centered means in two random disjoint halves of the observed window. This avoids treating a noisy estimate squared as a noise-free mean squared. The estimates are pooled by summing the variances across the observed resets. Policy drift and dependence across time can affect them. The reports include an ordering by start type and a control with only task order.
+
+The per-task reset counts also admit an exact calculation. With workers 66/67 and all 63,998 nonboundary reset times, the root mean square deviation from $n/5$ falls from 3.398 draws under independent sampling to 0.400 for the first and last tasks and 0.566 for the middle three. Each partial interval contributes its Bernoulli variance. These counts exclude trajectories continuing from earlier resets. Fresh draws would change episode lengths, future reset times and policy updates. A smaller conditional variance here does not establish a gain in final success.
