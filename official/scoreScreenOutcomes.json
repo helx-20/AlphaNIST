@@ -1,0 +1,1956 @@
+{
+  "source": "430e9ded7b321138e3fb5eb0e7ba7ca26068b82a75353c69662ca1f5ee6a6b18",
+  "labels": [
+    "clean",
+    "safety_through_five",
+    "later_safety",
+    "pure_timeout"
+  ],
+  "rows": "reference",
+  "columns": "candidate",
+  "trials": 20480,
+  "pairs": {
+    "score_minus_ordinary": {
+      "all": {
+        "through": {
+          "100": {
+            "gained": 1230,
+            "lost": 1313,
+            "pp": -0.4052734375
+          },
+          "200": {
+            "gained": 348,
+            "lost": 333,
+            "pp": 0.0732421875
+          },
+          "350": {
+            "gained": 189,
+            "lost": 173,
+            "pp": 0.078125
+          },
+          "375": {
+            "gained": 188,
+            "lost": 168,
+            "pp": 0.09765625
+          }
+        },
+        "both": 20072,
+        "faster": 7228,
+        "slower": 8133,
+        "unchanged": 4711,
+        "mean_actions": 0.6228577122359505,
+        "matrix": [
+          [
+            20072,
+            23,
+            98,
+            47
+          ],
+          [
+            28,
+            16,
+            2,
+            0
+          ],
+          [
+            113,
+            1,
+            19,
+            3
+          ],
+          [
+            47,
+            0,
+            5,
+            6
+          ]
+        ],
+        "won": 188,
+        "lost": 168,
+        "net": 20,
+        "safety_to_clean": 141,
+        "clean_to_safety": 121,
+        "timeout_to_clean": 47,
+        "clean_to_timeout": 47,
+        "safety_to_timeout": 3,
+        "timeout_to_safety": 5
+      },
+      "tasks": {
+        "gear_mesh_large": {
+          "through": {
+            "100": {
+              "gained": 83,
+              "lost": 76,
+              "pp": 0.1708984375
+            },
+            "200": {
+              "gained": 63,
+              "lost": 55,
+              "pp": 0.1953125
+            },
+            "350": {
+              "gained": 60,
+              "lost": 51,
+              "pp": 0.2197265625
+            },
+            "375": {
+              "gained": 60,
+              "lost": 51,
+              "pp": 0.2197265625
+            }
+          },
+          "both": 3960,
+          "faster": 1403,
+          "slower": 1533,
+          "unchanged": 1024,
+          "mean_actions": 0.3234848484848485,
+          "matrix": [
+            [
+              3960,
+              12,
+              37,
+              2
+            ],
+            [
+              17,
+              10,
+              2,
+              0
+            ],
+            [
+              38,
+              1,
+              11,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              1
+            ]
+          ],
+          "won": 60,
+          "lost": 51,
+          "net": 9,
+          "safety_to_clean": 55,
+          "clean_to_safety": 49,
+          "timeout_to_clean": 5,
+          "clean_to_timeout": 2,
+          "safety_to_timeout": 0,
+          "timeout_to_safety": 0
+        },
+        "peg_insert_16mm": {
+          "through": {
+            "100": {
+              "gained": 298,
+              "lost": 294,
+              "pp": 0.09765625
+            },
+            "200": {
+              "gained": 61,
+              "lost": 39,
+              "pp": 0.537109375
+            },
+            "350": {
+              "gained": 27,
+              "lost": 25,
+              "pp": 0.048828125
+            },
+            "375": {
+              "gained": 27,
+              "lost": 24,
+              "pp": 0.0732421875
+            }
+          },
+          "both": 4038,
+          "faster": 1320,
+          "slower": 1600,
+          "unchanged": 1118,
+          "mean_actions": 0.0475482912332838,
+          "matrix": [
+            [
+              4038,
+              2,
+              12,
+              10
+            ],
+            [
+              4,
+              0,
+              0,
+              0
+            ],
+            [
+              19,
+              0,
+              4,
+              1
+            ],
+            [
+              4,
+              0,
+              0,
+              2
+            ]
+          ],
+          "won": 27,
+          "lost": 24,
+          "net": 3,
+          "safety_to_clean": 23,
+          "clean_to_safety": 14,
+          "timeout_to_clean": 4,
+          "clean_to_timeout": 10,
+          "safety_to_timeout": 1,
+          "timeout_to_safety": 0
+        },
+        "peg_insert_12mm": {
+          "through": {
+            "100": {
+              "gained": 254,
+              "lost": 279,
+              "pp": -0.6103515625
+            },
+            "200": {
+              "gained": 48,
+              "lost": 46,
+              "pp": 0.048828125
+            },
+            "350": {
+              "gained": 19,
+              "lost": 17,
+              "pp": 0.048828125
+            },
+            "375": {
+              "gained": 19,
+              "lost": 17,
+              "pp": 0.048828125
+            }
+          },
+          "both": 4059,
+          "faster": 1383,
+          "slower": 1591,
+          "unchanged": 1085,
+          "mean_actions": 1.0938654841093864,
+          "matrix": [
+            [
+              4059,
+              3,
+              11,
+              3
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              13,
+              0,
+              0,
+              0
+            ],
+            [
+              6,
+              0,
+              0,
+              1
+            ]
+          ],
+          "won": 19,
+          "lost": 17,
+          "net": 2,
+          "safety_to_clean": 13,
+          "clean_to_safety": 14,
+          "timeout_to_clean": 6,
+          "clean_to_timeout": 3,
+          "safety_to_timeout": 0,
+          "timeout_to_safety": 0
+        },
+        "rod_insert_8mm": {
+          "through": {
+            "100": {
+              "gained": 162,
+              "lost": 172,
+              "pp": -0.244140625
+            },
+            "200": {
+              "gained": 28,
+              "lost": 33,
+              "pp": -0.1220703125
+            },
+            "350": {
+              "gained": 17,
+              "lost": 21,
+              "pp": -0.09765625
+            },
+            "375": {
+              "gained": 17,
+              "lost": 20,
+              "pp": -0.0732421875
+            }
+          },
+          "both": 4058,
+          "faster": 1446,
+          "slower": 1586,
+          "unchanged": 1026,
+          "mean_actions": 0.36471168063085263,
+          "matrix": [
+            [
+              4058,
+              2,
+              15,
+              3
+            ],
+            [
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              0,
+              1,
+              0
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ],
+          "won": 17,
+          "lost": 20,
+          "net": -3,
+          "safety_to_clean": 10,
+          "clean_to_safety": 17,
+          "timeout_to_clean": 7,
+          "clean_to_timeout": 3,
+          "safety_to_timeout": 0,
+          "timeout_to_safety": 0
+        },
+        "rj45": {
+          "through": {
+            "100": {
+              "gained": 433,
+              "lost": 492,
+              "pp": -1.4404296875
+            },
+            "200": {
+              "gained": 148,
+              "lost": 160,
+              "pp": -0.29296875
+            },
+            "350": {
+              "gained": 66,
+              "lost": 59,
+              "pp": 0.1708984375
+            },
+            "375": {
+              "gained": 65,
+              "lost": 56,
+              "pp": 0.2197265625
+            }
+          },
+          "both": 3957,
+          "faster": 1676,
+          "slower": 1823,
+          "unchanged": 458,
+          "mean_actions": 1.2911296436694466,
+          "matrix": [
+            [
+              3957,
+              4,
+              23,
+              29
+            ],
+            [
+              4,
+              6,
+              0,
+              0
+            ],
+            [
+              36,
+              0,
+              3,
+              2
+            ],
+            [
+              25,
+              0,
+              5,
+              2
+            ]
+          ],
+          "won": 65,
+          "lost": 56,
+          "net": 9,
+          "safety_to_clean": 40,
+          "clean_to_safety": 27,
+          "timeout_to_clean": 25,
+          "clean_to_timeout": 29,
+          "safety_to_timeout": 2,
+          "timeout_to_safety": 5
+        }
+      }
+    },
+    "ordinary_minus_ordinary_default": {
+      "all": {
+        "through": {
+          "100": {
+            "gained": 1605,
+            "lost": 1077,
+            "pp": 2.578125
+          },
+          "200": {
+            "gained": 455,
+            "lost": 336,
+            "pp": 0.5810546875
+          },
+          "350": {
+            "gained": 244,
+            "lost": 188,
+            "pp": 0.2734375
+          },
+          "375": {
+            "gained": 237,
+            "lost": 187,
+            "pp": 0.244140625
+          }
+        },
+        "both": 20003,
+        "faster": 10212,
+        "slower": 5482,
+        "unchanged": 4309,
+        "mean_actions": -3.453032045193221,
+        "matrix": [
+          [
+            20003,
+            23,
+            115,
+            49
+          ],
+          [
+            25,
+            19,
+            3,
+            0
+          ],
+          [
+            173,
+            4,
+            15,
+            5
+          ],
+          [
+            39,
+            0,
+            3,
+            4
+          ]
+        ],
+        "won": 237,
+        "lost": 187,
+        "net": 50,
+        "safety_to_clean": 198,
+        "clean_to_safety": 138,
+        "timeout_to_clean": 39,
+        "clean_to_timeout": 49,
+        "safety_to_timeout": 5,
+        "timeout_to_safety": 3
+      },
+      "tasks": {
+        "gear_mesh_large": {
+          "through": {
+            "100": {
+              "gained": 81,
+              "lost": 80,
+              "pp": 0.0244140625
+            },
+            "200": {
+              "gained": 55,
+              "lost": 63,
+              "pp": -0.1953125
+            },
+            "350": {
+              "gained": 54,
+              "lost": 59,
+              "pp": -0.1220703125
+            },
+            "375": {
+              "gained": 54,
+              "lost": 59,
+              "pp": -0.1220703125
+            }
+          },
+          "both": 3957,
+          "faster": 1745,
+          "slower": 1239,
+          "unchanged": 973,
+          "mean_actions": -0.5251453121051302,
+          "matrix": [
+            [
+              3957,
+              12,
+              41,
+              6
+            ],
+            [
+              16,
+              14,
+              2,
+              0
+            ],
+            [
+              37,
+              3,
+              7,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ]
+          ],
+          "won": 54,
+          "lost": 59,
+          "net": -5,
+          "safety_to_clean": 53,
+          "clean_to_safety": 53,
+          "timeout_to_clean": 1,
+          "clean_to_timeout": 6,
+          "safety_to_timeout": 0,
+          "timeout_to_safety": 0
+        },
+        "peg_insert_16mm": {
+          "through": {
+            "100": {
+              "gained": 326,
+              "lost": 276,
+              "pp": 1.220703125
+            },
+            "200": {
+              "gained": 54,
+              "lost": 59,
+              "pp": -0.1220703125
+            },
+            "350": {
+              "gained": 35,
+              "lost": 27,
+              "pp": 0.1953125
+            },
+            "375": {
+              "gained": 33,
+              "lost": 27,
+              "pp": 0.146484375
+            }
+          },
+          "both": 4029,
+          "faster": 1973,
+          "slower": 1037,
+          "unchanged": 1019,
+          "mean_actions": -1.9565649044427897,
+          "matrix": [
+            [
+              4029,
+              4,
+              18,
+              5
+            ],
+            [
+              5,
+              0,
+              0,
+              0
+            ],
+            [
+              19,
+              0,
+              4,
+              1
+            ],
+            [
+              9,
+              0,
+              2,
+              0
+            ]
+          ],
+          "won": 33,
+          "lost": 27,
+          "net": 6,
+          "safety_to_clean": 24,
+          "clean_to_safety": 22,
+          "timeout_to_clean": 9,
+          "clean_to_timeout": 5,
+          "safety_to_timeout": 1,
+          "timeout_to_safety": 2
+        },
+        "peg_insert_12mm": {
+          "through": {
+            "100": {
+              "gained": 357,
+              "lost": 225,
+              "pp": 3.22265625
+            },
+            "200": {
+              "gained": 57,
+              "lost": 45,
+              "pp": 0.29296875
+            },
+            "350": {
+              "gained": 18,
+              "lost": 20,
+              "pp": -0.048828125
+            },
+            "375": {
+              "gained": 17,
+              "lost": 20,
+              "pp": -0.0732421875
+            }
+          },
+          "both": 4059,
+          "faster": 2042,
+          "slower": 999,
+          "unchanged": 1018,
+          "mean_actions": -4.188470066518847,
+          "matrix": [
+            [
+              4059,
+              0,
+              13,
+              7
+            ],
+            [
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              10,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              0
+            ]
+          ],
+          "won": 17,
+          "lost": 20,
+          "net": -3,
+          "safety_to_clean": 12,
+          "clean_to_safety": 13,
+          "timeout_to_clean": 5,
+          "clean_to_timeout": 7,
+          "safety_to_timeout": 0,
+          "timeout_to_safety": 0
+        },
+        "rod_insert_8mm": {
+          "through": {
+            "100": {
+              "gained": 188,
+              "lost": 145,
+              "pp": 1.0498046875
+            },
+            "200": {
+              "gained": 37,
+              "lost": 26,
+              "pp": 0.2685546875
+            },
+            "350": {
+              "gained": 27,
+              "lost": 16,
+              "pp": 0.2685546875
+            },
+            "375": {
+              "gained": 26,
+              "lost": 16,
+              "pp": 0.244140625
+            }
+          },
+          "both": 4052,
+          "faster": 2255,
+          "slower": 908,
+          "unchanged": 889,
+          "mean_actions": -2.9809970384995066,
+          "matrix": [
+            [
+              4052,
+              2,
+              8,
+              6
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              23,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              1
+            ]
+          ],
+          "won": 26,
+          "lost": 16,
+          "net": 10,
+          "safety_to_clean": 23,
+          "clean_to_safety": 10,
+          "timeout_to_clean": 3,
+          "clean_to_timeout": 6,
+          "safety_to_timeout": 0,
+          "timeout_to_safety": 0
+        },
+        "rj45": {
+          "through": {
+            "100": {
+              "gained": 653,
+              "lost": 351,
+              "pp": 7.373046875
+            },
+            "200": {
+              "gained": 252,
+              "lost": 143,
+              "pp": 2.6611328125
+            },
+            "350": {
+              "gained": 110,
+              "lost": 66,
+              "pp": 1.07421875
+            },
+            "375": {
+              "gained": 107,
+              "lost": 65,
+              "pp": 1.025390625
+            }
+          },
+          "both": 3906,
+          "faster": 2197,
+          "slower": 1299,
+          "unchanged": 410,
+          "mean_actions": -7.688172043010753,
+          "matrix": [
+            [
+              3906,
+              5,
+              35,
+              25
+            ],
+            [
+              2,
+              4,
+              1,
+              0
+            ],
+            [
+              84,
+              1,
+              4,
+              4
+            ],
+            [
+              21,
+              0,
+              1,
+              3
+            ]
+          ],
+          "won": 107,
+          "lost": 65,
+          "net": 42,
+          "safety_to_clean": 86,
+          "clean_to_safety": 40,
+          "timeout_to_clean": 21,
+          "clean_to_timeout": 25,
+          "safety_to_timeout": 4,
+          "timeout_to_safety": 1
+        }
+      }
+    }
+  },
+  "vs_start": {
+    "ordinary": {
+      "all": {
+        "through": {
+          "100": {
+            "gained": 1823,
+            "lost": 1004,
+            "pp": 3.9990234375
+          },
+          "200": {
+            "gained": 459,
+            "lost": 337,
+            "pp": 0.595703125
+          },
+          "350": {
+            "gained": 232,
+            "lost": 198,
+            "pp": 0.166015625
+          },
+          "375": {
+            "gained": 228,
+            "lost": 197,
+            "pp": 0.1513671875
+          }
+        },
+        "both": 20012,
+        "faster": 11290,
+        "slower": 4562,
+        "unchanged": 4160,
+        "mean_actions": -5.775634619228463,
+        "matrix": [
+          [
+            20012,
+            27,
+            121,
+            49
+          ],
+          [
+            15,
+            18,
+            1,
+            0
+          ],
+          [
+            156,
+            1,
+            12,
+            3
+          ],
+          [
+            57,
+            0,
+            2,
+            6
+          ]
+        ],
+        "won": 228,
+        "lost": 197,
+        "net": 31,
+        "safety_to_clean": 171,
+        "clean_to_safety": 148,
+        "timeout_to_clean": 57,
+        "clean_to_timeout": 49,
+        "safety_to_timeout": 3,
+        "timeout_to_safety": 2
+      },
+      "tasks": {
+        "gear_mesh_large": {
+          "through": {
+            "100": {
+              "gained": 68,
+              "lost": 91,
+              "pp": -0.5615234375
+            },
+            "200": {
+              "gained": 33,
+              "lost": 69,
+              "pp": -0.87890625
+            },
+            "350": {
+              "gained": 32,
+              "lost": 67,
+              "pp": -0.8544921875
+            },
+            "375": {
+              "gained": 32,
+              "lost": 67,
+              "pp": -0.8544921875
+            }
+          },
+          "both": 3979,
+          "faster": 2219,
+          "slower": 849,
+          "unchanged": 911,
+          "mean_actions": -2.580547876350842,
+          "matrix": [
+            [
+              3979,
+              18,
+              43,
+              6
+            ],
+            [
+              2,
+              10,
+              1,
+              0
+            ],
+            [
+              28,
+              1,
+              6,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              0
+            ]
+          ],
+          "won": 32,
+          "lost": 67,
+          "net": -35,
+          "safety_to_clean": 30,
+          "clean_to_safety": 61,
+          "timeout_to_clean": 2,
+          "clean_to_timeout": 6,
+          "safety_to_timeout": 0,
+          "timeout_to_safety": 0
+        },
+        "peg_insert_16mm": {
+          "through": {
+            "100": {
+              "gained": 382,
+              "lost": 256,
+              "pp": 3.076171875
+            },
+            "200": {
+              "gained": 73,
+              "lost": 58,
+              "pp": 0.3662109375
+            },
+            "350": {
+              "gained": 34,
+              "lost": 29,
+              "pp": 0.1220703125
+            },
+            "375": {
+              "gained": 34,
+              "lost": 29,
+              "pp": 0.1220703125
+            }
+          },
+          "both": 4028,
+          "faster": 2102,
+          "slower": 937,
+          "unchanged": 989,
+          "mean_actions": -4.5153922542204565,
+          "matrix": [
+            [
+              4028,
+              4,
+              19,
+              6
+            ],
+            [
+              4,
+              0,
+              0,
+              0
+            ],
+            [
+              23,
+              0,
+              5,
+              0
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ],
+          "won": 34,
+          "lost": 29,
+          "net": 5,
+          "safety_to_clean": 27,
+          "clean_to_safety": 23,
+          "timeout_to_clean": 7,
+          "clean_to_timeout": 6,
+          "safety_to_timeout": 0,
+          "timeout_to_safety": 0
+        },
+        "peg_insert_12mm": {
+          "through": {
+            "100": {
+              "gained": 438,
+              "lost": 199,
+              "pp": 5.8349609375
+            },
+            "200": {
+              "gained": 63,
+              "lost": 45,
+              "pp": 0.439453125
+            },
+            "350": {
+              "gained": 23,
+              "lost": 17,
+              "pp": 0.146484375
+            },
+            "375": {
+              "gained": 22,
+              "lost": 17,
+              "pp": 0.1220703125
+            }
+          },
+          "both": 4054,
+          "faster": 2228,
+          "slower": 832,
+          "unchanged": 994,
+          "mean_actions": -6.611248149975333,
+          "matrix": [
+            [
+              4054,
+              0,
+              13,
+              4
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              10,
+              0,
+              0,
+              0
+            ],
+            [
+              11,
+              0,
+              0,
+              3
+            ]
+          ],
+          "won": 22,
+          "lost": 17,
+          "net": 5,
+          "safety_to_clean": 11,
+          "clean_to_safety": 13,
+          "timeout_to_clean": 11,
+          "clean_to_timeout": 4,
+          "safety_to_timeout": 0,
+          "timeout_to_safety": 0
+        },
+        "rod_insert_8mm": {
+          "through": {
+            "100": {
+              "gained": 247,
+              "lost": 147,
+              "pp": 2.44140625
+            },
+            "200": {
+              "gained": 43,
+              "lost": 29,
+              "pp": 0.341796875
+            },
+            "350": {
+              "gained": 25,
+              "lost": 17,
+              "pp": 0.1953125
+            },
+            "375": {
+              "gained": 24,
+              "lost": 17,
+              "pp": 0.1708984375
+            }
+          },
+          "both": 4054,
+          "faster": 2437,
+          "slower": 773,
+          "unchanged": 844,
+          "mean_actions": -5.373704982733103,
+          "matrix": [
+            [
+              4054,
+              2,
+              8,
+              7
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              20,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              0,
+              0
+            ]
+          ],
+          "won": 24,
+          "lost": 17,
+          "net": 7,
+          "safety_to_clean": 20,
+          "clean_to_safety": 10,
+          "timeout_to_clean": 4,
+          "clean_to_timeout": 7,
+          "safety_to_timeout": 0,
+          "timeout_to_safety": 0
+        },
+        "rj45": {
+          "through": {
+            "100": {
+              "gained": 688,
+              "lost": 311,
+              "pp": 9.2041015625
+            },
+            "200": {
+              "gained": 247,
+              "lost": 136,
+              "pp": 2.7099609375
+            },
+            "350": {
+              "gained": 118,
+              "lost": 68,
+              "pp": 1.220703125
+            },
+            "375": {
+              "gained": 116,
+              "lost": 67,
+              "pp": 1.1962890625
+            }
+          },
+          "both": 3897,
+          "faster": 2304,
+          "slower": 1171,
+          "unchanged": 422,
+          "mean_actions": -9.889402104182704,
+          "matrix": [
+            [
+              3897,
+              3,
+              38,
+              26
+            ],
+            [
+              8,
+              7,
+              0,
+              0
+            ],
+            [
+              75,
+              0,
+              1,
+              3
+            ],
+            [
+              33,
+              0,
+              2,
+              3
+            ]
+          ],
+          "won": 116,
+          "lost": 67,
+          "net": 49,
+          "safety_to_clean": 83,
+          "clean_to_safety": 41,
+          "timeout_to_clean": 33,
+          "clean_to_timeout": 26,
+          "safety_to_timeout": 3,
+          "timeout_to_safety": 2
+        }
+      }
+    },
+    "score": {
+      "all": {
+        "through": {
+          "100": {
+            "gained": 1801,
+            "lost": 1065,
+            "pp": 3.59375
+          },
+          "200": {
+            "gained": 476,
+            "lost": 339,
+            "pp": 0.6689453125
+          },
+          "350": {
+            "gained": 232,
+            "lost": 182,
+            "pp": 0.244140625
+          },
+          "375": {
+            "gained": 229,
+            "lost": 178,
+            "pp": 0.2490234375
+          }
+        },
+        "both": 20031,
+        "faster": 10918,
+        "slower": 4898,
+        "unchanged": 4215,
+        "mean_actions": -5.067345614297838,
+        "matrix": [
+          [
+            20031,
+            20,
+            108,
+            50
+          ],
+          [
+            14,
+            19,
+            1,
+            0
+          ],
+          [
+            156,
+            1,
+            13,
+            2
+          ],
+          [
+            59,
+            0,
+            2,
+            4
+          ]
+        ],
+        "won": 229,
+        "lost": 178,
+        "net": 51,
+        "safety_to_clean": 170,
+        "clean_to_safety": 128,
+        "timeout_to_clean": 59,
+        "clean_to_timeout": 50,
+        "safety_to_timeout": 2,
+        "timeout_to_safety": 2
+      },
+      "tasks": {
+        "gear_mesh_large": {
+          "through": {
+            "100": {
+              "gained": 60,
+              "lost": 76,
+              "pp": -0.390625
+            },
+            "200": {
+              "gained": 31,
+              "lost": 59,
+              "pp": -0.68359375
+            },
+            "350": {
+              "gained": 30,
+              "lost": 56,
+              "pp": -0.634765625
+            },
+            "375": {
+              "gained": 30,
+              "lost": 56,
+              "pp": -0.634765625
+            }
+          },
+          "both": 3990,
+          "faster": 2175,
+          "slower": 903,
+          "unchanged": 912,
+          "mean_actions": -2.263157894736842,
+          "matrix": [
+            [
+              3990,
+              12,
+              41,
+              3
+            ],
+            [
+              3,
+              10,
+              0,
+              0
+            ],
+            [
+              25,
+              1,
+              9,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              0
+            ]
+          ],
+          "won": 30,
+          "lost": 56,
+          "net": -26,
+          "safety_to_clean": 28,
+          "clean_to_safety": 53,
+          "timeout_to_clean": 2,
+          "clean_to_timeout": 3,
+          "safety_to_timeout": 0,
+          "timeout_to_safety": 0
+        },
+        "peg_insert_16mm": {
+          "through": {
+            "100": {
+              "gained": 382,
+              "lost": 252,
+              "pp": 3.173828125
+            },
+            "200": {
+              "gained": 78,
+              "lost": 41,
+              "pp": 0.9033203125
+            },
+            "350": {
+              "gained": 33,
+              "lost": 26,
+              "pp": 0.1708984375
+            },
+            "375": {
+              "gained": 33,
+              "lost": 25,
+              "pp": 0.1953125
+            }
+          },
+          "both": 4032,
+          "faster": 2026,
+          "slower": 985,
+          "unchanged": 1021,
+          "mean_actions": -4.495287698412699,
+          "matrix": [
+            [
+              4032,
+              0,
+              13,
+              12
+            ],
+            [
+              2,
+              2,
+              0,
+              0
+            ],
+            [
+              25,
+              0,
+              3,
+              0
+            ],
+            [
+              6,
+              0,
+              0,
+              1
+            ]
+          ],
+          "won": 33,
+          "lost": 25,
+          "net": 8,
+          "safety_to_clean": 27,
+          "clean_to_safety": 13,
+          "timeout_to_clean": 6,
+          "clean_to_timeout": 12,
+          "safety_to_timeout": 0,
+          "timeout_to_safety": 0
+        },
+        "peg_insert_12mm": {
+          "through": {
+            "100": {
+              "gained": 439,
+              "lost": 225,
+              "pp": 5.224609375
+            },
+            "200": {
+              "gained": 61,
+              "lost": 41,
+              "pp": 0.48828125
+            },
+            "350": {
+              "gained": 23,
+              "lost": 15,
+              "pp": 0.1953125
+            },
+            "375": {
+              "gained": 22,
+              "lost": 15,
+              "pp": 0.1708984375
+            }
+          },
+          "both": 4056,
+          "faster": 2149,
+          "slower": 914,
+          "unchanged": 993,
+          "mean_actions": -5.46646942800789,
+          "matrix": [
+            [
+              4056,
+              2,
+              11,
+              2
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              10,
+              0,
+              0,
+              0
+            ],
+            [
+              12,
+              0,
+              0,
+              2
+            ]
+          ],
+          "won": 22,
+          "lost": 15,
+          "net": 7,
+          "safety_to_clean": 10,
+          "clean_to_safety": 13,
+          "timeout_to_clean": 12,
+          "clean_to_timeout": 2,
+          "safety_to_timeout": 0,
+          "timeout_to_safety": 0
+        },
+        "rod_insert_8mm": {
+          "through": {
+            "100": {
+              "gained": 255,
+              "lost": 165,
+              "pp": 2.197265625
+            },
+            "200": {
+              "gained": 44,
+              "lost": 35,
+              "pp": 0.2197265625
+            },
+            "350": {
+              "gained": 26,
+              "lost": 22,
+              "pp": 0.09765625
+            },
+            "375": {
+              "gained": 25,
+              "lost": 21,
+              "pp": 0.09765625
+            }
+          },
+          "both": 4050,
+          "faster": 2389,
+          "slower": 795,
+          "unchanged": 866,
+          "mean_actions": -5.054567901234568,
+          "matrix": [
+            [
+              4050,
+              2,
+              16,
+              3
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              20,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              0,
+              0
+            ]
+          ],
+          "won": 25,
+          "lost": 21,
+          "net": 4,
+          "safety_to_clean": 21,
+          "clean_to_safety": 18,
+          "timeout_to_clean": 4,
+          "clean_to_timeout": 3,
+          "safety_to_timeout": 0,
+          "timeout_to_safety": 0
+        },
+        "rj45": {
+          "through": {
+            "100": {
+              "gained": 665,
+              "lost": 347,
+              "pp": 7.763671875
+            },
+            "200": {
+              "gained": 262,
+              "lost": 163,
+              "pp": 2.4169921875
+            },
+            "350": {
+              "gained": 120,
+              "lost": 63,
+              "pp": 1.3916015625
+            },
+            "375": {
+              "gained": 119,
+              "lost": 61,
+              "pp": 1.416015625
+            }
+          },
+          "both": 3903,
+          "faster": 2179,
+          "slower": 1301,
+          "unchanged": 423,
+          "mean_actions": -8.123494747630028,
+          "matrix": [
+            [
+              3903,
+              4,
+              27,
+              30
+            ],
+            [
+              8,
+              6,
+              1,
+              0
+            ],
+            [
+              76,
+              0,
+              1,
+              2
+            ],
+            [
+              35,
+              0,
+              2,
+              1
+            ]
+          ],
+          "won": 119,
+          "lost": 61,
+          "net": 58,
+          "safety_to_clean": 84,
+          "clean_to_safety": 31,
+          "timeout_to_clean": 35,
+          "clean_to_timeout": 30,
+          "safety_to_timeout": 2,
+          "timeout_to_safety": 2
+        }
+      }
+    },
+    "ordinary_default": {
+      "all": {
+        "through": {
+          "100": {
+            "gained": 1606,
+            "lost": 1315,
+            "pp": 1.4208984375
+          },
+          "200": {
+            "gained": 463,
+            "lost": 460,
+            "pp": 0.0146484375
+          },
+          "350": {
+            "gained": 228,
+            "lost": 250,
+            "pp": -0.107421875
+          },
+          "375": {
+            "gained": 225,
+            "lost": 244,
+            "pp": -0.0927734375
+          }
+        },
+        "both": 19965,
+        "faster": 8929,
+        "slower": 6595,
+        "unchanged": 4441,
+        "mean_actions": -2.271975957926371,
+        "matrix": [
+          [
+            19965,
+            28,
+            176,
+            40
+          ],
+          [
+            13,
+            16,
+            5,
+            0
+          ],
+          [
+            153,
+            3,
+            12,
+            4
+          ],
+          [
+            59,
+            0,
+            4,
+            2
+          ]
+        ],
+        "won": 225,
+        "lost": 244,
+        "net": -19,
+        "safety_to_clean": 166,
+        "clean_to_safety": 204,
+        "timeout_to_clean": 59,
+        "clean_to_timeout": 40,
+        "safety_to_timeout": 4,
+        "timeout_to_safety": 4
+      },
+      "tasks": {
+        "gear_mesh_large": {
+          "through": {
+            "100": {
+              "gained": 67,
+              "lost": 91,
+              "pp": -0.5859375
+            },
+            "200": {
+              "gained": 35,
+              "lost": 63,
+              "pp": -0.68359375
+            },
+            "350": {
+              "gained": 33,
+              "lost": 63,
+              "pp": -0.732421875
+            },
+            "375": {
+              "gained": 33,
+              "lost": 63,
+              "pp": -0.732421875
+            }
+          },
+          "both": 3983,
+          "faster": 1937,
+          "slower": 1086,
+          "unchanged": 960,
+          "mean_actions": -2.120763243786091,
+          "matrix": [
+            [
+              3983,
+              21,
+              41,
+              1
+            ],
+            [
+              2,
+              9,
+              2,
+              0
+            ],
+            [
+              29,
+              2,
+              4,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              0
+            ]
+          ],
+          "won": 33,
+          "lost": 63,
+          "net": -30,
+          "safety_to_clean": 31,
+          "clean_to_safety": 62,
+          "timeout_to_clean": 2,
+          "clean_to_timeout": 1,
+          "safety_to_timeout": 0,
+          "timeout_to_safety": 0
+        },
+        "peg_insert_16mm": {
+          "through": {
+            "100": {
+              "gained": 375,
+              "lost": 299,
+              "pp": 1.85546875
+            },
+            "200": {
+              "gained": 75,
+              "lost": 55,
+              "pp": 0.48828125
+            },
+            "350": {
+              "gained": 31,
+              "lost": 34,
+              "pp": -0.0732421875
+            },
+            "375": {
+              "gained": 31,
+              "lost": 32,
+              "pp": -0.0244140625
+            }
+          },
+          "both": 4025,
+          "faster": 1665,
+          "slower": 1276,
+          "unchanged": 1084,
+          "mean_actions": -2.645714285714286,
+          "matrix": [
+            [
+              4025,
+              3,
+              19,
+              10
+            ],
+            [
+              1,
+              2,
+              1,
+              0
+            ],
+            [
+              23,
+              0,
+              4,
+              1
+            ],
+            [
+              7,
+              0,
+              0,
+              0
+            ]
+          ],
+          "won": 31,
+          "lost": 32,
+          "net": -1,
+          "safety_to_clean": 24,
+          "clean_to_safety": 22,
+          "timeout_to_clean": 7,
+          "clean_to_timeout": 10,
+          "safety_to_timeout": 1,
+          "timeout_to_safety": 0
+        },
+        "peg_insert_12mm": {
+          "through": {
+            "100": {
+              "gained": 388,
+              "lost": 281,
+              "pp": 2.6123046875
+            },
+            "200": {
+              "gained": 61,
+              "lost": 55,
+              "pp": 0.146484375
+            },
+            "350": {
+              "gained": 24,
+              "lost": 16,
+              "pp": 0.1953125
+            },
+            "375": {
+              "gained": 24,
+              "lost": 16,
+              "pp": 0.1953125
+            }
+          },
+          "both": 4055,
+          "faster": 1761,
+          "slower": 1259,
+          "unchanged": 1035,
+          "mean_actions": -2.293464858199753,
+          "matrix": [
+            [
+              4055,
+              2,
+              10,
+              4
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              10,
+              0,
+              0,
+              0
+            ],
+            [
+              13,
+              0,
+              0,
+              1
+            ]
+          ],
+          "won": 24,
+          "lost": 16,
+          "net": 8,
+          "safety_to_clean": 11,
+          "clean_to_safety": 12,
+          "timeout_to_clean": 13,
+          "clean_to_timeout": 4,
+          "safety_to_timeout": 0,
+          "timeout_to_safety": 0
+        },
+        "rod_insert_8mm": {
+          "through": {
+            "100": {
+              "gained": 243,
+              "lost": 186,
+              "pp": 1.3916015625
+            },
+            "200": {
+              "gained": 44,
+              "lost": 41,
+              "pp": 0.0732421875
+            },
+            "350": {
+              "gained": 25,
+              "lost": 28,
+              "pp": -0.0732421875
+            },
+            "375": {
+              "gained": 24,
+              "lost": 27,
+              "pp": -0.0732421875
+            }
+          },
+          "both": 4044,
+          "faster": 1800,
+          "slower": 1316,
+          "unchanged": 928,
+          "mean_actions": -2.3471810089020773,
+          "matrix": [
+            [
+              4044,
+              0,
+              23,
+              4
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              20,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              0,
+              0
+            ]
+          ],
+          "won": 24,
+          "lost": 27,
+          "net": -3,
+          "safety_to_clean": 20,
+          "clean_to_safety": 23,
+          "timeout_to_clean": 4,
+          "clean_to_timeout": 4,
+          "safety_to_timeout": 0,
+          "timeout_to_safety": 0
+        },
+        "rj45": {
+          "through": {
+            "100": {
+              "gained": 533,
+              "lost": 458,
+              "pp": 1.8310546875
+            },
+            "200": {
+              "gained": 248,
+              "lost": 246,
+              "pp": 0.048828125
+            },
+            "350": {
+              "gained": 115,
+              "lost": 109,
+              "pp": 0.146484375
+            },
+            "375": {
+              "gained": 113,
+              "lost": 106,
+              "pp": 0.1708984375
+            }
+          },
+          "both": 3858,
+          "faster": 1766,
+          "slower": 1658,
+          "unchanged": 434,
+          "mean_actions": -1.9367547952306894,
+          "matrix": [
+            [
+              3858,
+              2,
+              83,
+              21
+            ],
+            [
+              9,
+              4,
+              2,
+              0
+            ],
+            [
+              71,
+              1,
+              4,
+              3
+            ],
+            [
+              33,
+              0,
+              4,
+              1
+            ]
+          ],
+          "won": 113,
+          "lost": 106,
+          "net": 7,
+          "safety_to_clean": 80,
+          "clean_to_safety": 85,
+          "timeout_to_clean": 33,
+          "clean_to_timeout": 21,
+          "safety_to_timeout": 3,
+          "timeout_to_safety": 4
+        }
+      }
+    }
+  }
+}

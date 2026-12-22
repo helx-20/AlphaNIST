@@ -157,3 +157,72 @@ Weight uses the collection weights of failing transitions. Loss coefficient uses
 The [underlying counts](searchScreenStarts.json) include all 35 combinations of task and starting type. Regenerate from the archived records and public summaries with the following CPU command.
 
     ./pyfast "$a/start_groups.py" "$root" searchScreen > searchScreenStarts.json
+
+## 1,000 updates with per-action safety splits
+
+For per-action splits, the issued count includes all physical resets. The actual start count subtracts new slots used for copies and unused resets after the last step. The table below counts actions and failure terminals from real trajectories.
+
+| Initial state | Proposals | Replaced by copies | Unused at cutoff | Actual starts | Action share |
+|---|---:|---:|---:|---:|---:|
+| Random | 859,232 | 374,766 | 33 | 484,433 | 25.19% |
+| Assembled | 785,458 | 343,110 | 24 | 442,324 | 0.70% |
+| Near assembly | 391,227 | 172,676 | 11 | 218,540 | 32.46% |
+| Pick | 221,405 | 97,354 | 8 | 124,043 | 3.83% |
+| Grasp near goal | 363,574 | 158,994 | 9 | 204,571 | 4.45% |
+| Grasped | 359,741 | 157,426 | 11 | 202,304 | 5.04% |
+| Near grasp | 922,355 | 403,292 | 26 | 519,037 | 28.33% |
+| All | 3,902,992 | 1,707,618 | 122 | 2,195,252 | 100.00% |
+
+### Per-action splits
+
+**Training exposure**
+
+| Start | Ordinary actions | Method actions | Ordinary failures | Method failures | Ordinary reset ESS | Method reset ESS | Change |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Random | 85,514,424 | 66,031,813 | 13,025 | 34,553 | 13,025 | 7,712 | −40.79% |
+| Assembled | 2,705,945 | 1,846,994 | 846 | 962 | 846 | 368 | −56.56% |
+| Near assembly | 28,671,816 | 85,082,847 | 11,510 | 41,301 | 11,510 | 8,034 | −30.20% |
+| Pick | 16,783,401 | 10,031,908 | 2,445 | 2,789 | 2,445 | 1,461 | −40.23% |
+| Grasp near goal | 21,994,226 | 11,678,454 | 3,072 | 2,787 | 3,072 | 1,689 | −45.02% |
+| Grasped | 23,153,844 | 13,218,715 | 3,027 | 5,738 | 3,027 | 1,922 | −36.50% |
+| Near grasp | 83,320,344 | 74,253,269 | 15,650 | 40,312 | 15,650 | 9,566 | −38.87% |
+
+**Training count difference across the 35 cells**
+
+| Failure group | Net count | From changes in action counts | From changes in failure rates |
+|---|---:|---:|---:|
+| All failures | +78,867 | +13,949 | +64,918 |
+| Safety | +59,700 | +15,054 | +44,646 |
+| Of which by action 5 | +1,938 | +3,902 | −1,964 |
+| Pure timeout | +19,167 | −1,105 | +20,272 |
+
+**Paired validation**
+
+| Start | Trials | 53k failures | Ordinary failures | Method failures | Gained | Lost | Net | Extra early | Extra later | Extra timeout |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Random | 4,762 | 61 | 50 | 55 | 40 | 45 | -5 | 0 | +1 | +4 |
+| Assembled | 4,139 | 8 | 10 | 6 | 5 | 1 | +4 | -1 | -2 | -1 |
+| Near assembly | 1,995 | 72 | 60 | 66 | 44 | 50 | -6 | +5 | -2 | +3 |
+| Pick | 1,139 | 19 | 9 | 10 | 7 | 8 | -1 | 0 | -3 | +4 |
+| Grasp near goal | 1,817 | 18 | 8 | 4 | 8 | 4 | +4 | 0 | -2 | -2 |
+| Grasped | 1,870 | 13 | 13 | 11 | 13 | 11 | +2 | -1 | -3 | +2 |
+| Near grasp | 4,758 | 80 | 90 | 68 | 71 | 49 | +22 | -9 | -1 | -12 |
+
+### Five slots with no clean completion in the ordinary run under per-action splits
+
+We identified five slots using the ordinary training run alone. The same worker and slot IDs apply to every row. A slot with no observed success may still be solvable. Identifying the slots on one arm favors seeing improvement on another. This check is descriptive and all slots remain in the primary result.
+
+| Training run | Actions at five slots | Clean | Failures | Share of failures | Share of actions | Share of weight | Share of loss coefficient | Other failures | Other root ESS |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Ordinary | 6,173 | 0 | 1,381 | 2.79% | 0.00235% | 2.786% | 2.786% | 48,194 | 48,194 |
+| Per-action splits | 16,209 | 0 | 3,268 | 2.54% | 0.00618% | 2.440% | 2.437% | 125,174 | 29,731 |
+
+| Method vs ordinary | Change in failures | At five slots | At all other slots | Fraction of increase at five slots |
+|---|---:|---:|---:|---:|
+| Per-action splits | 78,867 | 1,887 | 76,980 | 2.39% |
+
+Weight uses the collection weights of failing transitions. Loss coefficient uses those same weights after the rollout normalization and precision conversion used in PPO. Other root ESS combines the loss coefficients by original start for the remaining 16,379 slots. [The calculation](fixed_slots.py) also records each slot and checks the partition against the full totals. A fraction is shown only when total failures increased.
+
+The [underlying counts](scoreScreenStarts.json) include all 35 combinations of task and starting type. Regenerate from the archived records and public summaries with the following CPU command.
+
+    ./pyfast "$a/start_groups.py" "$root" scoreScreen > scoreScreenStarts.json
