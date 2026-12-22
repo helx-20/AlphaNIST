@@ -35,8 +35,29 @@ def clock():
                                   q2[c2.searchsorted(first,side='right')-1])
 
 
+def transitions():
+    # Both law changes receive traffic. The episode with start 1,952 still
+    # comes from the old RMS law even though the failure score changed at 1,950.
+    p=np.array([.5,.5])
+    q=np.array([.6,.4])
+    r=np.array([.75,.25])
+    starts=np.arange(1949,1955)
+    w=np.where(starts>=1950,.5/.6,1.).astype(np.float32)
+    rows=np.zeros((len(starts),7),np.int32)
+    rows[:,0]=starts+1
+    rows[:,3:5]=1
+    rows[:,5]=w.view(np.int32)
+    records=np.ones((len(rows),4))
+    m,_,parts=compare(rows,records,([0,1950],np.stack((p,q))),
+                      ([0,1953],np.stack((p,r))),2304)
+    assert [z['episodes'] for z in parts]==[1,3,2]
+    np.testing.assert_allclose(m[:,0],[6.,1.+5*(.5/.6)**2,4.+2*(.5/.75)**2])
+    np.testing.assert_allclose(m[:,2],6.)
+
+
 def test():
     clock()
+    transitions()
     assert ready(1)==1953 and ready(2)==3553
     # Raw duration 5+10. Alternative duration 2*5 + .5*10. Mean step weight 20/15.
     duration=np.array([5.,10.])
