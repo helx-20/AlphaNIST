@@ -60,7 +60,7 @@ def run(root,trial):
     series,points=traces(trial,lines)
     banks=[]
     for rank,seed in enumerate(trial.seeds):
-        bank=load(trial.folder(root)/f'catalog-{seed}.pt')
+        bank=load(trial.folder(root)/f'catalog-{trial.catalogs[rank]}.pt')
         for other in banks:
             check_disjoint(bank,other)
         banks.append(bank)
@@ -77,9 +77,9 @@ def run(root,trial):
         n,over,events,copies=map(int,(totals-prev)[:4])
         change=float((totals-prev)[4])
         assert n>0 and 0<=over<=n
-        p=verified(log,53000+u)
-        model=checkpoint(p,u,trial.entropy)
-        rows.append(dict(updates=u,actions=n,over_cap=over,rate=over/n,
+        p=verified(log,53000+trial.offset+u,offset=trial.offset)
+        model=checkpoint(p,trial.offset+u,trial.entropy)
+        rows.append(dict(updates=trial.offset+u,actions=n,over_cap=over,rate=over/n,
                          prefix_events=events,prefix_copies=copies,
                          mean_abs_change=change/events if events else None,
                          arm=model['arm_std'],grip=model['gripper_std'],sha=model['sha']))
@@ -91,5 +91,6 @@ def run(root,trial):
 
 
 if __name__=='__main__':
-    t=Trial(sys.argv[2],int(sys.argv[3]),int(sys.argv[4]))
+    assert len(sys.argv) in (5,6)
+    t=Trial(sys.argv[2],*map(int,sys.argv[3:]))
     print(json.dumps(run(Path(sys.argv[1]),t),indent=2,allow_nan=False))

@@ -57,7 +57,7 @@ def attach(acc,tasks,high,view):
 
 
 @torch.no_grad()
-def enable(env,prefix,checkpoint,mode):
+def enable(env,prefix,checkpoint,mode,*,catalog_seed=None):
     import warp as wp
     from priority import PriorityScore, BalancedVariantScore
     if mode not in ('guided','control','split','tree'):
@@ -84,7 +84,9 @@ def enable(env,prefix,checkpoint,mode):
         if type(score) is not BalancedVariantScore or len(acc.state_cell_indices)!=8192:
             raise ValueError('Target arms use rank-local five-task catalogs')
         from target_training import TargetTraining
-        target=TargetTraining(env,bank,root,folder,mode)
+        if catalog_seed is not None:
+            assert os.getenv('NIST_EXTEND_LOCK') and os.getenv('NIST_LIGHT_OFFSET')=='1000'
+        target=TargetTraining(env,bank,root,folder,mode,catalog_seed=catalog_seed)
     catalogs=[prefix.with_name(prefix.name+'-'+k)/'bank.pt' for k in ('train','valid','diag')]
     catalogs.extend(prefix.with_name(name)/'bank.pt' for name in data['summary'].get('extra_train',[]))
     if [digest(ref) for ref in catalogs]!=data['summary']['banks']:

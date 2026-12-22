@@ -20,9 +20,14 @@ class Trial:
     name:str
     first:int
     updates:int
+    offset:int=0
 
     def __post_init__(self):
         assert self.name in METHODS
+        if self.offset:
+            assert self.offset==1000 and self.name in ('ordinary','split','mean')
+            assert (self.first,self.updates) in ((68,5000),(974,36))
+            return
         assert self.first in (66,966,970) or (70<=self.first<200 and self.first%2==0)
         if self.name=='history':
             assert self.updates==(128 if self.first==966 else 1000) and self.first!=970
@@ -43,17 +48,24 @@ class Trial:
         return self.first,self.first+1
 
     @property
+    def catalogs(self):
+        return (66,67) if self.offset else self.seeds
+
+    @property
     def control(self):
-        return Trial('reference' if self.entropy else 'ordinary',self.first,self.updates)
+        return Trial('reference' if self.entropy else 'ordinary',self.first,self.updates,self.offset)
 
     @property
     def stem(self):
-        return f"Search{self.name.capitalize()}S{self.first}U{self.updates}"
+        family='Extend' if self.offset else 'Search'
+        return f"{family}{self.name.capitalize()}S{self.first}U{self.updates}"
 
     def folder(self,root):
         return root/'search'/self.stem
 
     def reference(self,root):
+        if self.offset:
+            return root/'runA'
         if self.first in (66,966):
             return root/('checkA' if self.first==966 else 'runA')
         return self.control.folder(root)
@@ -63,9 +75,9 @@ class Trial:
         src=self.reference(root)
         dest=self.folder(root)
         assert not dest.exists() and not Path(self.stem+'.log').exists()
-        names=[f'catalog-{s}.pt' for s in self.seeds]
+        names=[f'catalog-{s}.pt' for s in self.catalogs]
         if src!=dest:
-            for seed,k in zip(self.seeds,names,strict=True):
+            for seed,k in zip(self.catalogs,names,strict=True):
                 assert load(src/k)['seed']==seed
                 assert load(src/f'control-{seed}.pt')['bank']==digest(src/k)
         dest.mkdir(parents=True,exist_ok=False)
@@ -79,8 +91,8 @@ class Trial:
         src=self.reference(root)
         dest=self.folder(root)
         assert dest.is_dir()
-        for s in self.seeds:
-            cat=f'catalog-{s}.pt'
+        for s,origin in zip(self.seeds,self.catalogs,strict=True):
+            cat=f'catalog-{origin}.pt'
             if src!=dest:
                 assert digest(src/cat)==digest(dest/cat)
             else:
@@ -91,13 +103,20 @@ class Trial:
 
     @classmethod
     def env(cls):
-        t=cls(os.environ['NIST_SEARCH'],int(os.environ['NIST_SEARCH_FIRST']),int(os.environ['NIST_SEARCH_UPDATES']))
-        assert os.getenv('NIST_LIGHT')=='1' and os.getenv('NIST_LIGHT_OFFSET','0')=='0'
+        t=cls(os.environ['NIST_SEARCH'],int(os.environ['NIST_SEARCH_FIRST']),
+              int(os.environ['NIST_SEARCH_UPDATES']),int(os.getenv('NIST_LIGHT_OFFSET','0')))
+        assert os.getenv('NIST_LIGHT')=='1' and bool(t.offset)==bool(os.getenv('NIST_EXTEND_LOCK'))
         assert os.environ['NIST_RISK_MODE']==t.arm and os.environ['NIST_PPO_REDUCTION']=='loss'
         assert os.environ['NIST_REWARD']=='five-official' and float(os.environ['NIST_CAP'])==0.
         assert not any(os.getenv(k) for k in ('NIST_WARM_CHECK','NIST_HALF','NIST_COMBINED','NIST_CONTROL_PROBE_MODEL'))
-        assert digest(Path(os.environ['NIST_CONTINUE']))==START
         prefix=Path(os.environ['NIST_RISK_PREFIX'])
+        model=Path(os.environ['NIST_CONTINUE'])
+        if t.offset:
+            from extension_source import parent
+            expected,_=parent(prefix.parent.parent/'target20',t,os.environ['NIST_EXTEND_LOCK'])
+            assert model.resolve(strict=True)==expected.resolve(strict=True)
+        else:
+            assert digest(model)==START
         assert prefix.name=='StableScale20'
         dest=t.folder(prefix.parent.parent/'target20')
         assert Path(os.environ['NIST_TARGET_DIR']).resolve(strict=True)==dest.resolve(strict=True)
@@ -114,7 +133,7 @@ class Diagnostics:
     def __init__(self,runner,runtime):
         self.trial=t=Trial.env()
         assert runner.is_distributed and dist.get_world_size()==2
-        assert runner.current_learning_iteration==53001
+        assert runner.current_learning_iteration==53001+t.offset
         assert runner.alg.entropy_coef==t.entropy
         self.seed=int(runner.env.unwrapped.cfg.seed)
         assert self.seed==t.seeds[dist.get_rank()]

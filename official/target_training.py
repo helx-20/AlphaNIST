@@ -16,7 +16,7 @@ def fingerprint(tensors):
 
 
 class TargetTraining:
-    def __init__(self,env,bank,root,folder,mode):
+    def __init__(self,env,bank,root,folder,mode,*,catalog_seed=None):
         from clone_state import Clone
         self.env=env
         self.raw=env.unwrapped
@@ -26,7 +26,10 @@ class TargetTraining:
         if (not self.folder.is_relative_to((root/'target20').resolve(strict=True))
             or mode not in ('control','tree','guided','split')):
             raise ValueError('Use a dedicated target20 training folder and registered mode')
-        self.path=self.folder/f'catalog-{self.seed}.pt'
+        catalog=self.seed if catalog_seed is None else catalog_seed
+        self.path=self.folder/f'catalog-{catalog}.pt'
+        if catalog_seed is not None and not self.path.is_file():
+            raise FileNotFoundError(self.path)
         self.dest=self.folder/f'{mode}-{self.seed}.pt'
         if self.dest.exists():
             raise FileExistsError(self.dest)
@@ -36,7 +39,7 @@ class TargetTraining:
         self.physical=clone
         if self.path.exists():
             saved=load(self.path)
-            if saved['seed']!=self.seed or saved['info']!=bank['info']:
+            if saved['seed']!=catalog or saved['info']!=bank['info']:
                 raise RuntimeError('Incompatible training catalog')
             for name in ('state','cells'):
                 assert saved[name].shape==bank[name].shape and saved[name].dtype==bank[name].dtype

@@ -17,6 +17,8 @@ trial=None
 if os.getenv('NIST_SEARCH'):
     from search_trial import Trial
     trial=Trial.env()
+if not trial and (os.getenv('NIST_EXTEND_LOCK') or int(os.getenv('NIST_LIGHT_OFFSET','0'))):
+    raise ValueError('Extension requires a selected trial')
 if light:
     arm=os.environ['NIST_RISK_MODE']
     if (factor or arm not in ('control','tree') or os.getenv('NIST_REWARD')!='five-official'
@@ -68,7 +70,16 @@ def learn(self, **kwargs):
             if mode!='control' or Path(reference).name!=Path(checkpoint).name:
                 raise ValueError("Only the matched control may probe a different policy at the same iteration")
             print("CONTROL_PROBE_REFERENCE", reference, flush=True)
-        enable(self.env,prefix,reference or checkpoint,mode)
+        catalog_seed=None
+        if trial and trial.offset:
+            from pathlib import Path
+            from extension_source import probe
+            assert not reference and self.current_learning_iteration==54001
+            seed=int(self.env.unwrapped.cfg.seed)
+            stamp=os.environ['NIST_EXTEND_LOCK']
+            reference,catalog_seed=probe(Path(prefix).parent.parent/'target20',trial,checkpoint,seed,stamp)
+            event('EXTEND_START',trial.stem,seed,catalog_seed,stamp,flush=True)
+        enable(self.env,prefix,reference or checkpoint,mode,catalog_seed=catalog_seed)
     if os.getenv("NIST_TARGET_DIR"):
         if not os.getenv("NIST_RISK_PREFIX"):
             raise ValueError("Missing target reset configuration")

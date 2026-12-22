@@ -130,21 +130,30 @@ def billing(data,rank,ticks,mode,slots):
 
 def audit_rank(root,arm,seed,rank,ticks,bank,smoke,*,trial=None):
     folder=root/('longCheck' if smoke else 'longRun')
-    cat=f'catalog-{seed}.pt'
+    origin=trial.catalogs[rank] if trial is not None else seed
+    cat=f'catalog-{origin}.pt'
     ref=root/('checkA' if smoke else 'runA')
     if trial is not None:
         folder=trial.folder(root)
         ref=trial.reference(root)
     assert digest(ref/cat)==digest(folder/cat)
     catalog=load(folder/cat)
-    assert catalog['seed']==seed
+    assert catalog['seed']==origin
     check_disjoint(catalog,bank)
     path=folder/f'{arm}-{seed}.pt'
     a=load(path)
     assert a['ticks']==ticks and a['mode']==arm and a['seed']==seed
     assert a['bank']==digest(ref/cat) and a['material']==catalog['material']
-    prior=load(ref/f'control-{seed}.pt')
-    assert prior['initial']==a['initial'] and torch.equal(a['first'],prior['first'])
+    prior=load(ref/f'control-{origin}.pt')
+    if trial is not None and trial.offset:
+        assert origin==66+rank and seed!=origin
+        assert len(a['initial'])==64 and a['first'].shape==(N,)
+        assert prior['initial']!=a['initial'] and not torch.equal(a['first'],prior['first'])
+        if arm=='tree':
+            peer=load(trial.control.folder(root)/f'control-{seed}.pt')
+            assert peer['initial']==a['initial'] and torch.equal(a['first'],peer['first'])
+    else:
+        assert prior['initial']==a['initial'] and torch.equal(a['first'],prior['first'])
     assert a['proposal'] is None
     cells=catalog['cells']
     assert len(cells)==8192 and torch.equal(cells,a['slots']['cells'])
@@ -252,17 +261,31 @@ def run(root,arm,updates,*,trial=None):
     assert bool(trial)==any(x.startswith('SEARCH_START ') for x in lines)
     start=Path(Path('stable.path').read_text().strip())
     assert digest(start)==START
+    offset=trial.offset if trial is not None else 0
+    initial=START
+    proof=[v for v in lines if v.startswith('EXTEND_START ')]
+    if offset:
+        from extension_source import parent
+        stamp=digest(root.parent/'search45/wave1/choice.json')
+        start,restored_lr=parent(root,trial,stamp)
+        initial=digest(start)
+        assert sorted(proof)==[f'EXTEND_START {trial.stem} {s} {c} {stamp}'
+                               for s,c in zip(seeds,trial.catalogs,strict=True)]
+    else:
+        assert not proof
     assert not any('SOLVER_FAULT' in s or s.startswith(('JOINT_START ','FIVE_FAILURE ')) for s in lines)
     assert sum(s.startswith('FIVE_OFFICIAL ') for s in lines)==2
     assert sorted(s for s in lines if s.startswith('LIGHT_START '))==[
-        f'LIGHT_START {arm} {seed} 53001 0.995 0.9 {entropy} 0.01' for seed in seeds]
+        f'LIGHT_START {arm} {seed} {53001+offset} 0.995 0.9 {entropy} 0.01' for seed in seeds]
     assert sorted(s for s in lines if s.startswith('PPO_REDUCTION '))==[
         f'PPO_REDUCTION {seed} loss rollout' for seed in seeds]
     cont=[s.split() for s in lines if s.startswith('CONTINUE ')]
-    assert len(cont)==2 and all(Path(x[1])==start and x[2:4]==['next','53001'] for x in cont)
+    assert len(cont)==2 and all(Path(x[1])==start and x[2:4]==['next',str(53001+offset)] for x in cont)
     assert cont[0][5]==cont[1][5]
-    model=verified(log,53000+updates)
-    meta=checkpoint(model,updates,entropy)
+    if offset:
+        assert float(cont[0][5])==restored_lr
+    model=verified(log,53000+offset+updates,offset=offset)
+    meta=checkpoint(model,offset+updates,entropy)
     audits=[s.split(' lr ')[0].split(' ',2) for s in lines if s.startswith('AUDIT ')]
     assert [int(x[1]) for x in audits]==list(range(32,ticks+1,32))
     assert all(literal_eval(x[2])[0]==0 for x in audits)
@@ -309,9 +332,9 @@ def run(root,arm,updates,*,trial=None):
             subset=rows[rows[:,0]//(1000*N*32)==j]
             mass=summarize_bills(subset)
             assert mass['any']['events']==b-k and mass['safety']['events']==s
-            intervals.append(dict(end=1000*(j+1),steps=u,done=b,failed=b-k,safety=s,timeout=b-k-s,
+            intervals.append(dict(end=offset+1000*(j+1),steps=u,done=b,failed=b-k,safety=s,timeout=b-k-s,
                                   simultaneous=f-k,coefficients=mass,task_counts=part.sum(0).tolist()))
-    result=dict(arm=arm,start=START,updates=updates,model=meta,ranks=ranks,solver_faults=end[0],
+    result=dict(arm=arm,start=initial,updates=updates,model=meta,ranks=ranks,solver_faults=end[0],
                 initial_lr=float(cont[0][5]),simultaneous=simultaneous,total=data,coefficients=billed,
                 intervals=intervals,bucket=bucket.tolist(),twelfths=list(TWELFTHS),fields=list(BUCKET))
     if online:

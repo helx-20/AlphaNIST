@@ -16,9 +16,10 @@ ARMS={
 }
 
 
-def verified(log,it):
+def verified(log,it,*,offset=0):
+    assert offset in (0,1000) and it>53000+offset
     matches=[Path(s.split()[1]) for s in log.read_text().splitlines()
-             if s.startswith('VERIFIED ') and int(s.split()[2])==(it-53000)*32]
+             if s.startswith('VERIFIED ') and int(s.split()[2])==(it-53000-offset)*32]
     p,=matches
     assert p.name==f'model_{it}.pt'
     return p
