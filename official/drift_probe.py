@@ -135,6 +135,14 @@ def simulate(self,**kwargs):
     assert torch.equal(clone.friction.cpu()[sample['lane']],sample['friction'])
     del ref,sample
     print('DRIFT_START',iteration,cfg['sha'],cfg['score_sha']['equal'],flush=True)
+    if os.getenv('NIST_TIMING_MODEL_SHA'):
+        assert not os.getenv('DRIFT_FIRST') and not os.getenv('DRIFT_FOLLOW')
+        from timing_stream import run
+        run(root,cfg,clone,actor,nets[1],Step())
+        assert digest(model)==cfg['sha']
+        assert all(torch.equal(v.cpu(),params[k]) for k,v in actor.state_dict().items())
+        print('TIMING_STREAM_OK',iteration,flush=True)
+        return
     if os.getenv('DRIFT_FOLLOW')=='1':
         assert iteration==53000 and not os.getenv('DRIFT_FIRST')
         from drift_follow import run
