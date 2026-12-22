@@ -362,6 +362,8 @@ Each transition goes from the reference to the candidate on the same trial. Earl
 
 Across both trained pairs the method had 92 fewer safety failures and seven more pure timeouts. The improvement appeared on RJ45 and on the other four tasks combined. The two training pairs are insufficient to establish a general advantage. No extension of these evaluation tables enters the decision.
 
+The [start-type breakdown](TYPES.md) locates 101 additional successes in near-assembled starts and 16 fewer across the other six types. This exploratory comparison leaves the overall decision unchanged.
+
 ## Screening the reset mixture and half-life
 
 The original reset proposal mixes 50% uniform starts with 50% draws based on observed failures per action. Estimates decay with a half-life of 300 policy updates. We varied the adaptive fraction or the half-life, one at a time. The 75% setting allows a maximum initial importance weight of 4. All other bounds follow directly from the uniform fraction. Observed cohorts are closed before their outcomes are used. We checked both update boundaries on 128-update pilots on the original host before training on the parallel host.
