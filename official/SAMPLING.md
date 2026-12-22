@@ -361,3 +361,60 @@ Each transition goes from the reference to the candidate on the same trial. Earl
 </details>
 
 Across both trained pairs the method had 92 fewer safety failures and seven more pure timeouts. The improvement appeared on RJ45 and on the other four tasks combined. The two training pairs are insufficient to establish a general advantage. No extension of these evaluation tables enters the decision.
+
+## Screening the reset mixture and half-life
+
+The original reset proposal mixes 50% uniform starts with 50% draws based on observed failures per action. Estimates decay with a half-life of 300 policy updates. We varied the adaptive fraction or the half-life, one at a time. The 75% setting allows a maximum initial importance weight of 4. All other bounds follow directly from the uniform fraction. Observed cohorts are closed before their outcomes are used. We checked both update boundaries on 128-update pilots on the original host before training on the parallel host.
+
+We [locked Half-life 900](choiceWave6.json) for two independent training pairs. It gained 33 successes on the development table.
+
+![Success and paired change on the development table](memoryStudy.png)
+
+[中文图](memoryStudyCN.png)
+
+| Policy | Successes | Five-task mean | Safety | Timeout | Won | Lost | Δ pp [95% interval] |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Start at 53k | 20,206 | 98.662% | 214 | 60 | — | — | — |
+| Ordinary PPO | 20,254 | 98.896% | 162 | 64 | — | — | — |
+| 25% adaptive | 20,278 | 99.014% | 143 | 59 | 179 | 155 | +0.117 [−0.055, +0.292] |
+| 75% adaptive | 20,258 | 98.916% | 172 | 50 | 176 | 172 | +0.020 [−0.166, +0.205] |
+| Half-life 100 | 20,260 | 98.926% | 150 | 70 | 174 | 168 | +0.029 [−0.159, +0.217] |
+| Half-life 900 | 20,287 | 99.058% | 148 | 45 | 184 | 151 | +0.161 [−0.014, +0.340] |
+
+| Policy | Large gear | 16 mm peg | 12 mm peg | 8 mm rod | RJ45 |
+|---|---:|---:|---:|---:|---:|
+| Start at 53k | 98.560% | 99.219% | 99.219% | 99.438% | 96.875% |
+| Ordinary PPO | 98.315% | 99.219% | 99.365% | 99.561% | 98.022% |
+| 25% adaptive | 98.462% | 99.146% | 99.585% | 99.585% | 98.291% |
+| 75% adaptive | 98.584% | 99.097% | 99.487% | 99.536% | 97.876% |
+| Half-life 100 | 98.193% | 99.243% | 99.390% | 99.609% | 98.193% |
+| Half-life 900 | 98.633% | 99.243% | 99.487% | 99.609% | 98.315% |
+
+With a 900-update half-life, all five tasks gained successes on this table. Large gear gained 13 and RJ45 gained 12 of the 33 additional successes. There were 14 fewer safety failures and 19 fewer pure timeouts. The interval for the overall gain includes zero. The 75% adaptive setting collected the most training failures but produced only four additional successes in evaluation.
+
+| Training run | Completions | Failures | Safety | Timeout | Root ESS | Mean arm SD | Model SHA prefix |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Ordinary PPO | 4,562,800 | 51,241 | 39,402 | 11,839 | 51,241 | 0.2987 | 2695df90 |
+| 25% adaptive | 4,598,552 | 64,619 | 51,724 | 12,895 | 55,098 | 0.2965 | 27293486 |
+| 75% adaptive | 4,760,836 | 102,772 | 87,685 | 15,087 | 58,803 | 0.2986 | c5b89bdc |
+| Half-life 100 | 4,621,855 | 80,092 | 65,081 | 15,011 | 57,409 | 0.3002 | 3c27127d |
+| Half-life 900 | 4,658,634 | 85,540 | 70,736 | 14,804 | 57,377 | 0.3013 | d3bcf7bd |
+
+<details>
+
+<summary>How outcomes changed on paired trials</summary>
+
+| Comparison | Early to clean | Clean to early | Later to clean | Clean to later | Timeout to clean | Clean to timeout | Safety to timeout | Timeout to safety | Net clean | Actions on common successes |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 25% adaptive | 26 | 19 | 105 | 93 | 48 | 43 | 2 | 2 | 24 | 0.62 |
+| 75% adaptive | 24 | 19 | 98 | 111 | 54 | 42 | 1 | 3 | 4 | −0.27 |
+| Half-life 100 | 21 | 24 | 103 | 88 | 50 | 56 | 1 | 1 | 6 | 0.73 |
+| Half-life 900 | 27 | 22 | 106 | 92 | 51 | 37 | 0 | 5 | 33 | −0.33 |
+
+Each transition goes from the reference to the candidate on the same trial. Early and later refer to safety failures by action five and after action five. Changes between safety failure and timeout do not affect clean success. The last column gives the mean change in actions where both succeeded. A negative value means earlier completion.
+
+[All transitions by task and against the starting policy](memoryStudyOutcomes.json) come from [search_outcomes.py](search_outcomes.py).
+
+</details>
+
+[Pilot checks](memoryPilot.json) · [Matched development results](memoryStudy.json) · [Audit code](memory_study.py)
