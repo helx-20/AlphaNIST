@@ -9,7 +9,27 @@ from matplotlib import pyplot as plt
 from matplotlib.ticker import FixedLocator, FormatStrFormatter, MaxNLocator
 
 
+def extension(data):
+    """Adapt zero-bonus results from a restarted run. No interpolation of skipped points."""
+    assert data['development'] and data['method'] in ('mean','split')
+    rows=data['reference']['models']
+    models={'start':rows['start']}
+    pairs=[]
+    for j,p in enumerate(data['points'],1):
+        assert p['iteration']==53000+1000*j and p['steps']==262144000*j
+        for key,arm,letter in [('tree','method','m'),('control','ordinary','c')]:
+            name=p[arm]
+            assert name==letter+str(j)
+            models[key+str(j)]=dict(rows[name],steps=p['steps'],updates=1000*j)
+        pairs.append(data['contrasts']['gap'+str(j)])
+    assert len(pairs)<=6 and data['complete']==(len(pairs)==6)
+    return dict(comparison=data['method'],compared=pairs,models=models,n_trials=20480)
+
+
 def draw(d,dest,zh=False):
+    if d.get('development'):
+        d=extension(d)
+    stage=d.get('comparison')
     pairs=d['compared']
     n=len(pairs)
     assert 1<=n<=10 and d['n_trials']==20480
@@ -18,6 +38,8 @@ def draw(d,dest,zh=False):
     points=np.arange(n+1)
     spec=[('tree',label('Safety splits','安全分裂'),'#006e66','o'),
           ('control',label('Ordinary','普通续训'),'#c05717','s')]
+    if stage=='mean':
+        spec[0]=('tree',label('Averaged branches','分支回报取均值'),'#006e66','o')
     series={}
     for key,_,_,_ in spec:
         values=[models['start']]
@@ -42,11 +64,17 @@ def draw(d,dest,zh=False):
                          'axes.unicode_minus':False})
     fig,(a,b)=plt.subplots(1,2,figsize=(13,6.25),gridspec_kw=dict(width_ratios=[1.24,1]))
     fig.subplots_adjust(left=.073,right=.975,top=.716,bottom=.25,wspace=.21)
-    fig.text(.042,.91,label('Does safety splitting help with longer training?','延长训练后，安全分裂能提高成功率吗？'),
-             fontsize=21,weight='bold')
-    fig.text(.042,.844,label('Same starting policy at update 53,000   •   20,480 matched trials per checkpoint   •   1,000 updates = 262,144,000 actions per run',
-                                '两组从第 53,000 次更新的同一策略出发    每个检查点测相同的 20,480 局    每 1,000 次更新各用 2.62 亿步'),
-             fontsize=11,color=slate)
+    title=label('Does safety splitting help with longer training?','延长训练后，安全分裂能提高成功率吗？')
+    subtitle=label('Same starting policy at update 53,000   •   20,480 matched trials per checkpoint   •   1,000 updates = 262,144,000 actions per run',
+                   '两组从第 53,000 次更新的同一策略出发    每个检查点测相同的 20,480 局    每 1,000 次更新各用 2.62 亿步')
+    if stage:
+        title=label('Longer training without the entropy bonus','原奖励关熵后，延长训练的效果')
+        subtitle=label('20,480 matched trials per model   •   Same start at 53,000   •   Both runs resume at 54,000 (vertical line) with fresh episodes',
+                       '两组从 53,000 起步，每个模型测同样的 20,480 局。竖线处两组各自从 54,000 接续训练，重开环境回合。')
+        for ax in (a,b):
+            ax.axvline(1,lw=1.2,color='#a5b2bb',ls=(0,(3,3)))
+    fig.text(.042,.91,title,fontsize=21,weight='bold')
+    fig.text(.042,.844,subtitle,fontsize=11,color=slate)
     for ax,title in [(a,label('Five-task success (%)','五任务平均成功率（%）')),
                      (b,label('Split advantage (percentage points)','分裂组减普通组（百分点）'))]:
         ax.set_title(title,loc='left',fontsize=13,fontweight='bold',pad=12)
