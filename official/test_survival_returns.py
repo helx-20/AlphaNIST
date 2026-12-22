@@ -117,7 +117,7 @@ def rollout():
     assert result['prefixes']==(8+7+3)*3-1
     assert result['draws']==3 and result['survivors']==9
     assert abs(result['raw_rms']-np.sqrt(float(prior_delta.square().sum())/1024))<1.e-10
-    for j in range(11):
+    for j in range(15):
         bad=deepcopy(data)
         if j==0: bad['rows'][0,0,0]=32
         if j==1: bad['rows'][0,0,3]=22
@@ -130,6 +130,8 @@ def rollout():
         if j==8: bad['lam']=.95
         if j==9: bad['rows'][1,0,2]=8
         if j==10: bad['updates'][0,5]*=2
+        if 11<=j<=13: bad['updates'][:,(4,6,10)[j-11]]=0
+        if j==14: bad['updates'][0,10]*=.5
         try:
             check(bad,events,16,2)
         except AssertionError:

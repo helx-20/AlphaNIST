@@ -116,7 +116,18 @@ def check(data,rows,n,updates):
     for k in (1,2):
         expected=sums((abs(tail)/3)**k*decay(k))
         np.testing.assert_allclose(stats[:,4-k],expected,atol=2.e-5,rtol=2.e-5)
-    assert np.all(stats[:,10]<=abs(tail).max()*rho/3+2.e-5)
+    maximum=np.zeros(updates,dtype=np.float64)
+    np.maximum.at(maximum,(ticks//32).ravel(),abs(tail).ravel()*rho/3)
+    np.testing.assert_allclose(stats[:,10],maximum,atol=2.e-6,rtol=2.e-5)
+    # Both metrics use sums formed in float64 on the original worker.
+    for square,total,size in [(stats[:,2],stats[:,3],stats[:,4]),(stats[:,5],stats[:,6],n*32)]:
+        assert np.all(square<=total**2*(1+1.e-12))
+        assert np.all(total**2<=square*size*(1+1.e-12))
+        np.testing.assert_array_equal(square==0,total==0)
+    np.testing.assert_array_equal(stats[:,2]==0,stats[:,4]==0)
+    np.testing.assert_array_equal(stats[:,2]==0,stats[:,10]==0)
+    assert np.all(stats[:,10]**2<=stats[:,2]*(1+1.e-12))
+    assert np.all(stats[:,2]<=stats[:,3]*stats[:,10]*(1+1.e-12))
     assert np.allclose((stats[:,9]-stats[:,8])*n*32,sums(tail/3*decay(1)),atol=2.e-5,rtol=2.e-5)
     # The two sample variances and the squared raw differences determine
     # the standardized distance independently, up to float32 normalization.
