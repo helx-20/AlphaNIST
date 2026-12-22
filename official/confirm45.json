@@ -1,0 +1,3628 @@
+{
+  "tasks": [
+    "gear_mesh_large",
+    "peg_insert_16mm",
+    "peg_insert_12mm",
+    "rod_insert_8mm",
+    "rj45"
+  ],
+  "lock": "3ca25cb167822a512ee925a7e86708a31da82e101787ab26549780c2e63bb047",
+  "plan": {
+    "wave": 1,
+    "method": "mean",
+    "control": "ordinary",
+    "updates": 1000,
+    "entropy": 0.0,
+    "start": "95cc37b7206a80ddf1cd6890c95b71652fabf048fad1bb41a540fafec4fad0fd",
+    "classifier": "426e2dbb4927af0f1f3024757a50d9baf0def03afa06d49e68872fe370099ea2",
+    "first_seeds": [
+      70,
+      72
+    ],
+    "evaluation_seeds": [
+      2451000,
+      2451100,
+      2451200,
+      2451300
+    ],
+    "short_gains": {
+      "split": 16,
+      "mean": 30
+    },
+    "long_gain": 25,
+    "long_points": 6,
+    "screen": "5160e6044c0548114c27cb0a7be77039971bb5072089bb8c068ac3cadab77da2",
+    "curve": "3172e3fe708641cc28388d1a01b7552709739868891bb361fc518125e054ca31"
+  },
+  "disjoint": {
+    "reference_tables": [
+      "fb57e600d7a8ff55910cce86a7637cb83f60e44aa50c15ce4e5ff38fdb298769",
+      "b298a8bf04d87fc00871ce39c68f4c968a079f57a6779b726bfbdb7d593a4627",
+      "9be4b3f0c09cc1550d21a297bb23cb2dc708ec10f76f1086eb1b72fceadf53c2",
+      "7ad35a9342e3933dfa6a9bac3fe1c84c7a09c79d7b7e05904774980e4c5523d8",
+      "f02bacc7d484f638f8fb85d5e43cd344c5670367d8d44d2ac2aabb2537e7a677",
+      "c6e51842b4f99eec5da3d44e87fc41f3dc1b3aaba3aa41406e2556e35fab3e15",
+      "39e894907ad04c92bdb73d1ecd7f6c150f6cb2262f83089cf7700d5c891e1883",
+      "52666b61fd260f52fab8e5c7db32f5f48152fb819d729096ef8455261db57035",
+      "7c95306e44d9d888ae358040d3a16559da00b34eeb0db2b94ccad0470a8a3d71",
+      "6d46bd479c5435618909d27f04b2320fcf376515757d91eb6a8be2690f79904a",
+      "a7b3ab4139cce7bb6ebf73786ac844d91cf7a8c81da8146cc6e5d721bdc70dc3",
+      "7e95a298fd1dede6a54b53cae6acbc84124ff29fbab77d7f7674e3be332f151a",
+      "c947df3324ee53d059f360b266c98916556133463af46bb2c88d439368529238",
+      "7daed25dac82b2ee4c430db6b7bc21a470cbea2f2d570a5fe05c24728573434b",
+      "6a9cfcd258af38886b00315dd1b1ded26d448190e57a661f9a85a2c14e31e749",
+      "7231336b09e4efba6139b3060a5a30babcf9911a59153e7d2174f8332321f9d4",
+      "11b4359f393b17e2caf514c7ac73b44890a5f45f894b142689647f9b63a01d22",
+      "de5e50b9b6da842c1efb3286809ebf5b64a55712a98b5d6ae11e71f779800dcf",
+      "dca20882ac285bea8858cb370ed3e9f1d1fbaea56bda50454463f61b7623e0f6",
+      "01facb9ca071195600c3309106c054fe46eef9cc0a958aeae49ec7701a8c5acf",
+      "91b246d8dadf5f4f4784cb5d2b4b781779ad5a5365ce38c12aed938691d44508",
+      "5bacad8dd65bb90cd7ba1b4016f27ac288a2e66b0e735f4bb28cd8a2c2e987c6",
+      "7670e6803ee4b98f4b7dd194721669dc60af10136fa5a3920e7182c18e309bf8",
+      "3dab54f39b8247f86ef75a69f02b16b72c0799987c1f479ed7df41c41ce88f69",
+      "670d4cdd6d984b2dd6b9b3d7f90653fb32277d2bb965ca404cfd21c22b0cfe63",
+      "90d9ddd8c4ade718432ce57e7e9ff4ec86f948b6929ec5ae6652b23cbabdd572",
+      "f205cafbf95d8087952f6be215b5557714fa298c7bec004afd50caa5058010e0",
+      "e564e98f4d67af363d033da8134de52ad179b677fbac78686b59d93edef64e15",
+      "2135c74ff127114905e241dd1cfddfe80525a3038b9f9eaa1ff496c129ec55d9",
+      "0615ecdbbf19c32383f2d5f6dfd7e7df54023476e0ad4749d47d8bf6b2a30cd0",
+      "f7fd7f406173403831cebd05994325e624b218e1cecd5c7927494df16a804bdb",
+      "5c8d16abd2990154aad0d857aa97182c37bc2fbd55e5a704797d87a5d373ef3d",
+      "422bd323fde786554e565271521cefe9a59dcb5d681ca2a9333c72a1c02f79a5",
+      "96a2123cf55fb58a4aa5f1fdd63ce8027dd11698db616e0bcd34af9492368b4e",
+      "4d9fa0c4ddbe454e4a56e039a19d4e3994b59a476cd01729b0eb6e3eeea6c662",
+      "4c7229d83dc8aa15c680a60a944fa55842088e8d720fa3643d7135aab2f86622",
+      "55934a62ea0719e7b903e3d48c78ee86afe2e3aa4a16364ee05980949f56bac7",
+      "fc7e6e41230529b56579326dd828cde7bfa6b8561ef84243fc712db0ca093108",
+      "d7fbd8d0026eaed7e79a2e81e75902eacdaf24f83fcd85f68725aa57bf011fc4",
+      "ef4c4fae6071c74a9fece926c44bd8ebaeb95dca4cfd90bb5c8779ea99668b81",
+      "447aca07c0cc63a191186c8f1e4dafd4c60042a911f97f19a997fcbdf983c513",
+      "ed82b69cf8b1a37af9aed5e76862016abf78caeb0a366735e392f221417ecf0a",
+      "50d8830d0eec0860a98bffda09d0e518015702de2148f08888730df1d9f4d3a3"
+    ],
+    "distinct_reference_states": 352256,
+    "training_tables": [
+      "fd3e516d0ce2022a870adb67f102fbf70d846582242995c1f60de26c9b50d9af",
+      "444af48c861c871c2ca5aed55aceba837f4989b0d8ce624c34f500651be0930a",
+      "93512ea4ee52099ac762d1bd3a2576cf8d40f874c6cea68475caec9f99812f42",
+      "24c2db1b5c9de50be6dd3029954a0cba355ef05851570a551a8829d6414424aa"
+    ],
+    "new_training_states": 32768,
+    "independent_tables": 4,
+    "new_states": 32768
+  },
+  "training": {
+    "c1": {
+      "arm": "control",
+      "start": "95cc37b7206a80ddf1cd6890c95b71652fabf048fad1bb41a540fafec4fad0fd",
+      "updates": 1000,
+      "model": {
+        "sha": "a38c310c2d9431104aaa33a635d324ba44b2b00416002bea0dcf97de9d5a7a54",
+        "observations": 8650883072,
+        "optimizer_steps": 1080020,
+        "std": [
+          0.25720056891441345,
+          0.07838919013738632,
+          0.12657824158668518,
+          0.06173950806260109,
+          0.8925195336341858,
+          0.5803804993629456,
+          0.13178175687789917,
+          1.2556953430175781
+        ],
+        "arm_std": 0.3040841855108738,
+        "gripper_std": 1.2556953430175781
+      },
+      "ranks": [
+        {
+          "bank": "fd3e516d0ce2022a870adb67f102fbf70d846582242995c1f60de26c9b50d9af",
+          "material": "aa8548a75551c1f07271e92321e2cb23d7df32fbbff0955ee920ea97cc5ef679",
+          "initial": "df7ce4a124e8175486ea4abadfbb337a0c2af3866126e689be9c05be06b1c51f",
+          "seed": 70,
+          "record": "8b214065295f09da038edd1f64810b632215277a37326056b7ff6d7549375d7b",
+          "coverage": "b120ceffc5031f74d1b0142bd2c099f430b11f3d95e9da8ea70fe783f4ae7fe3",
+          "draws": 2248520
+        },
+        {
+          "bank": "444af48c861c871c2ca5aed55aceba837f4989b0d8ce624c34f500651be0930a",
+          "material": "aa8548a75551c1f07271e92321e2cb23d7df32fbbff0955ee920ea97cc5ef679",
+          "initial": "c3b37d122b33d30f57287f44dfe2da6851708b98776a737f92fe21c947862f98",
+          "seed": 71,
+          "record": "c5795f4f1fb00405a4439317bbbd4b0e1de80ae15cdaf173dc2d262d90973350",
+          "coverage": "e2ef520f8f1c0a5bee60dea76e37243349c9e94535446121ff717c150ec1c78a",
+          "draws": 2277498
+        }
+      ],
+      "solver_faults": 0,
+      "initial_lr": 5.0625003495952114e-05,
+      "simultaneous": 460,
+      "total": {
+        "steps": 262144000,
+        "done": 4517826,
+        "failed": 45438,
+        "safety": 35204,
+        "timeout": 10234,
+        "failed_per_10k": 1.7333221435546875,
+        "safety_per_10k": 1.342926025390625,
+        "steps_per_completion": 58.02436835770125
+      },
+      "coefficients": {
+        "any": {
+          "events": 45438,
+          "roots": 45438,
+          "slots": 8980,
+          "mass": 45438.0,
+          "leaf_sq": 45438.0,
+          "root_sq": 45438.0,
+          "slot_sq": 1889568.0,
+          "leaf_ess": 45438.0,
+          "root_ess": 45438.0,
+          "slot_ess": 1092.6369646395367
+        },
+        "safety": {
+          "events": 35204,
+          "roots": 35204,
+          "slots": 8495,
+          "mass": 35204.0,
+          "leaf_sq": 35204.0,
+          "root_sq": 35204.0,
+          "slot_sq": 1319552.0,
+          "leaf_ess": 35204.0,
+          "root_ess": 35204.0,
+          "slot_ess": 939.1987704918033
+        },
+        "timeout": {
+          "events": 10234,
+          "roots": 10234,
+          "slots": 2640,
+          "mass": 10234.0,
+          "leaf_sq": 10234.0,
+          "root_sq": 10234.0,
+          "slot_sq": 428186.0,
+          "leaf_ess": 10234.0,
+          "root_ess": 10234.0,
+          "slot_ess": 244.60107523366014
+        }
+      },
+      "intervals": [
+        {
+          "end": 1000,
+          "steps": 262144000,
+          "done": 4517826,
+          "failed": 45438,
+          "safety": 35204,
+          "timeout": 10234,
+          "simultaneous": 460,
+          "coefficients": {
+            "any": {
+              "events": 45438,
+              "roots": 45438,
+              "slots": 8980,
+              "mass": 45438.0,
+              "leaf_sq": 45438.0,
+              "root_sq": 45438.0,
+              "slot_sq": 1889568.0,
+              "leaf_ess": 45438.0,
+              "root_ess": 45438.0,
+              "slot_ess": 1092.6369646395367
+            },
+            "safety": {
+              "events": 35204,
+              "roots": 35204,
+              "slots": 8495,
+              "mass": 35204.0,
+              "leaf_sq": 35204.0,
+              "root_sq": 35204.0,
+              "slot_sq": 1319552.0,
+              "leaf_ess": 35204.0,
+              "root_ess": 35204.0,
+              "slot_ess": 939.1987704918033
+            },
+            "timeout": {
+              "events": 10234,
+              "roots": 10234,
+              "slots": 2640,
+              "mass": 10234.0,
+              "leaf_sq": 10234.0,
+              "root_sq": 10234.0,
+              "slot_sq": 428186.0,
+              "leaf_ess": 10234.0,
+              "root_ess": 10234.0,
+              "slot_ess": 244.60107523366014
+            }
+          },
+          "task_counts": [
+            [
+              28831140.0,
+              904843.0,
+              895405.0,
+              9099.0,
+              895496.0
+            ],
+            [
+              52420546.0,
+              902532.0,
+              896176.0,
+              5305.0,
+              896298.0
+            ],
+            [
+              55768578.0,
+              904305.0,
+              898446.0,
+              4621.0,
+              898564.0
+            ],
+            [
+              46574540.0,
+              903895.0,
+              898671.0,
+              3997.0,
+              898800.0
+            ],
+            [
+              78549196.0,
+              902251.0,
+              883690.0,
+              12182.0,
+              883690.0
+            ]
+          ]
+        }
+      ],
+      "bucket": [
+        [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            28831140,
+            904843,
+            9438,
+            9099
+          ],
+          [
+            52420546,
+            902532,
+            6356,
+            5305
+          ],
+          [
+            55768578,
+            904305,
+            5859,
+            4621
+          ],
+          [
+            46574540,
+            903895,
+            5224,
+            3997
+          ],
+          [
+            78549196,
+            902251,
+            18561,
+            12182
+          ]
+        ],
+        [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      ],
+      "twelfths": [
+        3,
+        6,
+        12,
+        16
+      ],
+      "fields": [
+        "steps",
+        "completed",
+        "failed",
+        "safety"
+      ],
+      "concentration": {
+        "any": {
+          "reset": {
+            "events": 45438,
+            "roots": 45438,
+            "slots": 8980,
+            "mass": 45438.0,
+            "leaf_sq": 45438.0,
+            "root_sq": 45438.0,
+            "slot_sq": 1889568.0,
+            "leaf_ess": 45438.0,
+            "root_ess": 45438.0,
+            "slot_ess": 1092.6369646395367
+          },
+          "loss": {
+            "events": 45438,
+            "roots": 45438,
+            "slots": 8980,
+            "mass": 45438.0,
+            "leaf_sq": 45438.0,
+            "root_sq": 45438.0,
+            "slot_sq": 1889568.0,
+            "leaf_ess": 45438.0,
+            "root_ess": 45438.0,
+            "slot_ess": 1092.6369646395367
+          }
+        },
+        "safety": {
+          "reset": {
+            "events": 35204,
+            "roots": 35204,
+            "slots": 8495,
+            "mass": 35204.0,
+            "leaf_sq": 35204.0,
+            "root_sq": 35204.0,
+            "slot_sq": 1319552.0,
+            "leaf_ess": 35204.0,
+            "root_ess": 35204.0,
+            "slot_ess": 939.1987704918033
+          },
+          "loss": {
+            "events": 35204,
+            "roots": 35204,
+            "slots": 8495,
+            "mass": 35204.0,
+            "leaf_sq": 35204.0,
+            "root_sq": 35204.0,
+            "slot_sq": 1319552.0,
+            "leaf_ess": 35204.0,
+            "root_ess": 35204.0,
+            "slot_ess": 939.1987704918033
+          }
+        },
+        "timeout": {
+          "reset": {
+            "events": 10234,
+            "roots": 10234,
+            "slots": 2640,
+            "mass": 10234.0,
+            "leaf_sq": 10234.0,
+            "root_sq": 10234.0,
+            "slot_sq": 428186.0,
+            "leaf_ess": 10234.0,
+            "root_ess": 10234.0,
+            "slot_ess": 244.60107523366014
+          },
+          "loss": {
+            "events": 10234,
+            "roots": 10234,
+            "slots": 2640,
+            "mass": 10234.0,
+            "leaf_sq": 10234.0,
+            "root_sq": 10234.0,
+            "slot_sq": 428186.0,
+            "leaf_ess": 10234.0,
+            "root_ess": 10234.0,
+            "slot_ess": 244.60107523366014
+          }
+        },
+        "later_safety": {
+          "reset": {
+            "events": 29967,
+            "roots": 29967,
+            "slots": 8208,
+            "mass": 29967.0,
+            "leaf_sq": 29967.0,
+            "root_sq": 29967.0,
+            "slot_sq": 917455.0,
+            "leaf_ess": 29967.0,
+            "root_ess": 29967.0,
+            "slot_ess": 978.8175866936253
+          },
+          "loss": {
+            "events": 29967,
+            "roots": 29967,
+            "slots": 8208,
+            "mass": 29967.0,
+            "leaf_sq": 29967.0,
+            "root_sq": 29967.0,
+            "slot_sq": 917455.0,
+            "leaf_ess": 29967.0,
+            "root_ess": 29967.0,
+            "slot_ess": 978.8175866936253
+          }
+        }
+      },
+      "entropy": 0.0,
+      "name": "ordinary",
+      "stem": "SearchOrdinaryS70U1000",
+      "trace": [
+        {
+          "updates": 200,
+          "actions": 52428800,
+          "over_cap": 5409224,
+          "rate": 0.10317276000976562,
+          "prefix_events": 0,
+          "prefix_copies": 0,
+          "mean_abs_change": null,
+          "arm": 0.4360839916127069,
+          "grip": 1.4691705703735352,
+          "sha": "d206a4937bc05a2e6826e1eb64bbb11567f0894c45b1a44c58c2c8653effcd37"
+        },
+        {
+          "updates": 400,
+          "actions": 52428800,
+          "over_cap": 6432433,
+          "rate": 0.12268892288208008,
+          "prefix_events": 0,
+          "prefix_copies": 0,
+          "mean_abs_change": null,
+          "arm": 0.3865740512098585,
+          "grip": 1.3966679573059082,
+          "sha": "26f93277a163bdce2449d5262464a12289f53adddd0d6bbf3fcb79f53f50a444"
+        },
+        {
+          "updates": 600,
+          "actions": 52428800,
+          "over_cap": 7188097,
+          "rate": 0.13710206985473633,
+          "prefix_events": 0,
+          "prefix_copies": 0,
+          "mean_abs_change": null,
+          "arm": 0.3509678106222834,
+          "grip": 1.339070200920105,
+          "sha": "1c1643b0febba2a68efc179fad1a5e590453cd21c284824380c98dddd5aa7303"
+        },
+        {
+          "updates": 800,
+          "actions": 52428800,
+          "over_cap": 7520254,
+          "rate": 0.14343746185302733,
+          "prefix_events": 0,
+          "prefix_copies": 0,
+          "mean_abs_change": null,
+          "arm": 0.324752508529595,
+          "grip": 1.2936458587646484,
+          "sha": "c7b6f912626cfbde1d724385c782c0df4ab68e716b48cbf5fd698001c91fd842"
+        },
+        {
+          "updates": 1000,
+          "actions": 52428800,
+          "over_cap": 7798945,
+          "rate": 0.14875307083129882,
+          "prefix_events": 0,
+          "prefix_copies": 0,
+          "mean_abs_change": null,
+          "arm": 0.3040841855108738,
+          "grip": 1.2556953430175781,
+          "sha": "a38c310c2d9431104aaa33a635d324ba44b2b00416002bea0dcf97de9d5a7a54"
+        }
+      ],
+      "log": "374905bf8a875cff352d2b076650edd9dc7944e4c9a25b7818a870288a264570",
+      "over_cap": 34348953,
+      "over_fraction": 0.13103085708618165
+    },
+    "m1": {
+      "arm": "tree",
+      "start": "95cc37b7206a80ddf1cd6890c95b71652fabf048fad1bb41a540fafec4fad0fd",
+      "updates": 1000,
+      "model": {
+        "sha": "6fcc66b745aa5be3f157f9bcb016e1ba9a2a33e6e45f960e21a2cf81903fe310",
+        "observations": 8650883072,
+        "optimizer_steps": 1080020,
+        "std": [
+          0.2559143304824829,
+          0.07512306421995163,
+          0.13438154757022858,
+          0.06432121992111206,
+          0.905915379524231,
+          0.5739176273345947,
+          0.13670386373996735,
+          1.2649065256118774
+        ],
+        "arm_std": 0.3066110046846526,
+        "gripper_std": 1.2649065256118774
+      },
+      "ranks": [
+        {
+          "bank": "fd3e516d0ce2022a870adb67f102fbf70d846582242995c1f60de26c9b50d9af",
+          "material": "aa8548a75551c1f07271e92321e2cb23d7df32fbbff0955ee920ea97cc5ef679",
+          "initial": "df7ce4a124e8175486ea4abadfbb337a0c2af3866126e689be9c05be06b1c51f",
+          "seed": 70,
+          "record": "5247d716f4b05342b5e651bf60d4070532be80c2a188f7b1c07af07b89141a93",
+          "coverage": "14ddff80761ef55d382fcb43373b60e58af40331786688ead787eb27ebca72b2",
+          "draws": 2039188,
+          "split": "23cfbc8adff7ec02d32bcaafe156ffc79d90341f621814a3be37f09df75a8cf7",
+          "forks": {
+            "eligible": 14164069,
+            "events": 132167,
+            "four": 17774,
+            "repeated": 32405,
+            "copies": 167715,
+            "cuts": 125834,
+            "drop_positions": [
+              41854,
+              41835,
+              42110,
+              41916
+            ],
+            "mean_score": 0.1688600778579712,
+            "open_survivors": 155,
+            "open_children": 670
+          }
+        },
+        {
+          "bank": "444af48c861c871c2ca5aed55aceba837f4989b0d8ce624c34f500651be0930a",
+          "material": "aa8548a75551c1f07271e92321e2cb23d7df32fbbff0955ee920ea97cc5ef679",
+          "initial": "c3b37d122b33d30f57287f44dfe2da6851708b98776a737f92fe21c947862f98",
+          "seed": 71,
+          "record": "3029868eabdc6fcc4748f13e72c13974fa7bbbb57bb2a4eaa51d38cda053a832",
+          "coverage": "12858811a4f44eb6ef86b2a332374ac7ef090b46419f51317ee3f5b604a056ba",
+          "draws": 2065034,
+          "split": "45e4db17c2140fe0be828b3828be0de2a7da17b4eb90b3bd65f39f32a693bc51",
+          "forks": {
+            "eligible": 14144910,
+            "events": 132272,
+            "four": 18112,
+            "repeated": 34715,
+            "copies": 168496,
+            "cuts": 126314,
+            "drop_positions": [
+              42116,
+              41889,
+              41926,
+              42565
+            ],
+            "mean_score": 0.1624959409236908,
+            "open_survivors": 151,
+            "open_children": 672
+          }
+        }
+      ],
+      "solver_faults": 0,
+      "initial_lr": 5.0625003495952114e-05,
+      "simultaneous": 391,
+      "total": {
+        "steps": 262144000,
+        "done": 4096030,
+        "failed": 60487,
+        "safety": 44075,
+        "timeout": 16412,
+        "failed_per_10k": 2.3073959350585938,
+        "safety_per_10k": 1.6813278198242188,
+        "steps_per_completion": 63.999531253433204
+      },
+      "coefficients": {
+        "any": {
+          "events": 60487,
+          "roots": 50705,
+          "slots": 8949,
+          "mass": 46740.20073956251,
+          "leaf_sq": 45474.134442914976,
+          "root_sq": 48562.60455289559,
+          "slot_sq": 1954180.5169400112,
+          "leaf_ess": 48041.51617040784,
+          "root_ess": 44986.186084707,
+          "slot_ess": 1117.9347794314663
+        },
+        "safety": {
+          "events": 44075,
+          "roots": 38695,
+          "slots": 8499,
+          "mass": 35532.807442873716,
+          "leaf_sq": 35019.91150347108,
+          "root_sq": 36748.78063831622,
+          "slot_sq": 1249359.1192864405,
+          "leaf_ess": 36053.21517295091,
+          "root_ess": 34357.06934602094,
+          "slot_ess": 1010.5824540612889
+        },
+        "timeout": {
+          "events": 16412,
+          "roots": 12742,
+          "slots": 2913,
+          "mass": 11207.393296688795,
+          "leaf_sq": 10454.222939443805,
+          "root_sq": 11562.595370159257,
+          "slot_sq": 569892.6264708441,
+          "leaf_ess": 12014.825514458324,
+          "root_ess": 10863.103004609848,
+          "slot_ess": 220.4023331280826
+        }
+      },
+      "intervals": [
+        {
+          "end": 1000,
+          "steps": 262144000,
+          "done": 4096030,
+          "failed": 60487,
+          "safety": 44075,
+          "timeout": 16412,
+          "simultaneous": 391,
+          "coefficients": {
+            "any": {
+              "events": 60487,
+              "roots": 50705,
+              "slots": 8949,
+              "mass": 46740.20073956251,
+              "leaf_sq": 45474.134442914976,
+              "root_sq": 48562.60455289559,
+              "slot_sq": 1954180.5169400112,
+              "leaf_ess": 48041.51617040784,
+              "root_ess": 44986.186084707,
+              "slot_ess": 1117.9347794314663
+            },
+            "safety": {
+              "events": 44075,
+              "roots": 38695,
+              "slots": 8499,
+              "mass": 35532.807442873716,
+              "leaf_sq": 35019.91150347108,
+              "root_sq": 36748.78063831622,
+              "slot_sq": 1249359.1192864405,
+              "leaf_ess": 36053.21517295091,
+              "root_ess": 34357.06934602094,
+              "slot_ess": 1010.5824540612889
+            },
+            "timeout": {
+              "events": 16412,
+              "roots": 12742,
+              "slots": 2913,
+              "mass": 11207.393296688795,
+              "leaf_sq": 10454.222939443805,
+              "root_sq": 11562.595370159257,
+              "slot_sq": 569892.6264708441,
+              "leaf_ess": 12014.825514458324,
+              "root_ess": 10863.103004609848,
+              "slot_ess": 220.4023331280826
+            }
+          },
+          "task_counts": [
+            [
+              27774539.0,
+              820582.0,
+              808270.0,
+              11675.0,
+              808358.0
+            ],
+            [
+              51433294.0,
+              818384.0,
+              810928.0,
+              5796.0,
+              811037.0
+            ],
+            [
+              54704680.0,
+              819920.0,
+              812124.0,
+              5776.0,
+              812250.0
+            ],
+            [
+              44970910.0,
+              819359.0,
+              812982.0,
+              4874.0,
+              813050.0
+            ],
+            [
+              83260577.0,
+              817785.0,
+              791239.0,
+              15954.0,
+              791239.0
+            ]
+          ]
+        }
+      ],
+      "bucket": [
+        [
+          [
+            1230960,
+            23981,
+            2500,
+            2185
+          ],
+          [
+            3904253,
+            51039,
+            1562,
+            1066
+          ],
+          [
+            4447912,
+            55010,
+            2356,
+            1350
+          ],
+          [
+            3175366,
+            48966,
+            2041,
+            1675
+          ],
+          [
+            11369260,
+            98063,
+            10496,
+            5606
+          ]
+        ],
+        [
+          [
+            1691817,
+            36558,
+            2352,
+            2279
+          ],
+          [
+            4067834,
+            52969,
+            1008,
+            821
+          ],
+          [
+            4320680,
+            54376,
+            1062,
+            829
+          ],
+          [
+            2869742,
+            41939,
+            846,
+            640
+          ],
+          [
+            7752602,
+            69287,
+            3739,
+            1989
+          ]
+        ],
+        [
+          [
+            24268582,
+            651090,
+            7445,
+            7204
+          ],
+          [
+            40138481,
+            519700,
+            4257,
+            3480
+          ],
+          [
+            42240593,
+            504829,
+            3818,
+            3246
+          ],
+          [
+            35771460,
+            555120,
+            2945,
+            2385
+          ],
+          [
+            62801680,
+            324776,
+            12254,
+            8350
+          ]
+        ],
+        [
+          [
+            583180,
+            108953,
+            15,
+            7
+          ],
+          [
+            3322726,
+            194676,
+            629,
+            429
+          ],
+          [
+            3695495,
+            205705,
+            560,
+            351
+          ],
+          [
+            3154342,
+            173334,
+            545,
+            174
+          ],
+          [
+            1337035,
+            325659,
+            57,
+            9
+          ]
+        ]
+      ],
+      "twelfths": [
+        3,
+        6,
+        12,
+        16
+      ],
+      "fields": [
+        "steps",
+        "completed",
+        "failed",
+        "safety"
+      ],
+      "entropy": 0.0,
+      "name": "mean",
+      "stem": "SearchMeanS70U1000",
+      "trace": [
+        {
+          "updates": 200,
+          "actions": 52428800,
+          "over_cap": 5172172,
+          "rate": 0.09865135192871094,
+          "prefix_events": 39633,
+          "prefix_copies": 50185,
+          "mean_abs_change": 0.011538691091816732,
+          "arm": 0.4389682688883373,
+          "grip": 1.4722970724105835,
+          "sha": "2d020d55f07e2e1ce680c55ea1113320034819b352411a2aa97bdda9082582b4"
+        },
+        {
+          "updates": 400,
+          "actions": 52428800,
+          "over_cap": 6186169,
+          "rate": 0.11799180984497071,
+          "prefix_events": 39747,
+          "prefix_copies": 50299,
+          "mean_abs_change": 0.010440815156459227,
+          "arm": 0.3890424839087895,
+          "grip": 1.4047741889953613,
+          "sha": "9d3b71967aaf3b4c21a14ad23519958ceecb2e7c7306a1a6e07b149cb2e9dc12"
+        },
+        {
+          "updates": 600,
+          "actions": 52428800,
+          "over_cap": 6628029,
+          "rate": 0.126419620513916,
+          "prefix_events": 39750,
+          "prefix_copies": 50540,
+          "mean_abs_change": 0.009907166113221063,
+          "arm": 0.354851921754224,
+          "grip": 1.348140835762024,
+          "sha": "542d424b2b2a3b4fa6f2337d6f6fc21bca2fc9e06b1f9ccf35e799a9cdf27461"
+        },
+        {
+          "updates": 800,
+          "actions": 52428800,
+          "over_cap": 7019261,
+          "rate": 0.13388177871704102,
+          "prefix_events": 39691,
+          "prefix_copies": 50629,
+          "mean_abs_change": 0.009691393785503804,
+          "arm": 0.326663929436888,
+          "grip": 1.3015409708023071,
+          "sha": "b109204c6c695b3a243b64bd23389390eca43787e25aa9ae3487eb768d071e48"
+        },
+        {
+          "updates": 1000,
+          "actions": 52428800,
+          "over_cap": 7323996,
+          "rate": 0.1396941375732422,
+          "prefix_events": 39549,
+          "prefix_copies": 50495,
+          "mean_abs_change": 0.009426021084309073,
+          "arm": 0.3066110046846526,
+          "grip": 1.2649065256118774,
+          "sha": "6fcc66b745aa5be3f157f9bcb016e1ba9a2a33e6e45f960e21a2cf81903fe310"
+        }
+      ],
+      "log": "5dbf76cbf25d73e50b85885b344127da819795e42da42f776c37d1039e5ffb7a",
+      "over_cap": 32329627,
+      "over_fraction": 0.12332773971557617
+    },
+    "c2": {
+      "arm": "control",
+      "start": "95cc37b7206a80ddf1cd6890c95b71652fabf048fad1bb41a540fafec4fad0fd",
+      "updates": 1000,
+      "model": {
+        "sha": "5249511e74346d3dc6c0687b5a44c1f0f714687788f5c0b03df29b6b39e67bdc",
+        "observations": 8650883072,
+        "optimizer_steps": 1080020,
+        "std": [
+          0.251420259475708,
+          0.08538912981748581,
+          0.14257359504699707,
+          0.05936936289072037,
+          0.8999669551849365,
+          0.5738215446472168,
+          0.13415932655334473,
+          1.2686395645141602
+        ],
+        "arm_std": 0.3066714533737728,
+        "gripper_std": 1.2686395645141602
+      },
+      "ranks": [
+        {
+          "bank": "93512ea4ee52099ac762d1bd3a2576cf8d40f874c6cea68475caec9f99812f42",
+          "material": "aa8548a75551c1f07271e92321e2cb23d7df32fbbff0955ee920ea97cc5ef679",
+          "initial": "abd4caf03ab1d1010a8ad9e4aa8b282f75e131ff3ffd305cb2ae6b2787d26b18",
+          "seed": 72,
+          "record": "76b19bfd8c68178c5bc10e743195351ed25f7cb6ec90213c027f461da95e3a83",
+          "coverage": "e8cb9e97da6e404fbced4fb5a9ef7e9ad0547645c131fe62e47440b7805c2db0",
+          "draws": 2286625
+        },
+        {
+          "bank": "24c2db1b5c9de50be6dd3029954a0cba355ef05851570a551a8829d6414424aa",
+          "material": "aa8548a75551c1f07271e92321e2cb23d7df32fbbff0955ee920ea97cc5ef679",
+          "initial": "51d8a5b561e883f3a375c577d0fdef633a55c5760784a9e606441f2c3e027892",
+          "seed": 73,
+          "record": "773696652c7a1130e5b01722e2a0bcdf6511f3404d74b79a7980338ff8665694",
+          "coverage": "4fb0a420f819495977171b1a673ea3d39f0b02754824a9b9a3532c7b9df37b51",
+          "draws": 2271808
+        }
+      ],
+      "solver_faults": 0,
+      "initial_lr": 5.0625003495952114e-05,
+      "simultaneous": 427,
+      "total": {
+        "steps": 262144000,
+        "done": 4550241,
+        "failed": 47705,
+        "safety": 37798,
+        "timeout": 9907,
+        "failed_per_10k": 1.8198013305664062,
+        "safety_per_10k": 1.4418792724609375,
+        "steps_per_completion": 57.61101444956432
+      },
+      "coefficients": {
+        "any": {
+          "events": 47705,
+          "roots": 47705,
+          "slots": 9117,
+          "mass": 47705.0,
+          "leaf_sq": 47705.0,
+          "root_sq": 47705.0,
+          "slot_sq": 2281949.0,
+          "leaf_ess": 47705.0,
+          "root_ess": 47705.0,
+          "slot_ess": 997.2909232414922
+        },
+        "safety": {
+          "events": 37798,
+          "roots": 37798,
+          "slots": 8713,
+          "mass": 37798.0,
+          "leaf_sq": 37798.0,
+          "root_sq": 37798.0,
+          "slot_sq": 1660450.0,
+          "leaf_ess": 37798.0,
+          "root_ess": 37798.0,
+          "slot_ess": 860.4226589177632
+        },
+        "timeout": {
+          "events": 9907,
+          "roots": 9907,
+          "slots": 2478,
+          "mass": 9907.0,
+          "leaf_sq": 9907.0,
+          "root_sq": 9907.0,
+          "slot_sq": 475329.0,
+          "leaf_ess": 9907.0,
+          "root_ess": 9907.0,
+          "slot_ess": 206.48571620919407
+        }
+      },
+      "intervals": [
+        {
+          "end": 1000,
+          "steps": 262144000,
+          "done": 4550241,
+          "failed": 47705,
+          "safety": 37798,
+          "timeout": 9907,
+          "simultaneous": 427,
+          "coefficients": {
+            "any": {
+              "events": 47705,
+              "roots": 47705,
+              "slots": 9117,
+              "mass": 47705.0,
+              "leaf_sq": 47705.0,
+              "root_sq": 47705.0,
+              "slot_sq": 2281949.0,
+              "leaf_ess": 47705.0,
+              "root_ess": 47705.0,
+              "slot_ess": 997.2909232414922
+            },
+            "safety": {
+              "events": 37798,
+              "roots": 37798,
+              "slots": 8713,
+              "mass": 37798.0,
+              "leaf_sq": 37798.0,
+              "root_sq": 37798.0,
+              "slot_sq": 1660450.0,
+              "leaf_ess": 37798.0,
+              "root_ess": 37798.0,
+              "slot_ess": 860.4226589177632
+            },
+            "timeout": {
+              "events": 9907,
+              "roots": 9907,
+              "slots": 2478,
+              "mass": 9907.0,
+              "leaf_sq": 9907.0,
+              "root_sq": 9907.0,
+              "slot_sq": 475329.0,
+              "leaf_ess": 9907.0,
+              "root_ess": 9907.0,
+              "slot_ess": 206.48571620919407
+            }
+          },
+          "task_counts": [
+            [
+              28780060.0,
+              910531.0,
+              899480.0,
+              10672.0,
+              899561.0
+            ],
+            [
+              53225423.0,
+              910753.0,
+              903317.0,
+              5908.0,
+              903440.0
+            ],
+            [
+              55085027.0,
+              908611.0,
+              901975.0,
+              4899.0,
+              902085.0
+            ],
+            [
+              47163905.0,
+              911089.0,
+              905784.0,
+              4096.0,
+              905897.0
+            ],
+            [
+              77889585.0,
+              909257.0,
+              891980.0,
+              12223.0,
+              891980.0
+            ]
+          ]
+        }
+      ],
+      "bucket": [
+        [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            28780060,
+            910531,
+            11051,
+            10672
+          ],
+          [
+            53225423,
+            910753,
+            7436,
+            5908
+          ],
+          [
+            55085027,
+            908611,
+            6636,
+            4899
+          ],
+          [
+            47163905,
+            911089,
+            5305,
+            4096
+          ],
+          [
+            77889585,
+            909257,
+            17277,
+            12223
+          ]
+        ],
+        [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      ],
+      "twelfths": [
+        3,
+        6,
+        12,
+        16
+      ],
+      "fields": [
+        "steps",
+        "completed",
+        "failed",
+        "safety"
+      ],
+      "concentration": {
+        "any": {
+          "reset": {
+            "events": 47705,
+            "roots": 47705,
+            "slots": 9117,
+            "mass": 47705.0,
+            "leaf_sq": 47705.0,
+            "root_sq": 47705.0,
+            "slot_sq": 2281949.0,
+            "leaf_ess": 47705.0,
+            "root_ess": 47705.0,
+            "slot_ess": 997.2909232414922
+          },
+          "loss": {
+            "events": 47705,
+            "roots": 47705,
+            "slots": 9117,
+            "mass": 47705.0,
+            "leaf_sq": 47705.0,
+            "root_sq": 47705.0,
+            "slot_sq": 2281949.0,
+            "leaf_ess": 47705.0,
+            "root_ess": 47705.0,
+            "slot_ess": 997.2909232414922
+          }
+        },
+        "safety": {
+          "reset": {
+            "events": 37798,
+            "roots": 37798,
+            "slots": 8713,
+            "mass": 37798.0,
+            "leaf_sq": 37798.0,
+            "root_sq": 37798.0,
+            "slot_sq": 1660450.0,
+            "leaf_ess": 37798.0,
+            "root_ess": 37798.0,
+            "slot_ess": 860.4226589177632
+          },
+          "loss": {
+            "events": 37798,
+            "roots": 37798,
+            "slots": 8713,
+            "mass": 37798.0,
+            "leaf_sq": 37798.0,
+            "root_sq": 37798.0,
+            "slot_sq": 1660450.0,
+            "leaf_ess": 37798.0,
+            "root_ess": 37798.0,
+            "slot_ess": 860.4226589177632
+          }
+        },
+        "timeout": {
+          "reset": {
+            "events": 9907,
+            "roots": 9907,
+            "slots": 2478,
+            "mass": 9907.0,
+            "leaf_sq": 9907.0,
+            "root_sq": 9907.0,
+            "slot_sq": 475329.0,
+            "leaf_ess": 9907.0,
+            "root_ess": 9907.0,
+            "slot_ess": 206.48571620919407
+          },
+          "loss": {
+            "events": 9907,
+            "roots": 9907,
+            "slots": 2478,
+            "mass": 9907.0,
+            "leaf_sq": 9907.0,
+            "root_sq": 9907.0,
+            "slot_sq": 475329.0,
+            "leaf_ess": 9907.0,
+            "root_ess": 9907.0,
+            "slot_ess": 206.48571620919407
+          }
+        },
+        "later_safety": {
+          "reset": {
+            "events": 31475,
+            "roots": 31475,
+            "slots": 8410,
+            "mass": 31475.0,
+            "leaf_sq": 31475.0,
+            "root_sq": 31475.0,
+            "slot_sq": 1142251.0,
+            "leaf_ess": 31475.0,
+            "root_ess": 31475.0,
+            "slot_ess": 867.3011667313051
+          },
+          "loss": {
+            "events": 31475,
+            "roots": 31475,
+            "slots": 8410,
+            "mass": 31475.0,
+            "leaf_sq": 31475.0,
+            "root_sq": 31475.0,
+            "slot_sq": 1142251.0,
+            "leaf_ess": 31475.0,
+            "root_ess": 31475.0,
+            "slot_ess": 867.3011667313051
+          }
+        }
+      },
+      "entropy": 0.0,
+      "name": "ordinary",
+      "stem": "SearchOrdinaryS72U1000",
+      "trace": [
+        {
+          "updates": 200,
+          "actions": 52428800,
+          "over_cap": 5363691,
+          "rate": 0.10230428695678712,
+          "prefix_events": 0,
+          "prefix_copies": 0,
+          "mean_abs_change": null,
+          "arm": 0.4374949165752956,
+          "grip": 1.4775151014328003,
+          "sha": "43de2f884f433f283a7c4a435a5da8458bae3058bf3bb43b82d5a38fc310b512"
+        },
+        {
+          "updates": 400,
+          "actions": 52428800,
+          "over_cap": 6493098,
+          "rate": 0.12384601593017579,
+          "prefix_events": 0,
+          "prefix_copies": 0,
+          "mean_abs_change": null,
+          "arm": 0.3873941515173231,
+          "grip": 1.4087263345718384,
+          "sha": "27cbbf197eedb9c139e8b977404acbefeef6d1278be88162d0ead4a49fd9875a"
+        },
+        {
+          "updates": 600,
+          "actions": 52428800,
+          "over_cap": 7016073,
+          "rate": 0.13382097244262695,
+          "prefix_events": 0,
+          "prefix_copies": 0,
+          "mean_abs_change": null,
+          "arm": 0.3530382684298924,
+          "grip": 1.3516360521316528,
+          "sha": "690c23794bde8c0a9f76af81656796930c4f4da9747ccd09c16ce07a4f9e75f2"
+        },
+        {
+          "updates": 800,
+          "actions": 52428800,
+          "over_cap": 7589218,
+          "rate": 0.14475284576416014,
+          "prefix_events": 0,
+          "prefix_copies": 0,
+          "mean_abs_change": null,
+          "arm": 0.3265979566744396,
+          "grip": 1.3055909872055054,
+          "sha": "b09613668fdfe51b13cb11cff24d90365ee52e2563c1e673d75dedee6ddc20be"
+        },
+        {
+          "updates": 1000,
+          "actions": 52428800,
+          "over_cap": 7996841,
+          "rate": 0.15252763748168946,
+          "prefix_events": 0,
+          "prefix_copies": 0,
+          "mean_abs_change": null,
+          "arm": 0.3066714533737728,
+          "grip": 1.2686395645141602,
+          "sha": "5249511e74346d3dc6c0687b5a44c1f0f714687788f5c0b03df29b6b39e67bdc"
+        }
+      ],
+      "log": "ccfed7f1f09add7a3b46bec53a10f50705daf4b7516fb764c2c28c3cc69e30de",
+      "over_cap": 34458921,
+      "over_fraction": 0.1314503517150879
+    },
+    "m2": {
+      "arm": "tree",
+      "start": "95cc37b7206a80ddf1cd6890c95b71652fabf048fad1bb41a540fafec4fad0fd",
+      "updates": 1000,
+      "model": {
+        "sha": "2fbb3c91970263f86938fa3badc483000a0503812886167398061c411b76cced",
+        "observations": 8650883072,
+        "optimizer_steps": 1080020,
+        "std": [
+          0.25431135296821594,
+          0.07373163849115372,
+          0.1418214738368988,
+          0.06353357434272766,
+          0.9009343385696411,
+          0.5713175535202026,
+          0.14135009050369263,
+          1.2639127969741821
+        ],
+        "arm_std": 0.3067142888903618,
+        "gripper_std": 1.2639127969741821
+      },
+      "ranks": [
+        {
+          "bank": "93512ea4ee52099ac762d1bd3a2576cf8d40f874c6cea68475caec9f99812f42",
+          "material": "aa8548a75551c1f07271e92321e2cb23d7df32fbbff0955ee920ea97cc5ef679",
+          "initial": "abd4caf03ab1d1010a8ad9e4aa8b282f75e131ff3ffd305cb2ae6b2787d26b18",
+          "seed": 72,
+          "record": "2405457ed08b61bc84f76f48d1bfd35b31fd457b3b9b3166b958b9b4a14bf2e7",
+          "coverage": "4014ec22273c7982fd62d52d305b2429576e352e320032132cf8cba542ff0b61",
+          "draws": 2061133,
+          "split": "90ed1f8f11ceb5d9ecea177e4b811fde88d88e2b0dc9ccd77118f755613a4351",
+          "forks": {
+            "eligible": 14146280,
+            "events": 132042,
+            "four": 18359,
+            "repeated": 32130,
+            "copies": 168760,
+            "cuts": 126640,
+            "drop_positions": [
+              41957,
+              42236,
+              42509,
+              42058
+            ],
+            "mean_score": 0.1721963882446289,
+            "open_survivors": 129,
+            "open_children": 699
+          }
+        },
+        {
+          "bank": "24c2db1b5c9de50be6dd3029954a0cba355ef05851570a551a8829d6414424aa",
+          "material": "aa8548a75551c1f07271e92321e2cb23d7df32fbbff0955ee920ea97cc5ef679",
+          "initial": "51d8a5b561e883f3a375c577d0fdef633a55c5760784a9e606441f2c3e027892",
+          "seed": 73,
+          "record": "bb9ac277dd7f20f733f75943cfe5a73123b3e8fe94fc709d06fba203fcb26048",
+          "coverage": "642331f452834f8d73ffce4c53530fc9d1cd427731c66031e30b940804aa46d6",
+          "draws": 2046966,
+          "split": "05b801f8aa1f68aa7eb9d84f68178f2bc6e9e2f7abf0ceaa1eeb0d0d504c278a",
+          "forks": {
+            "eligible": 14130498,
+            "events": 131990,
+            "four": 18339,
+            "repeated": 32558,
+            "copies": 168668,
+            "cuts": 126602,
+            "drop_positions": [
+              42167,
+              41988,
+              42107,
+              42406
+            ],
+            "mean_score": 0.1787688434123993,
+            "open_survivors": 157,
+            "open_children": 659
+          }
+        }
+      ],
+      "solver_faults": 0,
+      "initial_lr": 5.0625003495952114e-05,
+      "simultaneous": 403,
+      "total": {
+        "steps": 262144000,
+        "done": 4099907,
+        "failed": 61518,
+        "safety": 47619,
+        "timeout": 13899,
+        "failed_per_10k": 2.3467254638671875,
+        "safety_per_10k": 1.8165206909179688,
+        "steps_per_completion": 63.9390112995246
+      },
+      "coefficients": {
+        "any": {
+          "events": 61518,
+          "roots": 52691,
+          "slots": 8939,
+          "mass": 48745.048920214176,
+          "leaf_sq": 47874.38383281411,
+          "root_sq": 50817.234989711214,
+          "slot_sq": 2266573.06371145,
+          "leaf_ess": 49631.5483146847,
+          "root_ess": 46757.36085828262,
+          "slot_ess": 1048.3137880158642
+        },
+        "safety": {
+          "events": 47619,
+          "roots": 41377,
+          "slots": 8534,
+          "mass": 38213.45852160454,
+          "leaf_sq": 37378.13002467946,
+          "root_sq": 39526.705753727205,
+          "slot_sq": 1574299.7905421164,
+          "leaf_ess": 39067.45498552835,
+          "root_ess": 36943.84301288992,
+          "slot_ess": 927.566922739373
+        },
+        "timeout": {
+          "events": 13899,
+          "roots": 11791,
+          "slots": 2725,
+          "mass": 10531.590398609638,
+          "leaf_sq": 10496.253808134537,
+          "root_sq": 11145.6406943931,
+          "slot_sq": 551895.8785617724,
+          "leaf_ess": 10567.04595292167,
+          "root_ess": 9951.370169314992,
+          "slot_ess": 200.96978548404277
+        }
+      },
+      "intervals": [
+        {
+          "end": 1000,
+          "steps": 262144000,
+          "done": 4099907,
+          "failed": 61518,
+          "safety": 47619,
+          "timeout": 13899,
+          "simultaneous": 403,
+          "coefficients": {
+            "any": {
+              "events": 61518,
+              "roots": 52691,
+              "slots": 8939,
+              "mass": 48745.048920214176,
+              "leaf_sq": 47874.38383281411,
+              "root_sq": 50817.234989711214,
+              "slot_sq": 2266573.06371145,
+              "leaf_ess": 49631.5483146847,
+              "root_ess": 46757.36085828262,
+              "slot_ess": 1048.3137880158642
+            },
+            "safety": {
+              "events": 47619,
+              "roots": 41377,
+              "slots": 8534,
+              "mass": 38213.45852160454,
+              "leaf_sq": 37378.13002467946,
+              "root_sq": 39526.705753727205,
+              "slot_sq": 1574299.7905421164,
+              "leaf_ess": 39067.45498552835,
+              "root_ess": 36943.84301288992,
+              "slot_ess": 927.566922739373
+            },
+            "timeout": {
+              "events": 13899,
+              "roots": 11791,
+              "slots": 2725,
+              "mass": 10531.590398609638,
+              "leaf_sq": 10496.253808134537,
+              "root_sq": 11145.6406943931,
+              "slot_sq": 551895.8785617724,
+              "leaf_ess": 10567.04595292167,
+              "root_ess": 9951.370169314992,
+              "slot_ess": 200.96978548404277
+            }
+          },
+          "task_counts": [
+            [
+              27453578.0,
+              820593.0,
+              805842.0,
+              13989.0,
+              805899.0
+            ],
+            [
+              52646689.0,
+              821041.0,
+              812403.0,
+              6711.0,
+              812543.0
+            ],
+            [
+              54305920.0,
+              818688.0,
+              811508.0,
+              5257.0,
+              811601.0
+            ],
+            [
+              45392106.0,
+              820879.0,
+              814093.0,
+              5497.0,
+              814206.0
+            ],
+            [
+              82345707.0,
+              818706.0,
+              794543.0,
+              16165.0,
+              794543.0
+            ]
+          ]
+        }
+      ],
+      "bucket": [
+        [
+          [
+            1142193,
+            21853,
+            3884,
+            3411
+          ],
+          [
+            4459224,
+            53809,
+            2065,
+            1513
+          ],
+          [
+            4449155,
+            55865,
+            1477,
+            906
+          ],
+          [
+            2987084,
+            47572,
+            1982,
+            1651
+          ],
+          [
+            11024943,
+            96382,
+            7857,
+            4828
+          ]
+        ],
+        [
+          [
+            1702333,
+            36417,
+            3574,
+            3471
+          ],
+          [
+            4013299,
+            50000,
+            1085,
+            859
+          ],
+          [
+            4300105,
+            53373,
+            957,
+            715
+          ],
+          [
+            2951818,
+            45368,
+            1068,
+            923
+          ],
+          [
+            8250004,
+            74775,
+            3487,
+            2147
+          ]
+        ],
+        [
+          [
+            24067376,
+            658372,
+            7277,
+            7096
+          ],
+          [
+            40726129,
+            520775,
+            4690,
+            3982
+          ],
+          [
+            41844198,
+            503283,
+            4112,
+            3297
+          ],
+          [
+            36135800,
+            552617,
+            3144,
+            2734
+          ],
+          [
+            61697447,
+            317448,
+            12780,
+            9178
+          ]
+        ],
+        [
+          [
+            541676,
+            103951,
+            16,
+            11
+          ],
+          [
+            3448037,
+            196457,
+            798,
+            357
+          ],
+          [
+            3712462,
+            206167,
+            634,
+            339
+          ],
+          [
+            3317404,
+            175322,
+            592,
+            189
+          ],
+          [
+            1373313,
+            330101,
+            39,
+            12
+          ]
+        ]
+      ],
+      "twelfths": [
+        3,
+        6,
+        12,
+        16
+      ],
+      "fields": [
+        "steps",
+        "completed",
+        "failed",
+        "safety"
+      ],
+      "entropy": 0.0,
+      "name": "mean",
+      "stem": "SearchMeanS72U1000",
+      "trace": [
+        {
+          "updates": 200,
+          "actions": 52428800,
+          "over_cap": 5174464,
+          "rate": 0.098695068359375,
+          "prefix_events": 39532,
+          "prefix_copies": 50282,
+          "mean_abs_change": 0.011941948121801724,
+          "arm": 0.43899164881025043,
+          "grip": 1.4747424125671387,
+          "sha": "3ab2a6d13d0ef7e05fea30f79409622556eb3ab7bdf3c520a489c70f0502a7ed"
+        },
+        {
+          "updates": 400,
+          "actions": 52428800,
+          "over_cap": 6149834,
+          "rate": 0.11729877471923827,
+          "prefix_events": 39530,
+          "prefix_copies": 50314,
+          "mean_abs_change": 0.011225261210685832,
+          "arm": 0.3886627129146031,
+          "grip": 1.4042274951934814,
+          "sha": "4c46e8a252f784d5bb85bbd91c7f3fd9598d29e71716788080a3e5a611c607fa"
+        },
+        {
+          "updates": 600,
+          "actions": 52428800,
+          "over_cap": 6721947,
+          "rate": 0.12821096420288086,
+          "prefix_events": 39571,
+          "prefix_copies": 50597,
+          "mean_abs_change": 0.010672612671328935,
+          "arm": 0.3540499189070293,
+          "grip": 1.3507587909698486,
+          "sha": "3ed78e7a009cc335888d31fe883163b20ce76a86b39ed2d5c414b6787fd00250"
+        },
+        {
+          "updates": 800,
+          "actions": 52428800,
+          "over_cap": 7224964,
+          "rate": 0.1378052520751953,
+          "prefix_events": 39633,
+          "prefix_copies": 50881,
+          "mean_abs_change": 0.010199659340494133,
+          "arm": 0.3273499586752483,
+          "grip": 1.302878975868225,
+          "sha": "7c0d8175a571af4732e96ee3d05d2f51d1014694f956ae51ad253697b32ee5e7"
+        },
+        {
+          "updates": 1000,
+          "actions": 52428800,
+          "over_cap": 7563904,
+          "rate": 0.14427001953125,
+          "prefix_events": 39806,
+          "prefix_copies": 51168,
+          "mean_abs_change": 0.009834593908777795,
+          "arm": 0.3067142888903618,
+          "grip": 1.2639127969741821,
+          "sha": "2fbb3c91970263f86938fa3badc483000a0503812886167398061c411b76cced"
+        }
+      ],
+      "log": "946e29fce41fad28828bf56fde08b943220e1ed5a2afcd1a578713a97f8da222",
+      "over_cap": 32835113,
+      "over_fraction": 0.12525601577758788
+    }
+  },
+  "evaluations": [
+    {
+      "bank": "3dea0a3724dfebe3b832ddcc3db0072d508a112432b911e289558c4802eaa2c9",
+      "seed": 2451000,
+      "initial": [
+        "d639a84263cbdf267989354a837e9d13555137c1a28824ae0f3091ead73b4e9e",
+        "7f68c2a1bfdfc32776817fc611a5b9411761996246d52abdfce7f5391229c99c",
+        "7222181e0f80710f1e4e375b2634834b1efc2b0fb239356e1cce15114fa00cd8",
+        "aeb230a57b5c68814ffc49cf8557b39776cac5a81d87b2789b844213c666d574",
+        "e34d63ca341a08fd0729b0cb58a524c361a3bff8b42889b68e03158d088acb63",
+        "e1f125c68e3c587d19041016b6f2beabc58e00b06061f5c6f09b0f5b22e10544",
+        "d5ff7582f3d5523fcbf257e41b3e110ab08cf6e7448f6f448ce39ad64d248321",
+        "a421c80f365ece130c44c1e9f50405677e7debb4e840039179f5fe60bcbb78de"
+      ],
+      "models": {
+        "start": {
+          "sha": "95cc37b7206a80ddf1cd6890c95b71652fabf048fad1bb41a540fafec4fad0fd",
+          "record": "559d1300311e1befd0f2df5814cda50bc5b78df91db385cd308f9022f5d82949",
+          "success": 20189,
+          "macro": 0.985791015625,
+          "by_task": [
+            4032,
+            4071,
+            4062,
+            4058,
+            3966
+          ],
+          "safety": [
+            61,
+            17,
+            24,
+            29,
+            97
+          ],
+          "timeout": [
+            3,
+            8,
+            10,
+            9,
+            33
+          ],
+          "completed_by": {
+            "100": [
+              3971,
+              3480,
+              3377,
+              3733,
+              2192
+            ],
+            "200": [
+              4028,
+              4033,
+              4013,
+              4043,
+              3757
+            ],
+            "350": [
+              4031,
+              4070,
+              4061,
+              4058,
+              3960
+            ],
+            "375": [
+              4032,
+              4071,
+              4062,
+              4058,
+              3966
+            ]
+          },
+          "actions": 1312350,
+          "over_cap": 118877,
+          "common_limit_rate": 0.09058330475863909,
+          "mean_success_steps": 63.28495715488632
+        },
+        "c1": {
+          "sha": "a38c310c2d9431104aaa33a635d324ba44b2b00416002bea0dcf97de9d5a7a54",
+          "record": "4779ce829c8ca6401e7fe9941babdeda1a61fc2faa1ba0afc8531da7e44372fc",
+          "success": 20254,
+          "macro": 0.98896484375,
+          "by_task": [
+            4029,
+            4066,
+            4071,
+            4072,
+            4016
+          ],
+          "safety": [
+            66,
+            19,
+            11,
+            15,
+            48
+          ],
+          "timeout": [
+            1,
+            11,
+            14,
+            9,
+            32
+          ],
+          "completed_by": {
+            "100": [
+              3985,
+              3661,
+              3592,
+              3805,
+              2625
+            ],
+            "200": [
+              4025,
+              4042,
+              4047,
+              4059,
+              3875
+            ],
+            "350": [
+              4029,
+              4065,
+              4071,
+              4071,
+              4010
+            ],
+            "375": [
+              4029,
+              4066,
+              4071,
+              4072,
+              4016
+            ]
+          },
+          "actions": 1200718,
+          "over_cap": 185471,
+          "common_limit_rate": 0.15446674406480124,
+          "mean_success_steps": 57.818159375925745
+        },
+        "m1": {
+          "sha": "6fcc66b745aa5be3f157f9bcb016e1ba9a2a33e6e45f960e21a2cf81903fe310",
+          "record": "55a34685b647a33d7bea29141dbc16099892c8f39f29a1785efa53e5f3c7dace",
+          "success": 20276,
+          "macro": 0.9900390625,
+          "by_task": [
+            4028,
+            4072,
+            4075,
+            4079,
+            4022
+          ],
+          "safety": [
+            66,
+            20,
+            19,
+            11,
+            44
+          ],
+          "timeout": [
+            2,
+            4,
+            2,
+            6,
+            30
+          ],
+          "completed_by": {
+            "100": [
+              3995,
+              3671,
+              3598,
+              3834,
+              2648
+            ],
+            "200": [
+              4026,
+              4040,
+              4049,
+              4061,
+              3904
+            ],
+            "350": [
+              4028,
+              4071,
+              4074,
+              4079,
+              4015
+            ],
+            "375": [
+              4028,
+              4072,
+              4075,
+              4079,
+              4022
+            ]
+          },
+          "actions": 1186534,
+          "over_cap": 179953,
+          "common_limit_rate": 0.15166274207060226,
+          "mean_success_steps": 57.47173998816334
+        },
+        "c2": {
+          "sha": "5249511e74346d3dc6c0687b5a44c1f0f714687788f5c0b03df29b6b39e67bdc",
+          "record": "ad24e30429dc9edb04d200d42f74205a8e752bfa4950a4a305fd2c39d5977416",
+          "success": 20247,
+          "macro": 0.988623046875,
+          "by_task": [
+            4028,
+            4073,
+            4061,
+            4064,
+            4021
+          ],
+          "safety": [
+            66,
+            16,
+            17,
+            23,
+            44
+          ],
+          "timeout": [
+            2,
+            7,
+            18,
+            9,
+            31
+          ],
+          "completed_by": {
+            "100": [
+              3994,
+              3705,
+              3614,
+              3843,
+              2644
+            ],
+            "200": [
+              4026,
+              4055,
+              4033,
+              4057,
+              3895
+            ],
+            "350": [
+              4028,
+              4073,
+              4061,
+              4064,
+              4017
+            ],
+            "375": [
+              4028,
+              4073,
+              4061,
+              4064,
+              4021
+            ]
+          },
+          "actions": 1184627,
+          "over_cap": 187023,
+          "common_limit_rate": 0.15787501044632615,
+          "mean_success_steps": 57.02247246505655
+        },
+        "m2": {
+          "sha": "2fbb3c91970263f86938fa3badc483000a0503812886167398061c411b76cced",
+          "record": "01b40c406b4f0dea230a012f7416a9b307b47a4b400f4a512a996ef8a103437b",
+          "success": 20281,
+          "macro": 0.990283203125,
+          "by_task": [
+            4033,
+            4066,
+            4077,
+            4076,
+            4029
+          ],
+          "safety": [
+            58,
+            24,
+            12,
+            17,
+            36
+          ],
+          "timeout": [
+            5,
+            6,
+            7,
+            3,
+            31
+          ],
+          "completed_by": {
+            "100": [
+              3995,
+              3661,
+              3625,
+              3826,
+              2699
+            ],
+            "200": [
+              4029,
+              4039,
+              4052,
+              4068,
+              3915
+            ],
+            "350": [
+              4032,
+              4064,
+              4077,
+              4076,
+              4026
+            ],
+            "375": [
+              4033,
+              4066,
+              4077,
+              4076,
+              4029
+            ]
+          },
+          "actions": 1184727,
+          "over_cap": 186318,
+          "common_limit_rate": 0.15726661078881463,
+          "mean_success_steps": 57.200285981953556
+        }
+      },
+      "slots": [
+        1497,
+        1460,
+        1499,
+        1559,
+        1540
+      ]
+    },
+    {
+      "bank": "33545399b91fbd5150fda6f3d15163411b7b00ca43a127e3ff8298e74ad33019",
+      "seed": 2451100,
+      "initial": [
+        "f8e5e6321845d97ef91ce83c97884d6e474a52c19b5b5fc0a8c2f3749ddcd67b",
+        "0a9c16681cae76b3b788c34d2290081f66b2872e0a2fd37448a84578a3efc17b",
+        "2e57b1bb4c78fe1936300ca565697d59ecb6dcea6c6ad8a73ea8c2002037344f",
+        "c4e9f7b81e61796107be22f8c1a490ed869f804bb42f478acfa60ae5aea77dff",
+        "4690870803ac79fb4fb5e1a03092ce8d96414232abf02b5299e1c758bbe59079",
+        "ceec70790c2f73f1b7e1bf31d45d3ffad9ba6c8bb8377163ef60d9ac3d274d72",
+        "83b6f069c6f2f49f7349ab19f1e392260bc852e8fefd2ad7590890f74b14217c",
+        "87c14127e9d6185fd37d0bbdef5fa786e6ee6a5d0eb86855dbd669bd0c6461ee"
+      ],
+      "models": {
+        "start": {
+          "sha": "95cc37b7206a80ddf1cd6890c95b71652fabf048fad1bb41a540fafec4fad0fd",
+          "record": "e0e7ad9b741a0c2ba923fa91cfe5962f66d2b182688f18b60178c209c0b7ef2f",
+          "success": 20219,
+          "macro": 0.987255859375,
+          "by_task": [
+            4048,
+            4058,
+            4073,
+            4057,
+            3983
+          ],
+          "safety": [
+            47,
+            33,
+            18,
+            27,
+            94
+          ],
+          "timeout": [
+            1,
+            5,
+            5,
+            12,
+            19
+          ],
+          "completed_by": {
+            "100": [
+              4006,
+              3560,
+              3430,
+              3726,
+              2201
+            ],
+            "200": [
+              4045,
+              4027,
+              4025,
+              4039,
+              3789
+            ],
+            "350": [
+              4048,
+              4057,
+              4070,
+              4056,
+              3978
+            ],
+            "375": [
+              4048,
+              4058,
+              4073,
+              4057,
+              3983
+            ]
+          },
+          "actions": 1301479,
+          "over_cap": 118470,
+          "common_limit_rate": 0.09102720827612278,
+          "mean_success_steps": 63.008457391562395
+        },
+        "c1": {
+          "sha": "a38c310c2d9431104aaa33a635d324ba44b2b00416002bea0dcf97de9d5a7a54",
+          "record": "4807739375c42106559b6a15121a94d2889c572557db5ee5451b72420d71d46f",
+          "success": 20270,
+          "macro": 0.98974609375,
+          "by_task": [
+            4043,
+            4065,
+            4070,
+            4067,
+            4025
+          ],
+          "safety": [
+            52,
+            24,
+            16,
+            13,
+            36
+          ],
+          "timeout": [
+            1,
+            7,
+            10,
+            16,
+            35
+          ],
+          "completed_by": {
+            "100": [
+              4004,
+              3706,
+              3591,
+              3849,
+              2639
+            ],
+            "200": [
+              4038,
+              4038,
+              4032,
+              4051,
+              3906
+            ],
+            "350": [
+              4043,
+              4065,
+              4069,
+              4066,
+              4021
+            ],
+            "375": [
+              4043,
+              4065,
+              4070,
+              4067,
+              4025
+            ]
+          },
+          "actions": 1194834,
+          "over_cap": 187202,
+          "common_limit_rate": 0.15667615752481098,
+          "mean_success_steps": 57.42624568327577
+        },
+        "m1": {
+          "sha": "6fcc66b745aa5be3f157f9bcb016e1ba9a2a33e6e45f960e21a2cf81903fe310",
+          "record": "aa9ae2db254f80c9465c3dffb2e3ad51e0208562cdca5ad6d817b15ae1493b8b",
+          "success": 20251,
+          "macro": 0.988818359375,
+          "by_task": [
+            4029,
+            4064,
+            4070,
+            4068,
+            4020
+          ],
+          "safety": [
+            59,
+            25,
+            20,
+            17,
+            32
+          ],
+          "timeout": [
+            8,
+            7,
+            6,
+            11,
+            44
+          ],
+          "completed_by": {
+            "100": [
+              3977,
+              3675,
+              3635,
+              3846,
+              2627
+            ],
+            "200": [
+              4023,
+              4043,
+              4047,
+              4058,
+              3893
+            ],
+            "350": [
+              4028,
+              4063,
+              4069,
+              4068,
+              4019
+            ],
+            "375": [
+              4029,
+              4064,
+              4070,
+              4068,
+              4020
+            ]
+          },
+          "actions": 1194027,
+          "over_cap": 180430,
+          "common_limit_rate": 0.1511104857762848,
+          "mean_success_steps": 57.331094760752556
+        },
+        "c2": {
+          "sha": "5249511e74346d3dc6c0687b5a44c1f0f714687788f5c0b03df29b6b39e67bdc",
+          "record": "f922f1e1ca67ba0a1a3f23980f88f24e95fdfd0cb1dff42951b4051f014bc31e",
+          "success": 20240,
+          "macro": 0.98828125,
+          "by_task": [
+            4031,
+            4066,
+            4061,
+            4068,
+            4014
+          ],
+          "safety": [
+            64,
+            27,
+            24,
+            17,
+            50
+          ],
+          "timeout": [
+            1,
+            3,
+            11,
+            11,
+            32
+          ],
+          "completed_by": {
+            "100": [
+              3998,
+              3692,
+              3622,
+              3853,
+              2643
+            ],
+            "200": [
+              4029,
+              4045,
+              4028,
+              4059,
+              3909
+            ],
+            "350": [
+              4031,
+              4065,
+              4059,
+              4068,
+              4011
+            ],
+            "375": [
+              4031,
+              4066,
+              4061,
+              4068,
+              4014
+            ]
+          },
+          "actions": 1182694,
+          "over_cap": 188893,
+          "common_limit_rate": 0.15971417796995674,
+          "mean_success_steps": 57.070750988142294
+        },
+        "m2": {
+          "sha": "2fbb3c91970263f86938fa3badc483000a0503812886167398061c411b76cced",
+          "record": "9390d208677510b5f9761b451116360b1f078e39e9a1c7ceeb45e902b6d403e1",
+          "success": 20275,
+          "macro": 0.989990234375,
+          "by_task": [
+            4032,
+            4061,
+            4078,
+            4075,
+            4029
+          ],
+          "safety": [
+            62,
+            27,
+            14,
+            13,
+            49
+          ],
+          "timeout": [
+            2,
+            8,
+            4,
+            8,
+            18
+          ],
+          "completed_by": {
+            "100": [
+              4003,
+              3696,
+              3628,
+              3872,
+              2585
+            ],
+            "200": [
+              4030,
+              4045,
+              4052,
+              4065,
+              3905
+            ],
+            "350": [
+              4032,
+              4060,
+              4078,
+              4075,
+              4027
+            ],
+            "375": [
+              4032,
+              4061,
+              4078,
+              4075,
+              4029
+            ]
+          },
+          "actions": 1178494,
+          "over_cap": 186167,
+          "common_limit_rate": 0.15797025695506298,
+          "mean_success_steps": 57.12557336621455
+        }
+      },
+      "slots": [
+        1510,
+        1460,
+        1485,
+        1540,
+        1514
+      ]
+    },
+    {
+      "bank": "7278459ca5b831ea9fb70b16d0ff5f80db4558fb20fa1705bc6b8e683274a0e6",
+      "seed": 2451200,
+      "initial": [
+        "65d18fd95fa077bbb7b17d4512df89489759cb906a9ad5d1d08c92558a2211dd",
+        "6999d1395098910179551016932f3826addd4307fbc7ba7a8cbf6b6113099afe",
+        "2c09ca048687d1ce6cfe700e460e79faa00bcba057ab895c088b3039cca748ec",
+        "fecd71eae3546c894e53290906fa23b88c4be4ae4b7a142b61060034d590d63c",
+        "396b348c753ae458fe132206049312431fa38932ff10f4ff290426c213a22d95",
+        "d0dddf1fe69b34ef55a9c8976507bb0c0f17f85b2b8b293c2814df49aefb23a1",
+        "6a964c1f7142dfe6c5c7b2d22c5a179c86c439514f35bdac1b08a3404c909d52",
+        "13ee1bbf9a5ecfc39d84b9a6e1d99848e66bdadbbd7aabb2c4fd288cf9de4ad6"
+      ],
+      "models": {
+        "start": {
+          "sha": "95cc37b7206a80ddf1cd6890c95b71652fabf048fad1bb41a540fafec4fad0fd",
+          "record": "b89bd49aa53dabcd5c13a07ed47fc571baa249d1a56c499a58c5b9e829b9cdd2",
+          "success": 20233,
+          "macro": 0.987939453125,
+          "by_task": [
+            4055,
+            4067,
+            4064,
+            4073,
+            3974
+          ],
+          "safety": [
+            39,
+            20,
+            25,
+            20,
+            96
+          ],
+          "timeout": [
+            2,
+            9,
+            7,
+            3,
+            26
+          ],
+          "completed_by": {
+            "100": [
+              3999,
+              3499,
+              3434,
+              3736,
+              2270
+            ],
+            "200": [
+              4051,
+              4029,
+              4023,
+              4059,
+              3782
+            ],
+            "350": [
+              4055,
+              4067,
+              4064,
+              4073,
+              3971
+            ],
+            "375": [
+              4055,
+              4067,
+              4064,
+              4073,
+              3974
+            ]
+          },
+          "actions": 1300528,
+          "over_cap": 119349,
+          "common_limit_rate": 0.09176965048042025,
+          "mean_success_steps": 62.87416596649039
+        },
+        "c1": {
+          "sha": "a38c310c2d9431104aaa33a635d324ba44b2b00416002bea0dcf97de9d5a7a54",
+          "record": "3af2dc8b03562f41415ad4bcf8cfc2c8eaa10e9c4066abc819312a44613bfd05",
+          "success": 20281,
+          "macro": 0.990283203125,
+          "by_task": [
+            4059,
+            4069,
+            4074,
+            4063,
+            4016
+          ],
+          "safety": [
+            34,
+            16,
+            13,
+            23,
+            42
+          ],
+          "timeout": [
+            3,
+            11,
+            9,
+            10,
+            38
+          ],
+          "completed_by": {
+            "100": [
+              4030,
+              3645,
+              3616,
+              3796,
+              2686
+            ],
+            "200": [
+              4057,
+              4036,
+              4048,
+              4049,
+              3915
+            ],
+            "350": [
+              4059,
+              4068,
+              4073,
+              4063,
+              4012
+            ],
+            "375": [
+              4059,
+              4069,
+              4074,
+              4063,
+              4016
+            ]
+          },
+          "actions": 1192653,
+          "over_cap": 187991,
+          "common_limit_rate": 0.15762422095949116,
+          "mean_success_steps": 57.28524234505202
+        },
+        "m1": {
+          "sha": "6fcc66b745aa5be3f157f9bcb016e1ba9a2a33e6e45f960e21a2cf81903fe310",
+          "record": "9d92565a4477731b1fb5391a5caa300d3aa680f6922684ae0c357e4257ab8dbf",
+          "success": 20236,
+          "macro": 0.9880859375,
+          "by_task": [
+            4040,
+            4057,
+            4068,
+            4062,
+            4009
+          ],
+          "safety": [
+            47,
+            20,
+            7,
+            29,
+            59
+          ],
+          "timeout": [
+            9,
+            19,
+            21,
+            5,
+            28
+          ],
+          "completed_by": {
+            "100": [
+              4008,
+              3658,
+              3629,
+              3817,
+              2717
+            ],
+            "200": [
+              4037,
+              4024,
+              4039,
+              4051,
+              3897
+            ],
+            "350": [
+              4040,
+              4055,
+              4068,
+              4062,
+              4006
+            ],
+            "375": [
+              4040,
+              4057,
+              4068,
+              4062,
+              4009
+            ]
+          },
+          "actions": 1192308,
+          "over_cap": 180857,
+          "common_limit_rate": 0.15168647698413498,
+          "mean_success_steps": 57.10649337813797
+        },
+        "c2": {
+          "sha": "5249511e74346d3dc6c0687b5a44c1f0f714687788f5c0b03df29b6b39e67bdc",
+          "record": "248681ee7b90aa9833c087812836f7a49d145ea613c7bb8d2a856f9119f263b5",
+          "success": 20257,
+          "macro": 0.989111328125,
+          "by_task": [
+            4054,
+            4058,
+            4071,
+            4063,
+            4011
+          ],
+          "safety": [
+            41,
+            24,
+            12,
+            29,
+            58
+          ],
+          "timeout": [
+            1,
+            14,
+            13,
+            4,
+            27
+          ],
+          "completed_by": {
+            "100": [
+              4021,
+              3697,
+              3644,
+              3846,
+              2713
+            ],
+            "200": [
+              4049,
+              4033,
+              4036,
+              4048,
+              3932
+            ],
+            "350": [
+              4054,
+              4057,
+              4071,
+              4063,
+              4009
+            ],
+            "375": [
+              4054,
+              4058,
+              4071,
+              4063,
+              4011
+            ]
+          },
+          "actions": 1176336,
+          "over_cap": 188210,
+          "common_limit_rate": 0.15999680363433577,
+          "mean_success_steps": 56.67680308041665
+        },
+        "m2": {
+          "sha": "2fbb3c91970263f86938fa3badc483000a0503812886167398061c411b76cced",
+          "record": "8bac59192d31735ceffc4d7a57814d78fced1c4b90765b4774543fe8f5ff8c11",
+          "success": 20282,
+          "macro": 0.99033203125,
+          "by_task": [
+            4054,
+            4064,
+            4079,
+            4068,
+            4017
+          ],
+          "safety": [
+            40,
+            19,
+            11,
+            17,
+            56
+          ],
+          "timeout": [
+            2,
+            13,
+            6,
+            11,
+            23
+          ],
+          "completed_by": {
+            "100": [
+              4026,
+              3677,
+              3633,
+              3862,
+              2696
+            ],
+            "200": [
+              4049,
+              4040,
+              4046,
+              4058,
+              3898
+            ],
+            "350": [
+              4054,
+              4060,
+              4077,
+              4067,
+              4013
+            ],
+            "375": [
+              4054,
+              4064,
+              4079,
+              4068,
+              4017
+            ]
+          },
+          "actions": 1183612,
+          "over_cap": 187310,
+          "common_limit_rate": 0.15825287340783972,
+          "mean_success_steps": 57.12868553397101
+        }
+      },
+      "slots": [
+        1509,
+        1449,
+        1498,
+        1520,
+        1540
+      ]
+    },
+    {
+      "bank": "bca0e0bc7497713af0d397ccd325f9c832774f4063f2bfe2406934f875a11435",
+      "seed": 2451300,
+      "initial": [
+        "80ae36853a87d0792bde366dc60c603e4ba66e62e51dc0a70759e539fdc7d40b",
+        "1419af0a946df59c40ef665f99e1c4c1bd0f587361ec9b76bb07767a413adf5f",
+        "1444ce4b02ba509f6e0683026d1ce377e57c64b20a86d3d8bb93278af1733779",
+        "7a4159779a3a32f297af0f597dfa7eb7b91d4657e2b8c6897fbe12a92b9de376",
+        "abc287f16cd4a91ad4857c9b37ac6648dd8af485010735de43635e4f6432c79a",
+        "b2c63cb7ace446521143b9da5f010954e564597b7944fc5408e1e2fc7294570a",
+        "b3fa5642ff72e35d496d1cdc14640052b964f2a0c88c3b8fe561fa2305b2f8de",
+        "9330253be4d608e5977f9025d4ff52449f5c50abb1168255b4ea06463bef9d2c"
+      ],
+      "models": {
+        "start": {
+          "sha": "95cc37b7206a80ddf1cd6890c95b71652fabf048fad1bb41a540fafec4fad0fd",
+          "record": "69ed8cec484aef7544973c639689348d0284fefa250ada7e74027ae7f8543f5f",
+          "success": 20222,
+          "macro": 0.98740234375,
+          "by_task": [
+            4040,
+            4062,
+            4072,
+            4067,
+            3981
+          ],
+          "safety": [
+            55,
+            28,
+            16,
+            26,
+            92
+          ],
+          "timeout": [
+            1,
+            6,
+            8,
+            3,
+            23
+          ],
+          "completed_by": {
+            "100": [
+              3994,
+              3504,
+              3370,
+              3720,
+              2103
+            ],
+            "200": [
+              4030,
+              4019,
+              4033,
+              4048,
+              3786
+            ],
+            "350": [
+              4039,
+              4061,
+              4070,
+              4067,
+              3971
+            ],
+            "375": [
+              4040,
+              4062,
+              4072,
+              4067,
+              3981
+            ]
+          },
+          "actions": 1320324,
+          "over_cap": 120107,
+          "common_limit_rate": 0.09096782304949391,
+          "mean_success_steps": 64.01701117594699
+        },
+        "c1": {
+          "sha": "a38c310c2d9431104aaa33a635d324ba44b2b00416002bea0dcf97de9d5a7a54",
+          "record": "ec987768bfa55a967dc95bc9c9e1106dfdb06d6af7465a05683ba2c94d50e327",
+          "success": 20276,
+          "macro": 0.9900390625,
+          "by_task": [
+            4047,
+            4072,
+            4079,
+            4070,
+            4008
+          ],
+          "safety": [
+            47,
+            12,
+            7,
+            17,
+            48
+          ],
+          "timeout": [
+            2,
+            12,
+            10,
+            9,
+            40
+          ],
+          "completed_by": {
+            "100": [
+              4015,
+              3644,
+              3582,
+              3798,
+              2533
+            ],
+            "200": [
+              4044,
+              4048,
+              4047,
+              4049,
+              3871
+            ],
+            "350": [
+              4047,
+              4071,
+              4077,
+              4069,
+              4004
+            ],
+            "375": [
+              4047,
+              4072,
+              4079,
+              4070,
+              4008
+            ]
+          },
+          "actions": 1217149,
+          "over_cap": 187345,
+          "common_limit_rate": 0.1539211715246038,
+          "mean_success_steps": 58.46937265732886
+        },
+        "m1": {
+          "sha": "6fcc66b745aa5be3f157f9bcb016e1ba9a2a33e6e45f960e21a2cf81903fe310",
+          "record": "7dca580a5260b4949c1046da8d7188630ee09c6c908321f0c85ce400318493d1",
+          "success": 20282,
+          "macro": 0.99033203125,
+          "by_task": [
+            4023,
+            4085,
+            4073,
+            4071,
+            4030
+          ],
+          "safety": [
+            73,
+            8,
+            17,
+            18,
+            38
+          ],
+          "timeout": [
+            0,
+            3,
+            6,
+            7,
+            28
+          ],
+          "completed_by": {
+            "100": [
+              3985,
+              3670,
+              3589,
+              3815,
+              2587
+            ],
+            "200": [
+              4020,
+              4050,
+              4036,
+              4059,
+              3898
+            ],
+            "350": [
+              4023,
+              4083,
+              4072,
+              4071,
+              4026
+            ],
+            "375": [
+              4023,
+              4085,
+              4073,
+              4071,
+              4030
+            ]
+          },
+          "actions": 1204473,
+          "over_cap": 182267,
+          "common_limit_rate": 0.15132510234766575,
+          "mean_success_steps": 58.37151168523814
+        },
+        "c2": {
+          "sha": "5249511e74346d3dc6c0687b5a44c1f0f714687788f5c0b03df29b6b39e67bdc",
+          "record": "eb64345c3006b61fdcd4470f902e6c581373c0606a9db99bf4d88a096250dbc1",
+          "success": 20273,
+          "macro": 0.989892578125,
+          "by_task": [
+            4033,
+            4069,
+            4076,
+            4071,
+            4024
+          ],
+          "safety": [
+            62,
+            25,
+            15,
+            18,
+            38
+          ],
+          "timeout": [
+            1,
+            2,
+            5,
+            7,
+            34
+          ],
+          "completed_by": {
+            "100": [
+              3993,
+              3665,
+              3607,
+              3854,
+              2615
+            ],
+            "200": [
+              4033,
+              4040,
+              4053,
+              4059,
+              3903
+            ],
+            "350": [
+              4033,
+              4069,
+              4076,
+              4071,
+              4021
+            ],
+            "375": [
+              4033,
+              4069,
+              4076,
+              4071,
+              4024
+            ]
+          },
+          "actions": 1191015,
+          "over_cap": 190134,
+          "common_limit_rate": 0.1596403067971436,
+          "mean_success_steps": 57.626991565135896
+        },
+        "m2": {
+          "sha": "2fbb3c91970263f86938fa3badc483000a0503812886167398061c411b76cced",
+          "record": "814317e0d9b33344bef95a190d2c1c24186bf9ed3c70f7cd7ba29a7179e13916",
+          "success": 20243,
+          "macro": 0.988427734375,
+          "by_task": [
+            4027,
+            4067,
+            4071,
+            4071,
+            4007
+          ],
+          "safety": [
+            65,
+            23,
+            19,
+            20,
+            46
+          ],
+          "timeout": [
+            4,
+            6,
+            6,
+            5,
+            43
+          ],
+          "completed_by": {
+            "100": [
+              3996,
+              3649,
+              3589,
+              3851,
+              2560
+            ],
+            "200": [
+              4024,
+              4036,
+              4037,
+              4063,
+              3904
+            ],
+            "350": [
+              4027,
+              4067,
+              4071,
+              4071,
+              4001
+            ],
+            "375": [
+              4027,
+              4067,
+              4071,
+              4071,
+              4007
+            ]
+          },
+          "actions": 1201456,
+          "over_cap": 187975,
+          "common_limit_rate": 0.1564560000532687,
+          "mean_success_steps": 57.92743170478684
+        }
+      },
+      "slots": [
+        1452,
+        1436,
+        1507,
+        1556,
+        1513
+      ]
+    }
+  ],
+  "result": {
+    "trials_per_model": 81920,
+    "net_success": [
+      -36,
+      64
+    ],
+    "models": {
+      "start": {
+        "success": 80863,
+        "macro": 0.98709716796875,
+        "by_task": [
+          16175,
+          16258,
+          16271,
+          16255,
+          15904
+        ]
+      },
+      "c1": {
+        "success": 81081,
+        "macro": 0.98975830078125,
+        "by_task": [
+          16178,
+          16272,
+          16294,
+          16272,
+          16065
+        ]
+      },
+      "m1": {
+        "success": 81045,
+        "macro": 0.98931884765625,
+        "by_task": [
+          16120,
+          16278,
+          16286,
+          16280,
+          16081
+        ]
+      },
+      "c2": {
+        "success": 81017,
+        "macro": 0.98897705078125,
+        "by_task": [
+          16146,
+          16266,
+          16269,
+          16266,
+          16070
+        ]
+      },
+      "m2": {
+        "success": 81081,
+        "macro": 0.98975830078125,
+        "by_task": [
+          16146,
+          16258,
+          16305,
+          16290,
+          16082
+        ]
+      }
+    },
+    "contrasts": {
+      "pair1": {
+        "gear_mesh_large": {
+          "pp": -0.35400390625,
+          "interval": [
+            -0.6021221951723232,
+            -0.11557217895347544
+          ]
+        },
+        "peg_insert_16mm": {
+          "pp": 0.03662109375,
+          "interval": [
+            -0.14703291657142406,
+            0.21289797060983395
+          ]
+        },
+        "peg_insert_12mm": {
+          "pp": -0.048828125,
+          "interval": [
+            -0.21196653867852866,
+            0.1093989745243146
+          ]
+        },
+        "rod_insert_8mm": {
+          "pp": 0.048828125,
+          "interval": [
+            -0.12573477821621176,
+            0.21511166627390677
+          ]
+        },
+        "rj45": {
+          "pp": 0.09765625,
+          "interval": [
+            -0.16626950243719316,
+            0.36791582372207693
+          ]
+        },
+        "macro": {
+          "pp": -0.0439453125,
+          "interval": [
+            -0.13991594540144142,
+            0.05170728754299674
+          ]
+        },
+        "other_four": {
+          "pp": -0.079345703125,
+          "interval": [
+            -0.17502162114218583,
+            0.014179986799740876
+          ]
+        }
+      },
+      "pair2": {
+        "gear_mesh_large": {
+          "pp": 0.0,
+          "interval": [
+            -0.24891906785376725,
+            0.242773826337878
+          ]
+        },
+        "peg_insert_16mm": {
+          "pp": -0.048828125,
+          "interval": [
+            -0.23720614015641292,
+            0.148847603007238
+          ]
+        },
+        "peg_insert_12mm": {
+          "pp": 0.2197265625,
+          "interval": [
+            0.05415979295233605,
+            0.40464809754417097
+          ]
+        },
+        "rod_insert_8mm": {
+          "pp": 0.146484375,
+          "interval": [
+            -0.010801528667680586,
+            0.30439624557747247
+          ]
+        },
+        "rj45": {
+          "pp": 0.0732421875,
+          "interval": [
+            -0.2173729244936982,
+            0.35242161309764664
+          ]
+        },
+        "macro": {
+          "pp": 0.078125,
+          "interval": [
+            -0.016414644860883273,
+            0.1744364602900606
+          ]
+        },
+        "other_four": {
+          "pp": 0.079345703125,
+          "interval": [
+            -0.017573111795267958,
+            0.17704797361222802
+          ]
+        }
+      },
+      "pooled": {
+        "gear_mesh_large": {
+          "pp": -0.177001953125,
+          "interval": [
+            -0.36502055347292306,
+            -0.005690617724646823
+          ]
+        },
+        "peg_insert_16mm": {
+          "pp": -0.006103515625,
+          "interval": [
+            -0.13455236295591352,
+            0.11970975192991151
+          ]
+        },
+        "peg_insert_12mm": {
+          "pp": 0.08544921875,
+          "interval": [
+            -0.03172885374786335,
+            0.20509905759089606
+          ]
+        },
+        "rod_insert_8mm": {
+          "pp": 0.09765625,
+          "interval": [
+            -0.016470841156133554,
+            0.21034757288036549
+          ]
+        },
+        "rj45": {
+          "pp": 0.08544921875,
+          "interval": [
+            -0.10929654901759693,
+            0.273879694211416
+          ]
+        },
+        "macro": {
+          "pp": 0.01708984375,
+          "interval": [
+            -0.05042738669794598,
+            0.0840313652626574
+          ]
+        },
+        "other_four": {
+          "pp": 0.0,
+          "interval": [
+            -0.07029132420983669,
+            0.06705276857475088
+          ]
+        }
+      },
+      "method_vs_start": {
+        "gear_mesh_large": {
+          "pp": -0.25634765625,
+          "interval": [
+            -0.4641822734693455,
+            -0.050862216025643545
+          ]
+        },
+        "peg_insert_16mm": {
+          "pp": 0.06103515625,
+          "interval": [
+            -0.11208775444848515,
+            0.22663287278369523
+          ]
+        },
+        "peg_insert_12mm": {
+          "pp": 0.1495361328125,
+          "interval": [
+            -0.0021986896763101582,
+            0.2996589656936577
+          ]
+        },
+        "rod_insert_8mm": {
+          "pp": 0.18310546875,
+          "interval": [
+            0.02669138862277956,
+            0.3352800391000947
+          ]
+        },
+        "rj45": {
+          "pp": 1.0833740234375,
+          "interval": [
+            0.782011242848124,
+            1.3891681089593644
+          ]
+        },
+        "macro": {
+          "pp": 0.244140625,
+          "interval": [
+            0.15201188278980515,
+            0.3330038907125331
+          ]
+        },
+        "other_four": {
+          "pp": 0.034332275390625,
+          "interval": [
+            -0.05346113043267691,
+            0.12019106555549408
+          ]
+        }
+      },
+      "ordinary_vs_start": {
+        "gear_mesh_large": {
+          "pp": -0.079345703125,
+          "interval": [
+            -0.27337164314403783,
+            0.11346333634261585
+          ]
+        },
+        "peg_insert_16mm": {
+          "pp": 0.067138671875,
+          "interval": [
+            -0.09666607594928167,
+            0.22841591561940333
+          ]
+        },
+        "peg_insert_12mm": {
+          "pp": 0.0640869140625,
+          "interval": [
+            -0.08797134744007275,
+            0.20955333186164204
+          ]
+        },
+        "rod_insert_8mm": {
+          "pp": 0.08544921875,
+          "interval": [
+            -0.06962110800360258,
+            0.2416256847477021
+          ]
+        },
+        "rj45": {
+          "pp": 0.9979248046875,
+          "interval": [
+            0.6976531575783181,
+            1.299534546885094
+          ]
+        },
+        "macro": {
+          "pp": 0.22705078125,
+          "interval": [
+            0.13704206573867087,
+            0.31716128427519286
+          ]
+        },
+        "other_four": {
+          "pp": 0.034332275390625,
+          "interval": [
+            -0.04970334058158817,
+            0.11788725411832142
+          ]
+        }
+      }
+    },
+    "switches": [
+      [
+        {
+          "won": 174,
+          "lost": 152,
+          "net": 22
+        },
+        {
+          "won": 189,
+          "lost": 155,
+          "net": 34
+        }
+      ],
+      [
+        {
+          "won": 152,
+          "lost": 171,
+          "net": -19
+        },
+        {
+          "won": 191,
+          "lost": 156,
+          "net": 35
+        }
+      ],
+      [
+        {
+          "won": 154,
+          "lost": 199,
+          "net": -45
+        },
+        {
+          "won": 184,
+          "lost": 159,
+          "net": 25
+        }
+      ],
+      [
+        {
+          "won": 155,
+          "lost": 149,
+          "net": 6
+        },
+        {
+          "won": 149,
+          "lost": 179,
+          "net": -30
+        }
+      ]
+    ],
+    "omit_one_table_pp": [
+      -0.022786458333333332,
+      0.009765625,
+      0.0390625,
+      0.042317708333333336
+    ],
+    "passed": false
+  }
+}

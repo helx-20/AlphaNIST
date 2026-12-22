@@ -115,3 +115,87 @@ Against ordinary PPO with the same zero entropy coefficient, the selected arm ha
 Both resampling arms collected more failures than the ordinary run. In the selected arm, 60,691 failures came from 51,631 starts. Their normalized coefficients gave an effective sample size of 45,811, below 49,575 in ordinary PPO. This screen does not establish an increase in effective failure coverage. The [longer continuation](EXTENSION.md) is a separate experiment on the same development data.
 
 [Machine-readable screening report](searchScreen.json). The [breakdown by starting type](STARTS.md) compares exposure and final outcomes. The audit uses [search_training.py](search_training.py), [search_screen.py](search_screen.py) and [search_scoring.py](search_scoring.py).
+
+## Independent replication
+
+**The selected method did not pass replication.** With the entropy bonus disabled, ordinary PPO averaged 98.937% and safety splits with averaged returns reached 98.954%. The average difference was +0.017 percentage points (95% interval −0.050 to +0.084). The first training pair lost 36 successes and the second gained 64. Both conditions for confirmation failed. Each of four runs used 262,144,000 training actions and each of five policies faced 81,920 paired trials. We found no duplicate task and initial-state vectors across the 32,768 new test slots, 32,768 new training slots and 352,256 historical slots.
+
+![Comparison with the matched ordinary policy](confirm45.png)
+
+[中文图表](confirm45CN.png)
+
+| Policy | Successes | Rate | Safety | Timeout | By 4 s | By 14 s |
+|---|---:|---:|---:|---:|---:|---:|
+| 53,000 | 80,863 | 98.710% | 864 | 193 | 67,305 | 80,827 |
+| 70/71 Ordinary, entropy zero | 81,081 | 98.976% | 559 | 280 | 70,802 | 81,053 |
+| 70/71 Splits with averaged returns | 81,045 | 98.932% | 629 | 246 | 70,981 | 81,020 |
+| 72/73 Ordinary, entropy zero | 81,017 | 98.898% | 670 | 233 | 71,263 | 81,001 |
+| 72/73 Splits with averaged returns | 81,081 | 98.976% | 628 | 211 | 71,129 | 81,055 |
+
+The early columns count clean completions by actions 100 and 350 on the same evaluation trajectories. The primary endpoint is action 375, or 15 seconds. Safety takes precedence over simultaneous timeout and assembly.
+
+| Contrast | Change in pp [95% interval] | Large gear | Peg 16 | Peg 12 | Rod 8 | RJ45 |
+|---|---:|---:|---:|---:|---:|---:|
+| Pair 1 | -0.044 [-0.140, +0.052] | -0.354 | +0.037 | -0.049 | +0.049 | +0.098 |
+| Pair 2 | +0.078 [-0.016, +0.174] | 0.000 | -0.049 | +0.220 | +0.146 | +0.073 |
+| Equal average | +0.017 [-0.050, +0.084] | -0.177 | -0.006 | +0.085 | +0.098 | +0.085 |
+| Method vs 53,000 | +0.244 [+0.152, +0.333] | -0.256 | +0.061 | +0.150 | +0.183 | +1.083 |
+| Ordinary vs 53,000 | +0.227 [+0.137, +0.317] | -0.079 | +0.067 | +0.064 | +0.085 | +0.998 |
+
+The first two rows subtract ordinary from the selected method within each training pair. The third row averages them equally. Task columns show changes in percentage points. Average comparisons to the unmodified policy use those same four new tables.
+
+| Contrast | RJ45, pp [95% interval] | Other four, pp [95% interval] |
+|---|---:|---:|
+| Pair 1 | +0.098 [-0.166, +0.368] | -0.079 [-0.175, +0.014] |
+| Pair 2 | +0.073 [-0.217, +0.352] | +0.079 [-0.018, +0.177] |
+| Equal average | +0.085 [-0.109, +0.274] | 0.000 [-0.070, +0.067] |
+| Method vs 53,000 | +1.083 [+0.782, +1.389] | +0.034 [-0.053, +0.120] |
+| Ordinary vs 53,000 | +0.998 [+0.698, +1.300] | +0.034 [-0.050, +0.118] |
+
+These are descriptive contrasts. The second column pools trials of the connector task and the third averages the other four tasks equally in every resample. The primary metric uses all five tasks.
+
+| Table | Pair 1 won | Lost | Net | Pair 2 won | Lost | Net | Mean pp omitting table |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2451000 | 174 | 152 | 22 | 189 | 155 | 34 | -0.023 |
+| 2451100 | 152 | 171 | -19 | 191 | 156 | 35 | +0.010 |
+| 2451200 | 154 | 199 | -45 | 184 | 159 | 25 | +0.039 |
+| 2451300 | 155 | 149 | 6 | 149 | 179 | -30 | +0.042 |
+
+Removing one table at a time is descriptive. The registered decision uses all four tables and both pairs. The 95% paired intervals resample starting slots within table and task and exclude variation across training runs.
+
+| Run | Failures | Safety | Timeout | Failure roots | Root ESS | Arm SD | Above 0.9 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 70/71 Ordinary, entropy zero | 45,438 | 35,204 | 10,234 | 45,438 | 45,438 | 0.3041 | 13.103% |
+| 70/71 Splits with averaged returns | 60,487 | 44,075 | 16,412 | 50,705 | 44,986 | 0.3066 | 12.333% |
+| 72/73 Ordinary, entropy zero | 47,705 | 37,798 | 9,907 | 47,705 | 47,705 | 0.3067 | 13.145% |
+| 72/73 Splits with averaged returns | 61,518 | 47,619 | 13,899 | 52,691 | 46,757 | 0.3067 | 12.526% |
+
+Training failures count terminal transitions. Failure roots count separate episode starts with at least one failure. Root ESS is the Kish effective sample size after adding the normalized loss coefficients of failures that share an episode start. It measures weight concentration. It cannot establish the independence or quality of the updates. Arm SD is the average of the seven final action standard deviations. Above 0.9 counts the fraction of training actions exceeding at least one arm limit used at evaluation. The training commands were uncapped.
+
+| Comparison | Early to clean | Clean to early | Later to clean | Clean to later | Timeout to clean | Clean to timeout | Safety to timeout | Timeout to safety | Net clean | Actions on common successes |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Pair 1 | 70 | 116 | 337 | 364 | 228 | 191 | 7 | 4 | -36 | −0.21 |
+| Pair 2 | 118 | 85 | 396 | 387 | 199 | 177 | 2 | 2 | 64 | 0.20 |
+
+Each transition goes from the reference to the candidate on the same trial. Early and later refer to safety failures by action five and after action five. Changes between safety failure and timeout do not affect clean success. The last column gives the mean change in actions where both succeeded. A negative value means earlier completion.
+
+[All transitions by task and against the starting policy](confirm45Outcomes.json) come from [search_outcomes.py](search_outcomes.py).
+
+<details>
+
+<summary>Action limits and learning diagnostics</summary>
+
+| Workers | Forks with an eligible prefix | Copies | Mean absolute change |
+|---|---:|---:|---:|
+| 70/71 | 198,370 | 252,148 | 0.010201 |
+| 72/73 | 198,072 | 253,242 | 0.010773 |
+
+At each fork inside a rollout, compare the mean of the child advantages to the continuing source advantage. These values precede standardization. The [return calculation](fork_returns.py) propagates that change backward into earlier transitions. The row excludes forks at rollout boundaries.
+
+</details>
+
+The two pairs gained 16 and 12 clean completions on RJ45. The other four tasks canceled in the average. In the first pair, large gear alone lost 58. Of that deficit, 28 came from the net switch between clean success and a safety failure by the fifth action, 18 from later safety failures and 12 from timeouts. The second pair broke even on large gear. Across tasks, the method averaged 28 fewer timeouts and 14 more safety failures per 81,920 trials. The gain changes sign when the first table is omitted.
+
+Relative to the starting policy at 98.710%, ordinary gained 0.227 percentage points and the method gained 0.244. The method collected 33.1% and 29.0% more training failures in the two pairs. After combining failures from the same episode start, their loss ESS fell by 1.0% and 2.0%. We retired all four tables from further confirmation. The [longer continuation](EXTENSION.md) uses the original screening pair. The next [adaptive reset test](HISTORY.md) changes the initial-state distribution using a run's own completed episodes.
+
+[Selection lock](choice45.json) and [full replication report](confirm45.json) produced with [search_confirm.py](search_confirm.py).
