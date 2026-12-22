@@ -1,0 +1,4684 @@
+{
+  "iteration": 54000,
+  "source": "2c50c8726f520e7e4c218ef8292a969d73b01ffb85aea82e4a844bc793dad423",
+  "lock": "820628f41f14bc1f9025f248c0d4e4556b06252544b7841c8d7d6dc20f070a2b",
+  "profile": {
+    "bin_edges": [
+      0.001,
+      0.002,
+      0.005,
+      0.01,
+      0.02,
+      0.05,
+      0.1,
+      0.2,
+      0.4,
+      0.6,
+      0.8,
+      0.95
+    ],
+    "all": {
+      "safety": {
+        "frames": 1950963,
+        "positive": 10714,
+        "probability": 0.007854878099508343,
+        "rate": 0.005491646945636591,
+        "brier": 0.005448057413915181,
+        "ece": 0.0023894032693502465,
+        "bins": [
+          {
+            "n": 134131,
+            "positive": 54,
+            "estimated": 0.0003409466713132197,
+            "observed": 0.0004025914963729488
+          },
+          {
+            "n": 106837,
+            "positive": 185,
+            "estimated": 0.0015700372302199365,
+            "observed": 0.001731609835543866
+          },
+          {
+            "n": 778474,
+            "positive": 2334,
+            "estimated": 0.003506956352163542,
+            "observed": 0.0029981733493989523
+          },
+          {
+            "n": 450809,
+            "positive": 2195,
+            "estimated": 0.006832827123420489,
+            "observed": 0.004869024353994707
+          },
+          {
+            "n": 354001,
+            "positive": 2963,
+            "estimated": 0.014348485001900203,
+            "observed": 0.008370032853014539
+          },
+          {
+            "n": 112763,
+            "positive": 2360,
+            "estimated": 0.027101081943103095,
+            "observed": 0.020928850775520338
+          },
+          {
+            "n": 11025,
+            "positive": 410,
+            "estimated": 0.06649515258314385,
+            "observed": 0.037188208616780044
+          },
+          {
+            "n": 2566,
+            "positive": 161,
+            "estimated": 0.13072320045605237,
+            "observed": 0.0627435697583788
+          },
+          {
+            "n": 331,
+            "positive": 41,
+            "estimated": 0.25408830707392943,
+            "observed": 0.12386706948640483
+          },
+          {
+            "n": 26,
+            "positive": 11,
+            "estimated": 0.4887420227456513,
+            "observed": 0.4230769230769231
+          },
+          {
+            "n": 0,
+            "positive": 0,
+            "estimated": null,
+            "observed": null
+          },
+          {
+            "n": 0,
+            "positive": 0,
+            "estimated": null,
+            "observed": null
+          },
+          {
+            "n": 0,
+            "positive": 0,
+            "estimated": null,
+            "observed": null
+          }
+        ]
+      },
+      "given_safety": {
+        "frames": 10714,
+        "positive": 2064,
+        "probability": 0.14458305398240084,
+        "rate": 0.19264513720365875,
+        "brier": 0.1196939592923161,
+        "ece": 0.04814418957720885,
+        "bins": [
+          {
+            "n": 460,
+            "positive": 12,
+            "estimated": 0.0004555259075638051,
+            "observed": 0.02608695652173913
+          },
+          {
+            "n": 298,
+            "positive": 0,
+            "estimated": 0.0014759857343250883,
+            "observed": 0.0
+          },
+          {
+            "n": 460,
+            "positive": 17,
+            "estimated": 0.0034109886180119027,
+            "observed": 0.03695652173913044
+          },
+          {
+            "n": 605,
+            "positive": 16,
+            "estimated": 0.00740859023208355,
+            "observed": 0.026446280991735537
+          },
+          {
+            "n": 877,
+            "positive": 20,
+            "estimated": 0.014735883827691521,
+            "observed": 0.02280501710376283
+          },
+          {
+            "n": 1705,
+            "positive": 141,
+            "estimated": 0.03410227945024575,
+            "observed": 0.08269794721407625
+          },
+          {
+            "n": 1807,
+            "positive": 144,
+            "estimated": 0.07212067886031338,
+            "observed": 0.07969009407858328
+          },
+          {
+            "n": 1673,
+            "positive": 350,
+            "estimated": 0.1454775164935618,
+            "observed": 0.20920502092050208
+          },
+          {
+            "n": 1748,
+            "positive": 694,
+            "estimated": 0.2878027553057637,
+            "observed": 0.39702517162471396
+          },
+          {
+            "n": 770,
+            "positive": 421,
+            "estimated": 0.4834788767417287,
+            "observed": 0.5467532467532468
+          },
+          {
+            "n": 259,
+            "positive": 199,
+            "estimated": 0.6899249862393808,
+            "observed": 0.7683397683397684
+          },
+          {
+            "n": 52,
+            "positive": 50,
+            "estimated": 0.8373071475185111,
+            "observed": 0.9615384615384616
+          },
+          {
+            "n": 0,
+            "positive": 0,
+            "estimated": null,
+            "observed": null
+          }
+        ]
+      },
+      "product": {
+        "frames": 1950963,
+        "positive": 2064,
+        "probability": 0.0011145149091806618,
+        "rate": 0.0010579390793162145,
+        "brier": 0.001045117067274282,
+        "ece": 0.0001863132474763249,
+        "bins": [
+          {
+            "n": 1435321,
+            "positive": 453,
+            "estimated": 0.0002563142584311753,
+            "observed": 0.0003156088428999506
+          },
+          {
+            "n": 275103,
+            "positive": 306,
+            "estimated": 0.001423799749092158,
+            "observed": 0.0011123106618248439
+          },
+          {
+            "n": 177638,
+            "positive": 569,
+            "estimated": 0.002981685371751421,
+            "observed": 0.0032031434715545097
+          },
+          {
+            "n": 38469,
+            "positive": 215,
+            "estimated": 0.006743302165606819,
+            "observed": 0.005588915750344433
+          },
+          {
+            "n": 14602,
+            "positive": 174,
+            "estimated": 0.013741209179434234,
+            "observed": 0.011916175866319682
+          },
+          {
+            "n": 7404,
+            "positive": 184,
+            "estimated": 0.02986801544886663,
+            "observed": 0.02485143165856294
+          },
+          {
+            "n": 1914,
+            "positive": 96,
+            "estimated": 0.06697208699457925,
+            "observed": 0.050156739811912224
+          },
+          {
+            "n": 458,
+            "positive": 50,
+            "estimated": 0.1328769231127435,
+            "observed": 0.1091703056768559
+          },
+          {
+            "n": 51,
+            "positive": 14,
+            "estimated": 0.26358567054022003,
+            "observed": 0.27450980392156865
+          },
+          {
+            "n": 3,
+            "positive": 3,
+            "estimated": 0.48227209047359126,
+            "observed": 1.0
+          },
+          {
+            "n": 0,
+            "positive": 0,
+            "estimated": null,
+            "observed": null
+          },
+          {
+            "n": 0,
+            "positive": 0,
+            "estimated": null,
+            "observed": null
+          },
+          {
+            "n": 0,
+            "positive": 0,
+            "estimated": null,
+            "observed": null
+          }
+        ]
+      }
+    },
+    "eligible": {
+      "safety": {
+        "frames": 1916598,
+        "positive": 10385,
+        "probability": 0.007741341061244413,
+        "rate": 0.005418454991604917,
+        "brier": 0.00537586348193604,
+        "ece": 0.0023389731060995443,
+        "bins": [
+          {
+            "n": 127316,
+            "positive": 40,
+            "estimated": 0.00035204118148171647,
+            "observed": 0.0003141788934619372
+          },
+          {
+            "n": 105441,
+            "positive": 181,
+            "estimated": 0.0015703930069653326,
+            "observed": 0.0017165998046300775
+          },
+          {
+            "n": 771117,
+            "positive": 2290,
+            "estimated": 0.003507143254763026,
+            "observed": 0.0029697179546035166
+          },
+          {
+            "n": 443695,
+            "positive": 2150,
+            "estimated": 0.00682776653390842,
+            "observed": 0.004845671012745242
+          },
+          {
+            "n": 349059,
+            "positive": 2923,
+            "estimated": 0.014346979211969892,
+            "observed": 0.008373942514016255
+          },
+          {
+            "n": 107773,
+            "positive": 2269,
+            "estimated": 0.02701383472517151,
+            "observed": 0.02105351061954293
+          },
+          {
+            "n": 9999,
+            "positive": 385,
+            "estimated": 0.0663838654771938,
+            "observed": 0.03850385038503851
+          },
+          {
+            "n": 2000,
+            "positive": 120,
+            "estimated": 0.12793572071101894,
+            "observed": 0.06
+          },
+          {
+            "n": 183,
+            "positive": 22,
+            "estimated": 0.2535464048899026,
+            "observed": 0.12021857923497267
+          },
+          {
+            "n": 15,
+            "positive": 5,
+            "estimated": 0.49492818228162977,
+            "observed": 0.3333333333333333
+          },
+          {
+            "n": 0,
+            "positive": 0,
+            "estimated": null,
+            "observed": null
+          },
+          {
+            "n": 0,
+            "positive": 0,
+            "estimated": null,
+            "observed": null
+          },
+          {
+            "n": 0,
+            "positive": 0,
+            "estimated": null,
+            "observed": null
+          }
+        ]
+      },
+      "given_safety": {
+        "frames": 10385,
+        "positive": 1957,
+        "probability": 0.13878457350856782,
+        "rate": 0.1884448724121329,
+        "brier": 0.11960735136216816,
+        "ece": 0.04974476560417051,
+        "bins": [
+          {
+            "n": 454,
+            "positive": 11,
+            "estimated": 0.00045620757002262874,
+            "observed": 0.024229074889867842
+          },
+          {
+            "n": 297,
+            "positive": 0,
+            "estimated": 0.0014767452622684461,
+            "observed": 0.0
+          },
+          {
+            "n": 455,
+            "positive": 17,
+            "estimated": 0.0034087275684562884,
+            "observed": 0.03736263736263736
+          },
+          {
+            "n": 599,
+            "positive": 16,
+            "estimated": 0.0074096204464872365,
+            "observed": 0.02671118530884808
+          },
+          {
+            "n": 861,
+            "positive": 20,
+            "estimated": 0.014754953892250814,
+            "observed": 0.023228803716608595
+          },
+          {
+            "n": 1676,
+            "positive": 141,
+            "estimated": 0.034095714362334474,
+            "observed": 0.08412887828162291
+          },
+          {
+            "n": 1764,
+            "positive": 142,
+            "estimated": 0.072051772530092,
+            "observed": 0.08049886621315193
+          },
+          {
+            "n": 1640,
+            "positive": 347,
+            "estimated": 0.14554435504014587,
+            "observed": 0.21158536585365853
+          },
+          {
+            "n": 1691,
+            "positive": 681,
+            "estimated": 0.2875299652600238,
+            "observed": 0.4027202838557067
+          },
+          {
+            "n": 708,
+            "positive": 394,
+            "estimated": 0.4824998517295216,
+            "observed": 0.556497175141243
+          },
+          {
+            "n": 196,
+            "positive": 145,
+            "estimated": 0.684262410728907,
+            "observed": 0.7397959183673469
+          },
+          {
+            "n": 44,
+            "positive": 43,
+            "estimated": 0.8423579602774999,
+            "observed": 0.9772727272727273
+          },
+          {
+            "n": 0,
+            "positive": 0,
+            "estimated": null,
+            "observed": null
+          }
+        ]
+      },
+      "product": {
+        "frames": 1916598,
+        "positive": 1957,
+        "probability": 0.0010484752686794687,
+        "rate": 0.001021080059563873,
+        "brier": 0.001010473552151652,
+        "ece": 0.00016571775523858113,
+        "bins": [
+          {
+            "n": 1412798,
+            "positive": 438,
+            "estimated": 0.00025669710392525134,
+            "observed": 0.0003100230889341576
+          },
+          {
+            "n": 271631,
+            "positive": 305,
+            "estimated": 0.001423572968727126,
+            "observed": 0.0011228468031999294
+          },
+          {
+            "n": 174299,
+            "positive": 566,
+            "estimated": 0.0029779803445450963,
+            "observed": 0.003247293444024349
+          },
+          {
+            "n": 36634,
+            "positive": 208,
+            "estimated": 0.0067284706801724456,
+            "observed": 0.0056777856635912
+          },
+          {
+            "n": 13325,
+            "positive": 160,
+            "estimated": 0.013700029295185955,
+            "observed": 0.01200750469043152
+          },
+          {
+            "n": 6233,
+            "positive": 167,
+            "estimated": 0.029766576396124053,
+            "observed": 0.026792876624418416
+          },
+          {
+            "n": 1472,
+            "positive": 76,
+            "estimated": 0.06581095108830327,
+            "observed": 0.051630434782608696
+          },
+          {
+            "n": 188,
+            "positive": 33,
+            "estimated": 0.12914188827777195,
+            "observed": 0.17553191489361702
+          },
+          {
+            "n": 15,
+            "positive": 1,
+            "estimated": 0.2613957083011423,
+            "observed": 0.06666666666666667
+          },
+          {
+            "n": 3,
+            "positive": 3,
+            "estimated": 0.48227209047359126,
+            "observed": 1.0
+          },
+          {
+            "n": 0,
+            "positive": 0,
+            "estimated": null,
+            "observed": null
+          },
+          {
+            "n": 0,
+            "positive": 0,
+            "estimated": null,
+            "observed": null
+          },
+          {
+            "n": 0,
+            "positive": 0,
+            "estimated": null,
+            "observed": null
+          }
+        ]
+      }
+    },
+    "tasks": {
+      "gear_mesh_large": {
+        "safety": {
+          "frames": 205061,
+          "positive": 1089,
+          "probability": 0.006117305811153269,
+          "rate": 0.005310614890203403,
+          "brier": 0.0052045052660034796,
+          "ece": 0.0013071964454042012,
+          "bins": [
+            {
+              "n": 52719,
+              "positive": 20,
+              "estimated": 0.0003928178616828926,
+              "observed": 0.0003793698666514919
+            },
+            {
+              "n": 27436,
+              "positive": 61,
+              "estimated": 0.001493086250928249,
+              "observed": 0.0022233561743694417
+            },
+            {
+              "n": 62236,
+              "positive": 238,
+              "estimated": 0.0033215277965239934,
+              "observed": 0.0038241532232148596
+            },
+            {
+              "n": 34378,
+              "positive": 201,
+              "estimated": 0.006957309746371011,
+              "observed": 0.005846762464366747
+            },
+            {
+              "n": 17051,
+              "positive": 204,
+              "estimated": 0.013780732594749727,
+              "observed": 0.011964107676969093
+            },
+            {
+              "n": 8296,
+              "positive": 178,
+              "estimated": 0.02989420777359963,
+              "observed": 0.02145612343297975
+            },
+            {
+              "n": 2151,
+              "positive": 100,
+              "estimated": 0.06873350466623608,
+              "observed": 0.046490004649000466
+            },
+            {
+              "n": 705,
+              "positive": 64,
+              "estimated": 0.1289265437915613,
+              "observed": 0.09078014184397164
+            },
+            {
+              "n": 79,
+              "positive": 19,
+              "estimated": 0.2522753207751441,
+              "observed": 0.24050632911392406
+            },
+            {
+              "n": 10,
+              "positive": 4,
+              "estimated": 0.5204217890941495,
+              "observed": 0.4
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            }
+          ]
+        },
+        "given_safety": {
+          "frames": 1089,
+          "positive": 399,
+          "probability": 0.3188899554195093,
+          "rate": 0.36639118457300274,
+          "brier": 0.17039141916774247,
+          "ece": 0.0645164851275844,
+          "bins": [
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            },
+            {
+              "n": 4,
+              "positive": 0,
+              "estimated": 0.0016260373582219873,
+              "observed": 0.0
+            },
+            {
+              "n": 16,
+              "positive": 0,
+              "estimated": 0.00361020570480477,
+              "observed": 0.0
+            },
+            {
+              "n": 18,
+              "positive": 0,
+              "estimated": 0.007017073889329772,
+              "observed": 0.0
+            },
+            {
+              "n": 32,
+              "positive": 0,
+              "estimated": 0.01469841025424663,
+              "observed": 0.0
+            },
+            {
+              "n": 58,
+              "positive": 0,
+              "estimated": 0.03379222336020252,
+              "observed": 0.0
+            },
+            {
+              "n": 79,
+              "positive": 2,
+              "estimated": 0.0779842166094815,
+              "observed": 0.02531645569620253
+            },
+            {
+              "n": 154,
+              "positive": 20,
+              "estimated": 0.14599468124674136,
+              "observed": 0.12987012987012986
+            },
+            {
+              "n": 332,
+              "positive": 131,
+              "estimated": 0.29713433207994006,
+              "observed": 0.39457831325301207
+            },
+            {
+              "n": 285,
+              "positive": 157,
+              "estimated": 0.48575630173447265,
+              "observed": 0.5508771929824562
+            },
+            {
+              "n": 93,
+              "positive": 71,
+              "estimated": 0.6881507570744978,
+              "observed": 0.7634408602150538
+            },
+            {
+              "n": 18,
+              "positive": 18,
+              "estimated": 0.8288438845088918,
+              "observed": 1.0
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            }
+          ]
+        },
+        "product": {
+          "frames": 205061,
+          "positive": 399,
+          "probability": 0.0020091024726230367,
+          "rate": 0.0019457624804326517,
+          "brier": 0.0018994035879865354,
+          "ece": 0.0003151345958628826,
+          "bins": [
+            {
+              "n": 132507,
+              "positive": 29,
+              "estimated": 0.0002975769773858543,
+              "observed": 0.00021885636230538764
+            },
+            {
+              "n": 31800,
+              "positive": 41,
+              "estimated": 0.001433326488303977,
+              "observed": 0.001289308176100629
+            },
+            {
+              "n": 24724,
+              "positive": 97,
+              "estimated": 0.0030525667341579155,
+              "observed": 0.003923313379712021
+            },
+            {
+              "n": 8780,
+              "positive": 50,
+              "estimated": 0.00690794660036188,
+              "observed": 0.0056947608200455585
+            },
+            {
+              "n": 4112,
+              "positive": 57,
+              "estimated": 0.013864752556166668,
+              "observed": 0.013861867704280155
+            },
+            {
+              "n": 2321,
+              "positive": 69,
+              "estimated": 0.030151548333609852,
+              "observed": 0.02972856527358897
+            },
+            {
+              "n": 706,
+              "positive": 37,
+              "estimated": 0.0671962064336678,
+              "observed": 0.05240793201133145
+            },
+            {
+              "n": 98,
+              "positive": 15,
+              "estimated": 0.12515201205526533,
+              "observed": 0.15306122448979592
+            },
+            {
+              "n": 10,
+              "positive": 1,
+              "estimated": 0.2708474793249202,
+              "observed": 0.1
+            },
+            {
+              "n": 3,
+              "positive": 3,
+              "estimated": 0.48227209047359126,
+              "observed": 1.0
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            }
+          ]
+        }
+      },
+      "peg_insert_16mm": {
+        "safety": {
+          "frames": 380340,
+          "positive": 1646,
+          "probability": 0.005431822643777755,
+          "rate": 0.0043277067886627755,
+          "brier": 0.004291507958145032,
+          "ece": 0.0014315879987144113,
+          "bins": [
+            {
+              "n": 5465,
+              "positive": 6,
+              "estimated": 0.000657410377880458,
+              "observed": 0.0010978956999085087
+            },
+            {
+              "n": 18654,
+              "positive": 33,
+              "estimated": 0.001624755386547038,
+              "observed": 0.0017690575747828885
+            },
+            {
+              "n": 211434,
+              "positive": 590,
+              "estimated": 0.003508335182888907,
+              "observed": 0.0027904688933662516
+            },
+            {
+              "n": 116308,
+              "positive": 475,
+              "estimated": 0.00666650860972665,
+              "observed": 0.004083983904804485
+            },
+            {
+              "n": 22646,
+              "positive": 355,
+              "estimated": 0.013151271207097895,
+              "observed": 0.01567605758191292
+            },
+            {
+              "n": 4859,
+              "positive": 135,
+              "estimated": 0.027950312369670775,
+              "observed": 0.027783494546202922
+            },
+            {
+              "n": 743,
+              "positive": 37,
+              "estimated": 0.06812531555272708,
+              "observed": 0.04979811574697174
+            },
+            {
+              "n": 211,
+              "positive": 14,
+              "estimated": 0.1239153313757186,
+              "observed": 0.06635071090047394
+            },
+            {
+              "n": 20,
+              "positive": 1,
+              "estimated": 0.22456826317699302,
+              "observed": 0.05
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            }
+          ]
+        },
+        "given_safety": {
+          "frames": 1646,
+          "positive": 327,
+          "probability": 0.12753317494918892,
+          "rate": 0.19866342648845686,
+          "brier": 0.13065331980424963,
+          "ece": 0.07306183402858658,
+          "bins": [
+            {
+              "n": 52,
+              "positive": 0,
+              "estimated": 0.000455463344641118,
+              "observed": 0.0
+            },
+            {
+              "n": 16,
+              "positive": 0,
+              "estimated": 0.0014050171888184081,
+              "observed": 0.0
+            },
+            {
+              "n": 57,
+              "positive": 7,
+              "estimated": 0.0035370038099746814,
+              "observed": 0.12280701754385964
+            },
+            {
+              "n": 89,
+              "positive": 0,
+              "estimated": 0.007190469491431163,
+              "observed": 0.0
+            },
+            {
+              "n": 105,
+              "positive": 2,
+              "estimated": 0.015143946285241143,
+              "observed": 0.01904761904761905
+            },
+            {
+              "n": 271,
+              "positive": 38,
+              "estimated": 0.0350329807490474,
+              "observed": 0.14022140221402213
+            },
+            {
+              "n": 453,
+              "positive": 38,
+              "estimated": 0.0716404084296787,
+              "observed": 0.08388520971302428
+            },
+            {
+              "n": 247,
+              "positive": 58,
+              "estimated": 0.1448921581085967,
+              "observed": 0.23481781376518218
+            },
+            {
+              "n": 238,
+              "positive": 98,
+              "estimated": 0.296045512327722,
+              "observed": 0.4117647058823529
+            },
+            {
+              "n": 106,
+              "positive": 79,
+              "estimated": 0.4843769076611259,
+              "observed": 0.7452830188679245
+            },
+            {
+              "n": 12,
+              "positive": 7,
+              "estimated": 0.6586313529191211,
+              "observed": 0.5833333333333334
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            }
+          ]
+        },
+        "product": {
+          "frames": 380340,
+          "positive": 327,
+          "probability": 0.0006520454478933355,
+          "rate": 0.000859757059473103,
+          "brier": 0.0008530479894330981,
+          "ece": 0.00031067488328025556,
+          "bins": [
+            {
+              "n": 318982,
+              "positive": 138,
+              "estimated": 0.00025630399804588974,
+              "observed": 0.0004326262923926742
+            },
+            {
+              "n": 44163,
+              "positive": 64,
+              "estimated": 0.0013969211658001206,
+              "observed": 0.001449176912800308
+            },
+            {
+              "n": 12494,
+              "positive": 54,
+              "estimated": 0.0027468330725115126,
+              "observed": 0.0043220745958059865
+            },
+            {
+              "n": 2467,
+              "positive": 10,
+              "estimated": 0.007037826607665419,
+              "observed": 0.004053506282934738
+            },
+            {
+              "n": 1407,
+              "positive": 11,
+              "estimated": 0.013740416246750705,
+              "observed": 0.007818052594171997
+            },
+            {
+              "n": 650,
+              "positive": 37,
+              "estimated": 0.030255342680437804,
+              "observed": 0.05692307692307692
+            },
+            {
+              "n": 140,
+              "positive": 12,
+              "estimated": 0.06417816980229474,
+              "observed": 0.08571428571428572
+            },
+            {
+              "n": 37,
+              "positive": 1,
+              "estimated": 0.13203895889170214,
+              "observed": 0.02702702702702703
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            }
+          ]
+        }
+      },
+      "peg_insert_12mm": {
+        "safety": {
+          "frames": 408386,
+          "positive": 1830,
+          "probability": 0.004684948785958414,
+          "rate": 0.00448105468845651,
+          "brier": 0.0044489909052631785,
+          "ece": 0.0006677762470491799,
+          "bins": [
+            {
+              "n": 9206,
+              "positive": 7,
+              "estimated": 0.0006307820700540528,
+              "observed": 0.0007603736693460786
+            },
+            {
+              "n": 25958,
+              "positive": 52,
+              "estimated": 0.00160855065057563,
+              "observed": 0.0020032359966099082
+            },
+            {
+              "n": 260789,
+              "positive": 894,
+              "estimated": 0.0035063039457122296,
+              "observed": 0.003428058698794811
+            },
+            {
+              "n": 94397,
+              "positive": 484,
+              "estimated": 0.0064417322131847055,
+              "observed": 0.005127281587338581
+            },
+            {
+              "n": 13860,
+              "positive": 238,
+              "estimated": 0.013084144803454862,
+              "observed": 0.01717171717171717
+            },
+            {
+              "n": 3285,
+              "positive": 122,
+              "estimated": 0.029032124120869276,
+              "observed": 0.03713850837138508
+            },
+            {
+              "n": 791,
+              "positive": 29,
+              "estimated": 0.06685053038543101,
+              "observed": 0.03666245259165613
+            },
+            {
+              "n": 93,
+              "positive": 4,
+              "estimated": 0.1263631547512503,
+              "observed": 0.043010752688172046
+            },
+            {
+              "n": 7,
+              "positive": 0,
+              "estimated": 0.2675349016915234,
+              "observed": 0.0
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            }
+          ]
+        },
+        "given_safety": {
+          "frames": 1830,
+          "positive": 274,
+          "probability": 0.11059976303545078,
+          "rate": 0.14972677595628414,
+          "brier": 0.10717658083587003,
+          "ece": 0.04660824646846444,
+          "bins": [
+            {
+              "n": 70,
+              "positive": 0,
+              "estimated": 0.0002671226527812371,
+              "observed": 0.0
+            },
+            {
+              "n": 19,
+              "positive": 0,
+              "estimated": 0.00161653909017766,
+              "observed": 0.0
+            },
+            {
+              "n": 66,
+              "positive": 5,
+              "estimated": 0.0034533485602162373,
+              "observed": 0.07575757575757576
+            },
+            {
+              "n": 140,
+              "positive": 8,
+              "estimated": 0.007883910656319633,
+              "observed": 0.05714285714285714
+            },
+            {
+              "n": 229,
+              "positive": 7,
+              "estimated": 0.014673054129878745,
+              "observed": 0.03056768558951965
+            },
+            {
+              "n": 326,
+              "positive": 24,
+              "estimated": 0.03391882586509655,
+              "observed": 0.0736196319018405
+            },
+            {
+              "n": 318,
+              "positive": 21,
+              "estimated": 0.07263689583956114,
+              "observed": 0.0660377358490566
+            },
+            {
+              "n": 346,
+              "positive": 58,
+              "estimated": 0.14180610512600803,
+              "observed": 0.1676300578034682
+            },
+            {
+              "n": 210,
+              "positive": 100,
+              "estimated": 0.28795636357657695,
+              "observed": 0.47619047619047616
+            },
+            {
+              "n": 88,
+              "positive": 44,
+              "estimated": 0.48030856601693034,
+              "observed": 0.5
+            },
+            {
+              "n": 18,
+              "positive": 7,
+              "estimated": 0.6498546105941083,
+              "observed": 0.3888888888888889
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            }
+          ]
+        },
+        "product": {
+          "frames": 408386,
+          "positive": 274,
+          "probability": 0.0005605952940475758,
+          "rate": 0.0006709338713863845,
+          "brier": 0.0006718014526286294,
+          "ece": 0.00022305065846995125,
+          "bins": [
+            {
+              "n": 349166,
+              "positive": 120,
+              "estimated": 0.00023170435985258087,
+              "observed": 0.0003436760738445324
+            },
+            {
+              "n": 44084,
+              "positive": 72,
+              "estimated": 0.001366916884901372,
+              "observed": 0.0016332456219943744
+            },
+            {
+              "n": 10915,
+              "positive": 36,
+              "estimated": 0.0027999101205430097,
+              "observed": 0.003298213467704993
+            },
+            {
+              "n": 2210,
+              "positive": 27,
+              "estimated": 0.006878182959501138,
+              "observed": 0.012217194570135747
+            },
+            {
+              "n": 1328,
+              "positive": 17,
+              "estimated": 0.013941520139679042,
+              "observed": 0.012801204819277108
+            },
+            {
+              "n": 602,
+              "positive": 2,
+              "estimated": 0.0281750242916279,
+              "observed": 0.0033222591362126247
+            },
+            {
+              "n": 69,
+              "positive": 0,
+              "estimated": 0.06309583698421999,
+              "observed": 0.0
+            },
+            {
+              "n": 7,
+              "positive": 0,
+              "estimated": 0.13903443288277892,
+              "observed": 0.0
+            },
+            {
+              "n": 5,
+              "positive": 0,
+              "estimated": 0.2424921662535863,
+              "observed": 0.0
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            }
+          ]
+        }
+      },
+      "rod_insert_8mm": {
+        "safety": {
+          "frames": 341999,
+          "positive": 1698,
+          "probability": 0.005720824018162368,
+          "rate": 0.004964926798031573,
+          "brier": 0.004927724443318636,
+          "ece": 0.0007651460501799342,
+          "bins": [
+            {
+              "n": 5681,
+              "positive": 5,
+              "estimated": 0.0006017346745316771,
+              "observed": 0.0008801267382503081
+            },
+            {
+              "n": 20440,
+              "positive": 28,
+              "estimated": 0.001615450103012118,
+              "observed": 0.0013698630136986301
+            },
+            {
+              "n": 188248,
+              "positive": 527,
+              "estimated": 0.003547012324310227,
+              "observed": 0.002799498533848965
+            },
+            {
+              "n": 99228,
+              "positive": 640,
+              "estimated": 0.0066315360962132565,
+              "observed": 0.006449792397307212
+            },
+            {
+              "n": 20502,
+              "positive": 239,
+              "estimated": 0.013338122124360469,
+              "observed": 0.011657399278119207
+            },
+            {
+              "n": 6331,
+              "positive": 177,
+              "estimated": 0.02898224362700602,
+              "observed": 0.027957668614752802
+            },
+            {
+              "n": 1229,
+              "positive": 58,
+              "estimated": 0.06652901396787993,
+              "observed": 0.047192839707078924
+            },
+            {
+              "n": 272,
+              "positive": 23,
+              "estimated": 0.13775686348234908,
+              "observed": 0.08455882352941177
+            },
+            {
+              "n": 68,
+              "positive": 1,
+              "estimated": 0.26686778800288985,
+              "observed": 0.014705882352941176
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            }
+          ]
+        },
+        "given_safety": {
+          "frames": 1698,
+          "positive": 402,
+          "probability": 0.14285108934146398,
+          "rate": 0.23674911660777384,
+          "brier": 0.134199000307937,
+          "ece": 0.09402340898551521,
+          "bins": [
+            {
+              "n": 102,
+              "positive": 10,
+              "estimated": 0.0004366324961576147,
+              "observed": 0.09803921568627451
+            },
+            {
+              "n": 73,
+              "positive": 0,
+              "estimated": 0.0014582065699363124,
+              "observed": 0.0
+            },
+            {
+              "n": 63,
+              "positive": 5,
+              "estimated": 0.0033794536297096006,
+              "observed": 0.07936507936507936
+            },
+            {
+              "n": 115,
+              "positive": 5,
+              "estimated": 0.0076718782894778575,
+              "observed": 0.043478260869565216
+            },
+            {
+              "n": 167,
+              "positive": 3,
+              "estimated": 0.014621578303111681,
+              "observed": 0.017964071856287425
+            },
+            {
+              "n": 314,
+              "positive": 39,
+              "estimated": 0.03363274518667435,
+              "observed": 0.12420382165605096
+            },
+            {
+              "n": 245,
+              "positive": 22,
+              "estimated": 0.07397469247357706,
+              "observed": 0.08979591836734693
+            },
+            {
+              "n": 211,
+              "positive": 66,
+              "estimated": 0.14282758308049862,
+              "observed": 0.3127962085308057
+            },
+            {
+              "n": 209,
+              "positive": 100,
+              "estimated": 0.2884390037905976,
+              "observed": 0.4784688995215311
+            },
+            {
+              "n": 112,
+              "positive": 74,
+              "estimated": 0.4941643686228381,
+              "observed": 0.6607142857142857
+            },
+            {
+              "n": 61,
+              "positive": 53,
+              "estimated": 0.6930715715629685,
+              "observed": 0.8688524590163934
+            },
+            {
+              "n": 26,
+              "positive": 25,
+              "estimated": 0.8517138588865367,
+              "observed": 0.9615384615384616
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            }
+          ]
+        },
+        "product": {
+          "frames": 341999,
+          "positive": 402,
+          "probability": 0.0009042553598712572,
+          "rate": 0.0011754420334562383,
+          "brier": 0.001155415971487434,
+          "ece": 0.000337805861507967,
+          "bins": [
+            {
+              "n": 263660,
+              "positive": 91,
+              "estimated": 0.00023330758836349655,
+              "observed": 0.0003451414700750967
+            },
+            {
+              "n": 42508,
+              "positive": 60,
+              "estimated": 0.0014487864784517408,
+              "observed": 0.0014114990119506916
+            },
+            {
+              "n": 28932,
+              "positive": 132,
+              "estimated": 0.0028157682584183355,
+              "observed": 0.004562422231439237
+            },
+            {
+              "n": 3815,
+              "positive": 38,
+              "estimated": 0.006915566855598692,
+              "observed": 0.009960681520314547
+            },
+            {
+              "n": 1782,
+              "positive": 24,
+              "estimated": 0.013892806720491134,
+              "observed": 0.013468013468013467
+            },
+            {
+              "n": 978,
+              "positive": 21,
+              "estimated": 0.03072581863322659,
+              "observed": 0.02147239263803681
+            },
+            {
+              "n": 292,
+              "positive": 20,
+              "estimated": 0.06574577377678376,
+              "observed": 0.0684931506849315
+            },
+            {
+              "n": 32,
+              "positive": 16,
+              "estimated": 0.13444504681142314,
+              "observed": 0.5
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            }
+          ]
+        }
+      },
+      "rj45": {
+        "safety": {
+          "frames": 580812,
+          "positive": 4122,
+          "probability": 0.01316586939617925,
+          "rate": 0.007096960806594905,
+          "brier": 0.007062033110320535,
+          "ece": 0.006068908589584333,
+          "bins": [
+            {
+              "n": 54245,
+              "positive": 2,
+              "estimated": 0.00020819113417670267,
+              "observed": 3.6869757581343905e-05
+            },
+            {
+              "n": 12953,
+              "positive": 7,
+              "estimated": 0.0015082799191774166,
+              "observed": 0.0005404153477958774
+            },
+            {
+              "n": 48410,
+              "positive": 41,
+              "estimated": 0.0035900509079650764,
+              "observed": 0.0008469324519727329
+            },
+            {
+              "n": 99384,
+              "positive": 350,
+              "estimated": 0.007534260393410197,
+              "observed": 0.003521693632777912
+            },
+            {
+              "n": 275000,
+              "positive": 1887,
+              "estimated": 0.014619413930008535,
+              "observed": 0.006861818181818182
+            },
+            {
+              "n": 85002,
+              "positive": 1657,
+              "estimated": 0.026454577329971585,
+              "observed": 0.019493658972730053
+            },
+            {
+              "n": 5085,
+              "positive": 161,
+              "estimated": 0.06502782010074899,
+              "observed": 0.03166175024582104
+            },
+            {
+              "n": 719,
+              "positive": 15,
+              "estimated": 0.12463206240562555,
+              "observed": 0.02086230876216968
+            },
+            {
+              "n": 9,
+              "positive": 1,
+              "estimated": 0.21756917711542012,
+              "observed": 0.1111111111111111
+            },
+            {
+              "n": 5,
+              "positive": 1,
+              "estimated": 0.4439409686565905,
+              "observed": 0.2
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            }
+          ]
+        },
+        "given_safety": {
+          "frames": 4122,
+          "positive": 555,
+          "probability": 0.10653282688296592,
+          "rate": 0.1346433770014556,
+          "brier": 0.1012876464270089,
+          "ece": 0.03615234452625289,
+          "bins": [
+            {
+              "n": 230,
+              "positive": 1,
+              "estimated": 0.0005226045328964003,
+              "observed": 0.004347826086956522
+            },
+            {
+              "n": 185,
+              "positive": 0,
+              "estimated": 0.0014726788979514572,
+              "observed": 0.0
+            },
+            {
+              "n": 253,
+              "positive": 0,
+              "estimated": 0.0033627349863881444,
+              "observed": 0.0
+            },
+            {
+              "n": 237,
+              "positive": 3,
+              "estimated": 0.00711430395580525,
+              "observed": 0.012658227848101266
+            },
+            {
+              "n": 328,
+              "positive": 8,
+              "estimated": 0.014761033051158095,
+              "observed": 0.024390243902439025
+            },
+            {
+              "n": 707,
+              "positive": 40,
+              "estimated": 0.0340485308525484,
+              "observed": 0.056577086280056574
+            },
+            {
+              "n": 669,
+              "positive": 59,
+              "estimated": 0.0706474380856231,
+              "observed": 0.08819133034379671
+            },
+            {
+              "n": 682,
+              "positive": 145,
+              "estimated": 0.14841593240092962,
+              "observed": 0.2126099706744868
+            },
+            {
+              "n": 702,
+              "positive": 252,
+              "estimated": 0.2797024970467891,
+              "observed": 0.358974358974359
+            },
+            {
+              "n": 117,
+              "positive": 40,
+              "estimated": 0.463349006178202,
+              "observed": 0.3418803418803419
+            },
+            {
+              "n": 12,
+              "positive": 7,
+              "estimated": 0.6865905836560838,
+              "observed": 0.5833333333333334
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            }
+          ]
+        },
+        "product": {
+          "frames": 580812,
+          "positive": 555,
+          "probability": 0.0013968795008276434,
+          "rate": 0.0009555587694469122,
+          "brier": 0.0009525015026957674,
+          "ece": 0.0004413207313807392,
+          "bins": [
+            {
+              "n": 348483,
+              "positive": 60,
+              "estimated": 0.00028425087399966046,
+              "observed": 0.00017217482631864394
+            },
+            {
+              "n": 109076,
+              "positive": 68,
+              "estimated": 0.0014445923733452453,
+              "observed": 0.0006234185338662951
+            },
+            {
+              "n": 97234,
+              "positive": 247,
+              "estimated": 0.00305697160985157,
+              "observed": 0.002540263693769669
+            },
+            {
+              "n": 19362,
+              "positive": 83,
+              "estimated": 0.00655371519525585,
+              "observed": 0.004286747236855697
+            },
+            {
+              "n": 4696,
+              "positive": 51,
+              "estimated": 0.013402244860904801,
+              "observed": 0.0108603066439523
+            },
+            {
+              "n": 1682,
+              "positive": 38,
+              "estimated": 0.029058346614502507,
+              "observed": 0.022592152199762187
+            },
+            {
+              "n": 265,
+              "positive": 7,
+              "estimated": 0.06376179544437598,
+              "observed": 0.026415094339622643
+            },
+            {
+              "n": 14,
+              "positive": 1,
+              "estimated": 0.13234670054765213,
+              "observed": 0.07142857142857142
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            },
+            {
+              "n": 0,
+              "positive": 0,
+              "estimated": null,
+              "observed": null
+            }
+          ]
+        }
+      }
+    },
+    "ranking": {
+      "0.0025": {
+        "safety": {
+          "selected": 4793,
+          "safety": 244,
+          "within8": 171,
+          "by_task": [
+            44,
+            50,
+            17,
+            43,
+            17
+          ],
+          "two_to_eight": 134
+        },
+        "mixture": {
+          "selected": 4793,
+          "safety": 265,
+          "within8": 187,
+          "by_task": [
+            42,
+            52,
+            12,
+            49,
+            32
+          ],
+          "two_to_eight": 144
+        },
+        "product": {
+          "selected": 4793,
+          "safety": 267,
+          "within8": 187,
+          "by_task": [
+            40,
+            52,
+            7,
+            51,
+            37
+          ],
+          "two_to_eight": 147
+        }
+      },
+      "0.01": {
+        "safety": {
+          "selected": 19168,
+          "safety": 763,
+          "within8": 381,
+          "by_task": [
+            98,
+            78,
+            38,
+            99,
+            68
+          ],
+          "two_to_eight": 316
+        },
+        "mixture": {
+          "selected": 19168,
+          "safety": 724,
+          "within8": 394,
+          "by_task": [
+            100,
+            70,
+            46,
+            88,
+            90
+          ],
+          "two_to_eight": 324
+        },
+        "product": {
+          "selected": 19168,
+          "safety": 710,
+          "within8": 392,
+          "by_task": [
+            99,
+            70,
+            46,
+            83,
+            94
+          ],
+          "two_to_eight": 322
+        }
+      },
+      "0.05": {
+        "safety": {
+          "selected": 95832,
+          "safety": 2475,
+          "within8": 759,
+          "by_task": [
+            189,
+            121,
+            82,
+            169,
+            198
+          ],
+          "two_to_eight": 627
+        },
+        "mixture": {
+          "selected": 95832,
+          "safety": 2240,
+          "within8": 839,
+          "by_task": [
+            193,
+            136,
+            92,
+            210,
+            208
+          ],
+          "two_to_eight": 696
+        },
+        "product": {
+          "selected": 95832,
+          "safety": 1838,
+          "within8": 806,
+          "by_task": [
+            195,
+            126,
+            99,
+            194,
+            192
+          ],
+          "two_to_eight": 667
+        }
+      }
+    }
+  },
+  "comparison": {
+    "4": {
+      "copies": 10273,
+      "covered": {
+        "starts": {
+          "total": 34365,
+          "by_task": [
+            6790,
+            6926,
+            6965,
+            6862,
+            6822
+          ]
+        },
+        "safety": {
+          "total": 329,
+          "by_task": [
+            88,
+            41,
+            36,
+            61,
+            103
+          ]
+        },
+        "first_action": {
+          "total": 37,
+          "by_task": [
+            9,
+            0,
+            0,
+            5,
+            23
+          ]
+        },
+        "timeout": {
+          "total": 134,
+          "by_task": [
+            3,
+            13,
+            10,
+            23,
+            85
+          ]
+        },
+        "actions": 1950963,
+        "rules": {
+          "safety": {
+            "in_cohort": 6970,
+            "outside_cohort": 3303,
+            "frames": 5746,
+            "starts": {
+              "total": 1679,
+              "by_task": [
+                365,
+                315,
+                308,
+                321,
+                370
+              ]
+            },
+            "timeout_starts": {
+              "total": 23,
+              "by_task": [
+                2,
+                4,
+                2,
+                2,
+                13
+              ]
+            },
+            "safety": {
+              "ever": {
+                "total": 74,
+                "by_task": [
+                  27,
+                  11,
+                  8,
+                  17,
+                  11
+                ]
+              },
+              "terminal": {
+                "total": 36,
+                "by_task": [
+                  14,
+                  4,
+                  4,
+                  11,
+                  3
+                ]
+              },
+              "two_to_eight": {
+                "total": 52,
+                "by_task": [
+                  24,
+                  10,
+                  4,
+                  11,
+                  3
+                ]
+              },
+              "within_eight": {
+                "total": 61,
+                "by_task": [
+                  25,
+                  10,
+                  4,
+                  16,
+                  6
+                ]
+              },
+              "nine_or_more": {
+                "total": 25,
+                "by_task": [
+                  6,
+                  3,
+                  5,
+                  6,
+                  5
+                ]
+              }
+            },
+            "observed_remaining": 594450
+          },
+          "mixture": {
+            "in_cohort": 6971,
+            "outside_cohort": 3302,
+            "frames": 5501,
+            "starts": {
+              "total": 1728,
+              "by_task": [
+                398,
+                321,
+                311,
+                295,
+                403
+              ]
+            },
+            "timeout_starts": {
+              "total": 19,
+              "by_task": [
+                2,
+                3,
+                2,
+                1,
+                11
+              ]
+            },
+            "safety": {
+              "ever": {
+                "total": 75,
+                "by_task": [
+                  28,
+                  11,
+                  6,
+                  13,
+                  17
+                ]
+              },
+              "terminal": {
+                "total": 40,
+                "by_task": [
+                  15,
+                  7,
+                  3,
+                  9,
+                  6
+                ]
+              },
+              "two_to_eight": {
+                "total": 48,
+                "by_task": [
+                  23,
+                  9,
+                  3,
+                  8,
+                  5
+                ]
+              },
+              "within_eight": {
+                "total": 59,
+                "by_task": [
+                  24,
+                  9,
+                  3,
+                  13,
+                  10
+                ]
+              },
+              "nine_or_more": {
+                "total": 26,
+                "by_task": [
+                  7,
+                  4,
+                  4,
+                  4,
+                  7
+                ]
+              }
+            },
+            "observed_remaining": 556205
+          },
+          "product": {
+            "in_cohort": 6972,
+            "outside_cohort": 3301,
+            "frames": 5450,
+            "starts": {
+              "total": 1746,
+              "by_task": [
+                404,
+                320,
+                317,
+                298,
+                407
+              ]
+            },
+            "timeout_starts": {
+              "total": 15,
+              "by_task": [
+                2,
+                3,
+                2,
+                0,
+                8
+              ]
+            },
+            "safety": {
+              "ever": {
+                "total": 75,
+                "by_task": [
+                  28,
+                  11,
+                  6,
+                  13,
+                  17
+                ]
+              },
+              "terminal": {
+                "total": 40,
+                "by_task": [
+                  15,
+                  7,
+                  3,
+                  9,
+                  6
+                ]
+              },
+              "two_to_eight": {
+                "total": 48,
+                "by_task": [
+                  23,
+                  9,
+                  3,
+                  8,
+                  5
+                ]
+              },
+              "within_eight": {
+                "total": 59,
+                "by_task": [
+                  24,
+                  9,
+                  3,
+                  13,
+                  10
+                ]
+              },
+              "nine_or_more": {
+                "total": 26,
+                "by_task": [
+                  7,
+                  4,
+                  4,
+                  4,
+                  7
+                ]
+              }
+            },
+            "observed_remaining": 549052
+          },
+          "adjusted_safety": {
+            "in_cohort": 6966,
+            "outside_cohort": 3307,
+            "frames": 5952,
+            "starts": {
+              "total": 1737,
+              "by_task": [
+                371,
+                336,
+                320,
+                334,
+                376
+              ]
+            },
+            "timeout_starts": {
+              "total": 23,
+              "by_task": [
+                2,
+                4,
+                2,
+                2,
+                13
+              ]
+            },
+            "safety": {
+              "ever": {
+                "total": 75,
+                "by_task": [
+                  27,
+                  12,
+                  8,
+                  17,
+                  11
+                ]
+              },
+              "terminal": {
+                "total": 37,
+                "by_task": [
+                  14,
+                  5,
+                  4,
+                  11,
+                  3
+                ]
+              },
+              "two_to_eight": {
+                "total": 51,
+                "by_task": [
+                  23,
+                  10,
+                  4,
+                  11,
+                  3
+                ]
+              },
+              "within_eight": {
+                "total": 62,
+                "by_task": [
+                  25,
+                  11,
+                  4,
+                  16,
+                  6
+                ]
+              },
+              "nine_or_more": {
+                "total": 25,
+                "by_task": [
+                  6,
+                  3,
+                  5,
+                  6,
+                  5
+                ]
+              }
+            },
+            "observed_remaining": 592332
+          },
+          "adjusted_mixture": {
+            "in_cohort": 6981,
+            "outside_cohort": 3292,
+            "frames": 5665,
+            "starts": {
+              "total": 1820,
+              "by_task": [
+                433,
+                333,
+                333,
+                304,
+                417
+              ]
+            },
+            "timeout_starts": {
+              "total": 17,
+              "by_task": [
+                2,
+                3,
+                2,
+                1,
+                9
+              ]
+            },
+            "safety": {
+              "ever": {
+                "total": 83,
+                "by_task": [
+                  30,
+                  11,
+                  7,
+                  16,
+                  19
+                ]
+              },
+              "terminal": {
+                "total": 44,
+                "by_task": [
+                  18,
+                  7,
+                  3,
+                  10,
+                  6
+                ]
+              },
+              "two_to_eight": {
+                "total": 52,
+                "by_task": [
+                  25,
+                  9,
+                  3,
+                  9,
+                  6
+                ]
+              },
+              "within_eight": {
+                "total": 64,
+                "by_task": [
+                  26,
+                  9,
+                  3,
+                  15,
+                  11
+                ]
+              },
+              "nine_or_more": {
+                "total": 29,
+                "by_task": [
+                  7,
+                  4,
+                  5,
+                  5,
+                  8
+                ]
+              }
+            },
+            "observed_remaining": 543320
+          },
+          "adjusted_product": {
+            "in_cohort": 6985,
+            "outside_cohort": 3288,
+            "frames": 5566,
+            "starts": {
+              "total": 1848,
+              "by_task": [
+                456,
+                338,
+                336,
+                309,
+                409
+              ]
+            },
+            "timeout_starts": {
+              "total": 14,
+              "by_task": [
+                2,
+                3,
+                2,
+                0,
+                7
+              ]
+            },
+            "safety": {
+              "ever": {
+                "total": 83,
+                "by_task": [
+                  31,
+                  11,
+                  6,
+                  16,
+                  19
+                ]
+              },
+              "terminal": {
+                "total": 42,
+                "by_task": [
+                  16,
+                  7,
+                  3,
+                  10,
+                  6
+                ]
+              },
+              "two_to_eight": {
+                "total": 51,
+                "by_task": [
+                  25,
+                  9,
+                  2,
+                  9,
+                  6
+                ]
+              },
+              "within_eight": {
+                "total": 65,
+                "by_task": [
+                  27,
+                  9,
+                  3,
+                  15,
+                  11
+                ]
+              },
+              "nine_or_more": {
+                "total": 28,
+                "by_task": [
+                  7,
+                  4,
+                  4,
+                  5,
+                  8
+                ]
+              }
+            },
+            "observed_remaining": 531403
+          }
+        },
+        "paired": {
+          "mixture": {
+            "ever": {
+              "gained": {
+                "total": 11,
+                "by_task": [
+                  2,
+                  1,
+                  0,
+                  2,
+                  6
+                ]
+              },
+              "lost": {
+                "total": 10,
+                "by_task": [
+                  1,
+                  1,
+                  2,
+                  6,
+                  0
+                ]
+              },
+              "shared": {
+                "total": 64,
+                "by_task": [
+                  26,
+                  10,
+                  6,
+                  11,
+                  11
+                ]
+              }
+            },
+            "terminal": {
+              "gained": {
+                "total": 8,
+                "by_task": [
+                  1,
+                  3,
+                  0,
+                  1,
+                  3
+                ]
+              },
+              "lost": {
+                "total": 4,
+                "by_task": [
+                  0,
+                  0,
+                  1,
+                  3,
+                  0
+                ]
+              },
+              "shared": {
+                "total": 32,
+                "by_task": [
+                  14,
+                  4,
+                  3,
+                  8,
+                  3
+                ]
+              }
+            },
+            "two_to_eight": {
+              "gained": {
+                "total": 6,
+                "by_task": [
+                  2,
+                  1,
+                  0,
+                  1,
+                  2
+                ]
+              },
+              "lost": {
+                "total": 10,
+                "by_task": [
+                  3,
+                  2,
+                  1,
+                  4,
+                  0
+                ]
+              },
+              "shared": {
+                "total": 42,
+                "by_task": [
+                  21,
+                  8,
+                  3,
+                  7,
+                  3
+                ]
+              }
+            },
+            "within_eight": {
+              "gained": {
+                "total": 9,
+                "by_task": [
+                  2,
+                  1,
+                  0,
+                  2,
+                  4
+                ]
+              },
+              "lost": {
+                "total": 11,
+                "by_task": [
+                  3,
+                  2,
+                  1,
+                  5,
+                  0
+                ]
+              },
+              "shared": {
+                "total": 50,
+                "by_task": [
+                  22,
+                  8,
+                  3,
+                  11,
+                  6
+                ]
+              }
+            },
+            "nine_or_more": {
+              "gained": {
+                "total": 4,
+                "by_task": [
+                  1,
+                  1,
+                  0,
+                  0,
+                  2
+                ]
+              },
+              "lost": {
+                "total": 3,
+                "by_task": [
+                  0,
+                  0,
+                  1,
+                  2,
+                  0
+                ]
+              },
+              "shared": {
+                "total": 22,
+                "by_task": [
+                  6,
+                  3,
+                  4,
+                  4,
+                  5
+                ]
+              }
+            }
+          },
+          "product": {
+            "ever": {
+              "gained": {
+                "total": 12,
+                "by_task": [
+                  2,
+                  1,
+                  0,
+                  2,
+                  7
+                ]
+              },
+              "lost": {
+                "total": 11,
+                "by_task": [
+                  1,
+                  1,
+                  2,
+                  6,
+                  1
+                ]
+              },
+              "shared": {
+                "total": 63,
+                "by_task": [
+                  26,
+                  10,
+                  6,
+                  11,
+                  10
+                ]
+              }
+            },
+            "terminal": {
+              "gained": {
+                "total": 8,
+                "by_task": [
+                  1,
+                  3,
+                  0,
+                  1,
+                  3
+                ]
+              },
+              "lost": {
+                "total": 4,
+                "by_task": [
+                  0,
+                  0,
+                  1,
+                  3,
+                  0
+                ]
+              },
+              "shared": {
+                "total": 32,
+                "by_task": [
+                  14,
+                  4,
+                  3,
+                  8,
+                  3
+                ]
+              }
+            },
+            "two_to_eight": {
+              "gained": {
+                "total": 6,
+                "by_task": [
+                  2,
+                  1,
+                  0,
+                  1,
+                  2
+                ]
+              },
+              "lost": {
+                "total": 10,
+                "by_task": [
+                  3,
+                  2,
+                  1,
+                  4,
+                  0
+                ]
+              },
+              "shared": {
+                "total": 42,
+                "by_task": [
+                  21,
+                  8,
+                  3,
+                  7,
+                  3
+                ]
+              }
+            },
+            "within_eight": {
+              "gained": {
+                "total": 9,
+                "by_task": [
+                  2,
+                  1,
+                  0,
+                  2,
+                  4
+                ]
+              },
+              "lost": {
+                "total": 11,
+                "by_task": [
+                  3,
+                  2,
+                  1,
+                  5,
+                  0
+                ]
+              },
+              "shared": {
+                "total": 50,
+                "by_task": [
+                  22,
+                  8,
+                  3,
+                  11,
+                  6
+                ]
+              }
+            },
+            "nine_or_more": {
+              "gained": {
+                "total": 5,
+                "by_task": [
+                  1,
+                  1,
+                  0,
+                  0,
+                  3
+                ]
+              },
+              "lost": {
+                "total": 4,
+                "by_task": [
+                  0,
+                  0,
+                  1,
+                  2,
+                  1
+                ]
+              },
+              "shared": {
+                "total": 21,
+                "by_task": [
+                  6,
+                  3,
+                  4,
+                  4,
+                  4
+                ]
+              }
+            }
+          },
+          "adjusted_safety": {
+            "ever": {
+              "gained": {
+                "total": 1,
+                "by_task": [
+                  0,
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "lost": {
+                "total": 0,
+                "by_task": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "shared": {
+                "total": 74,
+                "by_task": [
+                  27,
+                  11,
+                  8,
+                  17,
+                  11
+                ]
+              }
+            },
+            "terminal": {
+              "gained": {
+                "total": 1,
+                "by_task": [
+                  0,
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "lost": {
+                "total": 0,
+                "by_task": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "shared": {
+                "total": 36,
+                "by_task": [
+                  14,
+                  4,
+                  4,
+                  11,
+                  3
+                ]
+              }
+            },
+            "two_to_eight": {
+              "gained": {
+                "total": 0,
+                "by_task": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "lost": {
+                "total": 1,
+                "by_task": [
+                  1,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "shared": {
+                "total": 51,
+                "by_task": [
+                  23,
+                  10,
+                  4,
+                  11,
+                  3
+                ]
+              }
+            },
+            "within_eight": {
+              "gained": {
+                "total": 1,
+                "by_task": [
+                  0,
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "lost": {
+                "total": 0,
+                "by_task": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "shared": {
+                "total": 61,
+                "by_task": [
+                  25,
+                  10,
+                  4,
+                  16,
+                  6
+                ]
+              }
+            },
+            "nine_or_more": {
+              "gained": {
+                "total": 0,
+                "by_task": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "lost": {
+                "total": 0,
+                "by_task": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "shared": {
+                "total": 25,
+                "by_task": [
+                  6,
+                  3,
+                  5,
+                  6,
+                  5
+                ]
+              }
+            }
+          },
+          "adjusted_mixture": {
+            "ever": {
+              "gained": {
+                "total": 18,
+                "by_task": [
+                  4,
+                  1,
+                  0,
+                  5,
+                  8
+                ]
+              },
+              "lost": {
+                "total": 9,
+                "by_task": [
+                  1,
+                  1,
+                  1,
+                  6,
+                  0
+                ]
+              },
+              "shared": {
+                "total": 65,
+                "by_task": [
+                  26,
+                  10,
+                  7,
+                  11,
+                  11
+                ]
+              }
+            },
+            "terminal": {
+              "gained": {
+                "total": 12,
+                "by_task": [
+                  4,
+                  3,
+                  0,
+                  2,
+                  3
+                ]
+              },
+              "lost": {
+                "total": 4,
+                "by_task": [
+                  0,
+                  0,
+                  1,
+                  3,
+                  0
+                ]
+              },
+              "shared": {
+                "total": 32,
+                "by_task": [
+                  14,
+                  4,
+                  3,
+                  8,
+                  3
+                ]
+              }
+            },
+            "two_to_eight": {
+              "gained": {
+                "total": 10,
+                "by_task": [
+                  4,
+                  1,
+                  0,
+                  2,
+                  3
+                ]
+              },
+              "lost": {
+                "total": 10,
+                "by_task": [
+                  3,
+                  2,
+                  1,
+                  4,
+                  0
+                ]
+              },
+              "shared": {
+                "total": 42,
+                "by_task": [
+                  21,
+                  8,
+                  3,
+                  7,
+                  3
+                ]
+              }
+            },
+            "within_eight": {
+              "gained": {
+                "total": 14,
+                "by_task": [
+                  4,
+                  1,
+                  0,
+                  4,
+                  5
+                ]
+              },
+              "lost": {
+                "total": 11,
+                "by_task": [
+                  3,
+                  2,
+                  1,
+                  5,
+                  0
+                ]
+              },
+              "shared": {
+                "total": 50,
+                "by_task": [
+                  22,
+                  8,
+                  3,
+                  11,
+                  6
+                ]
+              }
+            },
+            "nine_or_more": {
+              "gained": {
+                "total": 6,
+                "by_task": [
+                  1,
+                  1,
+                  0,
+                  1,
+                  3
+                ]
+              },
+              "lost": {
+                "total": 2,
+                "by_task": [
+                  0,
+                  0,
+                  0,
+                  2,
+                  0
+                ]
+              },
+              "shared": {
+                "total": 23,
+                "by_task": [
+                  6,
+                  3,
+                  5,
+                  4,
+                  5
+                ]
+              }
+            }
+          },
+          "adjusted_product": {
+            "ever": {
+              "gained": {
+                "total": 21,
+                "by_task": [
+                  5,
+                  1,
+                  0,
+                  5,
+                  10
+                ]
+              },
+              "lost": {
+                "total": 12,
+                "by_task": [
+                  1,
+                  1,
+                  2,
+                  6,
+                  2
+                ]
+              },
+              "shared": {
+                "total": 62,
+                "by_task": [
+                  26,
+                  10,
+                  6,
+                  11,
+                  9
+                ]
+              }
+            },
+            "terminal": {
+              "gained": {
+                "total": 12,
+                "by_task": [
+                  4,
+                  3,
+                  0,
+                  2,
+                  3
+                ]
+              },
+              "lost": {
+                "total": 6,
+                "by_task": [
+                  2,
+                  0,
+                  1,
+                  3,
+                  0
+                ]
+              },
+              "shared": {
+                "total": 30,
+                "by_task": [
+                  12,
+                  4,
+                  3,
+                  8,
+                  3
+                ]
+              }
+            },
+            "two_to_eight": {
+              "gained": {
+                "total": 11,
+                "by_task": [
+                  5,
+                  1,
+                  0,
+                  2,
+                  3
+                ]
+              },
+              "lost": {
+                "total": 12,
+                "by_task": [
+                  4,
+                  2,
+                  2,
+                  4,
+                  0
+                ]
+              },
+              "shared": {
+                "total": 40,
+                "by_task": [
+                  20,
+                  8,
+                  2,
+                  7,
+                  3
+                ]
+              }
+            },
+            "within_eight": {
+              "gained": {
+                "total": 15,
+                "by_task": [
+                  5,
+                  1,
+                  0,
+                  4,
+                  5
+                ]
+              },
+              "lost": {
+                "total": 11,
+                "by_task": [
+                  3,
+                  2,
+                  1,
+                  5,
+                  0
+                ]
+              },
+              "shared": {
+                "total": 50,
+                "by_task": [
+                  22,
+                  8,
+                  3,
+                  11,
+                  6
+                ]
+              }
+            },
+            "nine_or_more": {
+              "gained": {
+                "total": 8,
+                "by_task": [
+                  1,
+                  1,
+                  0,
+                  1,
+                  5
+                ]
+              },
+              "lost": {
+                "total": 5,
+                "by_task": [
+                  0,
+                  0,
+                  1,
+                  2,
+                  2
+                ]
+              },
+              "shared": {
+                "total": 20,
+                "by_task": [
+                  6,
+                  3,
+                  4,
+                  4,
+                  3
+                ]
+              }
+            }
+          }
+        }
+      },
+      "all_selected_frames": {
+        "safety": 8483,
+        "mixture": 8129,
+        "product": 8048,
+        "adjusted_safety": 8795,
+        "adjusted_mixture": 8362,
+        "adjusted_product": 8230
+      }
+    },
+    "2": {
+      "copies": 22488,
+      "covered": {
+        "starts": {
+          "total": 34365,
+          "by_task": [
+            6790,
+            6926,
+            6965,
+            6862,
+            6822
+          ]
+        },
+        "safety": {
+          "total": 329,
+          "by_task": [
+            88,
+            41,
+            36,
+            61,
+            103
+          ]
+        },
+        "first_action": {
+          "total": 37,
+          "by_task": [
+            9,
+            0,
+            0,
+            5,
+            23
+          ]
+        },
+        "timeout": {
+          "total": 134,
+          "by_task": [
+            3,
+            13,
+            10,
+            23,
+            85
+          ]
+        },
+        "actions": 1950963,
+        "rules": {
+          "safety": {
+            "in_cohort": 15198,
+            "outside_cohort": 7290,
+            "frames": 10012,
+            "starts": {
+              "total": 2426,
+              "by_task": [
+                540,
+                428,
+                397,
+                456,
+                605
+              ]
+            },
+            "timeout_starts": {
+              "total": 32,
+              "by_task": [
+                2,
+                5,
+                3,
+                3,
+                19
+              ]
+            },
+            "safety": {
+              "ever": {
+                "total": 99,
+                "by_task": [
+                  36,
+                  12,
+                  8,
+                  21,
+                  22
+                ]
+              },
+              "terminal": {
+                "total": 52,
+                "by_task": [
+                  20,
+                  8,
+                  4,
+                  15,
+                  5
+                ]
+              },
+              "two_to_eight": {
+                "total": 70,
+                "by_task": [
+                  31,
+                  12,
+                  4,
+                  13,
+                  10
+                ]
+              },
+              "within_eight": {
+                "total": 82,
+                "by_task": [
+                  34,
+                  12,
+                  4,
+                  19,
+                  13
+                ]
+              },
+              "nine_or_more": {
+                "total": 38,
+                "by_task": [
+                  7,
+                  4,
+                  7,
+                  8,
+                  12
+                ]
+              }
+            },
+            "observed_remaining": 1284060
+          },
+          "mixture": {
+            "in_cohort": 15217,
+            "outside_cohort": 7271,
+            "frames": 9223,
+            "starts": {
+              "total": 2376,
+              "by_task": [
+                571,
+                417,
+                377,
+                412,
+                599
+              ]
+            },
+            "timeout_starts": {
+              "total": 24,
+              "by_task": [
+                2,
+                3,
+                2,
+                1,
+                16
+              ]
+            },
+            "safety": {
+              "ever": {
+                "total": 107,
+                "by_task": [
+                  38,
+                  12,
+                  10,
+                  20,
+                  27
+                ]
+              },
+              "terminal": {
+                "total": 58,
+                "by_task": [
+                  22,
+                  9,
+                  6,
+                  14,
+                  7
+                ]
+              },
+              "two_to_eight": {
+                "total": 70,
+                "by_task": [
+                  32,
+                  12,
+                  4,
+                  9,
+                  13
+                ]
+              },
+              "within_eight": {
+                "total": 88,
+                "by_task": [
+                  36,
+                  12,
+                  6,
+                  17,
+                  17
+                ]
+              },
+              "nine_or_more": {
+                "total": 36,
+                "by_task": [
+                  7,
+                  4,
+                  5,
+                  8,
+                  12
+                ]
+              }
+            },
+            "observed_remaining": 1202463
+          },
+          "product": {
+            "in_cohort": 15220,
+            "outside_cohort": 7268,
+            "frames": 9034,
+            "starts": {
+              "total": 2357,
+              "by_task": [
+                577,
+                410,
+                383,
+                402,
+                585
+              ]
+            },
+            "timeout_starts": {
+              "total": 23,
+              "by_task": [
+                2,
+                3,
+                2,
+                0,
+                16
+              ]
+            },
+            "safety": {
+              "ever": {
+                "total": 105,
+                "by_task": [
+                  38,
+                  12,
+                  9,
+                  18,
+                  28
+                ]
+              },
+              "terminal": {
+                "total": 56,
+                "by_task": [
+                  22,
+                  8,
+                  6,
+                  13,
+                  7
+                ]
+              },
+              "two_to_eight": {
+                "total": 68,
+                "by_task": [
+                  31,
+                  11,
+                  4,
+                  9,
+                  13
+                ]
+              },
+              "within_eight": {
+                "total": 86,
+                "by_task": [
+                  36,
+                  11,
+                  6,
+                  16,
+                  17
+                ]
+              },
+              "nine_or_more": {
+                "total": 35,
+                "by_task": [
+                  7,
+                  4,
+                  4,
+                  7,
+                  13
+                ]
+              }
+            },
+            "observed_remaining": 1189404
+          },
+          "adjusted_safety": {
+            "in_cohort": 15193,
+            "outside_cohort": 7295,
+            "frames": 10865,
+            "starts": {
+              "total": 2594,
+              "by_task": [
+                559,
+                482,
+                429,
+                491,
+                633
+              ]
+            },
+            "timeout_starts": {
+              "total": 33,
+              "by_task": [
+                2,
+                5,
+                4,
+                3,
+                19
+              ]
+            },
+            "safety": {
+              "ever": {
+                "total": 103,
+                "by_task": [
+                  37,
+                  12,
+                  9,
+                  22,
+                  23
+                ]
+              },
+              "terminal": {
+                "total": 54,
+                "by_task": [
+                  21,
+                  8,
+                  5,
+                  15,
+                  5
+                ]
+              },
+              "two_to_eight": {
+                "total": 71,
+                "by_task": [
+                  31,
+                  12,
+                  4,
+                  14,
+                  10
+                ]
+              },
+              "within_eight": {
+                "total": 85,
+                "by_task": [
+                  35,
+                  12,
+                  5,
+                  20,
+                  13
+                ]
+              },
+              "nine_or_more": {
+                "total": 39,
+                "by_task": [
+                  7,
+                  4,
+                  7,
+                  8,
+                  13
+                ]
+              }
+            },
+            "observed_remaining": 1279349
+          },
+          "adjusted_mixture": {
+            "in_cohort": 15243,
+            "outside_cohort": 7245,
+            "frames": 9844,
+            "starts": {
+              "total": 2539,
+              "by_task": [
+                647,
+                439,
+                410,
+                419,
+                624
+              ]
+            },
+            "timeout_starts": {
+              "total": 24,
+              "by_task": [
+                2,
+                3,
+                2,
+                1,
+                16
+              ]
+            },
+            "safety": {
+              "ever": {
+                "total": 110,
+                "by_task": [
+                  40,
+                  12,
+                  10,
+                  20,
+                  28
+                ]
+              },
+              "terminal": {
+                "total": 59,
+                "by_task": [
+                  24,
+                  8,
+                  6,
+                  14,
+                  7
+                ]
+              },
+              "two_to_eight": {
+                "total": 68,
+                "by_task": [
+                  30,
+                  11,
+                  4,
+                  10,
+                  13
+                ]
+              },
+              "within_eight": {
+                "total": 86,
+                "by_task": [
+                  36,
+                  11,
+                  6,
+                  16,
+                  17
+                ]
+              },
+              "nine_or_more": {
+                "total": 38,
+                "by_task": [
+                  7,
+                  4,
+                  5,
+                  9,
+                  13
+                ]
+              }
+            },
+            "observed_remaining": 1184777
+          },
+          "adjusted_product": {
+            "in_cohort": 15258,
+            "outside_cohort": 7230,
+            "frames": 9475,
+            "starts": {
+              "total": 2543,
+              "by_task": [
+                675,
+                424,
+                409,
+                418,
+                617
+              ]
+            },
+            "timeout_starts": {
+              "total": 23,
+              "by_task": [
+                2,
+                3,
+                2,
+                0,
+                16
+              ]
+            },
+            "safety": {
+              "ever": {
+                "total": 110,
+                "by_task": [
+                  42,
+                  12,
+                  9,
+                  18,
+                  29
+                ]
+              },
+              "terminal": {
+                "total": 57,
+                "by_task": [
+                  25,
+                  7,
+                  5,
+                  13,
+                  7
+                ]
+              },
+              "two_to_eight": {
+                "total": 71,
+                "by_task": [
+                  31,
+                  11,
+                  5,
+                  10,
+                  14
+                ]
+              },
+              "within_eight": {
+                "total": 89,
+                "by_task": [
+                  38,
+                  11,
+                  6,
+                  16,
+                  18
+                ]
+              },
+              "nine_or_more": {
+                "total": 38,
+                "by_task": [
+                  7,
+                  5,
+                  4,
+                  8,
+                  14
+                ]
+              }
+            },
+            "observed_remaining": 1150118
+          }
+        },
+        "paired": {
+          "mixture": {
+            "ever": {
+              "gained": {
+                "total": 15,
+                "by_task": [
+                  2,
+                  1,
+                  2,
+                  2,
+                  8
+                ]
+              },
+              "lost": {
+                "total": 7,
+                "by_task": [
+                  0,
+                  1,
+                  0,
+                  3,
+                  3
+                ]
+              },
+              "shared": {
+                "total": 92,
+                "by_task": [
+                  36,
+                  11,
+                  8,
+                  18,
+                  19
+                ]
+              }
+            },
+            "terminal": {
+              "gained": {
+                "total": 7,
+                "by_task": [
+                  2,
+                  1,
+                  2,
+                  0,
+                  2
+                ]
+              },
+              "lost": {
+                "total": 1,
+                "by_task": [
+                  0,
+                  0,
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "shared": {
+                "total": 51,
+                "by_task": [
+                  20,
+                  8,
+                  4,
+                  14,
+                  5
+                ]
+              }
+            },
+            "two_to_eight": {
+              "gained": {
+                "total": 7,
+                "by_task": [
+                  1,
+                  1,
+                  0,
+                  1,
+                  4
+                ]
+              },
+              "lost": {
+                "total": 7,
+                "by_task": [
+                  0,
+                  1,
+                  0,
+                  5,
+                  1
+                ]
+              },
+              "shared": {
+                "total": 63,
+                "by_task": [
+                  31,
+                  11,
+                  4,
+                  8,
+                  9
+                ]
+              }
+            },
+            "within_eight": {
+              "gained": {
+                "total": 11,
+                "by_task": [
+                  2,
+                  1,
+                  2,
+                  1,
+                  5
+                ]
+              },
+              "lost": {
+                "total": 5,
+                "by_task": [
+                  0,
+                  1,
+                  0,
+                  3,
+                  1
+                ]
+              },
+              "shared": {
+                "total": 77,
+                "by_task": [
+                  34,
+                  11,
+                  4,
+                  16,
+                  12
+                ]
+              }
+            },
+            "nine_or_more": {
+              "gained": {
+                "total": 4,
+                "by_task": [
+                  0,
+                  0,
+                  0,
+                  1,
+                  3
+                ]
+              },
+              "lost": {
+                "total": 6,
+                "by_task": [
+                  0,
+                  0,
+                  2,
+                  1,
+                  3
+                ]
+              },
+              "shared": {
+                "total": 32,
+                "by_task": [
+                  7,
+                  4,
+                  5,
+                  7,
+                  9
+                ]
+              }
+            }
+          },
+          "product": {
+            "ever": {
+              "gained": {
+                "total": 16,
+                "by_task": [
+                  2,
+                  1,
+                  2,
+                  2,
+                  9
+                ]
+              },
+              "lost": {
+                "total": 10,
+                "by_task": [
+                  0,
+                  1,
+                  1,
+                  5,
+                  3
+                ]
+              },
+              "shared": {
+                "total": 89,
+                "by_task": [
+                  36,
+                  11,
+                  7,
+                  16,
+                  19
+                ]
+              }
+            },
+            "terminal": {
+              "gained": {
+                "total": 6,
+                "by_task": [
+                  2,
+                  0,
+                  2,
+                  0,
+                  2
+                ]
+              },
+              "lost": {
+                "total": 2,
+                "by_task": [
+                  0,
+                  0,
+                  0,
+                  2,
+                  0
+                ]
+              },
+              "shared": {
+                "total": 50,
+                "by_task": [
+                  20,
+                  8,
+                  4,
+                  13,
+                  5
+                ]
+              }
+            },
+            "two_to_eight": {
+              "gained": {
+                "total": 7,
+                "by_task": [
+                  1,
+                  1,
+                  0,
+                  1,
+                  4
+                ]
+              },
+              "lost": {
+                "total": 9,
+                "by_task": [
+                  1,
+                  2,
+                  0,
+                  5,
+                  1
+                ]
+              },
+              "shared": {
+                "total": 61,
+                "by_task": [
+                  30,
+                  10,
+                  4,
+                  8,
+                  9
+                ]
+              }
+            },
+            "within_eight": {
+              "gained": {
+                "total": 11,
+                "by_task": [
+                  2,
+                  1,
+                  2,
+                  1,
+                  5
+                ]
+              },
+              "lost": {
+                "total": 7,
+                "by_task": [
+                  0,
+                  2,
+                  0,
+                  4,
+                  1
+                ]
+              },
+              "shared": {
+                "total": 75,
+                "by_task": [
+                  34,
+                  10,
+                  4,
+                  15,
+                  12
+                ]
+              }
+            },
+            "nine_or_more": {
+              "gained": {
+                "total": 5,
+                "by_task": [
+                  0,
+                  0,
+                  0,
+                  1,
+                  4
+                ]
+              },
+              "lost": {
+                "total": 8,
+                "by_task": [
+                  0,
+                  0,
+                  3,
+                  2,
+                  3
+                ]
+              },
+              "shared": {
+                "total": 30,
+                "by_task": [
+                  7,
+                  4,
+                  4,
+                  6,
+                  9
+                ]
+              }
+            }
+          },
+          "adjusted_safety": {
+            "ever": {
+              "gained": {
+                "total": 4,
+                "by_task": [
+                  1,
+                  0,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "lost": {
+                "total": 0,
+                "by_task": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "shared": {
+                "total": 99,
+                "by_task": [
+                  36,
+                  12,
+                  8,
+                  21,
+                  22
+                ]
+              }
+            },
+            "terminal": {
+              "gained": {
+                "total": 2,
+                "by_task": [
+                  1,
+                  0,
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "lost": {
+                "total": 0,
+                "by_task": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "shared": {
+                "total": 52,
+                "by_task": [
+                  20,
+                  8,
+                  4,
+                  15,
+                  5
+                ]
+              }
+            },
+            "two_to_eight": {
+              "gained": {
+                "total": 1,
+                "by_task": [
+                  0,
+                  0,
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "lost": {
+                "total": 0,
+                "by_task": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "shared": {
+                "total": 70,
+                "by_task": [
+                  31,
+                  12,
+                  4,
+                  13,
+                  10
+                ]
+              }
+            },
+            "within_eight": {
+              "gained": {
+                "total": 3,
+                "by_task": [
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              },
+              "lost": {
+                "total": 0,
+                "by_task": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "shared": {
+                "total": 82,
+                "by_task": [
+                  34,
+                  12,
+                  4,
+                  19,
+                  13
+                ]
+              }
+            },
+            "nine_or_more": {
+              "gained": {
+                "total": 1,
+                "by_task": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "lost": {
+                "total": 0,
+                "by_task": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "shared": {
+                "total": 38,
+                "by_task": [
+                  7,
+                  4,
+                  7,
+                  8,
+                  12
+                ]
+              }
+            }
+          },
+          "adjusted_mixture": {
+            "ever": {
+              "gained": {
+                "total": 20,
+                "by_task": [
+                  4,
+                  1,
+                  2,
+                  3,
+                  10
+                ]
+              },
+              "lost": {
+                "total": 9,
+                "by_task": [
+                  0,
+                  1,
+                  0,
+                  4,
+                  4
+                ]
+              },
+              "shared": {
+                "total": 90,
+                "by_task": [
+                  36,
+                  11,
+                  8,
+                  17,
+                  18
+                ]
+              }
+            },
+            "terminal": {
+              "gained": {
+                "total": 10,
+                "by_task": [
+                  5,
+                  0,
+                  2,
+                  1,
+                  2
+                ]
+              },
+              "lost": {
+                "total": 3,
+                "by_task": [
+                  1,
+                  0,
+                  0,
+                  2,
+                  0
+                ]
+              },
+              "shared": {
+                "total": 49,
+                "by_task": [
+                  19,
+                  8,
+                  4,
+                  13,
+                  5
+                ]
+              }
+            },
+            "two_to_eight": {
+              "gained": {
+                "total": 9,
+                "by_task": [
+                  1,
+                  1,
+                  0,
+                  2,
+                  5
+                ]
+              },
+              "lost": {
+                "total": 11,
+                "by_task": [
+                  2,
+                  2,
+                  0,
+                  5,
+                  2
+                ]
+              },
+              "shared": {
+                "total": 59,
+                "by_task": [
+                  29,
+                  10,
+                  4,
+                  8,
+                  8
+                ]
+              }
+            },
+            "within_eight": {
+              "gained": {
+                "total": 14,
+                "by_task": [
+                  4,
+                  1,
+                  2,
+                  1,
+                  6
+                ]
+              },
+              "lost": {
+                "total": 10,
+                "by_task": [
+                  2,
+                  2,
+                  0,
+                  4,
+                  2
+                ]
+              },
+              "shared": {
+                "total": 72,
+                "by_task": [
+                  32,
+                  10,
+                  4,
+                  15,
+                  11
+                ]
+              }
+            },
+            "nine_or_more": {
+              "gained": {
+                "total": 6,
+                "by_task": [
+                  0,
+                  0,
+                  0,
+                  2,
+                  4
+                ]
+              },
+              "lost": {
+                "total": 6,
+                "by_task": [
+                  0,
+                  0,
+                  2,
+                  1,
+                  3
+                ]
+              },
+              "shared": {
+                "total": 32,
+                "by_task": [
+                  7,
+                  4,
+                  5,
+                  7,
+                  9
+                ]
+              }
+            }
+          },
+          "adjusted_product": {
+            "ever": {
+              "gained": {
+                "total": 21,
+                "by_task": [
+                  6,
+                  1,
+                  2,
+                  3,
+                  9
+                ]
+              },
+              "lost": {
+                "total": 10,
+                "by_task": [
+                  0,
+                  1,
+                  1,
+                  6,
+                  2
+                ]
+              },
+              "shared": {
+                "total": 89,
+                "by_task": [
+                  36,
+                  11,
+                  7,
+                  15,
+                  20
+                ]
+              }
+            },
+            "terminal": {
+              "gained": {
+                "total": 12,
+                "by_task": [
+                  6,
+                  0,
+                  2,
+                  2,
+                  2
+                ]
+              },
+              "lost": {
+                "total": 7,
+                "by_task": [
+                  1,
+                  1,
+                  1,
+                  4,
+                  0
+                ]
+              },
+              "shared": {
+                "total": 45,
+                "by_task": [
+                  19,
+                  7,
+                  3,
+                  11,
+                  5
+                ]
+              }
+            },
+            "two_to_eight": {
+              "gained": {
+                "total": 10,
+                "by_task": [
+                  2,
+                  1,
+                  1,
+                  2,
+                  4
+                ]
+              },
+              "lost": {
+                "total": 9,
+                "by_task": [
+                  2,
+                  2,
+                  0,
+                  5,
+                  0
+                ]
+              },
+              "shared": {
+                "total": 61,
+                "by_task": [
+                  29,
+                  10,
+                  4,
+                  8,
+                  10
+                ]
+              }
+            },
+            "within_eight": {
+              "gained": {
+                "total": 16,
+                "by_task": [
+                  6,
+                  1,
+                  2,
+                  2,
+                  5
+                ]
+              },
+              "lost": {
+                "total": 9,
+                "by_task": [
+                  2,
+                  2,
+                  0,
+                  5,
+                  0
+                ]
+              },
+              "shared": {
+                "total": 73,
+                "by_task": [
+                  32,
+                  10,
+                  4,
+                  14,
+                  13
+                ]
+              }
+            },
+            "nine_or_more": {
+              "gained": {
+                "total": 8,
+                "by_task": [
+                  0,
+                  1,
+                  0,
+                  2,
+                  5
+                ]
+              },
+              "lost": {
+                "total": 8,
+                "by_task": [
+                  0,
+                  0,
+                  3,
+                  2,
+                  3
+                ]
+              },
+              "shared": {
+                "total": 30,
+                "by_task": [
+                  7,
+                  4,
+                  4,
+                  6,
+                  9
+                ]
+              }
+            }
+          }
+        }
+      },
+      "all_selected_frames": {
+        "safety": 14927,
+        "mixture": 13774,
+        "product": 13473,
+        "adjusted_safety": 16232,
+        "adjusted_mixture": 14685,
+        "adjusted_product": 14094
+      }
+    }
+  }
+}
