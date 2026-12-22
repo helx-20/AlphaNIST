@@ -7,7 +7,7 @@ import numpy as np
 
 from joint_compare import verified
 from light_report import run as audited, checkpoint, STEPS
-from search_trial import Trial,SCORED,ONLINE
+from search_trial import Trial,SCORED,ONLINE,TUNED
 from state_risk import load,digest,check_disjoint
 
 
@@ -23,7 +23,7 @@ def traces(trial,lines):
             assert len(r)==5 and u not in by[seed] and np.isfinite(r).all()
             assert all(isinstance(j,int) for j in r[:4]) and min(r)>=0
             assert r[0]==u*32*4096 and r[1]<=r[0]
-            if trial.name in ('mean',*SCORED):
+            if trial.name in ('mean',*SCORED,*TUNED):
                 factor=7 if trial.name in SCORED else 3
                 assert r[2]<=r[3]<=r[2]*factor and r[2]>0 and r[4]>0
             else:
@@ -65,7 +65,7 @@ def run(root,trial):
         for other in banks:
             check_disjoint(bank,other)
         banks.append(bank)
-        if trial.name in ('mean',*SCORED):
+        if trial.name in ('mean',*SCORED,*TUNED):
             raw=load(trial.folder(root)/f'tree-{trial.updates}-{rank}.pt')['rows']
             for k,rec in series[seed].items():
                 before=raw[(raw[:,0]<k*32)&(raw[:,0]%32!=0)]

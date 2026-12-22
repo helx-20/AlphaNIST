@@ -3,10 +3,10 @@ import torch
 
 
 @torch.inference_mode()
-def truncate(alg,obs,dst,tick):
+def truncate(alg,obs,dst,tick,period=8):
     """Bootstrap each dropped lane from its original, still live observation."""
     st=alg.storage
-    assert not alg.critic.is_recurrent and 0<tick and tick%8==0
+    assert not alg.critic.is_recurrent and 0<tick and period in (4,8,16) and tick%period==0
     assert st.num_transitions_per_env==32 and st.step==tick%32
     if st.step==0 or not len(dst):
         # The previous rollout already computed returns using its own bootstrap.

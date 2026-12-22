@@ -16,7 +16,9 @@ def children(src,fan,dst):
 
 class ForkReturns:
     """Keep individual child targets and propagate mean GAE to each shared prefix."""
-    def __init__(self,alg):
+    def __init__(self,alg,period=8):
+        assert period in (4,8,16)
+        self.period=period
         self.alg=alg
         assert alg.storage.num_transitions_per_env==32 and not alg.critic.is_recurrent
         assert not alg.normalize_advantage_per_mini_batch
@@ -31,7 +33,7 @@ class ForkReturns:
         assert self.alg.storage.step==local and tick==32*self.rollouts+local
         if not local or not len(plan.src):
             return
-        assert local in (8,16,24) and local not in self.edges
+        assert local%self.period==0 and local not in self.edges
         idx=children(plan.src,plan.fan,plan.dst)
         torch._assert_async((plan.src[plan.owner]==idx[:,0].repeat_interleave(
             plan.fan-1,output_size=len(plan.dst))).all(),'wrong child order')

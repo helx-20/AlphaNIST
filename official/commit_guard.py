@@ -182,15 +182,19 @@ def install(runner, factor):
             event('SCORE_TREE',raw.cfg.seed,SWEEP,'fan 8 leaves 32 period 1 coin',int(raw.cfg.seed)+820000)
         elif tree:
             if light:
-                from light_split import plan as tree_plan,transfer as tree_transfer,LightAudit as TreeAudit
+                from functools import partial
+                from light_split import plan as light_plan,transfer as tree_transfer,LightAudit,schedule,banner
+                name=diagnostics.trial.name if diagnostics is not None else None
+                light_period,quota=schedule(name)
+                tree_plan=partial(light_plan,quota=quota)
+                TreeAudit=partial(LightAudit,method=name)
             else:
                 from tree_split import plan as tree_plan, transfer as tree_transfer, TreeAudit
             from tree_slots import SlotAudit
             audit=TreeAudit(env.num_envs,env.device,os.getenv('NIST_SPLIT_AUDIT'))
             audit.slots=(target.slots if target else SlotAudit(reset_info.state_cell_indices,reset_info.state_tag_names))
             if light:
-                event('LIGHT_TREE',raw.cfg.seed,'eligible age>0 w=1,0.5 top floor(n/400) 4 floor(n/100) 2',
-                      'floor 0.25 period 8 keep 3/4 coin',int(raw.cfg.seed)+820000,flush=True)
+                event('LIGHT_TREE',raw.cfg.seed,banner(light_period,quota),int(raw.cfg.seed)+820000,flush=True)
             else:
                 print('TREE_START',raw.cfg.seed,'tiers 8 4 2','floor 0.0625',flush=True)
         else:
@@ -200,7 +204,7 @@ def install(runner, factor):
         act=alg.act
         coin=torch.Generator(device=env.device).manual_seed(int(raw.cfg.seed)+820000)
         branches=cuts=0
-        period=1 if scored else (8 if (joint or light) else 32)
+        period=1 if scored else (light_period if light else (8 if joint else 32))
         def branch_act(obs):
             nonlocal branches,cuts
             if ticks>0 and ticks%period==0:
@@ -222,7 +226,7 @@ def install(runner, factor):
                             torch._assert_async((origin[p.dst]==origin[p.keep]).all(),'unequal roulette mass')
                             before=(origin*weight).double().sum()
                         if joint or light:
-                            cuts+=truncate(alg,obs,p.dst,ticks)
+                            cuts+=truncate(alg,obs,p.dst,ticks,period)
                             if diagnostics is not None and diagnostics.pool is not None:
                                 diagnostics.pool.record(ticks,p)
                         if light:

@@ -80,6 +80,25 @@ def parity():
     assert tape.summary(1)==[0,0,0.]
 
 
+def periods():
+    from branch_bootstrap import truncate
+    for interval in (4,8,16):
+        for j in range(interval,32,interval):
+            alg=learner()
+            f=ForkReturns(alg,interval)
+            st=alg.storage
+            st.step=j
+            assert truncate(alg,torch.ones(12,1),torch.tensor([2]),j,interval)==1
+            assert st.dones[j-1,2] and st.rewards[j-1,2]==1
+            fork(f,j,[0],[2],[2])
+            st.rewards[j,0]=4
+            st.rewards[j,2]=8
+            f.compute(torch.zeros(12,1))
+            assert st.returns[j-1,0]==6 and st.returns[j-1,2]==1
+            assert st.returns[j,0]==4 and st.returns[j,2]==8
+            assert f.summary(1)[:2]==[1,1]
+
+
 def discounted():
     alg=learner()
     alg.gamma=.995
@@ -118,4 +137,5 @@ if __name__=='__main__':
     parity()
     nested()
     discounted()
+    periods()
     print('FORK_RETURNS_OK')

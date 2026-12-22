@@ -9,12 +9,13 @@ import torch
 import torch.distributed as dist
 from state_risk import digest,load
 from run_event import event
+from light_split import TUNED,schedule
 
 START='95cc37b7206a80ddf1cd6890c95b71652fabf048fad1bb41a540fafec4fad0fd'
 SAFETY='426e2dbb4927af0f1f3024757a50d9baf0def03afa06d49e68872fe370099ea2'
 SCORED=('score','quarter','mass','thin')
 ONLINE=('history','rms')
-METHODS=('ordinary','split','mean','reference','repeat',*ONLINE,*SCORED)
+METHODS=('ordinary','split','mean','reference','repeat',*ONLINE,*SCORED,*TUNED)
 
 
 @dataclass(frozen=True)
@@ -143,12 +144,13 @@ class Diagnostics:
         assert self.limit.shape==(7,)
         self.counts=torch.zeros(2,dtype=torch.long,device=self.limit.device)
         self.pool=None
-        if t.name in ('mean',*SCORED):
+        if t.name in ('mean',*SCORED,*TUNED):
             if t.name in SCORED:
                 from score_returns import ScoreReturns as ForkReturns
             else:
                 from fork_returns import ForkReturns
-            self.pool=ForkReturns(runner.alg)
+            self.pool=(ForkReturns(runner.alg,schedule(t.name)[0]) if t.name in TUNED
+                       else ForkReturns(runner.alg))
             runner.alg.compute_returns=self.pool.compute
         event('SEARCH_START',t.stem,self.seed,t.entropy,t.updates)
 

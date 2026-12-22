@@ -10,6 +10,9 @@ from rsl_rl.algorithms import PPO
 from rsl_rl.storage import RolloutStorage
 import clone_state
 import commit_guard
+import search_trial
+from light_split import TUNED,schedule
+from fork_returns import ForkReturns
 from guard import limits
 from tree_slots import SlotAudit
 
@@ -125,7 +128,8 @@ def build_clone(env):
 
 
 @torch.inference_mode()
-def run(folder,mode,*,light=False):
+def run(folder,mode,*,light=False,method=None):
+    period,quota=schedule(method)
     env=Toy(folder,n=2000 if light else 500)
     if light:
         env.acc.target_training.combined=False
@@ -133,6 +137,12 @@ def run(folder,mode,*,light=False):
     obs=env.obs()
     agent=Learner(obs)
     storage=agent.storage
+    if method:
+        pool=ForkReturns(agent,period)
+        agent.compute_returns=pool.compute
+        diagnostics=Obj(trial=Obj(name=method),pool=pool,record=lambda *args:None)
+    else:
+        diagnostics=None
     runner=Obj(env=env,alg=agent,is_distributed=True,save=None)
     clone=build_clone(env)
     config=dict(NIST_REWARD='five-official',NIST_COMBINED='0' if light else '1',NIST_HALF='0',
@@ -142,8 +152,11 @@ def run(folder,mode,*,light=False):
     dist=Obj(is_initialized=lambda:True,get_rank=lambda:0,get_world_size=lambda:1,all_reduce=lambda *a,**kw:None)
     def write(raw,state,dst,*args):
         raw.state[dst]=state
+    if method:
+        config['NIST_SEARCH']=method
     expected_rng=torch.Generator().manual_seed(335)
-    with patch.dict(os.environ,config),patch.object(commit_guard,'dist',dist), \
+    with patch.object(search_trial,'Diagnostics',return_value=diagnostics), \
+         patch.dict(os.environ,config,clear=True),patch.object(commit_guard,'dist',dist), \
          patch.object(clone_state,'Clone',return_value=clone), \
          patch.object(clone_state,'get_reset_state',lambda raw,src,*a:raw.state[src].clone()), \
          patch.object(clone_state,'set_reset_state',write),patch.object(clone,'copy',wraps=clone.copy) as copied:
@@ -159,7 +172,7 @@ def run(folder,mode,*,light=False):
             before=copied.call_count
             actions=agent.act(obs)
             mask=torch.arange(env.num_envs)
-            if tick in (8,16,24,32):
+            if tick and tick%period==0:
                 assert copied.call_count==before+1
                 src,dst,_=copied.call_args.args
                 mask[dst]=src
@@ -180,8 +193,10 @@ def run(folder,mode,*,light=False):
             if light:
                 w2=env.acc.episode_ratio
                 assert int((w2*12).round().sum())==12*env.num_envs
-                if tick>=8:
-                    assert (w2==4/3).any() and (w2==.25).any()
+                if tick>=period:
+                    assert (w2==4/3).any() and (w2<=.5).any()
+                    if not method:
+                        assert (w2==.25).any()
             expected=old[mask]
             mean=expected['policy'][:,:8]+expected['perception'][:,:8]
             std=mean.sigmoid()+.25
@@ -204,7 +219,9 @@ def run(folder,mode,*,light=False):
                 for _ in storage.mini_batch_generator(4,5):
                     pass
                 storage.clear()
-        assert len(counts)==4 and min(counts)>0 and repeat>0
+        assert len(counts)==32//period and min(counts)>0 and repeat>0
+        if method:
+            assert pool.summary(1)[1]==sum(counts[:-1])
         print(mode,counts,'from earlier splits',repeat)
         return counts,repeat
 
@@ -216,4 +233,7 @@ if __name__=='__main__':
         assert run(root,'loss')==run(root,'draw')
         copies,_=run(root,'loss',light=True)
         assert copies[0]==30
+        for method,(period,quota) in TUNED.items():
+            copies,_=run(root,'loss',light=True,method=method)
+            assert copies[0]==5*(400//quota+2*(400//(quota*4)))
     print('PASS')

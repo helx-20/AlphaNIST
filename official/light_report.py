@@ -9,7 +9,7 @@ import torch
 from admitted_mass import coefficient_stats
 from search_trial import SCORED,ONLINE
 from joint_compare import verified
-from light_split import FIELDS, BUCKET, TWELFTHS
+from light_split import FIELDS, BUCKET, TWELFTHS, TUNED, schedule, banner
 from risk_coverage import FIELDS as COVERAGE
 from state_risk import load, digest, check_disjoint
 from target_reset import probabilities
@@ -56,7 +56,8 @@ def checkpoint(path,updates,entropy=.006):
                 std=std.tolist(),arm_std=float(std[:7].mean()),gripper_std=float(std[7]))
 
 
-def forks(data,rank,ticks,cells,slots):
+def forks(data,rank,ticks,cells,slots,method=None):
+    period,quota=schedule(method)
     assert data['rank']==rank and data['ticks']==ticks
     assert data['fields']==list(FIELDS) and data['bucket_fields']==list(BUCKET)
     assert data['twelfths']==list(TWELFTHS)
@@ -65,7 +66,7 @@ def forks(data,rank,ticks,cells,slots):
     assert len(rows) and rows.shape[1]==8 and np.isfinite(rows).all()
     assert (rows[:,[0,1,2,3,4,5,7]]%1==0).all()
     tick,t,age,slot,fan,before,_,copies=rows.astype(np.int64).T
-    assert ((tick>0)&(tick<ticks)&(tick%8==0)).all() and (np.diff(tick)>=0).all()
+    assert ((tick>0)&(tick<ticks)&(tick%period==0)).all() and (np.diff(tick)>=0).all()
     assert ((age>0)&(age<350)&(age<=tick)).all() and ((slot>=0)&(slot<len(cells))).all()
     assert np.array_equal(cells.numpy()[slot]%5,t) and ((rows[:,6]>=0)&(rows[:,6]<=1)).all()
     assert np.isin(before,[6,12]).all() and np.isin(fan,[2,4]).all()
@@ -75,8 +76,18 @@ def forks(data,rank,ticks,cells,slots):
     expected=np.stack([np.bincount(t,weights=v,minlength=5) for v in
                        (np.ones(len(t)),fan==4,before==6,copies,copies*(tick%32!=0))],1)
     np.testing.assert_array_equal(expected,counts[:,1:])
-    assert (counts[:,1]*100<=counts[:,0]).all() and (counts[:,2]*400<=counts[:,0]).all()
-    assert counts[:,0].sum()<=N*(ticks//8-1)
+    assert (counts[:,1]*quota<=counts[:,0]).all() and (counts[:,2]*(4*quota)<=counts[:,0]).all()
+    assert counts[:,0].sum()<=N*(ticks//period-1)
+    if method in TUNED or 'per_check' in data:
+        assert (data['period'],data['quota'])==(period,quota)
+        sizes=data['per_check'].numpy()
+        assert sizes.shape==(ticks//period-1,5) and sizes.dtype==np.int64
+        assert (sizes>=0).all() and (sizes.sum(1)<=N).all()
+        assert np.array_equal(sizes.sum(0),counts[:,0])
+        key=(tick//period-1)*5+t
+        for mask,d in [(fan>=2,quota),(fan==4,4*quota)]:
+            actual=np.bincount(key[mask],minlength=sizes.size)
+            assert (actual<=sizes.ravel()//d).all()
     dropped=data['dropped'].numpy()
     assert dropped.shape==(4,) and (dropped>=0).all() and dropped.sum()==copies.sum()
     bucket=data['bucket'].numpy()
@@ -200,7 +211,18 @@ def audit_rank(root,arm,seed,rank,ticks,bank,smoke,*,trial=None):
     if arm=='tree':
         if not scored:
             side=folder/f'tree-{ticks//32}-{rank}.pt'
-            details,bucket=forks(load(side),rank,ticks,cells,a['slots'])
+            ledger=load(side)
+            details,bucket=forks(ledger,rank,ticks,cells,a['slots'],trial.name if trial else None)
+            if trial and trial.name in TUNED:
+                v=ledger['counts'].numpy()
+                z=ledger['per_check'].numpy()
+                quota=ledger['quota']
+                details['by_task']=[dict(eligible=int(v[j,0]),two=int(v[j,1]-v[j,2]),
+                                         four=int(v[j,2]),repeated=int(v[j,3]),copies=int(v[j,4]),
+                                         checks=len(z),above_four_cut=int((z[:,j]>=4*quota).sum()),
+                                         source_ceiling=int((z[:,j]//quota).sum()),
+                                         four_ceiling=int((z[:,j]//(quota*4)).sum()))
+                                    for j in range(5)]
         meta.update(split=digest(side),forks=details)
     else:
         assert not raw[[0,2]].any() and (a['draws']>=raw[1,:,1]).all()
@@ -341,7 +363,8 @@ def run(root,arm,updates,*,trial=None):
                 assert f"SCORE_END {j} {ticks} {q['events']} {q['copies']} {q['starts']+q['copies']}" in lines
         else:
             for seed in seeds:
-                assert any(s.startswith(f'LIGHT_TREE {seed} ') and s.endswith(f'coin {seed+820000}') for s in lines)
+                cfg=schedule(trial.name if trial else None)
+                assert lines.count(f'LIGHT_TREE {seed} {banner(*cfg)} {seed+820000}')==1
         counts=[v['forks']['copies'] for v in ranks]
         cuts=[v['forks']['cuts'] for v in ranks]
         assert f'JOINT_COUNTS {ticks} {counts} {cuts}' in lines
@@ -371,6 +394,8 @@ def run(root,arm,updates,*,trial=None):
     result=dict(arm=arm,start=initial,updates=updates,model=meta,ranks=ranks,solver_faults=end[0],
                 initial_lr=float(cont[0][5]),simultaneous=simultaneous,total=data,coefficients=billed,
                 intervals=intervals,bucket=bucket.tolist(),twelfths=list(TWELFTHS),fields=list(BUCKET))
+    if trial and trial.name in TUNED:
+        result['period'],result['quota']=schedule(trial.name)
     if scored:
         from score_split import SWEEP,scales
         if trial.name!='score':

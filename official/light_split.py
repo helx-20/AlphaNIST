@@ -8,6 +8,20 @@ TWELFTHS=(3,6,12,16)
 FIELDS=('tick','task','age','slot','fan','units_before','score','copy_count')
 BUCKET=('steps','completed','failed','safety')
 PERIOD=8
+TUNED={'pulse':(4,100),'sparse':(16,100),'narrow':(8,200),'broad':(8,50)}
+
+
+def schedule(method):
+    if method in TUNED:
+        return TUNED[method]
+    if method not in ('mean','split','repeat',None):
+        raise ValueError(method)
+    return PERIOD,100
+
+
+def banner(period,quota):
+    return (f'eligible age>0 w=1,0.5 top floor(n/{4*quota}) 4 floor(n/{quota}) 2 '
+            f'floor 0.25 period {period} keep 3/4 coin')
 
 
 class Plan(NamedTuple):
@@ -20,8 +34,9 @@ class Plan(NamedTuple):
     drop:torch.Tensor
 
 
-def plan(task,age,weight,score,generator,*,origin=None):
-    """Take the top 1% of eligible states per task, with top 0.25% eligible for four."""
+def plan(task,age,weight,score,generator,*,origin=None,quota=100):
+    """Rank by task. The first quarter of the selected fraction can branch four ways."""
+    assert quota in (50,100,200)
     assert origin is None
     torch._assert_async((torch.isfinite(score)&(score>=0)&(score<=1)).all(),'bad safety score')
     eligible=(age>0)&((weight==1)|(weight==.5))
@@ -34,14 +49,14 @@ def plan(task,age,weight,score,generator,*,origin=None):
         n=len(ids)
         sizes.append(n)
         ranked=ids[score[ids].argsort(descending=True,stable=True)]
-        low=ranked[n//100:].flip(0)
+        low=ranked[n//quota:].flip(0)
         low=low[weight[low]==1]
         pools.append(low)
         # Every extra child needs a fresh quartet. First allocate two-way
         # events, then grant extra pairs of copies in descending risk order.
         capacity=len(low)//4
-        src=ranked[:min(n//100,capacity)]
-        four=(torch.arange(len(src),device=task.device)<n//400)&(weight[src]==1)
+        src=ranked[:min(n//quota,capacity)]
+        four=(torch.arange(len(src),device=task.device)<n//(4*quota))&(weight[src]==1)
         accepted=four&(four.long().cumsum(0)<=(capacity-len(src))//2)
         sources.append(src)
         fans.append(torch.where(accepted,4,2))
@@ -65,7 +80,9 @@ def transfer(weight,last,p):
 
 class LightAudit:
     """Check mass exactly in twelfths. Store one row per fork and totals per weight."""
-    def __init__(self,n,device,prefix):
+    def __init__(self,n,device,prefix,method=None):
+        self.period,self.quota=schedule(method)
+        self.per_check=[]
         if not prefix:
             raise ValueError('Expected a fresh split audit prefix')
         self.prefix=prefix
@@ -80,9 +97,10 @@ class LightAudit:
 
     def inspect(self,p):
         self.counts[:,0]+=torch.tensor(p.sizes,device=self.counts.device)
+        self.per_check.append(p.sizes)
 
     def open(self,tick,task,age,score,w,p,slots):
-        assert tick>0 and tick%PERIOD==0 and p.keep.shape==(len(p.dst),3)
+        assert tick>0 and tick%self.period==0 and p.keep.shape==(len(p.dst),3)
         group=torch.cat((p.dst[:,None],p.keep),1)
         s=p.src[p.owner]
         ids=torch.cat((p.src,p.dst,p.keep.flatten()))
@@ -140,6 +158,7 @@ class LightAudit:
         assert int(self.total[:,0].sum())==tick*self.n
         with path.open('xb') as out:
             torch.save(dict(ticks=tick,rank=rank,fields=list(FIELDS),rows=rows,
+                            period=self.period,quota=self.quota,per_check=torch.tensor(self.per_check),
                             counts=counts,dropped=self.dropped.cpu(),twelfths=list(TWELFTHS),bucket_fields=list(BUCKET),
                             bucket=self.total.view(4,5,4).cpu(),slot_totals=self.slots.data()),out)
         print('LIGHT_END',rank,tick,counts.sum(0).tolist(),flush=True)
