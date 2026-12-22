@@ -1,5 +1,10 @@
 # The entropy bonus after value warm-up
 
+**Withdrawn before training on 2026-12-22.** Neither the engineering check
+nor the production run was launched. The original protocol below remains
+as a record. Training resources went to the [original reward with zero
+entropy coefficient](EXTENSION.md). There are no results from this arm.
+
 ## Question and protocol
 
 Can removing the entropy bonus stabilize a policy trained on failure costs?
