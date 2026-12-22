@@ -517,3 +517,155 @@ The large gear gained 24 clean successes. The remaining four tasks summed to zer
 The [locked replication](choiceHistory45.json) uses two new training pairs and four new evaluation tables. The paired interval includes zero. The [second host](parallelStudy.json) also gained 24 successes on this table using the same seeds. Both observations belong to development. Neither counts toward replication.
 
 [Machine-readable screening report](historyScreen.json). The [breakdown by starting type](STARTS.md) compares exposure and final outcomes. The audit uses [search_training.py](search_training.py), [search_screen.py](search_screen.py) and [search_scoring.py](search_scoring.py).
+
+## Independent replication of per-action safety splits
+
+Both independent training pairs fell short of ordinary PPO. Per-action safety splits averaged 98.911% against 99.014%, a difference of −0.103 percentage points. The paired 95% interval was −0.169 to −0.035. The development gain of 20 successes did not replicate.
+
+![Comparison with the matched ordinary policy](confirmScore49.png)
+
+[中文图表](confirmScore49CN.png)
+
+| Policy | Successes | Rate | Safety | Timeout | By 4 s | By 14 s |
+|---|---:|---:|---:|---:|---:|---:|
+| 53,000 | 80,841 | 98.683% | 873 | 206 | 67,366 | 80,809 |
+| 78/79 Ordinary, entropy zero | 81,103 | 99.003% | 620 | 197 | 71,228 | 81,084 |
+| 78/79 Per-action splits | 81,048 | 98.936% | 664 | 208 | 71,055 | 81,023 |
+| 80/81 Ordinary, entropy zero | 81,121 | 99.025% | 602 | 197 | 71,544 | 81,109 |
+| 80/81 Per-action splits | 81,008 | 98.887% | 651 | 261 | 70,917 | 80,986 |
+
+The early columns count clean completions by actions 100 and 350 on the same evaluation trajectories. The primary endpoint is action 375, or 15 seconds. Safety takes precedence over simultaneous timeout and assembly.
+
+| Contrast | Change in pp [95% interval] | Large gear | Peg 16 | Peg 12 | Rod 8 | RJ45 |
+|---|---:|---:|---:|---:|---:|---:|
+| Pair 1 | -0.067 [-0.161, +0.027] | -0.085 | +0.116 | 0.000 | -0.134 | -0.232 |
+| Pair 2 | -0.138 [-0.233, -0.041] | -0.043 | +0.110 | -0.073 | -0.153 | -0.531 |
+| Equal average | -0.103 [-0.169, -0.035] | -0.064 | +0.113 | -0.037 | -0.143 | -0.381 |
+| Method vs 53,000 | +0.228 [+0.138, +0.317] | -0.162 | +0.168 | +0.027 | -0.043 | +1.151 |
+| Ordinary vs 53,000 | +0.331 [+0.241, +0.417] | -0.098 | +0.055 | +0.064 | +0.101 | +1.532 |
+
+The first two rows subtract ordinary from the selected method within each training pair. The third row averages them equally. Task columns show changes in percentage points. Average comparisons to the unmodified policy use those same four new tables.
+
+| Contrast | RJ45, pp [95% interval] | Other four, pp [95% interval] |
+|---|---:|---:|
+| Pair 1 | -0.232 [-0.511, +0.051] | -0.026 [-0.122, +0.068] |
+| Pair 2 | -0.531 [-0.822, -0.232] | -0.040 [-0.135, +0.054] |
+| Equal average | -0.381 [-0.585, -0.166] | -0.033 [-0.101, +0.032] |
+| Method vs 53,000 | +1.151 [+0.856, +1.450] | -0.002 [-0.085, +0.079] |
+| Ordinary vs 53,000 | +1.532 [+1.238, +1.817] | +0.031 [-0.052, +0.112] |
+
+These are descriptive contrasts. The second column pools trials of the connector task and the third averages the other four tasks equally in every resample. The primary metric uses all five tasks.
+
+| Table | Pair 1 won | Lost | Net | Pair 2 won | Lost | Net | Mean pp omitting table |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2453000 | 129 | 168 | -39 | 143 | 204 | -61 | -0.055 |
+| 2453100 | 155 | 174 | -19 | 134 | 163 | -29 | -0.098 |
+| 2453200 | 162 | 191 | -29 | 165 | 191 | -26 | -0.092 |
+| 2453300 | 184 | 152 | 32 | 169 | 166 | 3 | -0.165 |
+
+Removing one table at a time is descriptive. The registered decision uses all four tables and both pairs. The 95% paired intervals resample starting slots within table and task and exclude variation across training runs.
+
+| Run | Failures | Safety | Timeout | Failure roots | Root ESS | Arm SD | Above 0.9 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 78/79 Ordinary, entropy zero | 48,895 | 38,192 | 10,703 | 48,895 | 48,895 | 0.3037 | 14.000% |
+| 78/79 Per-action splits | 131,675 | 101,346 | 30,329 | 53,382 | 29,744 | 0.3175 | 11.344% |
+| 80/81 Ordinary, entropy zero | 47,236 | 38,059 | 9,177 | 47,236 | 47,236 | 0.3006 | 13.171% |
+| 80/81 Per-action splits | 131,099 | 100,466 | 30,633 | 53,172 | 29,501 | 0.3229 | 11.074% |
+
+Training failures count terminal transitions. Failure roots count separate episode starts with at least one failure. Root ESS is the Kish effective sample size after adding the normalized loss coefficients of failures that share an episode start. It measures weight concentration. It cannot establish the independence or quality of the updates. Arm SD is the average of the seven final action standard deviations. Above 0.9 counts the fraction of training actions exceeding at least one arm limit used at evaluation. The training commands were uncapped.
+
+| Comparison | Early to clean | Clean to early | Later to clean | Clean to later | Timeout to clean | Clean to timeout | Safety to timeout | Timeout to safety | Net clean | Actions on common successes |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Pair 1 | 104 | 88 | 360 | 423 | 166 | 174 | 4 | 1 | -55 | 0.28 |
+| Pair 2 | 84 | 84 | 372 | 424 | 155 | 216 | 6 | 3 | -113 | 0.73 |
+
+Each transition goes from the reference to the candidate on the same trial. Early and later refer to safety failures by action five and after action five. Changes between safety failure and timeout do not affect clean success. The last column gives the mean change in actions where both succeeded. A negative value means earlier completion.
+
+[All transitions by task and against the starting policy](confirmScore49Outcomes.json) come from [search_outcomes.py](search_outcomes.py).
+
+<details>
+
+<summary>Action limits and learning diagnostics</summary>
+
+| Workers | Forks with an eligible prefix | Copies | Mean absolute change |
+|---|---:|---:|---:|
+| 78/79 | 1,493,615 | 1,688,727 | 0.009538 |
+| 80/81 | 1,473,743 | 1,670,918 | 0.010038 |
+
+At each fork inside a rollout, compare the mean of the child advantages to the continuing source advantage. These values precede standardization. The [return calculation](fork_returns.py) propagates that change backward into earlier transitions. The row excludes forks at rollout boundaries.
+
+| Workers | Starts | Forks | Repeated forks | Copies | Capacity used | At batch boundary | Failure starts |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 78/79 | 2,217,766 | 1,541,608 | 1,377,436 | 1,743,020 | 91.91% | 54,293 | 53,382 |
+| 80/81 | 2,210,285 | 1,521,559 | 1,357,765 | 1,724,991 | 91.56% | 54,073 | 53,172 |
+
+| Source counts | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 78/79 Requested | 241,834,518 | 7,367,334 | 3,616,813 | 1,958,943 | 1,149,690 | 717,261 | 448,367 | 1,090,288 |
+| 78/79 After path cap | 253,564,344 | 3,241,095 | 682,915 | 403,087 | 154,500 | 59,097 | 24,326 | 53,850 |
+| 78/79 Actual | 256,641,606 | 1,397,929 | 110,754 | 19,086 | 7,120 | 3,666 | 1,856 | 1,197 |
+| 80/81 Requested | 243,440,294 | 6,765,609 | 3,045,591 | 1,660,014 | 1,004,967 | 668,135 | 469,747 | 1,154,367 |
+| 80/81 After path cap | 253,787,712 | 3,063,411 | 670,718 | 403,259 | 150,358 | 57,046 | 27,655 | 48,565 |
+| 80/81 Actual | 256,687,165 | 1,376,628 | 111,984 | 19,129 | 6,875 | 3,583 | 1,927 | 1,433 |
+
+| Leaves per start | 1 | 2–4 | 5–8 | 9–16 | 17–31 | 32 |
+|---|---:|---:|---:|---:|---:|---:|
+| 78/79 | 2,053,594 | 62,028 | 21,484 | 27,268 | 48,940 | 4,452 |
+| 80/81 | 2,046,491 | 60,982 | 21,615 | 28,877 | 48,316 | 4,004 |
+
+These are [per-action splits](SCORE.md). Positive-age source counts include the original. A count of one means no split. A repeated fork has a branched parent. Leaves include completed and active continuations at cutoff. The [audit](score_report.py) reconstructs every lane segment and [replays priorities](score_priority.py) from scores saved before assignment. At a batch boundary, no already trained prefix changes. Every new copy replaces a fresh reset and leaves the preceding episode intact.
+
+| Worker pair and outcome | Total | No split | One action | 2–5 | 6–32 | Over 32 | D = 32 | D > 16 | Shared rollout |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 78/79 safety | 101,346 | 14,714 | 9,863 | 23,438 | 36,754 | 16,577 | 30,110 | 64,986 | 51,929 |
+| 78/79 timeout | 30,329 | 3,677 | 28 | 115 | 799 | 25,710 | 17,631 | 22,418 | 391 |
+| 80/81 safety | 100,466 | 14,766 | 10,654 | 22,704 | 34,679 | 17,663 | 30,552 | 65,115 | 49,790 |
+| 80/81 timeout | 30,633 | 3,547 | 40 | 85 | 755 | 26,206 | 16,328 | 21,915 | 456 |
+
+| Worker pair and outcome | Failure starts | With a split | Within 32 | Within 5 | Loss mass | Within 5 mass |
+|---|---:|---:|---:|---:|---:|---:|
+| 78/79 safety | 44,946 | 30,232 | 21,564 | 9,796 | 43353.2 | 5593.6 |
+| 78/79 timeout | 11,735 | 8,058 | 167 | 34 | 11045.7 | 28.8 |
+| 80/81 safety | 44,182 | 29,416 | 20,503 | 9,510 | 42796.6 | 5213.1 |
+| 80/81 timeout | 12,416 | 8,869 | 131 | 29 | 10820.4 | 16.3 |
+
+The [last split](score_distance.py) is measured separately for each failure path, including the terminal action. D is the path multiplier. D above 16 precludes another split. Shared rollout counts terminals for which the last fork and its prefix are in the same PPO rollout as the terminal. The second table counts distinct starts within each outcome. A start can contribute to both outcomes. Loss mass sums the coefficients on failure terminals for one epoch.
+
+| Workers | Direct prefixes | Raw change | Standardized change | Standardized sign flips | Complete split starts | All succeeded | Mixed | All failed | Censored |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| [78/79](scorePrefix78U1000.json) | 1.266% | 7.278% | 7.221% | 0.092% | 163,556 | 128,668 | 33,044 | 1,844 | 616 |
+| [80/81](scorePrefix80U1000.json) | 1.233% | 7.146% | 7.064% | 0.095% | 163,174 | 128,415 | 33,361 | 1,398 | 620 |
+
+The [prefix diagnostic](SCORE.md#what-does-averaging-the-continuations-change) follows only the original lane for the return estimate on the same observations and actions. Direct prefixes are the share of actions with a later fork on that lane in the same rollout before termination. The two changes are coefficient-weighted root mean square differences relative to the original magnitude. Sign flips use the same coefficients. Starts with any unfinished leaf at cutoff are reported as censored and omitted from the three outcome columns.
+
+| Workers | Center shift in SD | Mean absolute shift | SD ratio | RMS change | Sign flips | Flips by weight | Zero on either side | Absolute signal on flips |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [78/79](advantageScore78U1000.json) | +0.007 | 0.012 | 0.876 | 0.135 | 1.522% | 1.652% | 0.000% | 0.033% |
+| [80/81](advantageScore80U1000.json) | +0.007 | 0.012 | 0.868 | 0.142 | 1.553% | 1.690% | 0.000% | 0.036% |
+
+The [normalization diagnostic](SEARCH.md#advantage-normalization-diagnostic) applies the sampling coefficients when centering and scaling the same raw advantages. Each worker rollout is reduced separately. The first two columns after the worker IDs measure the center shift in units of the original SD. RMS is the root mean squared change in standardized advantages under the loss weights. The last column is the share of weighted absolute advantage on actions whose sign would reverse. Training still uses ordinary standardization.
+
+</details>
+
+RJ45 accounts for 125 of the 168 net losses across the two comparisons. The 16 mm peg gained 37, while the other three tasks together lost 80. On RJ45, among trials where both policies succeeded, the split policies needed 0.80 and 1.92 more actions on average. Across all tasks there were 93 additional safety failures and 75 additional pure timeouts. Neither of the two comparisons tells us which change in training caused this gap.
+
+The [host audit](hostWave3.json) binds all four training runs to the same code, matches the two start records and verifies all 20 evaluation files. Each fitted pair used the same physical GPU for both evaluations on each table. The 32,768 new training slots and 32,768 evaluation slots passed exact task-state duplicate checks against each other and 56 earlier tables.
+
+At the same simulator budget, training recorded 262,774 failure terminations against 96,131 with ordinary PPO. Summing within each training pair after collapsing branches to their episode starts gives about 59,245 effective failures across the two split runs. Additional terminations did not predict an improvement in final success. The separately selected lower-capacity proposal has its own held-out comparison.
+
+[Selection lock](choiceScore49.json) and [full replication report](confirmScore49.json) produced with [search_confirm.py](search_confirm.py).
+
+### How much did the two training runs differ?
+
+Each column of success counts uses the same 81,920 trials. The two runs per arm differ in both training random streams and initial-state catalogs. The separately selected run on workers 66/67 uses a different evaluation bank and is excluded here.
+
+| Arm | 78/79 clean | 80/81 clean | Only second | Only first | Both fail | Second minus first, pp [95% interval] |
+|---|---:|---:|---:|---:|---:|---:|
+| Ordinary | 81,103 | 81,121 | 648 | 630 | 169 | +0.022 [−0.069, +0.114] |
+| Method | 81,048 | 81,008 | 685 | 725 | 187 | −0.049 [−0.145, +0.051] |
+
+The change in the method advantage between these two runs is −0.071 [−0.201, +0.064] percentage points. We computed both paired differences on each trial before drawing slots jointly. These intervals capture uncertainty in evaluation slots, conditional on the trained policies. Two training runs do not establish a general range for variation between seeds.
+
+[Run comparison](confirmScore49Pairs.json) from [training_pairs.py](training_pairs.py). Reproduce after scoring all trials.
+
+    ./pyfast "$a/training_pairs.py" "$root" "$a/confirmScore49.json" > confirmScore49Pairs.json

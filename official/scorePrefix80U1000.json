@@ -1,0 +1,214 @@
+{
+  "name": "SearchScoreS80U1000",
+  "model": "6606ac45e009e3cf3cdcfc2c238a029db109bada63fd42df57537b791675f6c7",
+  "training": "d256a9a378ab726d93ff67c0105e22d6ad2d41dbb4b31f1384f1b7ec0b58a7b6",
+  "advantage": "f9f5af86c0ff3956be1b57fc10e5c55e58acd4b221c6beb322ca771bd8d7f81b",
+  "sources": [
+    {
+      "seed": 80,
+      "tree": "72b07a97579e9c1a06abac60fcd49daf8a6d7ddea16dddea3a874b07d13e9af5",
+      "trace": "9bf546571538ea8bd9dda2f20a212d7fd41b8f1aad29abbd82e835e66ded1a1c",
+      "totals": {
+        "actions": 131072000,
+        "prefixes": 1629011,
+        "events": 747408,
+        "abs_event_delta": 7966.5490828046095,
+        "shift_sq": 782.3460705034996,
+        "raw_sq": 133164.5887450673,
+        "mass": 131072000.01737715,
+        "prefix_mass": 1125196.4760440737,
+        "cross_mass": 128680.17217008024,
+        "prefix_cross_mass": 65273.91657806933,
+        "changed_sq": 558969.1311456567,
+        "prefix_changed_sq": 557404.1509110577,
+        "original_sq": 97022974.14936005
+      },
+      "roots": {
+        "single": {
+          "starts": 1031918,
+          "censored": 1871,
+          "complete": 1030047,
+          "success_only": 1020990,
+          "failure_only": 9057,
+          "mixed": 0,
+          "success_and_safety": 0
+        },
+        "branched": {
+          "starts": 83141,
+          "censored": 313,
+          "complete": 82828,
+          "success_only": 64432,
+          "failure_only": 948,
+          "mixed": 17448,
+          "success_and_safety": 15017
+        },
+        "two": {
+          "starts": 18545,
+          "censored": 54,
+          "complete": 18491,
+          "success_only": 17631,
+          "failure_only": 181,
+          "mixed": 679,
+          "success_and_safety": 575
+        },
+        "three_to_eight": {
+          "starts": 23508,
+          "censored": 88,
+          "complete": 23420,
+          "success_only": 20898,
+          "failure_only": 157,
+          "mixed": 2365,
+          "success_and_safety": 1933
+        },
+        "nine_to_32": {
+          "starts": 41088,
+          "censored": 171,
+          "complete": 40917,
+          "success_only": 25903,
+          "failure_only": 610,
+          "mixed": 14404,
+          "success_and_safety": 12509
+        }
+      }
+    },
+    {
+      "seed": 81,
+      "tree": "2a48df0d0dfc8acbb7a6c7e47e7dc898681e7a4e08bb2248b3712c3ba33d95b2",
+      "trace": "9fbe5b02a5e58b825c20dfb5ed5721af38c5b2b6a8557c5cc059a0164314689f",
+      "totals": {
+        "actions": 131072000,
+        "prefixes": 1603554,
+        "events": 726335,
+        "abs_event_delta": 6826.8288766295,
+        "shift_sq": 556.7584490465265,
+        "raw_sq": 129073.50903078321,
+        "mass": 131071999.96784295,
+        "prefix_mass": 1116667.4321935922,
+        "cross_mass": 119078.84712278843,
+        "prefix_cross_mass": 61383.56004679948,
+        "changed_sq": 429932.1463263048,
+        "prefix_changed_sq": 428763.2329681301,
+        "original_sq": 101146662.03142188
+      },
+      "roots": {
+        "single": {
+          "starts": 1014573,
+          "censored": 1752,
+          "complete": 1012821,
+          "success_only": 1003565,
+          "failure_only": 9256,
+          "mixed": 0,
+          "success_and_safety": 0
+        },
+        "branched": {
+          "starts": 80653,
+          "censored": 307,
+          "complete": 80346,
+          "success_only": 63983,
+          "failure_only": 450,
+          "mixed": 15913,
+          "success_and_safety": 13218
+        },
+        "two": {
+          "starts": 17968,
+          "censored": 39,
+          "complete": 17929,
+          "success_only": 17188,
+          "failure_only": 137,
+          "mixed": 604,
+          "success_and_safety": 470
+        },
+        "three_to_eight": {
+          "starts": 22576,
+          "censored": 80,
+          "complete": 22496,
+          "success_only": 20444,
+          "failure_only": 100,
+          "mixed": 1952,
+          "success_and_safety": 1527
+        },
+        "nine_to_32": {
+          "starts": 40109,
+          "censored": 188,
+          "complete": 39921,
+          "success_only": 26351,
+          "failure_only": 213,
+          "mixed": 13357,
+          "success_and_safety": 11221
+        }
+      }
+    }
+  ],
+  "summary": {
+    "actions": 262144000,
+    "prefixes": 3232565,
+    "events": 1473743,
+    "abs_event_delta": 14793.37795943411,
+    "shift_sq": 1339.104519550026,
+    "raw_sq": 262238.0977758505,
+    "mass": 262143999.9852201,
+    "prefix_mass": 2241863.908237666,
+    "cross_mass": 247759.01929286867,
+    "prefix_cross_mass": 126657.47662486881,
+    "changed_sq": 988901.2774719615,
+    "prefix_changed_sq": 986167.3838791877,
+    "original_sq": 198169636.18078193,
+    "prefix_share": 0.012331256866455078,
+    "prefix_coefficient_share": 0.008552032121139771,
+    "raw_relative_rms": 0.07145939663491237,
+    "standardized_relative_rms": 0.07064117475981996,
+    "standardized_cross": 0.0009451256534837247,
+    "standardized_outside_prefix_sq": 2733.893592773704
+  },
+  "gamma": 0.995,
+  "lam": 0.9,
+  "mean_pool_abs_logged": 0.01003796315667705,
+  "mean_pool_abs_recovered": 0.010037963172299451,
+  "roots": {
+    "single": {
+      "starts": 2046491,
+      "censored": 3623,
+      "complete": 2042868,
+      "success_only": 2024555,
+      "failure_only": 18313,
+      "mixed": 0,
+      "success_and_safety": 0
+    },
+    "branched": {
+      "starts": 163794,
+      "censored": 620,
+      "complete": 163174,
+      "success_only": 128415,
+      "failure_only": 1398,
+      "mixed": 33361,
+      "success_and_safety": 28235
+    },
+    "two": {
+      "starts": 36513,
+      "censored": 93,
+      "complete": 36420,
+      "success_only": 34819,
+      "failure_only": 318,
+      "mixed": 1283,
+      "success_and_safety": 1045
+    },
+    "three_to_eight": {
+      "starts": 46084,
+      "censored": 168,
+      "complete": 45916,
+      "success_only": 41342,
+      "failure_only": 257,
+      "mixed": 4317,
+      "success_and_safety": 3460
+    },
+    "nine_to_32": {
+      "starts": 81197,
+      "censored": 359,
+      "complete": 80838,
+      "success_only": 52254,
+      "failure_only": 823,
+      "mixed": 27761,
+      "success_and_safety": 23730
+    }
+  }
+}
