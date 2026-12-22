@@ -71,6 +71,8 @@ Each transition goes from the reference to the candidate on the same trial. Earl
 
 ## What the extra copies cost
 
+[Copy allocation and held-out results by starting condition on RJ45](COPY_ALLOCATION.md)
+
 Each split can replace some newly opened lanes within a task. The cap is 50% or 25%, rounded down at each decision. Risk / D divides the score by the product D of the split factors on the current path. The first row comes from the original host. Rows two through five share the second host’s training seed and ordinary reference. The last two rows sum two fresh pairs each, with different training seeds between rules.
 
 With the same screen seed on the second host, the 25% cap and division by D together reduced the RJ45 share of steps on copies from 54.82% to 25.76%. Their share of the loss weight rose from 9.24% to 11.90%. The run retained 74.52% of the ordinary group's fully closed starts, up from 44.63%. The corresponding shares for the independent pairs were 54.69% vs 26.14% of steps, 9.00% vs 11.93% of loss weight and 44.91% vs 73.70% of closed starts. The two rules used different seeds in those pairs. These counts describe allocation. The matched evaluation measures policy performance.
