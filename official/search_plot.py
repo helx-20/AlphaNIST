@@ -42,7 +42,11 @@ def entries(data,zh):
                bandweak=label('Safety strata, 8','安全分档，8 局'),
                band=label('Safety strata, 32','安全分档，32 局'),
                bandfirm=label('Safety strata, 128','安全分档，128 局'),
-               bandtotal=label('All failures, 32','总风险分档，32 局'))
+               bandtotal=label('All failures, 32','总风险分档，32 局'),
+               jointcost=label('Joint, square root cost','联合，局长平方根'),
+               jointsoft=label('Joint, fourth root cost','联合，局长四次根'),
+               jointfail=label('Joint, no cost','联合，忽略局长'),
+               bytask=label('By task only','只调任务'))
     rows=[]
     if data.get('selection_only'):
         d=data['evaluation']['models']
