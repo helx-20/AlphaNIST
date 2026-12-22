@@ -170,3 +170,33 @@ These results suggest that including timeout risk can spare more stalled
 paths. Whether retaining those paths helps the policy is a separate
 question. We use the same final five-task success criterion as before.
 [Training audit](protected_pool.py) · [Tests](test_protected_pool.py)
+
+## Group 16. Stabilizing the mix of simultaneous resets
+
+We keep the first batch identical to ordinary PPO. When $n$ lanes reset at
+a subsequent step, we draw one point independently within each interval
+$[i/n,(i+1)/n)$ and assign those points to lanes with an independent random
+permutation. The draw and permutation use separate random streams. Neither
+changes the policy's random generator. Conditional on the reset set, each
+physical lane has the intended marginal proposal. Lanes within a step are
+dependent.
+
+* `strata` uses the uniform target with slots sorted by task, start type and
+  slot number. Every importance weight equals one.
+* `stratarisk` uses the history proposal, a half-uniform mixture with a
+  delayed estimate of the square root of failures per action. Within each
+  task, order slots by proposal mass divided by target mass, then by slot
+  number. Each lane keeps its original target-to-proposal ratio until the
+  next reset.
+
+On [earlier history draws](resetNoise66.json), stratifying by task and
+relative priority would have removed an estimated 83.9% of the conditional
+variance of the number of high-priority starts but only 2.8% of the
+variance of weighted failures. Those estimates use retrospective window
+averages and do not describe training variance. The [earlier unstratified
+history arm](confirmHistory45.json) lost 87 and 54 successes in its two
+independent comparisons on different seeds and test data. It is historical
+context only. The decision here compares each candidate with the matched
+ordinary PPO controls.
+
+[Sampling and replay](reset_strata.py) · [Boundary and rollout tests](test_reset_strata.py)
