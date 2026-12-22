@@ -46,7 +46,11 @@ def entries(data,zh):
                jointcost=label('Joint, square root cost','联合，局长平方根'),
                jointsoft=label('Joint, fourth root cost','联合，局长四次根'),
                jointfail=label('Joint, no cost','联合，忽略局长'),
-               bytask=label('By task only','只调任务'))
+               bytask=label('By task only','只调任务'),
+               exceptplug=label('Spare RJ45','RJ45 不分裂'),
+               lowplug=label('RJ45 at 1/8','RJ45 名额 1/8'),
+               onlyplug=label('RJ45 only','只分裂 RJ45'),
+               eighth=label('All at 1/8','全部名额 1/8'))
     rows=[]
     if data.get('selection_only'):
         d=data['evaluation']['models']

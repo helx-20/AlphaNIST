@@ -77,6 +77,18 @@ def pair(a,b):
     return result
 
 
+def original_order(data):
+    """Use the host and training code to identify the prespecified group."""
+    import prior_study as prior
+    import cap_study as capacity
+    matches=[s for s in (prior,capacity) if data['code']==s.CODE]
+    assert len(matches)==1 and data['host']=='original'
+    spec=matches[0]
+    assert data['baseline']==spec.BASELINE
+    assert data['order']==list(spec.SLATE)==list(data['net'])
+    return spec.SLATE
+
+
 def run(root,path,*,screen_dir=None):
     data=json.loads(path.read_text())
     assert data['tasks']==list(TASKS)
@@ -86,9 +98,8 @@ def run(root,path,*,screen_dir=None):
         assert records[0]['seed']==8741 and records[0]['bank']==SCREEN
         pairs=[('ordinary',k) for k in data['net']]
         if data.get('host')=='original':
-            from prior_study import BASELINE,SLATE
-            assert data['baseline']==BASELINE and data['order']==list(SLATE)
-            assert screen_dir is None and list(data['net'])==list(SLATE)
+            original_order(data)
+            assert screen_dir is None
             folders=[root/'validation8741']
             stems={k:z['stem']+'-54000' for k,z in data['training'].items()}
             stems.update(start='valid-53000')

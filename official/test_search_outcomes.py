@@ -29,6 +29,21 @@ def test_transitions():
         raise ValueError('accepted invalid pair')
 
 
+def test_original_order():
+    from search_outcomes import original_order
+    from test_prior_study import rejected
+    import prior_study as a
+    import cap_study as b
+    for spec,other in ((a,b),(b,a)):
+        row=dict(host='original',code=spec.CODE,order=list(spec.SLATE),
+                 net=dict.fromkeys(spec.SLATE,1),baseline=spec.BASELINE)
+        assert original_order(row)==spec.SLATE
+        for key,v in [('code',other.CODE),('order',list(other.SLATE)),('host','parallel'),
+                      ('baseline','0'*64),('net',dict.fromkeys(reversed(spec.SLATE),1))]:
+            rejected(lambda:original_order(dict(row,**{key:v})))
+
+
 if __name__=='__main__':
+    test_original_order()
     test_transitions()
     print('SEARCH_OUTCOMES_OK')
