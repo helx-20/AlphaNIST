@@ -5,6 +5,7 @@ import json
 import torch
 
 from state_risk import digest
+from blend_starts import BLENDS
 
 
 SWEEP='9fe031f7149246b4fb5b360f0766848125a4a39eddd38d072a375b7620845dfc'
@@ -14,6 +15,8 @@ LIMIT=32
 
 def rule(method):
     """Budget divisor and path penalty for the four per-step samplers."""
+    if method in BLENDS:
+        return BLENDS[method][0],True
     if method not in ('score','quarter','mass','thin'):
         raise ValueError(method)
     return (4 if method in ('quarter','thin') else 2,method in ('mass','thin'))

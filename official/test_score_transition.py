@@ -15,6 +15,7 @@ from advantage_check import check as check_advantages
 from score_report import verify
 from score_prefix import restore,measure_rank,summary
 from score_returns import ScoreReturns
+from blend_starts import BlendStarts,bound,BLENDS
 from state_risk import load
 from test_branch_transition import Toy,Learner,build_clone
 
@@ -22,7 +23,8 @@ from test_branch_transition import Toy,Learner,build_clone
 @torch.inference_mode()
 def run(folder,method="score"):
     n=210
-    ticks=96
+    blended=method in BLENDS
+    ticks=4096 if blended else 96
     rng=torch.Generator().manual_seed(866)
     env=Toy(folder,n)
     acc=env.acc
@@ -36,12 +38,26 @@ def run(folder,method="score"):
     env.max_episode_length=8
     env.get_observations=env.obs
     slots=acc.sampled_slots
+    if blended:
+        def reset(*,env_ids,state_ids):
+            slots[env_ids]=state_ids[env_ids]
+            return slots
+        acc._sampler.reset=reset
+        target.draw=BlendStarts(acc.state_cell_indices,66+760000,method)
+        target.draw.attach(acc)
+        acc._sampler.reset(env_ids=torch.arange(n))
+        target.first=slots.clone()
+        acc.sampled_cells.copy_(acc.state_cell_indices[slots])
+        acc._sampler.state_ids.torch.copy_(slots)
+        env.state.copy_(slots.float()/n)
     draws=slots.bincount(minlength=n)
     terms={}
     ledger={}
     def save(tick):
         assert tick==ticks
         ledger.update(ticks=tick,first=target.first,draws=draws.clone(),slots=target.slots.data())
+        if blended:
+            ledger.update(p=target.draw.p,q=target.draw.q,draw_summary=target.draw.audit())
     target.save=save
     env.termination_manager.get_term=lambda name:terms.get(name,env.dead)
     physical=env.step
@@ -55,7 +71,12 @@ def run(folder,method="score"):
         terms['success']=done&~bad
         rewards=terms['success'].float()-.01*actions[:,0].abs()
         age[done]=0
-        new=torch.randint(n,(int(done.sum()),),generator=rng)
+        if blended:
+            # Deliberately reverse the physical lane order on every draw.
+            acc._sampler.reset(env_ids=torch.where(done)[0].flip(0))
+            new=slots[done].clone()
+        else:
+            new=torch.randint(n,(int(done.sum()),),generator=rng)
         slots[done]=new
         acc.sampled_cells[done]=acc.state_cell_indices[new]
         acc._sampler.state_ids.torch[done]=new
@@ -95,7 +116,9 @@ def run(folder,method="score"):
         st.clear()
     clone=build_clone(env)
     expected=torch.Generator().manual_seed(335)
-    with patch.dict(os.environ,config,clear=True),patch.object(commit_guard,'dist',dist), \
+    with patch.object(torch.distributed,'get_world_size',lambda:1), \
+         patch.object(torch.distributed,'all_reduce',noop), \
+         patch.dict(os.environ,config,clear=True),patch.object(commit_guard,'dist',dist), \
          patch.object(clone_state,'Clone',return_value=clone), \
          patch.object(clone_state,'get_reset_state',lambda raw,src,*a:raw.state[src].clone()), \
          patch.object(clone_state,'set_reset_state',write), \
@@ -128,7 +151,7 @@ def run(folder,method="score"):
     tree=load(folder/'tree-0.pt')
     cover=load(folder/'coverage-tree-66.pt')
     a=load(folder/'advantages-66.pt')
-    stats=check_advantages(a['data'],cover['rows'])
+    stats=check_advantages(a['data'],cover['rows'],max_weight=bound(method) if blended else 2.)
     meta,_,rows=verify(0,ledger,tree,cover,n,method)
     assert tree['method']==method
     if method=='score':
@@ -142,8 +165,15 @@ def run(folder,method="score"):
         else:
             raise AssertionError('arm mismatch')
     assert meta['repeated']>0 and meta['boundary_copies']>0
-    assert pool.summary(3)[:2]==[meta['events']-int((tree['rows'][:,0]%32==0).sum()),meta['prefix_copies']]
-    assert len(rows)>0 and len(stats['shift'])==3
+    assert pool.summary(ticks//32)[:2]==[meta['events']-int((tree['rows'][:,0]%32==0).sum()),meta['prefix_copies']]
+    assert len(rows)>0 and len(stats['shift'])==ticks//32
+    if blended:
+        assert [w['first'] for w in meta['history']]==[0,1950,3550]
+        assert meta['history'][1]['min_ratio']<1<meta['history'][1]['max_ratio']
+        # Check every sample, not only terminal rows, against the recorded lineage.
+        from blend_report import verify_steps
+        verify_steps(ledger,tree,a['data'],n,method)
+        print('BLEND_TEST',method,meta['history'])
     # Compare the offline recursion with installed RSL-RL GAE on the exact same
     # observations, rewards, terminal flags and critic. No averaging in that path.
     raw=a['data'][:,0].double().numpy()
@@ -165,6 +195,8 @@ if __name__=='__main__':
     torch.manual_seed(49)
     torch.set_num_threads(1)
     for method in search_trial.SCORED:
+        if method in BLENDS:
+            continue
         torch.manual_seed(49)
         with TemporaryDirectory() as folder:
             run(Path(folder),method)

@@ -4,6 +4,7 @@ import torch
 from risk_coverage import FIELDS as COVERAGE
 from score_audit import FIELDS,DISCARD,LEAVES,CAPACITY,BUCKET
 from score_split import SWEEP,FAN,LIMIT,scales,rule
+from blend_starts import BLENDS,bound
 
 
 def segments(initial,slot,events,dropped,ends,n,ticks):
@@ -118,7 +119,7 @@ def audit_events(d,cells,cap,events,discard,n,ticks):
                 by_task=cap.sum(0).tolist())
 
 
-def audit_usage(data,d,cap,cells,ends,times,n,ticks):
+def audit_usage(data,d,cap,cells,ends,times,n,ticks,clock=None):
     start,stop,root,slot,path=times
     steps=stop-start
     def weight(root,slot,path):
@@ -127,12 +128,19 @@ def audit_usage(data,d,cap,cells,ends,times,n,ticks):
         fresh=cap[first,t,0]
         retained=fresh-cap[first,t,2]
         assert (retained>0).all()
-        return (fresh/retained).astype(np.float32)/path.astype(np.float32)
+        w=(fresh/retained).astype(np.float32)/path.astype(np.float32)
+        if clock is not None:
+            from blend_report import issue_weight
+            w*=issue_weight(clock,first,slot)
+        return w
     w=weight(root,slot,path)
     # Reconstruct the lane mass at *every* step without dense trajectory storage.
     diff=np.bincount(start,weights=w,minlength=ticks+1)-np.bincount(stop,weights=w,minlength=ticks+1)
     mass=diff.cumsum()[:-1]
-    assert ((w>=1/LIMIT)&(w<=2.)).all()
+    if clock is None:
+        assert ((w>=1/LIMIT)&(w<=2.)).all()
+    else:
+        assert ((w>0)&(w<=bound(d['method'])+1.e-6)).all()
     np.testing.assert_allclose(mass,d['mass'].numpy(),atol=1e-7,rtol=1e-9)
     v=data['slots']['counts'].numpy()
     role=(path==1).astype(int)
@@ -175,7 +183,12 @@ def verify(rank,a,d,coverage,n,method='score'):
     times=segments(initial,slots,events,dropped,ends,n,ticks)
     from score_priority import replay
     replay(d,times,cells,cap,events,dropped,n,ticks)
-    mass,bucket,expected=audit_usage(a,d,cap,cells,ends,times,n,ticks)
+    clock=None
+    if method in BLENDS:
+        from blend_report import check
+        clock=check(cells,method,a,d,n,ticks,initial,slots)
+        info['history']=clock[0]
+    mass,bucket,expected=audit_usage(a,d,cap,cells,ends,times,n,ticks,clock)
     assert coverage['fields']==list(COVERAGE) and coverage['loss']
     assert coverage['ticks']==ticks and coverage['n']==n
     step=coverage['step_draws'].numpy()

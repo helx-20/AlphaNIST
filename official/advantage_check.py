@@ -109,11 +109,21 @@ def run(root,trial,proof):
         assert a['name']==trial.stem and a['fields']==list(FIELDS) and a['seed']==seed
         assert a['data'].shape==(trial.updates,3,32,4096)
         from online_starts import MEMORY
-        bound=1./(1.-MEMORY[trial.name][0]) if trial.name in MEMORY else 2.
+        from blend_starts import fp_bound as upper,BLENDS
+        bound=(upper(trial.name) if trial.name in BLENDS else
+               1./(1.-MEMORY[trial.name][0]) if trial.name in MEMORY else 2.)
         z=check(a['data'],c['rows'],max_weight=bound)
+        if trial.name in BLENDS:
+            from blend_report import verify_steps
+            target=folder/f'tree-{seed}.pt'
+            side=folder/f'tree-{trial.updates}-{seed-trial.first}.pt'
+            assert digest(target)==r['record'] and digest(side)==r['split']
+            checked=verify_steps(load(target),load(side),a['data'],4096,trial.name)
         joined.append(z)
         sources.append(dict(seed=seed,trace=sha_file(path),coverage=r['coverage'],
                             terminals=len(c['rows']),summary=summarize(z)))
+        if trial.name in BLENDS:
+            sources[-1]['combined']=checked
         del a
     assert sum(s['terminals'] for s in sources)==report['total']['failed']
     def merge(i,j):

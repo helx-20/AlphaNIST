@@ -5,7 +5,7 @@ from pathlib import Path
 import torch
 import torch.distributed as dist
 from guard import limits, execute
-from search_trial import SCORED,ONLINE
+from search_trial import SCORED,ONLINE,BLENDS
 
 
 @torch.inference_mode()
@@ -105,6 +105,7 @@ def install(runner, factor):
         penalty=Ledger(env,alg)
     target=None
     online=None
+    blend=None
     cover=None
     joint=os.getenv('NIST_COMBINED')=='1'
     midpoint=os.getenv('NIST_HALF')=='1'
@@ -131,6 +132,11 @@ def install(runner, factor):
             assert target is not None and not target.combined and loss=='loss'
             assert torch.equal(target.draw.ratio,torch.ones_like(target.draw.ratio))
             assert hasattr(reset_info,'split_net')==(target.mode=='tree')
+            if scored and diagnostics.trial.name in BLENDS:
+                from blend_starts import BlendStarts
+                blend=target.draw
+                assert target.mode=='tree' and isinstance(blend,BlendStarts)
+                assert blend.method==diagnostics.trial.name
             if diagnostics is not None and diagnostics.trial.name in ONLINE:
                 from online_starts import OnlineStarts
                 online=target.draw
@@ -140,7 +146,8 @@ def install(runner, factor):
             from branch_bootstrap import truncate
             assert target is not None and target.combined
         risk_window = RiskWindow(env.device,getattr(reset_info,'risk_support',None),
-                                 max_weight=online.max_weight if online is not None else (2.25 if joint else 2.))
+                                 max_weight=(blend.max_weight if blend is not None else
+                                             online.max_weight if online is not None else (2.25 if joint else 2.)))
         draws = None
         if hasattr(reset_info,'episode_ratio'):
             from risk_draw import RiskDraw
@@ -271,6 +278,8 @@ def install(runner, factor):
             ratio = getattr(reset_info,'episode_ratio',None)
             lineage = ratio.clone() if ratio is not None else torch.ones_like(cells,dtype=torch.float32)
             w = lineage*target.draw.ratio[slots] if joint else lineage
+            if blend is not None and not tail:
+                w=lineage*blend.origin(slots,raw.episode_length_buf)
         if (target is not None or (splitter is not None and tree)) and not tail:
             tree_age=raw.episode_length_buf.clone()
             if target is not None and not ticks:
@@ -313,6 +322,9 @@ def install(runner, factor):
                 if scored:
                     audit.record(ticks,cover.roots[(ticks-1)%32],slots,cells%5,tree_age,lineage,done,
                                  failure,fail,term.get_term('assembly_contact_force'),reset_info.sampled_slots)
+                    if blend is not None:
+                        audit.mass[ticks-1]=w.double().sum()
+                        blend.observe(ticks,audit.ends,audit.n)
                 elif tree:
                     audit.add(ticks,cells%5,lineage,done,failure,fail)
                     audit.slots.add(slots,cells%5,lineage,tree_age,done,done & ~(success & ~fail),

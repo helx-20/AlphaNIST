@@ -7,7 +7,7 @@ import numpy as np
 import torch
 
 from admitted_mass import coefficient_stats
-from search_trial import SCORED,ONLINE
+from search_trial import SCORED,ONLINE,BLENDS
 from joint_compare import verified
 from light_split import FIELDS, BUCKET, TWELFTHS, TUNED, schedule, banner
 from risk_coverage import FIELDS as COVERAGE
@@ -175,7 +175,7 @@ def audit_rank(root,arm,seed,rank,ticks,bank,smoke,*,trial=None):
     draws=a['draw_summary']
     assert draws['seed']==seed+760000
     torch.testing.assert_close(a['p'],p,rtol=1e-11,atol=1e-13)
-    if not online:
+    if not online and not (scored and trial.name in BLENDS):
         torch.testing.assert_close(a['q'],q,rtol=1e-11,atol=1e-13)
         assert torch.equal(a['p'],a['q']) and draws['min_w']==draws['max_w']==1.
     assert draws['total']==int(a['draws'].sum())
@@ -294,7 +294,7 @@ def run(root,arm,updates,*,trial=None):
     ticks=updates*32
     online=trial is not None and trial.name in ONLINE
     scored=trial is not None and trial.name in SCORED
-    smoke=updates==36 or (online and updates==128)
+    smoke=updates==36 or ((online or (scored and trial.name in BLENDS)) and updates==128)
     seeds=(966,967) if smoke else (66,67)
     log=Path(stem(arm,smoke)+'.log')
     if trial is not None:
@@ -398,6 +398,8 @@ def run(root,arm,updates,*,trial=None):
         result['period'],result['quota']=schedule(trial.name)
     if scored:
         from score_split import SWEEP,scales
+        if trial.name in BLENDS:
+            result.update(proposal_mix=BLENDS[trial.name][1],half_life_updates=300)
         if trial.name!='score':
             from score_split import rule
             divisor,damp=rule(trial.name)
