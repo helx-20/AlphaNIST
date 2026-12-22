@@ -8,13 +8,13 @@ import torch
 from online_starts import CAP,HALF,SPAN,propose
 from proposal_replay import alternatives,project,describe,eligible
 from search_trial import Trial
-from slot_prior import reference as history_reference
+from slot_prior import PRIORS,reference as history_reference
 from joint_reset import JOINT,reference
 from five import TASKS
 from state_risk import digest,load
 
 
-def inspect(cells,summary,ticks):
+def inspect(cells,summary,ticks,extras=()):
     p,q,_,never=alternatives(cells,summary)
     end,_,slot,length,result,bits,_=summary['rows'].numpy().T
     start=end-length
@@ -24,7 +24,7 @@ def inspect(cells,summary,ticks):
     np.testing.assert_array_equal((p[slot]/q[ids,slot]).astype(np.float32),bits.view(np.float32))
     h=torch.zeros((len(p),3),dtype=torch.float64)
     windows=[]
-    modes=('uniform','history',*JOINT)
+    modes=('uniform','history',*JOINT,*extras)
     projections=[]
     breakdown=[]
     task=cells.numpy().astype(np.int64)%5
@@ -56,7 +56,8 @@ def inspect(cells,summary,ticks):
                 law=q[j]
             else:
                 law=propose(cells,h,name).numpy()
-                np.testing.assert_allclose(law,reference(cells.numpy(),h.numpy(),name),
+                ref=history_reference if name in PRIORS else reference
+                np.testing.assert_allclose(law,ref(cells.numpy(),h.numpy(),name),
                                            atol=1.e-15,rtol=1.e-12)
                 assert abs(law.sum()-1)<1.e-12
             assert (law>=.5*p).all()
@@ -87,7 +88,7 @@ def inspect(cells,summary,ticks):
     return modes,total,windows,np.sum(breakdown,0)
 
 
-def run(target):
+def run(target,extras=()):
     t=Trial('history',66,1000)
     folder=t.folder(target)
     src=Path(t.stem+'.json')
@@ -101,7 +102,7 @@ def run(target):
         assert digest(main)==r['record']
         a=load(main)
         assert a['seed']==s and a['bank']==r['bank'] and a['ticks']==32000
-        names,v,w,values=inspect(a['slots']['cells'],a['draw_summary'],a['ticks'])
+        names,v,w,values=inspect(a['slots']['cells'],a['draw_summary'],a['ticks'],extras)
         breakdown.append(values)
         workers.append(dict(seed=s,source=r['record'],windows=w))
         rows.append(v)
@@ -116,4 +117,5 @@ def run(target):
 
 if __name__=='__main__':
     torch.set_num_threads(1)
-    print(json.dumps(run(Path(sys.argv[1])),indent=2,allow_nan=False))
+    assert sys.argv[2:] in ([],['--priors'])
+    print(json.dumps(run(Path(sys.argv[1]),tuple(PRIORS) if sys.argv[2:] else ()),indent=2,allow_nan=False))

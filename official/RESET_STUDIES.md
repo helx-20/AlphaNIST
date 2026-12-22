@@ -1,0 +1,63 @@
+# Sampling episode starts from delayed outcomes
+
+The next three groups change how PPO draws an environment at reset. None changes a policy action. All groups use checkpoint 53,000, the original reward, no entropy bonus, uncapped training and 1,000 two-worker updates. Each worker collects 4,096 × 32 actions per update. The [primary comparison](SEARCH.md) is clean success averaged equally over the five tasks in 15 seconds under the 0.9 execution limit.
+
+Each group uses workers 66 and 67 and the same 20,480 development trials. A 128-update run on workers 966 and 967 checks the implementation only. Rank candidates by their final net gain over the matching ordinary run, breaking ties in the order listed. A strictly positive first place qualifies for two paired trainings and four new evaluation banks. The banks start with the seed below and increment by 100. Compare only to the controls trained with the same seeds on the same host. Require a positive difference in both training pairs and a positive lower endpoint of the pooled paired 95% interval. This operational rule does not correct for testing several candidates and the intervals omit variation between training runs. See [results](SAMPLING.md) for completed screens and independent checks.
+
+| Group | Ranking order for ties | Ordinary control on this host | New worker pairs | First new bank |
+|---|---|---|---|---:|
+| [Start type](prior_study.py) | cellvar, cell, variance, softcost | [20,240 successes](historyScreen.json) | 98/99 and 100/101 | 2458000 |
+| [First observation](band_study.py) | bandweak, band, bandfirm, bandtotal | [20,254 successes](parallelStudy.json) | 102/103 and 104/105 | 2459000 |
+| [Task allocation](mix_study.py) | jointcost, jointsoft, jointfail, bytask | [20,254 successes](parallelStudy.json) | 106/107 and 108/109 | 2460000 |
+
+## Common target and history
+
+Each worker has 8,192 training slots. The target mass of slot $i$ in task $t$ with $n_t$ slots is $p_i = 0.2/n_t$. The proposal starts at $p$ and retains half of it after each refresh. The other half depends on the past. The loss uses $p_i/q_i$ fixed at launch, at most two, with the usual normalization within worker and rollout. A change of proposal can still affect advantage standardization, observations, clipping and the optimizer.
+
+The [history sampler](online_starts.py) accumulates launches in groups of 1,600 ticks and allows 350 more ticks before using outcomes, including timeouts. It decays the previous counts by $2^{-50/300}$ per refresh. Let $F,N,S$ be the counts of failures, starts and actions for one task. Its smoothed means are $(F+1)/(N+100)$ and $(S+640)/(N+10)$. With a parent mean $m$ and strength $b$, a child mean is $(x+bm)/(n+b)$ for its own sum $x$ over $n$ launches. These are empirical statistics of issued episodes. Call the resulting slot means $f_i$ and $L_i$.
+
+## Start type and uncertainty
+
+The [start type variants](slot_prior.py) use either task → slot or task → start type → slot, always with strength 32. The latter uses 35 combinations of task and starting condition. The adaptive part assigns 20% to each task and divides it among slots proportional to their scores.
+
+| Method | Start type layer | Slot score |
+|---|---|---|
+| cellvar | yes | $\sqrt{f_i(1-f_i)/L_i}$ |
+| cell | yes | $\sqrt{f_i/L_i}$ |
+| variance | no | $\sqrt{f_i(1-f_i)/L_i}$ |
+| softcost | yes | $\sqrt{f_i}/L_i^{1/4}$ |
+
+The variance factor gives lower priority to slots where almost every launch fails. It is a hypothesis about policy learning. It need not minimize the variance of an importance-weighted estimate of failure frequency.
+
+## First-observation risk groups
+
+The [frozen classifier](risk_bands.py) reads each slot in the existing ordered catalog pass. It sees the 150 policy inputs and 48 three-dimensional points from the same frame. CPU inference uses the three-class model trained with 63 draws per episode. Each worker ranks slots separately within task and fixes groups for the entire run. Boundaries are the ceilings of 1%, 5%, 10%, 25% and 50% of task size, with lower slot ID first on ties. Save features, probabilities and membership for replay.
+
+The three safety rankings use strengths 8, 32 and 128 from group to slot. The fourth uses the sum of safety and timeout probabilities and strength 32. All four pool 32 observations from task into group and use $\sqrt{f_i/L_i}$ within each task. The classifier defines membership only. The estimated failure rate includes both safety failures and timeouts.
+
+## Changing task frequencies
+
+The [joint proposal](joint_reset.py) uses the original task → slot estimate with strength 32. Let $s_i=\sqrt{f_i}/L_i^a$ with $a=1/2,1/4,0$, respectively. The fourth variant uses each task's simple mean of $\sqrt{f_i}$ as the common score for every slot in that task. Its task allocation matches the third variant for the same history. The proposal is
+
+$$q_i=\tfrac12 p_i + \tfrac12 \frac{p_i s_i}{\sum_j p_j s_j}.$$
+
+For the same observations $\sum_{i \in t} q_i (p_i/q_i) = 0.2$ for each task. The observed fraction of training steps can differ because episode durations differ.
+
+## What historical replay can measure
+
+We used the [start type replay](priorReplay66.json) and [joint replay](jointReplay66.json) on the same 259,663,668 observed actions from the original history run. Each of 40 worker and launch-period combinations has one scale factor across all tasks to match its total actions. The replay includes every launch with a full 350-action observation window. Raw counts and the effective number of failure weights are projections. They give no estimate of how well a retrained policy will perform.
+
+| Rule | Estimated failures | Failure weight ESS | RJ45 starts | RJ45 steps | RJ45 weighted steps |
+|---|---:|---:|---:|---:|---:|
+| uniform | 46,165 | 46,165 | 19.98% | 29.57% | 29.57% |
+| history | 80,273 | 56,086 | 19.98% | 29.78% | 29.57% |
+| cellvar | 61,881 | 53,612 | 19.98% | 28.97% | 29.57% |
+| cell | 79,422 | 54,970 | 19.98% | 28.93% | 29.57% |
+| variance | 62,354 | 54,721 | 19.98% | 29.79% | 29.57% |
+| softcost | 73,896 | 55,666 | 19.98% | 28.96% | 29.58% |
+| jointcost | 93,044 | 57,920 | 21.65% | 32.76% | 29.57% |
+| jointsoft | 81,158 | 58,317 | 23.17% | 34.44% | 29.57% |
+| jointfail | 75,985 | 57,995 | 24.70% | 36.22% | 29.57% |
+| bytask | 48,492 | 47,486 | 24.72% | 35.89% | 29.57% |
+
+The [combined replay](jointReplayAll66.json) uses the same launch windows for every row. Weighted steps use the raw ratio at launch, before any PPO normalization. The effective sample size (ESS) column uses the ratio of squared summed failure weights to the sum of squared failure weights before rollout normalization.
