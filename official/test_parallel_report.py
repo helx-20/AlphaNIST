@@ -12,7 +12,31 @@ def rejects(call):
     raise AssertionError('bad input accepted')
 
 
+def test_node():
+    import hashlib
+    from parallel_report import LAB, BASE, EVALUATOR, Trial, provenance, evaluation_log
+    t=Trial('ordinary',966,36)
+    stamp=hashlib.sha256(b'/runs').hexdigest()
+    head=f'HOST_RUN {t.stem} 0 1 {LAB} {BASE}'
+    path=f'/runs/{t.stem}/logs/rsl_rl/nist/a_five_4096_0'
+    checked=f'VERIFIED {path}/model_53036.pt 1152 1500'
+    provenance([head,checked],t,stamp)
+    for header in [[],[head,head],[head.replace(' 0 1 ',' 2 3 ')],[head[:-1]]]:
+        rejects(lambda:provenance(header+[checked],t,stamp))
+    for bad in [checked.replace('/runs','/other'),checked.replace(t.stem,'other'),
+                checked.replace('53036','53035')]:
+        rejects(lambda:provenance([head,bad],t,stamp))
+    rows=[f'HOST_EVAL start 1 {LAB} {BASE} {EVALUATOR} sha bank /runs/e51-start',
+          *['EVAL_DONE 2560 x']*8,'EVAL_FILES start data sums','EVAL_VERIFIED start 1']
+    args=('start','start','sha','bank','data','sums',stamp)
+    evaluation_log(rows,*args)
+    for bad in [rows[1:],rows+[rows[0]],rows[:-1],rows[:8]+rows[9:],
+                rows[:-2]+['EVAL_FILES start other sums',rows[-1]]]:
+        rejects(lambda:evaluation_log(bad,*args))
+
+
 def test():
+    test_node()
     ranks=[dict(seed=k,bank=str(k),material='m',initial=str(k+1)) for k in (970,971)]
     c=dict(name='ordinary',arm='control',stem='a',ranks=ranks,updates=36,start='old',
            model={'sha':'x'},total={'steps':9437184},initial_lr=.01,entropy=0,solver_faults=0)

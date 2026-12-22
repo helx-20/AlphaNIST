@@ -1,4 +1,5 @@
 """Engineering checks and same-host replication on four independent GPU pairs."""
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -13,6 +14,53 @@ from state_risk import digest
 
 FIELDS=('seed','bank','material','initial')
 METHODS=('ordinary','score','history','mean')
+
+
+LAB='2b21af59b17d7dd645db68b61eb457d396cfbf9f'
+BASE='7b3b19985b73c1f0c5f6142b74d102e3c3483237'
+EVALUATOR='310fa6c92500076645eccd835138dd66ad4358b98ee0e55330ac05e3bc0e3502'
+GPU=dict(ordinary=0,start=1,score=2,history=4,mean=6)
+JOBS='dd2830912e058b2896a950feff3bdb865fac2b87a866519109949b27eee79012'
+PREVIOUS_LOG='870fb0094f5cd83fc3f6e6902258555a4158592db943a1534307b3910bd7ef32'
+
+
+def exact(lines,key,value):
+    assert [x for x in lines if x.split(maxsplit=1)[:1]==[key]]==[value]
+
+
+def path_check(job,name,stamp):
+    assert job.name==name and job.is_absolute()
+    assert hashlib.sha256(str(job.parent).encode()).hexdigest()==stamp
+
+
+def provenance(lines,t,stamp=JOBS):
+    g=GPU[t.name]
+    exact(lines,'HOST_RUN',f'HOST_RUN {t.stem} {g} {g+1} {LAB} {BASE}')
+    checkpoints=[]
+    for line in lines:
+        if not line.startswith('VERIFIED '):
+            continue
+        _,path,ticks,_=line.split()
+        model=Path(path)
+        assert model.parent.name.endswith('_five_4096_0')
+        assert model.parents[1].parts[-3:]==('logs','rsl_rl','nist')
+        path_check(model.parents[4],t.stem,stamp)
+        checkpoints.append(int(ticks))
+        assert model.name==f'model_{53000+int(ticks)//32}.pt'
+    expected=[u*32 for u in [*range(200,t.updates,200),t.updates]]
+    assert checkpoints==expected
+
+
+def evaluation_log(lines,name,stem,sha,bank,record,summary,stamp=JOBS):
+    g=GPU[name]
+    starts=[v for v in lines if v.startswith('HOST_EVAL ')]
+    assert len(starts)==1
+    job=Path(starts[0].split()[-1])
+    path_check(job,'e51-'+stem,stamp)
+    exact(lines,'HOST_EVAL',f'HOST_EVAL {stem} {g} {LAB} {BASE} {EVALUATOR} {sha} {bank} {job}')
+    exact(lines,'EVAL_FILES',f'EVAL_FILES {stem} {record} {summary}')
+    exact(lines,'EVAL_VERIFIED',f'EVAL_VERIFIED {stem} {g}')
+    assert sum(s.startswith('EVAL_DONE 2560 ') for s in lines)==8
 
 
 def signature(r):
@@ -41,10 +89,15 @@ def check_stage(stage,control,method):
     pair(control,method)
 
 
-def read_report(folder,t):
+def read_report(folder,t,*,previous=False):
     row=json.loads((folder/(t.stem+'.json')).read_text())
     assert row['stem']==t.stem and row['name']==t.name and row['updates']==t.updates
-    assert digest(folder/(t.stem+'.log'))==row['log']
+    p=folder/(t.stem+'.log')
+    assert digest(p)==row['log']
+    if previous:
+        assert row['log']==PREVIOUS_LOG
+    else:
+        provenance(p.read_text().splitlines(),t)
     assert [i['seed'] for i in row['ranks']]==list(t.seeds)
     return row
 
@@ -53,7 +106,7 @@ def engineering(folder,old):
     trials=[Trial('ordinary',966,36),Trial('score',966,36),Trial('history',966,128),
             Trial('ordinary',970,36),Trial('mean',970,36)]
     rows=[read_report(folder,t) for t in trials]
-    initial=read_report(old,trials[0])
+    initial=read_report(old,trials[0],previous=True)
     assert signature(initial)==signature(rows[0])==signature(rows[1])==signature(rows[2])
     assert initial['initial_lr']==rows[0]['initial_lr']
     assert initial['model']['optimizer_steps']==rows[0]['model']['optimizer_steps']
@@ -100,11 +153,13 @@ def study(root):
         p=verified(Path(t.stem+'.log'),54000)
         assert digest(p)==r['model']['sha']
         models[name]=(t.stem,p)
-    for stem,_ in models.values():
-        lines=Path('e51-'+stem+'.log').read_text().splitlines()
-        assert sum(s.startswith('EVAL_DONE 2560 ') for s in lines)==8
-        assert sum(s.startswith('EVAL_VERIFIED '+stem+' ') for s in lines)==1
     summary,y,slots=audit(folder,8741,models)
+    for name,(stem,model) in models.items():
+        log=Path('e51-'+stem+'.log')
+        record=summary['models'][name]
+        evaluation_log(log.read_text().splitlines(),name,stem,digest(model),summary['bank'],
+                       record['record'],digest(folder/(stem+'-summary.json')))
+        record.update(log=digest(log),gpu=GPU[name])
     return dict(start=START,development=True,replication_only=True,tasks=list(TASKS),
                 training={k:compact(r) for k,r in training.items()},
                 evaluation=summary,paired=comparisons(y,slots))
