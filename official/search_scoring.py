@@ -102,7 +102,7 @@ def contrasts(matrix,slots,labels,reps=5000):
     z=np.asarray(matrix,dtype=np.float64)
     ids=np.asarray(slots)
     assert z.ndim==4 and z.shape[:-1]==ids.shape and z.shape[1]==len(TASKS)
-    assert len(labels)==len(set(labels))==z.shape[-1] and z.shape[0] in (1,4)
+    assert len(labels)==len(set(labels))==z.shape[-1] and z.shape[0] in (1,4,5)
     assert np.isfinite(z).all() and (abs(z)<=1.).all() and ids.dtype.kind in 'iu' and ids.min()>=0
     assert reps>0 and reps%100==0
     rng=np.random.default_rng(7341)
