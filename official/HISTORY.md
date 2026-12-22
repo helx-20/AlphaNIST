@@ -155,3 +155,38 @@ summary alongside the raw training ledgers.
 
     ./pyfast "$a/test_transfer_counts.py"
     ./pyfast "$a/transfer_counts.py" "$root/target20" > transferCounts.json
+
+## Equal-cost replay of the online run
+
+This [secondary diagnostic](proposal_replay.py) will use training records from
+the history arm alone. It will not affect training, screen nomination or
+replication. A new policy can change both its failure rate and the distribution
+of episode lengths, even without any resampling. To isolate the immediate
+allocation effect, hold the observed histories and outcomes fixed.
+
+Include each start at tick $t$ with $t\le T-350$, even if it finishes after
+a probability update. Exclude later starts regardless of their outcome.
+Use the worker and proposal version at issue as the stratum. Compare the
+actual proposal $q$ with uniform $p$ and a second hypothetical proposal using
+$\sqrt{\hat f(1-\hat f)/\hat L}$, with the same task smoothing, uniform
+mixture and delayed cohort updates. Here $\hat f$ and $\hat L$ are the
+smoothed failure probability and duration, respectively. A slot is flagged
+if at least 32 observations and no successes were present in the completed
+cohorts incorporated at the time of issue. That count is cumulative before
+decay. This flag never removes a failure.
+
+For an alternative $q'$ set $r=q'/q$ and $w=p/q'$. Use the actual cost
+$B=\sum L$ of eligible starts in each stratum. With $C=B/\sum rL$, the
+expected raw failures, first and second moments for the same expected cost
+are $C\sum rF$, $C\sum rwF$ and $C\sum rw^2F$. Pool the moments over all
+strata before computing ESS. For the actual proposal, check the raw issue
+weights against the logged float32 coefficients. Separately report the
+actual loss coefficients after PPO normalization on the complete rollout,
+restricting the final tally to these same eligible starts.
+
+The replay estimates changes in failure exposure and coefficient
+concentration. It cannot predict how another sampler would have affected
+future observations, PPO updates or validation success.
+
+    ./pyfast "$a/test_proposal_replay.py"
+    ./pyfast "$a/proposal_replay.py" "$root/target20" 66 1000 > historyReplay66.json

@@ -148,11 +148,13 @@ def test():
     reject(lambda:verify(0,altered,coverage,n))
     # These starts consumed the same 65,536-uniform buffer despite two proposal changes.
     assert 0<sam.total<65536 and len(sam.buffer)==65536-sam.total
-    coverage['rows'][0,5]*=.99
-    reject(lambda:verify(0,result,coverage,n))
+    broken=copy.deepcopy(coverage)
+    broken['rows'][0,5]*=.99
+    reject(lambda:verify(0,result,broken,n))
     assert sam.draw(0).numel()==0
     reject(sam.audit)
     print('ONLINE_RESET_OK',len(billed),[w['starts'] for w in win])
+    return result,coverage
 
 
 if __name__=='__main__':
