@@ -10,7 +10,11 @@ STUDIES={
     5:('tuneStudy','confirmTune53'), 6:('memoryStudy','confirmMemory53'),
     7:('blendStudy','confirmBlend53'), 8:('priorStudy','confirmPrior53'),
     9:('bandStudy','confirmBand53'), 10:('mixStudy','confirmMix53'),
-    11:('capStudy','confirmCap53'), 12:('tiltStudy','confirmTilt53')}
+    11:('capStudy','confirmCap53'), 12:('tiltStudy','confirmTilt53'),
+    13:('timingStudy','confirmTiming53'),
+    14:('retainStudy','confirmRetain53'),
+    15:('protectStudy','confirmProtect53'),
+    16:('strataStudy','confirmStrata53')}
 LABEL={
     'split':'定期分裂，保留原支回报','mean':'定期分裂，回报取均值','history':'按近期失败重抽初态',
     'score':'逐步分裂，名额 1/2','quarter':'逐步分裂，名额 1/4','mass':'降低重复优先级，名额 1/2',
@@ -26,7 +30,15 @@ LABEL={
     'jointfail':'跨任务抽样，忽略耗步','bytask':'只改任务配额','exceptplug':'只分非 RJ45',
     'lowplug':'RJ45 名额降到 1/8','onlyplug':'只分 RJ45','eighth':'全任务名额 1/8',
     'hazards':'只按安全失败','delays':'只按超时','afterfive':'第 5 步后失败',
-    'latehazard':'第 5 步后安全失败'}
+    'latehazard':'第 5 步后安全失败',
+    'softtime':'近期风险分数加保底',
+    'producttime':'近期风险分数',
+    'retainbroad':'前 2% 分裂，修正保留路径的回报',
+    'retainmean':'前 1% 分裂，修正保留路径的回报',
+    'protect':'低端按总风险排序',
+    'protectret':'低端按总风险排序并修正回报',
+    'strata':'按任务和类型均匀分层',
+    'stratarisk':'按历史风险分层'}
 
 
 def read(root,key):
@@ -47,7 +59,9 @@ def verify(root,w,key,study,sha,used):
     assert len(proof['evaluations'])==4 and data['trials_per_model']==81920
     assert [v['seed'] for v in proof['evaluations']]==plan['evaluation_seeds']
     banks={r['bank'] for r in proof['evaluations']}
-    assert len(banks)==4 and not used.intersection(banks) and study['evaluation']['bank'] not in banks
+    dev={r['bank'] for r in study['evaluations']} if 'evaluations' in study else {study['evaluation']['bank']}
+    assert len(banks)==4 and not used.intersection(banks) and not banks.intersection(dev)
+    assert plan['evaluation_seeds']==[2450000+w*1000+i*100 for i in range(4)]
     used.update(banks)
     success={}
     for i,k in enumerate(('c1','c2','m1','m2')):
@@ -78,20 +92,68 @@ def verify(root,w,key,study,sha,used):
             f"[{'通过' if ok else '未通过'}]({lock}.json) |"),ok
 
 
+def published_trials(root,w,z):
+    """Recount the eight matched development cells from the four opened tables."""
+    if w<13:
+        models=z['evaluation']['models']
+        ordinary=models['ordinary']['success']
+        assert ordinary==(20240 if w in (1,2,3,8,11) else 20254)
+        return ordinary,20480,{k:models[k]['success'] for k in z['net']}
+    from paired_development import validate
+    from paired_jobs import resolve,validate_host
+    base,baseline=read(root,'confirmVariants52')
+    assert z['baseline']==baseline and z['wave']==w
+    cfg=resolve(w)
+    validate_host(z,cfg)
+    validate(z,base,cfg['order'])
+    assert tuple(z['net'])==tuple(cfg['order'])
+    return z['control'],163840,{k:z['counts'][k]['success'] for k in z['order']}
+
+
+def additional(root,first,used):
+    """Keep the extra repeat separate from the primary test."""
+    if not (root/'choiceWave30.json').exists():
+        assert not (root/'confirmRepeat53.json').exists()
+        return []
+    assert first is not None
+    primary,sha=read(root,STUDIES[first][1])
+    assert primary['result']['passed'] is True
+    plan,_=read(root,'choiceWave30')
+    assert plan['wave']==30 and plan['screen']==sha and plan['repeat_of']==first
+    assert plan['primary_lock']==primary['lock']
+    assert all(plan[k]==primary['plan'][k] for k in ('method','control','start','updates','entropy'))
+    assert plan['completed'][-1]['sha']==sha and plan['completed'][-1]['wave']==first
+    assert sum(r['passed'] for r in plan['completed'])==1 and plan['completed'][-1]['passed']
+    head=['## 首次通过后的额外检验','',
+          f"单独复现第 {first} 组的[首次通过结果]({STUDIES[first][1]}.json)，"
+          "两轮分开判断，不合并局数。"]
+    if not (root/'confirmRepeat53.json').exists():
+        return head+['已[锁定方案](choiceWave30.json)，等待新种子结果。','']
+    v=dict(nomination=primary['plan']['method'],evaluations=primary['evaluations'])
+    row,ok=verify(root,30,'confirmRepeat53',v,sha,used)
+    note='新一轮也通过。' if ok else '新一轮未通过，首次增益尚未复现。'
+    return head+[note,'',HEADER,SEP,row,'']
+
+
+HEADER='| 方法及记录 | 普通 PPO | 方法 | 两对各净增成功局数 | 平均增益及区间（百分点） | 判定及预设方案 |'
+SEP='|---|---:|---:|---:|---:|---|'
+
+
 def run(root=ROOT):
     used=set()
     screens=[]
     checks=[]
     passed=0
+    first=None
+    paired=[]
     for w,(name,key) in STUDIES.items():
         if not (root/(name+'.json')).is_file():
             assert not (root/(key+'.json')).exists()
             continue
         z,sha=read(root,name)
         assert z['selection_only']
-        models=z['evaluation']['models']
-        control=models['ordinary']['success']
-        assert len(z['net'])>0 and control==(20240 if w in (1,2,3,8,11) else 20254)
+        control,denom,totals=published_trials(root,w,z)
+        assert len(z['net'])>0
         nominee=z['nomination']
         best=max(z['net'],key=z['net'].get)
         assert nominee==(best if z['net'][best]>0 else None)
@@ -100,15 +162,27 @@ def run(root=ROOT):
             row,ok=verify(root,w,key,z,sha,used)
             checks.append(row)
             passed+=int(ok)
+            if ok and first is None:
+                first=w
         for m,n in z['net'].items():
-            value=models[m]['success']
+            value=totals[m]
             assert value-control==n
             status=('已复核' if ready else '待复核') if m==nominee else '未入选'
-            screens.append(f'| [{w}]({name}.json) | {LABEL[m]} | {control/20480:.3%} | '
-                           f'{value/20480:.3%} | {n:+d} | {status} |')
+            table=screens if w<13 else paired
+            table.append(f'| [{w}]({name}.json) | {LABEL[m]} | {control/denom:.3%} | '
+                         f'{value/denom:.3%} | {n:+d} | {status} |')
+    total=len(screens)+len(paired)
+    if paired:
+        paired=['### 两组训练种子、四个开发库','',
+                '第 13 组起复用第 4 组已经评过的四个初态库和普通组模型。'
+                '每种方法按两组种子各评 81,920 局，净增局数按 163,840 局合计。'
+                '每组只选平均增益为正的第一名进入新种子复核，平局取表内顺序靠前者。','',
+                '| 组号及数据 | 方法 | 普通 PPO | 方法 | 净增成功局数 | 筛选结果 |',
+                '|---|---|---:|---:|---:|---|',*paired,'']
+    repeat=additional(root,first,used)
     return '\n'.join([
         '# AlphaNIST 五任务成功率对照','',
-        f'已完成 **{len(screens)} 个候选**的等预算筛选和 **{len(checks)} 个候选**的独立复核，'
+        f'已完成 **{total} 个候选**的等预算筛选和 **{len(checks)} 个候选**的独立复核，'
         f'其中 **{passed} 个**满足[预先约定的复核条件](SEARCH.md#confirmation)。','',
         '每组都从第 53,000 次更新的同一策略和优化器出发，使用原奖励，熵系数为零。'
         '两卡共 8,192 个环境，续训 1,000 次，共 262,144,000 个环境步。'
@@ -118,16 +192,15 @@ def run(root=ROOT):
         '每行重新训练两对策略，在四个新测试库上每个模型评 81,920 局。'
         '两对各自都须多成功至少一局，平均增益的配对 95% 区间下限也须大于零。'
         '区间按初态槽配对抽样，仅覆盖测试抽样波动。两对训练不足以精确估计换种子的波动，多次尝试也会增加偶然通过的机会。','',
-        '| 方法及记录 | 普通 PPO | 方法 | 两对各净增成功局数 | 平均增益及区间（百分点） | 判定及预设方案 |',
-        '|---|---:|---:|---:|---:|---|',*checks,'',
+        HEADER,SEP,*checks,'',*repeat,
         '## 筛选记录','',
-        '每个候选使用同一批 20,480 局开发测试，与同一台机器上的普通 PPO 比较。'
+        '第 1–12 组的每个候选使用同一批 20,480 局开发测试，与同一台机器上的普通 PPO 比较。'
         '每组仅选有正增益的第一名，平局按表中顺序决定。'
         '不同机器上即使种子相同也会出现差异。这里的净增局数只用于筛选。'
         '第 1–3、8、11 组用原机，其他组用八卡机上的一对显卡。'
         '跨机重跑单列在[运行环境核对](parallelStudy.json)，不重复计作候选。','',
         '| 组号及数据 | 方法 | 普通 PPO | 方法 | 净增成功局数 | 筛选结果 |',
-        '|---|---|---:|---:|---:|---|',*screens,'',
+        '|---|---|---:|---:|---:|---|',*screens,'',*paired,
         '[前期实验](SEARCH_RESULTS.md) · [后续实验](SAMPLING.md) · [首次通过后的复现与第 13 组起的筛选规则](FOLLOWUP.md) · [复算脚本](trials_index.py)',''])
 
 
