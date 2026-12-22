@@ -107,3 +107,51 @@ The follow-up confirmation, if needed, reserves new training pairs 74/75 and
 and 2452300. The two positive differences and lower interval endpoint rule
 in [the common protocol](SEARCH.md) apply. Exclude any state table or
 outcome used to select the method from this replication.
+
+## Transfer to the zero-bonus control
+
+After the ordinary zero-bonus training run, we applied the same fixed ratios
+to its recorded slot counts. This diagnostic uses the 1,000-update training
+trace from the first [screen](SEARCH.md), with no validation outcomes. We
+kept the original score, 50% mixture and delayed online test unchanged.
+Both training traces used workers 66/67 and the same initial assignments.
+The new policy changed throughout collection. The projections below hold
+those trajectories fixed, including action exposure on unfinished starts.
+
+Of 4,557,733 completions, 49,575 were failures. On each worker the 82
+most failure-prone slots by count, about 1% of its catalog, together
+accounted for 12,897 failures across the two workers. Five slots had no
+successful completion in this sample and contributed 1,381 failures.
+
+| Proposal component | Mix | Raw failures | Failure ESS | Safety ESS after five | Timeout ESS | Failures weighted by other successes |
+|---|---:|---:|---:|---:|---:|---:|
+| Uniform | 0% | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 |
+| Safety | 25% | 1.241 | 1.139 | 1.128 | 1.022 | 1.146 |
+| Safety | 50% | 1.462 | 1.192 | 1.178 | 1.018 | 1.281 |
+| Safety per action | 25% | 1.328 | 1.132 | 1.120 | 0.982 | 1.132 |
+| Safety per action | 50% | 1.658 | 1.176 | 1.173 | 0.943 | 1.265 |
+| Adjusted safety per action | 25% | 1.216 | 1.097 | 1.128 | 0.981 | 1.109 |
+| Adjusted safety per action | 50% | 1.433 | 1.127 | 1.184 | 0.942 | 1.218 |
+| All failures per action | 25% | 1.344 | 1.160 | 1.114 | 1.104 | 1.145 |
+| All failures per action | 50% | 1.689 | 1.235 | 1.165 | 1.173 | 1.290 |
+
+For the final column, if slot $i$ had $n_i$ completions and $f_i$ failures,
+replace its failure count by $f_i(n_i-f_i)/(n_i-1)$. This gives a failure
+more weight when a different observed completion at the same slot succeeded.
+It gives zero weight to slots with no observed successes. It does not
+estimate whether future policy updates could correct a failure. The table
+uses ratios to uniform sampling at equal expected cost.
+
+The chosen proposal projects 1.689 times as many raw failures and 1.235
+times the failure ESS. Weighting failures by success on other attempts
+reduces the projected raw ratio to 1.290. Observations from the earlier
+run are used for this calculation only. The online test learns from its
+own data and starts with empty history.
+
+The [calculation](transfer_counts.py) uses [the same moment formulas](slot_projection.py)
+summed by initial slot. See the [complete record](transferCounts.json).
+From the training log directory, use the audited SearchOrdinaryS66U1000
+summary alongside the raw training ledgers.
+
+    ./pyfast "$a/test_transfer_counts.py"
+    ./pyfast "$a/transfer_counts.py" "$root/target20" > transferCounts.json
