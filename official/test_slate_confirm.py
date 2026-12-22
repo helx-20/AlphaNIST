@@ -58,6 +58,11 @@ def test_paired(w):
     elif w==14:
         assert cfg['order']==list(CORRECTED)==['retainbroad','retainmean']
         assert schedule(a)==(8,50) and schedule(b)==(8,100)
+    elif w==15:
+        from protected_pool import PROTECTED,RETAINED
+        assert cfg['order']==list(PROTECTED)==['protect','protectret']
+        assert a not in RETAINED and b in RETAINED
+        assert schedule(a)==schedule(b)==(8,50)
     from paired_development import reference as frozen
     old=frozen(Path(__file__).parent/'confirmVariants52.json')
     with patch('paired_groups.reference',return_value=old):
@@ -84,7 +89,7 @@ def test_paired(w):
 
 
 def test():
-    for w in (13,14):
+    for w in (13,14,15):
         test_paired(w)
     f=Path(__file__).parent/'parallelStudy.json'
     assert digest(f)==BASELINE

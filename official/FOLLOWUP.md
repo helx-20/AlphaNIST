@@ -118,3 +118,55 @@ critic call. Only the corrected targets enter training. The [tests](test_surviva
 enumerate all four draws and check resets, batch boundaries, raw changes and
 the distance between standardized advantages. Each hardware trial must also
 match the per-rollout calculation from its saved survivor records.
+
+## Group 15. Which low-risk lanes should release capacity?
+
+In both candidates we keep the same high-risk rule as the top 2% arm in
+group 5. Each check ranks eligible lanes within task by the frozen safety
+probability. Only the choice of the low-score pool changes. From eligible
+unit-weight lanes outside the reserved high end, choose the lowest sums of
+safety and pure timeout probabilities. Both values come from one evaluation
+of the existing three-class model. Break ties in the same order as the old
+safety-only pool. Choose one member uniformly per quartet to replace. A
+survivor has weight 4/3. The source retains its usual weight split across
+children.
+
+The first candidate, `protect`, uses the original prefix rule. The second,
+`protectret`, includes the group 14 continuation correction. The comparison
+between these two arms holds low-end selection fixed. The corresponding
+safety-only policies are `broad` and `retainbroad`. The comparison
+to group 14 shares the same development seeds and tables. The group 5
+replication used different seeds and tables, so it cannot isolate the
+effect of this change.
+
+### What the lottery could displace
+
+We [replayed the lottery](pool_replay.py) on the unmodified natural paths
+at 53,000 and 54,000. Each row covers 96 checks at steps 352 through 1,112.
+The first two rows treat every positive-age lane as eligible at every check.
+The other rows make a lane ineligible for the rest of its episode after a
+lottery and reduce the weight of a source after splitting. Replacements never
+enter the replay. As eligibility changes, source counts can change as well.
+
+| Eligibility | Policy | Timeout starts in pool | Expected timeout starts drawn | Timeout starts drawn | Safety starts drawn |
+|---|---:|---:|---:|---:|---:|
+| Unit weight | 53,000 | 40 → 15 | 24.94 → 5.39 | 24 → 3 | 8 → 8 |
+| Unit weight | 54,000 | 47 → 12 | 33.72 → 5.62 | 35 → 5 | 4 → 5 |
+| Track eligibility | 53,000 | 62 → 18 | 15.50 → 4.50 | 13 → 3 | 25 → 19 |
+| Track eligibility | 54,000 | 76 → 23 | 19.00 → 5.75 | 21 → 7 | 10 → 9 |
+
+Each cell compares safety-only selection with the sum of both risks. An
+episode entering the lottery $n$ times has probability $1-(3/4)^n$ of at
+least one draw. The realized columns use matched random draws at the same
+time, task and quartet number. These outcomes describe the subsequent
+natural paths, including episodes already in progress at the first check.
+The [record](poolReplay53.json) also separates episodes starting within the
+inspection window, repeats and task counts. Safety scores are stored GPU
+values. Timeout probabilities were reconstructed on CPU from saved inputs.
+Using CPU scores for both terms changes one pool count at 53,000. Both
+probabilities come from the GPU during training.
+
+These results suggest that including timeout risk can spare more stalled
+paths. Whether retaining those paths helps the policy is a separate
+question. We use the same final five-task success criterion as before.
+[Training audit](protected_pool.py) · [Tests](test_protected_pool.py)
