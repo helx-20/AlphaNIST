@@ -199,3 +199,37 @@ The two pairs gained 16 and 12 clean completions on RJ45. The other four tasks c
 Relative to the starting policy at 98.710%, ordinary gained 0.227 percentage points and the method gained 0.244. The method collected 33.1% and 29.0% more training failures in the two pairs. After combining failures from the same episode start, their loss ESS fell by 1.0% and 2.0%. We retired all four tables from further confirmation. The [longer continuation](EXTENSION.md) uses the original screening pair. The next [adaptive reset test](HISTORY.md) changes the initial-state distribution using a run's own completed episodes.
 
 [Selection lock](choice45.json) and [full replication report](confirm45.json) produced with [search_confirm.py](search_confirm.py).
+
+### Did both training pairs improve on the same starts?
+
+Of 30,044 distinct starts drawn on the four tables, 242 had a nonzero net change in both training pairs. The directions agreed for 121 and disagreed for 121. On RJ45 both models gained overall, but only 19 slots gained in both pairs and 17 lost in both.
+
+| Task | Observed slots | Gain twice | Lose twice | Opposite | Change in one pair | Tie twice | Net trials 1 | Net trials 2 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Large gear | 5,968 | 19 | 26 | 26 | 363 | 5,534 | −58 | 0 |
+| 16 mm peg | 5,805 | 6 | 9 | 12 | 266 | 5,512 | +6 | −8 |
+| 12 mm peg | 5,989 | 5 | 3 | 9 | 238 | 5,734 | −8 | +36 |
+| 8 mm rod | 6,175 | 12 | 5 | 11 | 193 | 5,954 | +8 | +24 |
+| RJ45 | 6,107 | 19 | 17 | 63 | 621 | 5,387 | +16 | +12 |
+| All | 30,044 | 61 | 60 | 121 | 1,681 | 28,121 | −36 | +64 |
+
+A slot identifies one initial state within a specific table. We added the paired changes in clean completion over all trials for that slot, separately for each training pair. A tie includes cases where gains and losses cancel. The middle five columns count distinct slots. The last two count net gains in trials and give each trial its original weight.
+
+The large gear deficit of 58 in pair one was spread across all four tables (−1, −14, −19 and −24). Among 5,968 slots, 149 lost and 103 gained. No slot lost more than four. Near-assembly starts had 29 more early safety failures in pair one and two fewer in pair two. Near-grasp starts lost successes in both pairs, with eight and five more timeouts respectively.
+
+| Gear start | Trials | Net 1 | Early 1 | Later 1 | Timeout 1 | Net 2 | Early 2 | Later 2 | Timeout 2 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Random | 3,353 | −15 | +2 | +11 | +2 | 0 | −1 | −3 | +4 |
+| Assembled | 3,338 | +1 | −1 | 0 | 0 | +1 | 0 | −1 | 0 |
+| Near assembly | 2,411 | −27 | +29 | −3 | +1 | +6 | −2 | −3 | −1 |
+| Pick | 1,230 | −2 | 0 | +2 | 0 | −1 | 0 | +1 | 0 |
+| Grasped near goal | 1,366 | −3 | −2 | +5 | 0 | +2 | 0 | −2 | 0 |
+| Grasped | 1,341 | −5 | −2 | +6 | +1 | +7 | −3 | −4 | 0 |
+| Near grasp | 3,345 | −7 | 0 | −1 | +8 | −15 | +8 | +2 | +5 |
+| All gear | 16,384 | −58 | +26 | +20 | +12 | 0 | +2 | −10 | +8 |
+
+Early and later columns show the change in counts of safety failures through action five and after action five. Timeout counts only pure timeouts. The three columns include switches between failure types and add up to the negative of the net gain. In contrast, the transition table above counts gains and losses only when one policy finishes cleanly.
+
+This analysis uses already scored tables and is descriptive. Few action draws per slot limit what a change of sign implies. The [full record](confirm45Cells.json) covers all 35 combinations of task and starting type. To reproduce it from the original trial records, run the [breakdown](replication_cells.py) with the replication summary and its adjacent outcome file.
+
+    ./pyfast "$a/replication_cells.py" "$root" "$a/confirm45.json" > confirm45Cells.json
