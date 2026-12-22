@@ -6,6 +6,7 @@ The [ordinary and recursive continuations](TARGET.md#matched-1000-update-results
 |---|---|
 | Does fitting the value function before changing the policy help? | [Frozen replay, independent check and release decision](WARM.md) |
 | How does the zero-bonus run change with more training? | [Continuation from 54,000 to 59,000](EXTENSION.md) |
+| Does the same classifier still find unsafe continuations? | [Matched frozen-policy replay](DRIFT.md) |
 | Do safety splits help after longer training? | [Paired curves and changes since the first reading](LONG.md) |
 | Does risk resampling beat ordinary PPO at the same budget? | [Screens and independent replication](SEARCH_RESULTS.md) |
 | How do the sampling parameters affect success? | [Parameter screens and replications](SAMPLING.md) and [study design](VARIANTS.md) |

@@ -1,0 +1,494 @@
+{
+  "it": 54000,
+  "policy": "53e86be4fadd63642dab1e93e2fd7823315331d0f2b8e59f90ea44838c6eace4",
+  "classifier": "426e2dbb4927af0f1f3024757a50d9baf0def03afa06d49e68872fe370099ea2",
+  "source": "7fec03f7e69fa2cd56e2c92efde130f58148f099d2cf399255d65c1a6aa26120",
+  "tasks": [
+    "gear_mesh_large",
+    "peg_insert_16mm",
+    "peg_insert_12mm",
+    "rod_insert_8mm",
+    "rj45"
+  ],
+  "period": 8,
+  "horizon": 350,
+  "first": 352,
+  "last": 1112,
+  "episodes": 34636,
+  "actions": 1943530,
+  "base": {
+    "safety": {
+      "count": 300,
+      "by_task": [
+        99,
+        37,
+        30,
+        38,
+        96
+      ]
+    },
+    "timeout": {
+      "count": 105,
+      "by_task": [
+        3,
+        4,
+        10,
+        23,
+        65
+      ]
+    },
+    "success": {
+      "count": 34231,
+      "by_task": [
+        7051,
+        6947,
+        6927,
+        6716,
+        6590
+      ]
+    }
+  },
+  "safety_on_first": {
+    "count": 34,
+    "by_task": [
+      8,
+      0,
+      0,
+      2,
+      24
+    ]
+  },
+  "rules": {
+    "rank": {
+      "source_frames": 2112,
+      "copies": 2858,
+      "selected": 1534,
+      "ever": {
+        "safety": {
+          "count": 55,
+          "by_task": [
+            14,
+            11,
+            9,
+            6,
+            15
+          ]
+        },
+        "timeout": {
+          "count": 16,
+          "by_task": [
+            0,
+            2,
+            2,
+            0,
+            12
+          ]
+        },
+        "success": {
+          "count": 1463,
+          "by_task": [
+            167,
+            310,
+            314,
+            282,
+            390
+          ]
+        }
+      },
+      "within32": {
+        "safety": {
+          "count": 50,
+          "by_task": [
+            12,
+            11,
+            8,
+            6,
+            13
+          ]
+        },
+        "timeout": {
+          "count": 3,
+          "by_task": [
+            0,
+            0,
+            1,
+            0,
+            2
+          ]
+        },
+        "success": {
+          "count": 56,
+          "by_task": [
+            34,
+            5,
+            1,
+            6,
+            10
+          ]
+        }
+      },
+      "within5": {
+        "safety": {
+          "count": 25,
+          "by_task": [
+            8,
+            5,
+            5,
+            4,
+            3
+          ]
+        },
+        "timeout": {
+          "count": 3,
+          "by_task": [
+            0,
+            0,
+            1,
+            0,
+            2
+          ]
+        },
+        "success": {
+          "count": 0,
+          "by_task": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "score_request": {
+      "source_frames": 27503,
+      "copies": 56940,
+      "selected": 4338,
+      "ever": {
+        "safety": {
+          "count": 138,
+          "by_task": [
+            58,
+            16,
+            13,
+            17,
+            34
+          ]
+        },
+        "timeout": {
+          "count": 45,
+          "by_task": [
+            1,
+            1,
+            2,
+            2,
+            39
+          ]
+        },
+        "success": {
+          "count": 4155,
+          "by_task": [
+            933,
+            715,
+            549,
+            587,
+            1371
+          ]
+        }
+      },
+      "within32": {
+        "safety": {
+          "count": 129,
+          "by_task": [
+            56,
+            16,
+            13,
+            17,
+            27
+          ]
+        },
+        "timeout": {
+          "count": 10,
+          "by_task": [
+            1,
+            0,
+            0,
+            0,
+            9
+          ]
+        },
+        "success": {
+          "count": 519,
+          "by_task": [
+            416,
+            7,
+            2,
+            36,
+            58
+          ]
+        }
+      },
+      "within5": {
+        "safety": {
+          "count": 104,
+          "by_task": [
+            49,
+            15,
+            10,
+            17,
+            13
+          ]
+        },
+        "timeout": {
+          "count": 5,
+          "by_task": [
+            0,
+            0,
+            0,
+            0,
+            5
+          ]
+        },
+        "success": {
+          "count": 3,
+          "by_task": [
+            0,
+            1,
+            0,
+            2,
+            0
+          ]
+        }
+      }
+    },
+    "score_issued": {
+      "source_frames": 10371,
+      "copies": 15753,
+      "selected": 2534,
+      "ever": {
+        "safety": {
+          "count": 100,
+          "by_task": [
+            45,
+            13,
+            9,
+            11,
+            22
+          ]
+        },
+        "timeout": {
+          "count": 22,
+          "by_task": [
+            1,
+            1,
+            1,
+            1,
+            18
+          ]
+        },
+        "success": {
+          "count": 2412,
+          "by_task": [
+            528,
+            461,
+            405,
+            418,
+            600
+          ]
+        }
+      },
+      "within32": {
+        "safety": {
+          "count": 92,
+          "by_task": [
+            43,
+            13,
+            8,
+            11,
+            17
+          ]
+        },
+        "timeout": {
+          "count": 2,
+          "by_task": [
+            0,
+            0,
+            0,
+            0,
+            2
+          ]
+        },
+        "success": {
+          "count": 213,
+          "by_task": [
+            167,
+            4,
+            0,
+            19,
+            23
+          ]
+        }
+      },
+      "within5": {
+        "safety": {
+          "count": 64,
+          "by_task": [
+            32,
+            8,
+            7,
+            11,
+            6
+          ]
+        },
+        "timeout": {
+          "count": 2,
+          "by_task": [
+            0,
+            0,
+            0,
+            0,
+            2
+          ]
+        },
+        "success": {
+          "count": 1,
+          "by_task": [
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        }
+      }
+    }
+  },
+  "safety_overlap": {
+    "within5": {
+      "neither": {
+        "count": 233,
+        "by_task": [
+          67,
+          28,
+          21,
+          27,
+          90
+        ]
+      },
+      "rank_only": {
+        "count": 3,
+        "by_task": [
+          0,
+          1,
+          2,
+          0,
+          0
+        ]
+      },
+      "both": {
+        "count": 22,
+        "by_task": [
+          8,
+          4,
+          3,
+          4,
+          3
+        ]
+      },
+      "score_only": {
+        "count": 42,
+        "by_task": [
+          24,
+          4,
+          4,
+          7,
+          3
+        ]
+      }
+    },
+    "within32": {
+      "neither": {
+        "count": 204,
+        "by_task": [
+          56,
+          23,
+          20,
+          26,
+          79
+        ]
+      },
+      "rank_only": {
+        "count": 4,
+        "by_task": [
+          0,
+          1,
+          2,
+          1,
+          0
+        ]
+      },
+      "both": {
+        "count": 46,
+        "by_task": [
+          12,
+          10,
+          6,
+          5,
+          13
+        ]
+      },
+      "score_only": {
+        "count": 46,
+        "by_task": [
+          31,
+          3,
+          2,
+          6,
+          4
+        ]
+      }
+    },
+    "ever": {
+      "neither": {
+        "count": 196,
+        "by_task": [
+          54,
+          23,
+          19,
+          26,
+          74
+        ]
+      },
+      "rank_only": {
+        "count": 4,
+        "by_task": [
+          0,
+          1,
+          2,
+          1,
+          0
+        ]
+      },
+      "both": {
+        "count": 51,
+        "by_task": [
+          14,
+          10,
+          7,
+          5,
+          15
+        ]
+      },
+      "score_only": {
+        "count": 49,
+        "by_task": [
+          31,
+          3,
+          2,
+          6,
+          7
+        ]
+      }
+    }
+  }
+}

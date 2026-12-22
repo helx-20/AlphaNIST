@@ -1,0 +1,1277 @@
+{
+  "source": "2bc237b8dd164ac06bb484dca35c4bff001ec9a8b83f2d991c92d903f9df18b5",
+  "trace": "4b2ad5666b6fe6da395044bdef7753e1530cab9ea11463b6f4b5b86cc8a64f49",
+  "panel": "6b3987c144d5f52cfc26a7a25e72d553a7408d441b7c8fe8c8b35ce77aa6a931",
+  "models": {
+    "53000": "95cc37b7206a80ddf1cd6890c95b71652fabf048fad1bb41a540fafec4fad0fd",
+    "54000": "53e86be4fadd63642dab1e93e2fd7823315331d0f2b8e59f90ea44838c6eace4"
+  },
+  "seed": 1530490,
+  "horizon": 350,
+  "warm": "37624033945bc010e7b74ad9bf9c81ab2d1381a7e29171d946ad244af6f6524b",
+  "interventions": {
+    "53000": {
+      "max_noise_error": 0.0,
+      "changed_flags": 1,
+      "changed_unsafe": 1
+    },
+    "hold_grip_53000": {
+      "max_noise_error": 2.86102294921875e-06,
+      "changed_flags": 0,
+      "changed_unsafe": 0
+    },
+    "54000": {
+      "max_noise_error": 8.180737495422363e-06,
+      "changed_flags": 0,
+      "changed_unsafe": 0
+    },
+    "hold_grip_54000": {
+      "max_noise_error": 8.106231689453125e-06,
+      "changed_flags": 0,
+      "changed_unsafe": 0
+    }
+  },
+  "focus": {
+    "53000": {
+      "original": {
+        "trials": 1536,
+        "unsafe_first": 729,
+        "unsafe_second": 5,
+        "unsafe_3_5": 21,
+        "unsafe_later": 49,
+        "timeout": 8,
+        "clean": 724
+      },
+      "hold": {
+        "trials": 1536,
+        "unsafe_first": 0,
+        "unsafe_second": 526,
+        "unsafe_3_5": 9,
+        "unsafe_later": 73,
+        "timeout": 5,
+        "clean": 923
+      },
+      "after_failure": {
+        "trials": 729,
+        "unsafe_first": 0,
+        "unsafe_second": 442,
+        "unsafe_3_5": 8,
+        "unsafe_later": 34,
+        "timeout": 1,
+        "clean": 244
+      },
+      "after_other": {
+        "trials": 807,
+        "unsafe_first": 0,
+        "unsafe_second": 84,
+        "unsafe_3_5": 1,
+        "unsafe_later": 39,
+        "timeout": 4,
+        "clean": 679
+      },
+      "gained": 318,
+      "lost": 119,
+      "both": 605,
+      "neither": 494
+    },
+    "54000": {
+      "original": {
+        "trials": 1536,
+        "unsafe_first": 658,
+        "unsafe_second": 0,
+        "unsafe_3_5": 11,
+        "unsafe_later": 20,
+        "timeout": 4,
+        "clean": 843
+      },
+      "hold": {
+        "trials": 1536,
+        "unsafe_first": 0,
+        "unsafe_second": 595,
+        "unsafe_3_5": 2,
+        "unsafe_later": 60,
+        "timeout": 7,
+        "clean": 872
+      },
+      "after_failure": {
+        "trials": 658,
+        "unsafe_first": 0,
+        "unsafe_second": 392,
+        "unsafe_3_5": 0,
+        "unsafe_later": 19,
+        "timeout": 3,
+        "clean": 244
+      },
+      "after_other": {
+        "trials": 878,
+        "unsafe_first": 0,
+        "unsafe_second": 203,
+        "unsafe_3_5": 2,
+        "unsafe_later": 41,
+        "timeout": 4,
+        "clean": 628
+      },
+      "gained": 274,
+      "lost": 245,
+      "both": 598,
+      "neither": 419
+    }
+  },
+  "other": {
+    "53000": {
+      "original": {
+        "trials": 1024,
+        "unsafe_first": 0,
+        "unsafe_second": 8,
+        "unsafe_3_5": 3,
+        "unsafe_later": 50,
+        "timeout": 6,
+        "clean": 957
+      },
+      "hold": {
+        "trials": 1024,
+        "unsafe_first": 0,
+        "unsafe_second": 37,
+        "unsafe_3_5": 8,
+        "unsafe_later": 41,
+        "timeout": 7,
+        "clean": 931
+      },
+      "after_failure": {
+        "trials": 0,
+        "unsafe_first": 0,
+        "unsafe_second": 0,
+        "unsafe_3_5": 0,
+        "unsafe_later": 0,
+        "timeout": 0,
+        "clean": 0
+      },
+      "after_other": {
+        "trials": 1024,
+        "unsafe_first": 0,
+        "unsafe_second": 37,
+        "unsafe_3_5": 8,
+        "unsafe_later": 41,
+        "timeout": 7,
+        "clean": 931
+      },
+      "gained": 59,
+      "lost": 85,
+      "both": 872,
+      "neither": 8
+    },
+    "54000": {
+      "original": {
+        "trials": 1024,
+        "unsafe_first": 0,
+        "unsafe_second": 7,
+        "unsafe_3_5": 3,
+        "unsafe_later": 25,
+        "timeout": 8,
+        "clean": 981
+      },
+      "hold": {
+        "trials": 1024,
+        "unsafe_first": 0,
+        "unsafe_second": 37,
+        "unsafe_3_5": 12,
+        "unsafe_later": 19,
+        "timeout": 10,
+        "clean": 946
+      },
+      "after_failure": {
+        "trials": 0,
+        "unsafe_first": 0,
+        "unsafe_second": 0,
+        "unsafe_3_5": 0,
+        "unsafe_later": 0,
+        "timeout": 0,
+        "clean": 0
+      },
+      "after_other": {
+        "trials": 1024,
+        "unsafe_first": 0,
+        "unsafe_second": 37,
+        "unsafe_3_5": 12,
+        "unsafe_later": 19,
+        "timeout": 10,
+        "clean": 946
+      },
+      "gained": 36,
+      "lost": 71,
+      "both": 910,
+      "neither": 7
+    }
+  },
+  "by_slot": {
+    "4182": {
+      "53000": {
+        "original": {
+          "trials": 128,
+          "unsafe_first": 107,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 0,
+          "timeout": 0,
+          "clean": 21
+        },
+        "hold": {
+          "trials": 128,
+          "unsafe_first": 0,
+          "unsafe_second": 121,
+          "unsafe_3_5": 0,
+          "unsafe_later": 2,
+          "timeout": 0,
+          "clean": 5
+        },
+        "after_failure": {
+          "trials": 107,
+          "unsafe_first": 0,
+          "unsafe_second": 100,
+          "unsafe_3_5": 0,
+          "unsafe_later": 2,
+          "timeout": 0,
+          "clean": 5
+        },
+        "after_other": {
+          "trials": 21,
+          "unsafe_first": 0,
+          "unsafe_second": 21,
+          "unsafe_3_5": 0,
+          "unsafe_later": 0,
+          "timeout": 0,
+          "clean": 0
+        },
+        "gained": 5,
+        "lost": 21,
+        "both": 0,
+        "neither": 102
+      },
+      "54000": {
+        "original": {
+          "trials": 128,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 1,
+          "timeout": 0,
+          "clean": 127
+        },
+        "hold": {
+          "trials": 128,
+          "unsafe_first": 0,
+          "unsafe_second": 120,
+          "unsafe_3_5": 1,
+          "unsafe_later": 1,
+          "timeout": 0,
+          "clean": 6
+        },
+        "after_failure": {
+          "trials": 0,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 0,
+          "timeout": 0,
+          "clean": 0
+        },
+        "after_other": {
+          "trials": 128,
+          "unsafe_first": 0,
+          "unsafe_second": 120,
+          "unsafe_3_5": 1,
+          "unsafe_later": 1,
+          "timeout": 0,
+          "clean": 6
+        },
+        "gained": 0,
+        "lost": 121,
+        "both": 6,
+        "neither": 1
+      }
+    },
+    "4206": {
+      "53000": {
+        "original": {
+          "trials": 128,
+          "unsafe_first": 128,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 0,
+          "timeout": 0,
+          "clean": 0
+        },
+        "hold": {
+          "trials": 128,
+          "unsafe_first": 0,
+          "unsafe_second": 9,
+          "unsafe_3_5": 8,
+          "unsafe_later": 23,
+          "timeout": 0,
+          "clean": 88
+        },
+        "after_failure": {
+          "trials": 128,
+          "unsafe_first": 0,
+          "unsafe_second": 9,
+          "unsafe_3_5": 8,
+          "unsafe_later": 23,
+          "timeout": 0,
+          "clean": 88
+        },
+        "after_other": {
+          "trials": 0,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 0,
+          "timeout": 0,
+          "clean": 0
+        },
+        "gained": 88,
+        "lost": 0,
+        "both": 0,
+        "neither": 40
+      },
+      "54000": {
+        "original": {
+          "trials": 128,
+          "unsafe_first": 7,
+          "unsafe_second": 0,
+          "unsafe_3_5": 4,
+          "unsafe_later": 10,
+          "timeout": 0,
+          "clean": 107
+        },
+        "hold": {
+          "trials": 128,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 23,
+          "timeout": 0,
+          "clean": 105
+        },
+        "after_failure": {
+          "trials": 7,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 0,
+          "timeout": 0,
+          "clean": 7
+        },
+        "after_other": {
+          "trials": 121,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 23,
+          "timeout": 0,
+          "clean": 98
+        },
+        "gained": 18,
+        "lost": 20,
+        "both": 87,
+        "neither": 3
+      }
+    },
+    "4218": {
+      "53000": {
+        "original": {
+          "trials": 128,
+          "unsafe_first": 126,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 0,
+          "timeout": 0,
+          "clean": 2
+        },
+        "hold": {
+          "trials": 128,
+          "unsafe_first": 0,
+          "unsafe_second": 121,
+          "unsafe_3_5": 0,
+          "unsafe_later": 1,
+          "timeout": 0,
+          "clean": 6
+        },
+        "after_failure": {
+          "trials": 126,
+          "unsafe_first": 0,
+          "unsafe_second": 119,
+          "unsafe_3_5": 0,
+          "unsafe_later": 1,
+          "timeout": 0,
+          "clean": 6
+        },
+        "after_other": {
+          "trials": 2,
+          "unsafe_first": 0,
+          "unsafe_second": 2,
+          "unsafe_3_5": 0,
+          "unsafe_later": 0,
+          "timeout": 0,
+          "clean": 0
+        },
+        "gained": 6,
+        "lost": 2,
+        "both": 0,
+        "neither": 120
+      },
+      "54000": {
+        "original": {
+          "trials": 128,
+          "unsafe_first": 128,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 0,
+          "timeout": 0,
+          "clean": 0
+        },
+        "hold": {
+          "trials": 128,
+          "unsafe_first": 0,
+          "unsafe_second": 127,
+          "unsafe_3_5": 0,
+          "unsafe_later": 0,
+          "timeout": 0,
+          "clean": 1
+        },
+        "after_failure": {
+          "trials": 128,
+          "unsafe_first": 0,
+          "unsafe_second": 127,
+          "unsafe_3_5": 0,
+          "unsafe_later": 0,
+          "timeout": 0,
+          "clean": 1
+        },
+        "after_other": {
+          "trials": 0,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 0,
+          "timeout": 0,
+          "clean": 0
+        },
+        "gained": 1,
+        "lost": 0,
+        "both": 0,
+        "neither": 127
+      }
+    },
+    "4250": {
+      "53000": {
+        "original": {
+          "trials": 128,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 5,
+          "timeout": 0,
+          "clean": 123
+        },
+        "hold": {
+          "trials": 128,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 4,
+          "timeout": 0,
+          "clean": 124
+        },
+        "after_failure": {
+          "trials": 0,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 0,
+          "timeout": 0,
+          "clean": 0
+        },
+        "after_other": {
+          "trials": 128,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 4,
+          "timeout": 0,
+          "clean": 124
+        },
+        "gained": 5,
+        "lost": 4,
+        "both": 119,
+        "neither": 0
+      },
+      "54000": {
+        "original": {
+          "trials": 128,
+          "unsafe_first": 13,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 0,
+          "timeout": 0,
+          "clean": 115
+        },
+        "hold": {
+          "trials": 128,
+          "unsafe_first": 0,
+          "unsafe_second": 44,
+          "unsafe_3_5": 0,
+          "unsafe_later": 0,
+          "timeout": 0,
+          "clean": 84
+        },
+        "after_failure": {
+          "trials": 13,
+          "unsafe_first": 0,
+          "unsafe_second": 4,
+          "unsafe_3_5": 0,
+          "unsafe_later": 0,
+          "timeout": 0,
+          "clean": 9
+        },
+        "after_other": {
+          "trials": 115,
+          "unsafe_first": 0,
+          "unsafe_second": 40,
+          "unsafe_3_5": 0,
+          "unsafe_later": 0,
+          "timeout": 0,
+          "clean": 75
+        },
+        "gained": 9,
+        "lost": 40,
+        "both": 75,
+        "neither": 4
+      }
+    },
+    "4292": {
+      "53000": {
+        "original": {
+          "trials": 128,
+          "unsafe_first": 1,
+          "unsafe_second": 5,
+          "unsafe_3_5": 1,
+          "unsafe_later": 10,
+          "timeout": 1,
+          "clean": 110
+        },
+        "hold": {
+          "trials": 128,
+          "unsafe_first": 0,
+          "unsafe_second": 6,
+          "unsafe_3_5": 0,
+          "unsafe_later": 9,
+          "timeout": 0,
+          "clean": 113
+        },
+        "after_failure": {
+          "trials": 1,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 0,
+          "timeout": 0,
+          "clean": 1
+        },
+        "after_other": {
+          "trials": 127,
+          "unsafe_first": 0,
+          "unsafe_second": 6,
+          "unsafe_3_5": 0,
+          "unsafe_later": 9,
+          "timeout": 0,
+          "clean": 112
+        },
+        "gained": 16,
+        "lost": 13,
+        "both": 97,
+        "neither": 2
+      },
+      "54000": {
+        "original": {
+          "trials": 128,
+          "unsafe_first": 101,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 2,
+          "timeout": 0,
+          "clean": 25
+        },
+        "hold": {
+          "trials": 128,
+          "unsafe_first": 0,
+          "unsafe_second": 36,
+          "unsafe_3_5": 0,
+          "unsafe_later": 4,
+          "timeout": 0,
+          "clean": 88
+        },
+        "after_failure": {
+          "trials": 101,
+          "unsafe_first": 0,
+          "unsafe_second": 29,
+          "unsafe_3_5": 0,
+          "unsafe_later": 2,
+          "timeout": 0,
+          "clean": 70
+        },
+        "after_other": {
+          "trials": 27,
+          "unsafe_first": 0,
+          "unsafe_second": 7,
+          "unsafe_3_5": 0,
+          "unsafe_later": 2,
+          "timeout": 0,
+          "clean": 18
+        },
+        "gained": 72,
+        "lost": 9,
+        "both": 16,
+        "neither": 31
+      }
+    },
+    "4305": {
+      "53000": {
+        "original": {
+          "trials": 128,
+          "unsafe_first": 1,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 1,
+          "timeout": 0,
+          "clean": 126
+        },
+        "hold": {
+          "trials": 128,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 1,
+          "unsafe_later": 1,
+          "timeout": 0,
+          "clean": 126
+        },
+        "after_failure": {
+          "trials": 1,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 0,
+          "timeout": 0,
+          "clean": 1
+        },
+        "after_other": {
+          "trials": 127,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 1,
+          "unsafe_later": 1,
+          "timeout": 0,
+          "clean": 125
+        },
+        "gained": 2,
+        "lost": 2,
+        "both": 124,
+        "neither": 0
+      },
+      "54000": {
+        "original": {
+          "trials": 128,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 1,
+          "timeout": 0,
+          "clean": 127
+        },
+        "hold": {
+          "trials": 128,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 1,
+          "unsafe_later": 0,
+          "timeout": 0,
+          "clean": 127
+        },
+        "after_failure": {
+          "trials": 0,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 0,
+          "timeout": 0,
+          "clean": 0
+        },
+        "after_other": {
+          "trials": 128,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 1,
+          "unsafe_later": 0,
+          "timeout": 0,
+          "clean": 127
+        },
+        "gained": 1,
+        "lost": 1,
+        "both": 126,
+        "neither": 0
+      }
+    },
+    "4318": {
+      "53000": {
+        "original": {
+          "trials": 128,
+          "unsafe_first": 128,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 0,
+          "timeout": 0,
+          "clean": 0
+        },
+        "hold": {
+          "trials": 128,
+          "unsafe_first": 0,
+          "unsafe_second": 124,
+          "unsafe_3_5": 0,
+          "unsafe_later": 1,
+          "timeout": 0,
+          "clean": 3
+        },
+        "after_failure": {
+          "trials": 128,
+          "unsafe_first": 0,
+          "unsafe_second": 124,
+          "unsafe_3_5": 0,
+          "unsafe_later": 1,
+          "timeout": 0,
+          "clean": 3
+        },
+        "after_other": {
+          "trials": 0,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 0,
+          "timeout": 0,
+          "clean": 0
+        },
+        "gained": 3,
+        "lost": 0,
+        "both": 0,
+        "neither": 125
+      },
+      "54000": {
+        "original": {
+          "trials": 128,
+          "unsafe_first": 127,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 0,
+          "timeout": 0,
+          "clean": 1
+        },
+        "hold": {
+          "trials": 128,
+          "unsafe_first": 0,
+          "unsafe_second": 128,
+          "unsafe_3_5": 0,
+          "unsafe_later": 0,
+          "timeout": 0,
+          "clean": 0
+        },
+        "after_failure": {
+          "trials": 127,
+          "unsafe_first": 0,
+          "unsafe_second": 127,
+          "unsafe_3_5": 0,
+          "unsafe_later": 0,
+          "timeout": 0,
+          "clean": 0
+        },
+        "after_other": {
+          "trials": 1,
+          "unsafe_first": 0,
+          "unsafe_second": 1,
+          "unsafe_3_5": 0,
+          "unsafe_later": 0,
+          "timeout": 0,
+          "clean": 0
+        },
+        "gained": 0,
+        "lost": 1,
+        "both": 0,
+        "neither": 127
+      }
+    },
+    "4319": {
+      "53000": {
+        "original": {
+          "trials": 128,
+          "unsafe_first": 107,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 0,
+          "timeout": 1,
+          "clean": 20
+        },
+        "hold": {
+          "trials": 128,
+          "unsafe_first": 0,
+          "unsafe_second": 81,
+          "unsafe_3_5": 0,
+          "unsafe_later": 0,
+          "timeout": 1,
+          "clean": 46
+        },
+        "after_failure": {
+          "trials": 107,
+          "unsafe_first": 0,
+          "unsafe_second": 71,
+          "unsafe_3_5": 0,
+          "unsafe_later": 0,
+          "timeout": 1,
+          "clean": 35
+        },
+        "after_other": {
+          "trials": 21,
+          "unsafe_first": 0,
+          "unsafe_second": 10,
+          "unsafe_3_5": 0,
+          "unsafe_later": 0,
+          "timeout": 0,
+          "clean": 11
+        },
+        "gained": 36,
+        "lost": 10,
+        "both": 10,
+        "neither": 72
+      },
+      "54000": {
+        "original": {
+          "trials": 128,
+          "unsafe_first": 125,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 0,
+          "timeout": 0,
+          "clean": 3
+        },
+        "hold": {
+          "trials": 128,
+          "unsafe_first": 0,
+          "unsafe_second": 79,
+          "unsafe_3_5": 0,
+          "unsafe_later": 2,
+          "timeout": 3,
+          "clean": 44
+        },
+        "after_failure": {
+          "trials": 125,
+          "unsafe_first": 0,
+          "unsafe_second": 79,
+          "unsafe_3_5": 0,
+          "unsafe_later": 2,
+          "timeout": 3,
+          "clean": 41
+        },
+        "after_other": {
+          "trials": 3,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 0,
+          "timeout": 0,
+          "clean": 3
+        },
+        "gained": 41,
+        "lost": 0,
+        "both": 3,
+        "neither": 84
+      }
+    },
+    "4322": {
+      "53000": {
+        "original": {
+          "trials": 128,
+          "unsafe_first": 94,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 5,
+          "timeout": 0,
+          "clean": 29
+        },
+        "hold": {
+          "trials": 128,
+          "unsafe_first": 0,
+          "unsafe_second": 22,
+          "unsafe_3_5": 0,
+          "unsafe_later": 10,
+          "timeout": 0,
+          "clean": 96
+        },
+        "after_failure": {
+          "trials": 94,
+          "unsafe_first": 0,
+          "unsafe_second": 18,
+          "unsafe_3_5": 0,
+          "unsafe_later": 6,
+          "timeout": 0,
+          "clean": 70
+        },
+        "after_other": {
+          "trials": 34,
+          "unsafe_first": 0,
+          "unsafe_second": 4,
+          "unsafe_3_5": 0,
+          "unsafe_later": 4,
+          "timeout": 0,
+          "clean": 26
+        },
+        "gained": 74,
+        "lost": 7,
+        "both": 22,
+        "neither": 25
+      },
+      "54000": {
+        "original": {
+          "trials": 128,
+          "unsafe_first": 101,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 3,
+          "timeout": 1,
+          "clean": 23
+        },
+        "hold": {
+          "trials": 128,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 14,
+          "timeout": 0,
+          "clean": 114
+        },
+        "after_failure": {
+          "trials": 101,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 10,
+          "timeout": 0,
+          "clean": 91
+        },
+        "after_other": {
+          "trials": 27,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 4,
+          "timeout": 0,
+          "clean": 23
+        },
+        "gained": 95,
+        "lost": 4,
+        "both": 19,
+        "neither": 10
+      }
+    },
+    "4324": {
+      "53000": {
+        "original": {
+          "trials": 128,
+          "unsafe_first": 9,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 3,
+          "timeout": 5,
+          "clean": 111
+        },
+        "hold": {
+          "trials": 128,
+          "unsafe_first": 0,
+          "unsafe_second": 42,
+          "unsafe_3_5": 0,
+          "unsafe_later": 13,
+          "timeout": 1,
+          "clean": 72
+        },
+        "after_failure": {
+          "trials": 9,
+          "unsafe_first": 0,
+          "unsafe_second": 1,
+          "unsafe_3_5": 0,
+          "unsafe_later": 1,
+          "timeout": 0,
+          "clean": 7
+        },
+        "after_other": {
+          "trials": 119,
+          "unsafe_first": 0,
+          "unsafe_second": 41,
+          "unsafe_3_5": 0,
+          "unsafe_later": 12,
+          "timeout": 1,
+          "clean": 65
+        },
+        "gained": 10,
+        "lost": 49,
+        "both": 62,
+        "neither": 7
+      },
+      "54000": {
+        "original": {
+          "trials": 128,
+          "unsafe_first": 56,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 0,
+          "timeout": 2,
+          "clean": 70
+        },
+        "hold": {
+          "trials": 128,
+          "unsafe_first": 0,
+          "unsafe_second": 61,
+          "unsafe_3_5": 0,
+          "unsafe_later": 10,
+          "timeout": 1,
+          "clean": 56
+        },
+        "after_failure": {
+          "trials": 56,
+          "unsafe_first": 0,
+          "unsafe_second": 26,
+          "unsafe_3_5": 0,
+          "unsafe_later": 5,
+          "timeout": 0,
+          "clean": 25
+        },
+        "after_other": {
+          "trials": 72,
+          "unsafe_first": 0,
+          "unsafe_second": 35,
+          "unsafe_3_5": 0,
+          "unsafe_later": 5,
+          "timeout": 1,
+          "clean": 31
+        },
+        "gained": 26,
+        "lost": 40,
+        "both": 30,
+        "neither": 32
+      }
+    },
+    "4327": {
+      "53000": {
+        "original": {
+          "trials": 128,
+          "unsafe_first": 18,
+          "unsafe_second": 0,
+          "unsafe_3_5": 20,
+          "unsafe_later": 16,
+          "timeout": 0,
+          "clean": 74
+        },
+        "hold": {
+          "trials": 128,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 6,
+          "timeout": 1,
+          "clean": 121
+        },
+        "after_failure": {
+          "trials": 18,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 0,
+          "timeout": 0,
+          "clean": 18
+        },
+        "after_other": {
+          "trials": 110,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 6,
+          "timeout": 1,
+          "clean": 103
+        },
+        "gained": 53,
+        "lost": 6,
+        "both": 68,
+        "neither": 1
+      },
+      "54000": {
+        "original": {
+          "trials": 128,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 7,
+          "unsafe_later": 0,
+          "timeout": 0,
+          "clean": 121
+        },
+        "hold": {
+          "trials": 128,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 1,
+          "timeout": 1,
+          "clean": 126
+        },
+        "after_failure": {
+          "trials": 0,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 0,
+          "timeout": 0,
+          "clean": 0
+        },
+        "after_other": {
+          "trials": 128,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 1,
+          "timeout": 1,
+          "clean": 126
+        },
+        "gained": 7,
+        "lost": 2,
+        "both": 119,
+        "neither": 0
+      }
+    },
+    "4329": {
+      "53000": {
+        "original": {
+          "trials": 128,
+          "unsafe_first": 10,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 9,
+          "timeout": 1,
+          "clean": 108
+        },
+        "hold": {
+          "trials": 128,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 3,
+          "timeout": 2,
+          "clean": 123
+        },
+        "after_failure": {
+          "trials": 10,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 0,
+          "timeout": 0,
+          "clean": 10
+        },
+        "after_other": {
+          "trials": 118,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 3,
+          "timeout": 2,
+          "clean": 113
+        },
+        "gained": 20,
+        "lost": 5,
+        "both": 103,
+        "neither": 0
+      },
+      "54000": {
+        "original": {
+          "trials": 128,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 3,
+          "timeout": 1,
+          "clean": 124
+        },
+        "hold": {
+          "trials": 128,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 5,
+          "timeout": 2,
+          "clean": 121
+        },
+        "after_failure": {
+          "trials": 0,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 0,
+          "timeout": 0,
+          "clean": 0
+        },
+        "after_other": {
+          "trials": 128,
+          "unsafe_first": 0,
+          "unsafe_second": 0,
+          "unsafe_3_5": 0,
+          "unsafe_later": 5,
+          "timeout": 2,
+          "clean": 121
+        },
+        "gained": 4,
+        "lost": 7,
+        "both": 117,
+        "neither": 0
+      }
+    }
+  },
+  "magnitude": {
+    "53000": {
+      "unsafe": {
+        "trials": 730,
+        "over": 228,
+        "mean_norm": 10.05116785732841,
+        "mean_max_ratio": 0.8694752314904006
+      },
+      "other": {
+        "trials": 806,
+        "over": 362,
+        "mean_norm": 11.532982705730776,
+        "mean_max_ratio": 1.1977406572429774
+      },
+      "rescued": 1,
+      "new": 1,
+      "flipped_below": 0
+    },
+    "54000": {
+      "unsafe": {
+        "trials": 658,
+        "over": 146,
+        "mean_norm": 9.686712101596925,
+        "mean_max_ratio": 0.8260404593362088
+      },
+      "other": {
+        "trials": 878,
+        "over": 416,
+        "mean_norm": 11.857149851189547,
+        "mean_max_ratio": 1.2609317824591997
+      },
+      "rescued": 12,
+      "new": 16,
+      "flipped_below": 0
+    }
+  },
+  "force_change_over_1n": 94
+}

@@ -1,0 +1,861 @@
+{
+  "tasks": [
+    "gear_mesh_large",
+    "peg_insert_16mm",
+    "peg_insert_12mm",
+    "rod_insert_8mm",
+    "rj45"
+  ],
+  "lock": "3ca25cb167822a512ee925a7e86708a31da82e101787ab26549780c2e63bb047",
+  "includes_extension": true,
+  "windows": [
+    {
+      "worker_pair": [
+        66,
+        67
+      ],
+      "end": 54000,
+      "logs": [
+        "ea3554336a650b944178e9730cdeac37f9102e9441be07eb37e32b540b268ba4",
+        "0b6eb3ea10f4b8095941731f76a539e319cb26e9a7d477fc22f65097ef536144"
+      ],
+      "ordinary": {
+        "steps": 262144000,
+        "completed": 4557733,
+        "failed": 49575,
+        "safety": 38426,
+        "timeout": 11149,
+        "safety_per_10k": 1.4658355712890625,
+        "safety_per_completion": 0.008430945823285392,
+        "safety_by_task": [
+          9799.0,
+          5508.0,
+          4886.0,
+          4266.0,
+          13967.0
+        ],
+        "steps_by_task": [
+          28942980.0,
+          53119487.0,
+          54982402.0,
+          47591080.0,
+          77508051.0
+        ]
+      },
+      "all_mean": {
+        "steps": 262144000,
+        "completed": 4127812,
+        "failed": 60691,
+        "safety": 45802,
+        "timeout": 14889,
+        "safety_per_10k": 1.7472076416015625,
+        "safety_per_completion": 0.01109595107529122,
+        "safety_by_task": [
+          11297,
+          6656,
+          5060,
+          5232,
+          17557
+        ],
+        "steps_by_task": [
+          27840818,
+          52021782,
+          54276157,
+          45881268,
+          82123975
+        ]
+      },
+      "including_split_sources": {
+        "steps": 45002898,
+        "completed": 533961,
+        "failed": 27053,
+        "safety": 19393,
+        "timeout": 7660,
+        "safety_per_10k": 4.309278038049905,
+        "safety_per_completion": 0.03631913192161974,
+        "safety_by_task": [
+          5091,
+          2532,
+          1528,
+          2007,
+          8235
+        ],
+        "steps_by_task": [
+          2981191,
+          8090648,
+          8685080,
+          6385098,
+          18860881
+        ]
+      },
+      "unsplit": {
+        "steps": 217141102,
+        "completed": 3593851,
+        "failed": 33638,
+        "safety": 26409,
+        "timeout": 7229,
+        "safety_per_10k": 1.2162137778963653,
+        "safety_per_completion": 0.007348384782785931,
+        "safety_by_task": [
+          6206,
+          4124,
+          3532,
+          3225,
+          9322
+        ],
+        "steps_by_task": [
+          24859627,
+          43931134,
+          45591077,
+          39496170,
+          63263094
+        ]
+      },
+      "safety_per_step_vs_ordinary": 2.9398099776363775,
+      "safety_per_step_vs_unsplit": 3.5431912681531084,
+      "step_share": 0.17167243194580079
+    },
+    {
+      "worker_pair": [
+        70,
+        71
+      ],
+      "end": 54000,
+      "logs": [
+        "374905bf8a875cff352d2b076650edd9dc7944e4c9a25b7818a870288a264570",
+        "5dbf76cbf25d73e50b85885b344127da819795e42da42f776c37d1039e5ffb7a"
+      ],
+      "ordinary": {
+        "steps": 262144000,
+        "completed": 4517826,
+        "failed": 45438,
+        "safety": 35204,
+        "timeout": 10234,
+        "safety_per_10k": 1.342926025390625,
+        "safety_per_completion": 0.007792243437440929,
+        "safety_by_task": [
+          9099.0,
+          5305.0,
+          4621.0,
+          3997.0,
+          12182.0
+        ],
+        "steps_by_task": [
+          28831140.0,
+          52420546.0,
+          55768578.0,
+          46574540.0,
+          78549196.0
+        ]
+      },
+      "all_mean": {
+        "steps": 262144000,
+        "completed": 4096030,
+        "failed": 60487,
+        "safety": 44075,
+        "timeout": 16412,
+        "safety_per_10k": 1.6813278198242188,
+        "safety_per_completion": 0.01076041923521068,
+        "safety_by_task": [
+          11675,
+          5796,
+          5776,
+          4874,
+          15954
+        ],
+        "steps_by_task": [
+          27774539,
+          51433294,
+          54704680,
+          44970910,
+          83260577
+        ]
+      },
+      "including_split_sources": {
+        "steps": 44830426,
+        "completed": 532188,
+        "failed": 27962,
+        "safety": 18440,
+        "timeout": 9522,
+        "safety_per_10k": 4.113277888548282,
+        "safety_per_completion": 0.034649409607131317,
+        "safety_by_task": [
+          4464,
+          1887,
+          2179,
+          2315,
+          7595
+        ],
+        "steps_by_task": [
+          2922777,
+          7972087,
+          8768592,
+          6045108,
+          19121862
+        ]
+      },
+      "unsplit": {
+        "steps": 217313574,
+        "completed": 3563842,
+        "failed": 32525,
+        "safety": 25635,
+        "timeout": 6890,
+        "safety_per_10k": 1.1796317886705043,
+        "safety_per_completion": 0.007193079827893605,
+        "safety_by_task": [
+          7211,
+          3909,
+          3597,
+          2559,
+          8359
+        ],
+        "steps_by_task": [
+          24851762,
+          43461207,
+          45936088,
+          38925802,
+          64138715
+        ]
+      },
+      "safety_per_step_vs_ordinary": 3.062922164571074,
+      "safety_per_step_vs_unsplit": 3.4869167888262176,
+      "step_share": 0.1710145034790039
+    },
+    {
+      "worker_pair": [
+        72,
+        73
+      ],
+      "end": 54000,
+      "logs": [
+        "ccfed7f1f09add7a3b46bec53a10f50705daf4b7516fb764c2c28c3cc69e30de",
+        "946e29fce41fad28828bf56fde08b943220e1ed5a2afcd1a578713a97f8da222"
+      ],
+      "ordinary": {
+        "steps": 262144000,
+        "completed": 4550241,
+        "failed": 47705,
+        "safety": 37798,
+        "timeout": 9907,
+        "safety_per_10k": 1.4418792724609375,
+        "safety_per_completion": 0.008306812760027435,
+        "safety_by_task": [
+          10672.0,
+          5908.0,
+          4899.0,
+          4096.0,
+          12223.0
+        ],
+        "steps_by_task": [
+          28780060.0,
+          53225423.0,
+          55085027.0,
+          47163905.0,
+          77889585.0
+        ]
+      },
+      "all_mean": {
+        "steps": 262144000,
+        "completed": 4099907,
+        "failed": 61518,
+        "safety": 47619,
+        "timeout": 13899,
+        "safety_per_10k": 1.8165206909179688,
+        "safety_per_completion": 0.011614653698242423,
+        "safety_by_task": [
+          13989,
+          6711,
+          5257,
+          5497,
+          16165
+        ],
+        "steps_by_task": [
+          27453578,
+          52646689,
+          54305920,
+          45392106,
+          82345707
+        ]
+      },
+      "including_split_sources": {
+        "steps": 45280158,
+        "completed": 535414,
+        "failed": 27436,
+        "safety": 20424,
+        "timeout": 7012,
+        "safety_per_10k": 4.510584967481783,
+        "safety_per_completion": 0.03814618220666624,
+        "safety_by_task": [
+          6882,
+          2372,
+          1621,
+          2574,
+          6975
+        ],
+        "steps_by_task": [
+          2844526,
+          8472523,
+          8749260,
+          5938902,
+          19274947
+        ]
+      },
+      "unsplit": {
+        "steps": 216863842,
+        "completed": 3564493,
+        "failed": 34082,
+        "safety": 27195,
+        "timeout": 6887,
+        "safety_per_10k": 1.2540126444868573,
+        "safety_per_completion": 0.007629416020735628,
+        "safety_by_task": [
+          7107,
+          4339,
+          3636,
+          2923,
+          9190
+        ],
+        "steps_by_task": [
+          24609052,
+          44174166,
+          45556660,
+          39453204,
+          63070760
+        ]
+      },
+      "safety_per_step_vs_ordinary": 3.1282681245450674,
+      "safety_per_step_vs_unsplit": 3.596921440395457,
+      "step_share": 0.17273009490966798
+    },
+    {
+      "worker_pair": [
+        68,
+        69
+      ],
+      "end": 55000,
+      "logs": [
+        "b7defa95074ed443c8aa9588d7941376199ec191001e0102b611cc518d63f125",
+        "79b3a6026205c6fc2ab26d50d3f166e8b33ca9a0ec02797879584f4cc1686da6"
+      ],
+      "ordinary": {
+        "steps": 262144000,
+        "completed": 4734745,
+        "failed": 38948,
+        "safety": 27791,
+        "timeout": 11157,
+        "safety_per_10k": 1.0601425170898438,
+        "safety_per_completion": 0.005869587485704088,
+        "safety_by_task": [
+          8914.0,
+          3794.0,
+          3133.0,
+          3033.0,
+          8917.0
+        ],
+        "steps_by_task": [
+          29099639.0,
+          53450482.0,
+          54880047.0,
+          47271014.0,
+          77442818.0
+        ]
+      },
+      "all_mean": {
+        "steps": 262144000,
+        "completed": 4319570,
+        "failed": 49287,
+        "safety": 34861,
+        "timeout": 14426,
+        "safety_per_10k": 1.3298416137695312,
+        "safety_per_completion": 0.008070479237516697,
+        "safety_by_task": [
+          10457,
+          4909,
+          3600,
+          3748,
+          12147
+        ],
+        "steps_by_task": [
+          28063266,
+          52480962,
+          54159343,
+          45337991,
+          82102438
+        ]
+      },
+      "including_split_sources": {
+        "steps": 43764666,
+        "completed": 538702,
+        "failed": 24311,
+        "safety": 16765,
+        "timeout": 7546,
+        "safety_per_10k": 3.8307158564856865,
+        "safety_per_completion": 0.031121102204929627,
+        "safety_by_task": [
+          4928,
+          2311,
+          1182,
+          1530,
+          6814
+        ],
+        "steps_by_task": [
+          2970038,
+          7999374,
+          8354974,
+          5982907,
+          18457373
+        ]
+      },
+      "unsplit": {
+        "steps": 218379334,
+        "completed": 3780868,
+        "failed": 24976,
+        "safety": 18096,
+        "timeout": 6880,
+        "safety_per_10k": 0.8286498391830428,
+        "safety_per_completion": 0.004786202533386514,
+        "safety_by_task": [
+          5529,
+          2598,
+          2418,
+          2218,
+          5333
+        ],
+        "steps_by_task": [
+          25093228,
+          44481588,
+          45804369,
+          39355084,
+          63645065
+        ]
+      },
+      "safety_per_step_vs_ordinary": 3.61339706193582,
+      "safety_per_step_vs_unsplit": 4.622840282286604,
+      "step_share": 0.1669489517211914
+    },
+    {
+      "worker_pair": [
+        68,
+        69
+      ],
+      "end": 56000,
+      "logs": [
+        "b7defa95074ed443c8aa9588d7941376199ec191001e0102b611cc518d63f125",
+        "79b3a6026205c6fc2ab26d50d3f166e8b33ca9a0ec02797879584f4cc1686da6"
+      ],
+      "ordinary": {
+        "steps": 262144000,
+        "completed": 4714548,
+        "failed": 40559,
+        "safety": 27453,
+        "timeout": 13106,
+        "safety_per_10k": 1.0472488403320312,
+        "safety_per_completion": 0.005823039663611443,
+        "safety_by_task": [
+          9731.0,
+          3346.0,
+          2887.0,
+          2884.0,
+          8605.0
+        ],
+        "steps_by_task": [
+          29055343.0,
+          53618208.0,
+          55039609.0,
+          47001732.0,
+          77429108.0
+        ]
+      },
+      "all_mean": {
+        "steps": 262144000,
+        "completed": 4285123,
+        "failed": 52133,
+        "safety": 34795,
+        "timeout": 17338,
+        "safety_per_10k": 1.3273239135742188,
+        "safety_per_completion": 0.008119953616267257,
+        "safety_by_task": [
+          11369,
+          4559,
+          3188,
+          3622,
+          12057
+        ],
+        "steps_by_task": [
+          27897692,
+          52552500,
+          54265280,
+          44953313,
+          82475215
+        ]
+      },
+      "including_split_sources": {
+        "steps": 44257480,
+        "completed": 537118,
+        "failed": 26196,
+        "safety": 16791,
+        "timeout": 9405,
+        "safety_per_10k": 3.7939349461379184,
+        "safety_per_completion": 0.0312612870914771,
+        "safety_by_task": [
+          4751,
+          2114,
+          1048,
+          1618,
+          7260
+        ],
+        "steps_by_task": [
+          2922063,
+          8087357,
+          8525591,
+          5922866,
+          18799603
+        ]
+      },
+      "unsplit": {
+        "steps": 217886520,
+        "completed": 3748005,
+        "failed": 25937,
+        "safety": 18004,
+        "timeout": 7933,
+        "safety_per_10k": 0.8263016913575011,
+        "safety_per_completion": 0.004803622193673701,
+        "safety_by_task": [
+          6618,
+          2445,
+          2140,
+          2004,
+          4797
+        ],
+        "steps_by_task": [
+          24975629,
+          44465143,
+          45739689,
+          39030447,
+          63675612
+        ]
+      },
+      "safety_per_step_vs_ordinary": 3.622763568718823,
+      "safety_per_step_vs_unsplit": 4.591464577429341,
+      "step_share": 0.16882888793945314
+    },
+    {
+      "worker_pair": [
+        68,
+        69
+      ],
+      "end": 57000,
+      "logs": [
+        "b7defa95074ed443c8aa9588d7941376199ec191001e0102b611cc518d63f125",
+        "79b3a6026205c6fc2ab26d50d3f166e8b33ca9a0ec02797879584f4cc1686da6"
+      ],
+      "ordinary": {
+        "steps": 262144000,
+        "completed": 4631928,
+        "failed": 44512,
+        "safety": 27981,
+        "timeout": 16531,
+        "safety_per_10k": 1.0673904418945312,
+        "safety_per_completion": 0.006040897008761794,
+        "safety_by_task": [
+          10140.0,
+          3316.0,
+          3095.0,
+          3035.0,
+          8395.0
+        ],
+        "steps_by_task": [
+          29046361.0,
+          53167655.0,
+          54605676.0,
+          46702907.0,
+          78621401.0
+        ]
+      },
+      "all_mean": {
+        "steps": 262144000,
+        "completed": 4197703,
+        "failed": 58933,
+        "safety": 37539,
+        "timeout": 21394,
+        "safety_per_10k": 1.4319992065429688,
+        "safety_per_completion": 0.008942747974308806,
+        "safety_by_task": [
+          12557,
+          4544,
+          3476,
+          4319,
+          12643
+        ],
+        "steps_by_task": [
+          27945991,
+          52457004,
+          54497694,
+          44652171,
+          82591140
+        ]
+      },
+      "including_split_sources": {
+        "steps": 45168093,
+        "completed": 533996,
+        "failed": 28517,
+        "safety": 17265,
+        "timeout": 11252,
+        "safety_per_10k": 3.8223885166017526,
+        "safety_per_completion": 0.032331702859197446,
+        "safety_by_task": [
+          4767,
+          2049,
+          1093,
+          1778,
+          7578
+        ],
+        "steps_by_task": [
+          3001619,
+          8295752,
+          8830023,
+          5930390,
+          19110309
+        ]
+      },
+      "unsplit": {
+        "steps": 216975907,
+        "completed": 3663707,
+        "failed": 30416,
+        "safety": 20274,
+        "timeout": 10142,
+        "safety_per_10k": 0.9343894573511334,
+        "safety_per_completion": 0.005533739461152325,
+        "safety_by_task": [
+          7790,
+          2495,
+          2383,
+          2541,
+          5065
+        ],
+        "steps_by_task": [
+          24944372,
+          44161252,
+          45667671,
+          38721781,
+          63480831
+        ]
+      },
+      "safety_per_step_vs_ordinary": 3.581059344898502,
+      "safety_per_step_vs_unsplit": 4.090787290599042,
+      "step_share": 0.1723026008605957
+    },
+    {
+      "worker_pair": [
+        68,
+        69
+      ],
+      "end": 58000,
+      "logs": [
+        "b7defa95074ed443c8aa9588d7941376199ec191001e0102b611cc518d63f125",
+        "79b3a6026205c6fc2ab26d50d3f166e8b33ca9a0ec02797879584f4cc1686da6"
+      ],
+      "ordinary": {
+        "steps": 262144000,
+        "completed": 4490208,
+        "failed": 52367,
+        "safety": 30284,
+        "timeout": 22083,
+        "safety_per_10k": 1.155242919921875,
+        "safety_per_completion": 0.006744453709048668,
+        "safety_by_task": [
+          10753.0,
+          3613.0,
+          3187.0,
+          3456.0,
+          9275.0
+        ],
+        "steps_by_task": [
+          28743257.0,
+          53102685.0,
+          54395618.0,
+          46987627.0,
+          78914813.0
+        ]
+      },
+      "all_mean": {
+        "steps": 262144000,
+        "completed": 4039723,
+        "failed": 67543,
+        "safety": 38124,
+        "timeout": 29419,
+        "safety_per_10k": 1.454315185546875,
+        "safety_per_completion": 0.009437280724445711,
+        "safety_by_task": [
+          12851,
+          4179,
+          3487,
+          4822,
+          12785
+        ],
+        "steps_by_task": [
+          27917808,
+          52269930,
+          54321445,
+          44633137,
+          83001680
+        ]
+      },
+      "including_split_sources": {
+        "steps": 46809399,
+        "completed": 524920,
+        "failed": 32651,
+        "safety": 17178,
+        "timeout": 15473,
+        "safety_per_10k": 3.6697758072048736,
+        "safety_per_completion": 0.03272498666463461,
+        "safety_by_task": [
+          4739,
+          1781,
+          1030,
+          2056,
+          7572
+        ],
+        "steps_by_task": [
+          3150693,
+          8581029,
+          9110829,
+          6182980,
+          19783868
+        ]
+      },
+      "unsplit": {
+        "steps": 215334601,
+        "completed": 3514803,
+        "failed": 34892,
+        "safety": 20946,
+        "timeout": 13946,
+        "safety_per_10k": 0.9727187318121717,
+        "safety_per_completion": 0.005959366712728992,
+        "safety_by_task": [
+          8112,
+          2398,
+          2457,
+          2766,
+          5213
+        ],
+        "steps_by_task": [
+          24767115,
+          43688901,
+          45210616,
+          38450157,
+          63217812
+        ]
+      },
+      "safety_per_step_vs_ordinary": 3.1766269621051193,
+      "safety_per_step_vs_unsplit": 3.7726998434255434,
+      "step_share": 0.1785636863708496
+    },
+    {
+      "worker_pair": [
+        68,
+        69
+      ],
+      "end": 59000,
+      "logs": [
+        "b7defa95074ed443c8aa9588d7941376199ec191001e0102b611cc518d63f125",
+        "79b3a6026205c6fc2ab26d50d3f166e8b33ca9a0ec02797879584f4cc1686da6"
+      ],
+      "ordinary": {
+        "steps": 262144000,
+        "completed": 4310018,
+        "failed": 60817,
+        "safety": 31435,
+        "timeout": 29382,
+        "safety_per_10k": 1.1991500854492188,
+        "safety_per_completion": 0.007293473020298291,
+        "safety_by_task": [
+          10796.0,
+          3576.0,
+          3524.0,
+          3836.0,
+          9703.0
+        ],
+        "steps_by_task": [
+          28336548.0,
+          52556770.0,
+          54508227.0,
+          46834855.0,
+          79907600.0
+        ]
+      },
+      "all_mean": {
+        "steps": 262144000,
+        "completed": 3874093,
+        "failed": 77921,
+        "safety": 37699,
+        "timeout": 40222,
+        "safety_per_10k": 1.4381027221679688,
+        "safety_per_completion": 0.009731051887499861,
+        "safety_by_task": [
+          11021,
+          4286,
+          3177,
+          5122,
+          14093
+        ],
+        "steps_by_task": [
+          27289753,
+          51843545,
+          53956408,
+          45172095,
+          83882199
+        ]
+      },
+      "including_split_sources": {
+        "steps": 48369313,
+        "completed": 512791,
+        "failed": 40285,
+        "safety": 18122,
+        "timeout": 22163,
+        "safety_per_10k": 3.746590322670078,
+        "safety_per_completion": 0.03533993381319095,
+        "safety_by_task": [
+          3940,
+          1991,
+          1004,
+          2223,
+          8964
+        ],
+        "steps_by_task": [
+          3015547,
+          8713396,
+          9408792,
+          6575352,
+          20656226
+        ]
+      },
+      "unsplit": {
+        "steps": 213774687,
+        "completed": 3361302,
+        "failed": 37636,
+        "safety": 19577,
+        "timeout": 18059,
+        "safety_per_10k": 0.9157772734804659,
+        "safety_per_completion": 0.0058242312056459074,
+        "safety_by_task": [
+          7081,
+          2295,
+          2173,
+          2899,
+          5129
+        ],
+        "steps_by_task": [
+          24274206,
+          43130149,
+          44547616,
+          38596743,
+          63225973
+        ]
+      },
+      "safety_per_step_vs_ordinary": 3.1243714762081276,
+      "safety_per_step_vs_unsplit": 4.091158877999821,
+      "step_share": 0.18451428604125977
+    }
+  ]
+}
