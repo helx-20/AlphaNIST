@@ -2,6 +2,7 @@
 from pathlib import Path
 import json
 import re
+import hashlib
 import sys
 
 from five_report import summarize
@@ -43,6 +44,11 @@ def verify_banks(folder,base):
             assert digest(src/(k+'-summary.json'))==base['host']['tests'][i][k]['summary']
 
 
+def fingerprint(cfg):
+    body=json.dumps(cfg,indent=2,allow_nan=False).encode()
+    return hashlib.sha256(body).hexdigest()
+
+
 def create(root,w):
     cfg=resolve(w)
     for x in cfg['jobs'].values():
@@ -54,6 +60,7 @@ def create(root,w):
     path=folder/'plan.json'
     with path.open('x') as out:
         json.dump(cfg,out,indent=2,allow_nan=False)
+    assert digest(path)==fingerprint(cfg)
     return digest(path)
 
 
@@ -62,7 +69,7 @@ def locked(root,w,stamp):
     f=folder/'plan.json'
     assert re.fullmatch('[0-9a-f]{64}',stamp) and stamp==digest(f)
     cfg=json.loads(f.read_bytes())
-    assert cfg==resolve(w)
+    assert cfg==resolve(w) and stamp==fingerprint(cfg)
     return folder,cfg
 
 
@@ -93,6 +100,7 @@ def endpoint(root,w,stamp,k,s,g):
 def validate_host(data,cfg):
     assert cfg==coordinates(data['wave'],data['order'],data['host']['code'])
     host=data['host']
+    assert host['plan']==fingerprint(cfg)
     assert set(host['training'])==set(CANDIDATES) and len(host['tests'])==len(BANKS)
     fingerprints=set()
     def remember(x):
@@ -114,10 +122,17 @@ def score(root,w,stamp):
     folder,cfg=locked(root,w,stamp)
     verify_banks(folder,reference())
     result=study(root,w,cfg['order'],cfg['code'])
+    result['host']['plan']=stamp
     validate_host(result,cfg)
-    for s in BANKS:
+    for i,s in enumerate(BANKS):
         current=folder/str(s)
         for k in CANDIDATES:
+            name=f'dev{w}-{s}-{k}'
+            log=Path(name+'.log')
+            record=result['host']['tests'][i][k]
+            assert [line for line in log.read_text().splitlines() if line.startswith('DEV_PLAN ')]==[
+                f'DEV_PLAN {name} {stamp}']
+            assert digest(log)==record['log']
             data=json.loads((current/(k+'.json')).read_bytes())
             assert json.loads((current/(k+'-summary.json')).read_bytes())==summarize(data)
     validate(result,reference(),cfg['order'])

@@ -1,7 +1,7 @@
 from copy import deepcopy
 from pathlib import Path
 
-from paired_jobs import coordinates, validate_host, reference, validate, BANKS
+from paired_jobs import coordinates, fingerprint, validate_host, reference, validate, BANKS
 from test_paired_development import example, reject
 
 
@@ -12,7 +12,7 @@ def test():
     code='a'*40
     cfg=coordinates(13,order,code)
     assert [r['training_gpu'] for r in cfg['jobs'].values()]==[0,2,4,6]
-    host=data['host']=dict(code=code,training={},tests=[{} for _ in BANKS])
+    host=data['host']=dict(code=code,plan=fingerprint(cfg),training={},tests=[{} for _ in BANKS])
     for i,(k,v) in enumerate(cfg['jobs'].items()):
         host['training'][k]=dict(gpu=2*i,stage=f'{i:064x}')
         assert v['control']==base['training']['c'+k[1]]['stem']
@@ -37,7 +37,7 @@ def test():
             GROUPS[13]=old
         else:
             del GROUPS[13]
-    for case in range(10):
+    for case in range(11):
         d=deepcopy(data)
         h=d['host']
         if case==0: h['code']='b'*40
@@ -50,6 +50,7 @@ def test():
         if case==7: d['order'].reverse()
         if case==8: d['training']['a2']['stem']=d['training']['a1']['stem']
         if case==9: h['tests'][0].pop('b2')
+        if case==10: h['plan']='0'*64
         reject(lambda:validate_host(d,cfg))
     reject(lambda:coordinates(12,order,code))
     reject(lambda:coordinates(30,order,code))
