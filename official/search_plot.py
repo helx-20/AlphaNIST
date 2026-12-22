@@ -30,7 +30,11 @@ def entries(data,zh):
                mild=label('25% adaptive','按历史抽 25%'),
                strong=label('75% adaptive','按历史抽 75%'),
                recent=label('Half-life 100','半衰期 100 次'),
-               long=label('Half-life 900','半衰期 900 次'))
+               long=label('Half-life 900','半衰期 900 次'),
+               blendlow=label('History 25%, cap 25%','历史 25%，名额 25%'),
+               blendhigh=label('History 50%, cap 25%','历史 50%，名额 25%'),
+               widelow=label('History 25%, cap 50%','历史 25%，名额 50%'),
+               widehigh=label('History 50%, cap 50%','历史 50%，名额 50%'))
     rows=[]
     if data.get('selection_only'):
         d=data['evaluation']['models']
