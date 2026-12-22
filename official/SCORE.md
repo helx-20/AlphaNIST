@@ -16,7 +16,13 @@ Keep the preceding terminal rewards and done flags for all newly reset lanes. Ex
 
 ### Calibration
 
-The [historical diagnostic](scoreCapacity53.json) uses 960 actions after warmup from the frozen 53,000 stream. Only current task, age and score enter calibration. For each task, pool priorities across those actions and set c₀ to the first millionth strictly above the first priority outside the summed half-reset budget. The scales in task order are 0.119050, 0.075094, 0.067397, 0.092623 and 0.133414. Keep them fixed for all workers and runs. The historical stream had 39,501 resets and 18,556 spaces in 960 actions of 2,560 lanes. Of 18,556 requested copies, 12,038 fit at the time and task in which they were requested. Two of 8,297 split events reached fan eight. This calculation has no feedback from actual copying or repeat splits.
+The [historical diagnostic](scoreCapacity53.json) uses 960 actions after warmup from the frozen 53,000 stream. Only current task, age and score enter calibration. For each task, pool priorities across those actions and set a provisional scale to the first millionth strictly above the first priority outside the summed half-reset budget. The provisional scales in task order are 0.119050, 0.075094, 0.067397, 0.092623 and 0.133414. The historical stream had 39,501 resets and 18,556 spaces in 960 actions of 2,560 lanes. Of 18,556 requested copies, 12,038 fit at the time and task in which they were requested. Two of 8,297 split events reached fan eight. This calculation has no feedback from actual copying or repeat splits.
+
+### Pre-training revision
+
+The provisional thresholds left 35.1% of available positions unused because copies cannot transfer across tasks or time. Before any engineering or training run, we [compared eight scale factors](scoreSweep53.json) on that same historical stream. The highest tested factor filling at least 95% of available positions was 0.5. The **fixed training scales c₀** in task order are **0.059525, 0.037547, 0.0336985, 0.0463115 and 0.066707**. Use them unchanged in the screen and both replications. No outcome labels or policy evaluations entered this choice.
+
+At those scales the historical requests totaled 67,691 and 17,740 fit (95.60% of capacity). The numbers of events receiving two through eight total children were 8,196, 2,510, 855, 327, 98, 21 and 5. The preceding provisional calculation remains for comparison. These counts describe single decisions on an unchanged stream, before repeat splits.
 
 ### Screening and independent replication
 

@@ -64,7 +64,7 @@ def estimate(task,age,score,scales=None):
         assert granted@extra<=capacity
         if scales is None:
             assert asked@extra<=capacity
-        result[name]=dict(c0=round(c,6),resets=int(fresh.sum()),capacity=capacity,
+        result[name]=dict(c0=round(float(c),7),resets=int(fresh.sum()),capacity=capacity,
                           active=int(active.sum()),requested=int(asked@extra),
                           issued=int(granted@extra),by_requested_fan=asked.tolist(),
                           by_issued_fan=granted.tolist(),limited_ticks=limited)
