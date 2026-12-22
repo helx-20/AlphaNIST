@@ -147,6 +147,32 @@ def locked(root, stamp, wave):
     return candidate(root,stamp,wave)
 
 
+def verify_primary(root, last, pending):
+    """Include only the explicitly named pending directory in the prior check."""
+    w, stamp = last['wave'], last['lock']
+    if REPEAT in dict(slate.ADMITTED):
+        assert dict(slate.ADMITTED)[REPEAT] == pending
+        return slate.locked(root, stamp, w)[1]
+    # Before the first write, lineage replays every primary. After the write
+    # a nested slate.locked(w) would see the new directory as an unknown job.
+    # Rebuild that same primary against a local candidate list. This grants
+    # no training or scoring access and never alters the global admissions.
+    proposed = (*slate.ADMITTED, (REPEAT, pending))
+    prior = slate.predecessors(root, w, proposed)
+    assert proposed[-2] == (w, stamp)
+    folder = slate.folder_for(root, w)
+    f, screen = folder/'choice.json', folder/'screen.json'
+    assert digest(f) == stamp
+    p = json.loads(f.read_text())
+    assert p['wave'] == w and p['screen'] == digest(screen) and p['prior'] == prior
+    q = slate.choose(json.loads(screen.read_text()), slate.reference(w), w)
+    assert q is not None
+    q.update(prior=prior,reference_tables=p['reference_tables'],screen=p['screen'])
+    assert p == q
+    slate.trial_map(p)
+    return p
+
+
 def candidate(root, stamp, wave):
     """Verify a proposed choice before registering its digest."""
     assert wave == REPEAT
@@ -168,7 +194,7 @@ def candidate(root, stamp, wave):
         assert r == expected
     assert last == dict(result_line(primary,last['wave'],last['lock']),
                         file=last['file'],sha=q['screen'])
-    original = slate.locked(root,last['lock'],last['wave'])[1]
+    original = verify_primary(root,last,stamp)
     assert original == primary['plan']
     assert q == plan(root,primary,q['completed'])
     return folder,q,slate.trial_map(q)

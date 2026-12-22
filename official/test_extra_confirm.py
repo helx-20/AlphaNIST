@@ -66,6 +66,10 @@ def test():
                 path.write_bytes((folder/(name+'.json')).read_bytes())
                 assert digest(path) == r['lock']
             else:
+                screen = path.with_name('screen.json')
+                screen.write_text('{}')
+                r['plan'].update(screen=digest(screen),
+                                 prior=[dict(wave=i,lock=h) for i,h in arms[1:]])
                 path.write_text(json.dumps(r['plan']))
                 d['lock'] = digest(path)
         arms.append((5,d['lock']))
@@ -100,7 +104,8 @@ def test():
         with chdir(root), patch.object(slate,'ADMITTED',tuple(arms)), \
              patch.object(slate,'initial_refs',return_value=[payload]), \
              patch.object(slate,'run',return_value=d), \
-             patch.object(slate,'locked',return_value=(None,d['plan'],None)):
+             patch.object(slate,'reference',return_value={}), \
+             patch.object(slate,'choose',side_effect=lambda *a:deepcopy(d['plan'])):
             reject(lambda:extra.lineage(root,[]))
             reject(lambda:extra.lineage(root,[payload,payload]))
             earlier = deepcopy(d)
@@ -110,8 +115,19 @@ def test():
             assert not f.exists()
             with redirect_stdout(io.StringIO()):
                 extra.freeze(root,[payload])
-            reject(lambda:extra.freeze(root,[payload]))
             key = digest(f/'choice.json')
+            # Only the pending repeat can coexist with the admitted tests.
+            reject(lambda:slate.locked(root,d['lock'],5))
+            assert extra.candidate(root,key,REPEAT)[1]['method'] == 'broad'
+            assert slate.ADMITTED == tuple(arms)
+            stray = slate.folder_for(root,7)
+            stray.mkdir()
+            reject(lambda:extra.candidate(root,key,REPEAT))
+            stray.rmdir()
+            screen.write_text('[]')
+            reject(lambda:extra.candidate(root,key,REPEAT))
+            screen.write_text('{}')
+            reject(lambda:extra.freeze(root,[payload]))
             reject(lambda:extra.locked(root,key,REPEAT))
             _,p,trials = extra.candidate(root,key,REPEAT)
             original = (f/'choice.json').read_bytes()
