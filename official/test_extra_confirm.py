@@ -1,5 +1,5 @@
 """Use four published rejections and a synthetic fifth report. No held data."""
-from contextlib import redirect_stdout
+from contextlib import chdir, redirect_stdout
 from copy import deepcopy
 import io
 import json
@@ -94,10 +94,10 @@ def test():
             if key == 'late':
                 bad['plan']['updates'] += 1
             reject(lambda:result_line(bad,5,d['lock']))
-        payload = root/'synthetic.json'
+        payload = root/'confirmSynthetic53.json'
         payload.write_text(json.dumps(d))
         f = slate.folder_for(root,REPEAT)
-        with patch.object(slate,'ADMITTED',tuple(arms)), \
+        with chdir(root), patch.object(slate,'ADMITTED',tuple(arms)), \
              patch.object(slate,'initial_refs',return_value=[payload]), \
              patch.object(slate,'run',return_value=d), \
              patch.object(slate,'locked',return_value=(None,d['plan'],None)):
@@ -112,7 +112,17 @@ def test():
                 extra.freeze(root,[payload])
             reject(lambda:extra.freeze(root,[payload]))
             key = digest(f/'choice.json')
-            _,p,trials = extra.locked(root,key,REPEAT)
+            reject(lambda:extra.locked(root,key,REPEAT))
+            _,p,trials = extra.candidate(root,key,REPEAT)
+            original = (f/'choice.json').read_bytes()
+            for gains in ([20,40],[-4,10]):
+                forged = deepcopy(p)
+                forged['completed'][2].update(net=gains,interval=[.01,.1])
+                (f/'choice.json').write_text(json.dumps(forged))
+                modified = digest(f/'choice.json')
+                reject(lambda:extra.candidate(root,modified,REPEAT))
+                reject(lambda:extra.locked(root,modified,REPEAT))
+            (f/'choice.json').write_bytes(original)
             assert p['repeat_of'] == 5 and p['primary_lock'] == d['lock']
             assert p['first_seeds'] == [186,188]
             assert p['evaluation_seeds'] == [2480000,2480100,2480200,2480300]
@@ -122,6 +132,11 @@ def test():
             reject(lambda:extra.locked(root,'a'*64,REPEAT))
             with patch.object(slate,'ADMITTED',tuple(arms+[(REPEAT,key)])):
                 assert extra.locked(root,key,REPEAT)[1] == p
+                reject(lambda:extra.locked(root,modified,REPEAT))
+                with payload.open('a') as fp:
+                    fp.write(' ')
+                reject(lambda:extra.locked(root,key,REPEAT))
+                payload.write_text(json.dumps(d))
                 (f/'screen.json').write_bytes(payload.read_bytes()+b' ')
                 reject(lambda:extra.locked(root,key,REPEAT))
     print('EXTRA_CONFIRM_OK')

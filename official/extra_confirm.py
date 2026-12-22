@@ -1,6 +1,7 @@
 """Run one more independent pair-of-pairs for the first passing method."""
 import hashlib
 import json
+import re
 from pathlib import Path
 import sys
 
@@ -63,8 +64,23 @@ def winner(records, admissions):
     assert len(set(ids)) == len(ids) and all(5 <= w < REPEAT for w in ids[4:])
     assert [x['wave'] for x in records] == ids
     assert [x['lock'] for x in records] == [h for _,h in admissions]
+    for x in records:
+        assert all(type(n) is int and abs(n) <= 81920 for n in x['net'])
+        assert all(np.isfinite(g) and abs(g) <= 100 for g in x['interval'])
+        assert x['passed'] is decide(x['net'],x['interval'])
     assert [x['passed'] for x in records] == [False]*(len(records)-1)+[True]
     return records[-1]
+
+
+def summary(root, file, wave, stamp):
+    assert re.fullmatch(r'confirm[A-Za-z0-9]+\.json',file.name)
+    payload = file.read_bytes()
+    sha = hashlib.sha256(payload).hexdigest()
+    if wave in PREVIOUS:
+        assert sha == LOCKS[PREVIOUS[wave]]
+    data = json.loads(payload)
+    assert data['plan'] == json.loads((slate.folder_for(root,wave)/'choice.json').read_text())
+    return data,dict(result_line(data,wave,stamp),sha=sha,file=file.name)
 
 
 def lineage(root, paths):
@@ -81,9 +97,8 @@ def lineage(root, paths):
     files.extend(paths)
     rows = []
     for (w,stamp),file in zip(admissions,files,strict=True):
-        data = json.loads(file.read_text())
-        assert data['plan'] == json.loads((slate.folder_for(root,w)/'choice.json').read_text())
-        rows.append(dict(result_line(data,w,stamp),sha=digest(file)))
+        data,row = summary(root,file,w,stamp)
+        rows.append(row)
         if w not in PREVIOUS:
             replay = slate.run(root,stamp,w)
             assert data == json.loads(json.dumps(replay,allow_nan=False))
@@ -122,11 +137,18 @@ def freeze(root, paths):
     with (folder/'choice.json').open('x') as f:
         json.dump(p,f,indent=2,allow_nan=False)
     stamp = digest(folder/'choice.json')
-    assert locked(root,stamp,REPEAT)[1] == p
+    assert candidate(root,stamp,REPEAT)[1] == p
     print('EXTRA_LOCKED',p['method'],p['repeat_of'],stamp)
 
 
 def locked(root, stamp, wave):
+    """Only a previously registered digest may start a job or score a test."""
+    assert wave == REPEAT and stamp and dict(slate.ADMITTED).get(wave) == stamp
+    return candidate(root,stamp,wave)
+
+
+def candidate(root, stamp, wave):
+    """Verify a proposed choice before registering its digest."""
     assert wave == REPEAT
     folder = slate.folder_for(root,wave)
     file = folder/'choice.json'
@@ -137,9 +159,15 @@ def locked(root, stamp, wave):
     prior = [(1,dict(slate.ADMITTED)[1])]
     prior += [(t['wave'],t['lock']) for t in slate.predecessors(root,wave)]
     last = winner(q['completed'],prior)
-    for r in q['completed'][:4]:
-        assert r['sha'] == LOCKS[PREVIOUS[r['wave']]]
-    assert last == dict(result_line(primary,last['wave'],last['lock']),sha=q['screen'])
+    for r in q['completed']:
+        assert re.fullmatch(r'confirm[A-Za-z0-9]+\.json',r['file'])
+        path = Path(r['file'])
+        if not path.exists():
+            path = Path(__file__).resolve().parent/path
+        _,expected = summary(root,path,r['wave'],r['lock'])
+        assert r == expected
+    assert last == dict(result_line(primary,last['wave'],last['lock']),
+                        file=last['file'],sha=q['screen'])
     original = slate.locked(root,last['lock'],last['wave'])[1]
     assert original == primary['plan']
     assert q == plan(root,primary,q['completed'])
