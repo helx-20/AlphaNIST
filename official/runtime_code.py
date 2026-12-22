@@ -14,6 +14,10 @@ import sys
 
 ROOTS=('train.py','search_trial.py','parallel_start.py','evaluate.py','five_report.py')
 EXTRA={'temporal_rank.py':('timingCalibration53.json',)}
+# The full package is small. Require a fixed minimum independently of both
+# the package directory and the manifest, including the relative .common import.
+TERMS={f'five_terms/{n}.py' for n in ('__init__','common','peg12','peg16','rj45','rod8')}
+PATH=r'(?:[A-Za-z_0-9]+\.(?:py|json)|five_terms/[A-Za-z_0-9]+\.py)'
 
 
 def dependencies(available,read,roots=ROOTS):
@@ -25,7 +29,7 @@ def dependencies(available,read,roots=ROOTS):
         todo.remove(key)
         if key in seen:
             continue
-        assert key in names and re.fullmatch(r'[A-Za-z_0-9]+\.(py|json)',key)
+        assert key in names and re.fullmatch(PATH,key),key
         content=read(key)
         seen[key]=hashlib.sha256(content).hexdigest()
         if key.endswith('.json'):
@@ -40,13 +44,18 @@ def dependencies(available,read,roots=ROOTS):
             else:
                 continue
             for mod in modules:
+                if mod.split('.')[0]=='five_terms':
+                    todo.update(TERMS)
+                    todo.update(k for k in names if k.startswith('five_terms/') and k.endswith('.py'))
+                    continue
                 path=mod.split('.')[0]+'.py'
                 if path=='extension_source.py':
                     guards={'train.py':'trial and trial.offset','search_trial.py':'t.offset',
                             'light_report.py':'offset'}
                     # The 54k-only extension accesses a changing admission ledger.
                     assert any(isinstance(x,ast.If) and node in x.body and
-                               ast.unparse(x.test)==guards[key] for x in ast.walk(tree))
+                               ast.dump(x.test)==ast.dump(ast.parse(guards[key],mode='eval').body)
+                               for x in ast.walk(tree))
                     continue
                 if path in names:
                     todo.add(path)
@@ -70,9 +79,11 @@ def verify(src,data):
     assert re.fullmatch('[a-f0-9]{40}',data['commit']) and data['roots']==list(ROOTS)
     entries=data['files']
     assert set(ROOTS)<=set(entries)
-    assert all(re.fullmatch(r'[A-Za-z_0-9]+\.(py|json)',k) and re.fullmatch('[a-f0-9]{64}',v)
+    assert all(re.fullmatch(PATH,k) and re.fullmatch('[a-f0-9]{64}',v)
                for k,v in entries.items())
-    fresh=dependencies([p.name for p in src.iterdir()],lambda k:(src/k).read_bytes())
+    paths=[p.name for p in src.iterdir() if p.is_file()]
+    paths.extend(p.relative_to(src).as_posix() for p in (src/'five_terms').rglob('*.py') if p.is_file())
+    fresh=dependencies(paths,lambda k:(src/k).read_bytes())
     if fresh!=entries:
         raise ValueError('Different code: '+', '.join(sorted(
             k for k in set(fresh)|set(entries) if fresh.get(k)!=entries.get(k))))

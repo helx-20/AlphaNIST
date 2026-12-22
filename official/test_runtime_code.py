@@ -2,7 +2,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from runtime_code import dependencies, verify, ROOTS
+from runtime_code import dependencies, verify, ROOTS, TERMS
 
 
 def test():
@@ -48,7 +48,49 @@ def test():
             pass
         else:
             raise RuntimeError('ungated extension accepted')
+    test_package()
     print('RUNTIME_CODE_OK')
+
+
+def test_package():
+    with TemporaryDirectory() as name:
+        root=Path(name)
+        for k in ROOTS:
+            (root/k).write_text('import five')
+        (root/'five.py').write_text('from five_terms import peg12, peg16, rod8, rj45')
+        sub=root/'five_terms'
+        sub.mkdir()
+        for k in TERMS:
+            (root/k).write_text('from .common import ramp' if k.endswith('rj45.py') else '')
+        def collect():
+            return dependencies([p.relative_to(root).as_posix() for p in root.rglob('*.py')],
+                                lambda k:(root/k).read_bytes())
+        files=collect()
+        data=dict(commit='b'*40,roots=list(ROOTS),files=files)
+        assert set(files)==set(ROOTS)|{'five.py'}|TERMS
+        assert verify(root,data)==len(files)
+
+        def reject(d):
+            try:
+                verify(root,d)
+            except (ValueError,AssertionError):
+                return
+            raise RuntimeError('accepted missing or changed local task package')
+
+        bad=sub/'peg12.py'
+        bad.write_text('X=0')
+        reject(data)
+        bad.write_text('')
+        common=sub/'common.py'
+        common.unlink()
+        reject(data)
+        reject(dict(data,files={k:v for k,v in files.items() if k!='five_terms/common.py'}))
+        common.write_text('')
+        sub.rename(root/'absent')
+        reject(data)
+        reject(dict(data,files={k:v for k,v in files.items() if k not in TERMS}))
+        (root/'absent').rename(sub)
+        assert verify(root,data)==len(files)
 
 
 if __name__=='__main__':
