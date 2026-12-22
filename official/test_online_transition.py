@@ -57,7 +57,7 @@ def run(folder):
     st.distribution_params=(torch.zeros_like(st.actions),torch.ones_like(st.actions))
     runner=Obj(env=env,alg=agent,is_distributed=True,save=None)
     dist=Obj(is_initialized=lambda:True,get_rank=lambda:0,get_world_size=lambda:1)
-    log=Obj(trial=Obj(name='history'),record=lambda actions:None)
+    log=Obj(trial=search_trial.Trial('history',66,1000),record=lambda actions:None)
     config=dict(NIST_REWARD='five-official',NIST_LIGHT='1',NIST_RISK_MODE='control',
                 NIST_PPO_REDUCTION='loss',NIST_TARGET_DIR=str(folder),NIST_SEARCH='history')
     with patch.dict(os.environ,config,clear=True),patch.object(commit_guard,'dist',dist), \

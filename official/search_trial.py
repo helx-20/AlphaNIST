@@ -97,7 +97,7 @@ class Trial:
                 assert digest(src/cat)==digest(dest/cat)
             else:
                 assert self.arm=='control' and not (dest/cat).exists()
-            for n in (f'{self.arm}-{s}.pt',f'coverage-{self.arm}-{s}.pt',f'proposal-{s}.pt',
+            for n in (f'{self.arm}-{s}.pt',f'coverage-{self.arm}-{s}.pt',f'proposal-{s}.pt',f'advantages-{s}.pt',
                       f'tree-{self.updates}-{s-self.first}.pt'):
                 assert not (dest/n).exists()
 

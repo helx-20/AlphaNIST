@@ -122,3 +122,44 @@ If the split trials do not replicate a gain, use [the online reset protocol](HIS
 The frozen-policy projection informed that choice. Its effective sample size
 ratios are diagnostics. Only paired policy success on fresh data can validate
 a gain.
+
+## Advantage normalization diagnostic
+
+For [per-action splits](SCORE.md) and [online reset reweighting](HISTORY.md),
+the [training observer](advantage_trace.py) stores the raw advantage
+(return minus value), standardized advantage and sampling weight on every
+action. It reads each worker's full 32 by 4,096 rollout before the first PPO
+minibatch. This record does not change normalization, rewards, minibatches,
+policy actions or the final success criterion. The old control has constant
+unit weights, so changing the averaging weights would leave it unchanged.
+
+The [offline check](advantage_check.py) reconstructs the unweighted reduction
+and compares it with the stored advantage. It verifies the sampling weights
+and normalized failure coefficients against the PPO coverage ledger. For a
+hypothetical weighted reduction, use coefficients $w_i$ normalized over each
+worker rollout and rounded to float32 as in the loss. With raw advantages $x_i$
+and $n=131072$, calculate
+
+$$
+m_w=\frac{\sum_i w_i x_i}{\sum_i w_i},\qquad
+s_w^2=\frac{n}{n-1}\frac{\sum_i w_i(x_i-m_w)^2}{\sum_i w_i}.
+$$
+
+Compare $(x_i-m_w)/(s_w+10^{-8})$ with the same formula using unit weights.
+Use double precision on both sides so a rounding difference alone cannot
+create a sign flip. The same sample-size correction as ordinary PPO is used
+for both reductions. This is a sensitivity check, not an unbiased variance
+estimator. Pool only after reducing each worker rollout separately.
+
+Report strict sign crossings by action count and by coefficient mass. Count
+exact zeros on either side separately. Also report what share of the original
+absolute advantage, multiplied by the loss coefficient, belongs to crossings.
+A sign change close to zero can have little influence. These diagnostics do
+not measure clipped gradients or changes in success from retraining.
+
+From the log directory, after verifying the training report, run
+
+    ./pyfast "$a/advantage_check.py" "$root/target20" score 66 1000
+
+Use the same command with the corresponding method, first worker seed and
+update count for each other run.

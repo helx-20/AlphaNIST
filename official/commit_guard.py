@@ -158,6 +158,10 @@ def install(runner, factor):
             alg.storage.mini_batch_generator = draws.batches
         visits = torch.zeros(2, reset_info.state_cell_indices.numel(), device=env.device, dtype=torch.long)
 
+    trace=None
+    if scored or online is not None:
+        from advantage_trace import Trace
+        trace=Trace(target.folder,diagnostics.trial,raw.cfg.seed,alg.storage)
     if loss=='loss' and cover is None:
         raise RuntimeError('Missing full-coverage audit')
     splitter=None
@@ -355,6 +359,8 @@ def install(runner, factor):
             diagnostics.flush(ticks)
         if observer is not None:
             observer.collect(alg.storage)
+        if trace is not None:
+            trace.read(ticks,alg.storage,draws)
         result = update()
         if observer is not None:
             observer.after(ticks,alg.actor,result)
@@ -382,6 +388,8 @@ def install(runner, factor):
         cutoff = ticks
         if penalty is not None and ticks%3200:
             penalty.report(ticks,multi)
+        if trace is not None:
+            trace.save(ticks)
         if joint or (light and splitter is not None):
             joint_counts(ticks)
         if target is not None:
