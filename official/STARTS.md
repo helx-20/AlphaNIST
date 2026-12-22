@@ -64,3 +64,96 @@ The 35-cell rate term accounts for about 74% of the total difference. At a coars
 Use [start_rates.py](start_rates.py) with the corresponding starting-type JSON to reproduce the decomposition by task, by starting type and by their combinations. The calculation uses only the published counts.
 
     ./pyfast "$a/start_rates.py" "$a/longStarts.json"
+
+## 1,000 updates without the bonus
+
+### Limited safety splitting
+
+**Training exposure**
+
+| Start | Ordinary actions | Method actions | Ordinary failures | Method failures | Ordinary reset ESS | Method reset ESS | Change |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Random | 85,514,424 | 81,505,712 | 13,025 | 16,325 | 13,025 | 12,038 | −7.57% |
+| Assembled | 2,705,945 | 2,625,494 | 846 | 799 | 846 | 704 | −16.80% |
+| Near assembly | 28,671,816 | 40,298,608 | 11,510 | 16,337 | 11,510 | 11,300 | −1.82% |
+| Pick | 16,783,401 | 15,451,523 | 2,445 | 2,578 | 2,445 | 2,362 | −3.41% |
+| Grasp near goal | 21,994,226 | 19,650,314 | 3,072 | 3,066 | 3,072 | 2,821 | −8.16% |
+| Grasped | 23,153,844 | 20,821,973 | 3,027 | 3,582 | 3,027 | 2,903 | −4.10% |
+| Near grasp | 83,320,344 | 81,790,376 | 15,650 | 20,663 | 15,650 | 15,544 | −0.68% |
+
+**Training count difference across the 35 cells**
+
+| Failure group | Net count | From changes in action counts | From changes in failure rates |
+|---|---:|---:|---:|
+| All failures | +13,775 | +3,385 | +10,390 |
+| Safety | +8,681 | +2,936 | +5,745 |
+| Of which by action 5 | −419 | +821 | −1,240 |
+| Pure timeout | +5,094 | +449 | +4,645 |
+
+**Paired validation**
+
+| Start | Trials | 53k failures | Ordinary failures | Method failures | Gained | Lost | Net | Extra early | Extra later | Extra timeout |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Random | 4,762 | 61 | 50 | 60 | 39 | 49 | -10 | 0 | -1 | +11 |
+| Assembled | 4,139 | 8 | 10 | 5 | 5 | 0 | +5 | -1 | -3 | -1 |
+| Near assembly | 1,995 | 72 | 60 | 63 | 43 | 46 | -3 | +3 | -1 | +1 |
+| Pick | 1,139 | 19 | 9 | 15 | 7 | 13 | -6 | 0 | +1 | +5 |
+| Grasp near goal | 1,817 | 18 | 8 | 6 | 8 | 6 | +2 | 0 | -1 | -1 |
+| Grasped | 1,870 | 13 | 13 | 6 | 11 | 4 | +7 | 0 | -8 | +1 |
+| Near grasp | 4,758 | 80 | 90 | 69 | 71 | 50 | +21 | -9 | -9 | -3 |
+
+### Splits with averaged returns
+
+**Training exposure**
+
+| Start | Ordinary actions | Method actions | Ordinary failures | Method failures | Ordinary reset ESS | Method reset ESS | Change |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Random | 85,514,424 | 81,127,237 | 13,025 | 16,298 | 13,025 | 12,134 | −6.84% |
+| Assembled | 2,705,945 | 2,649,392 | 846 | 872 | 846 | 727 | −14.08% |
+| Near assembly | 28,671,816 | 40,531,795 | 11,510 | 15,681 | 11,510 | 11,016 | −4.29% |
+| Pick | 16,783,401 | 15,446,372 | 2,445 | 2,460 | 2,445 | 2,266 | −7.33% |
+| Grasp near goal | 21,994,226 | 19,587,191 | 3,072 | 2,951 | 3,072 | 2,734 | −11.00% |
+| Grasped | 23,153,844 | 20,774,729 | 3,027 | 3,112 | 3,027 | 2,658 | −12.18% |
+| Near grasp | 83,320,344 | 82,027,284 | 15,650 | 19,317 | 15,650 | 14,438 | −7.74% |
+
+**Training count difference across the 35 cells**
+
+| Failure group | Net count | From changes in action counts | From changes in failure rates |
+|---|---:|---:|---:|
+| All failures | +11,116 | +3,370 | +7,746 |
+| Safety | +7,376 | +2,908 | +4,468 |
+| Of which by action 5 | −623 | +863 | −1,486 |
+| Pure timeout | +3,740 | +462 | +3,278 |
+
+**Paired validation**
+
+| Start | Trials | 53k failures | Ordinary failures | Method failures | Gained | Lost | Net | Extra early | Extra later | Extra timeout |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Random | 4,762 | 61 | 50 | 49 | 41 | 40 | +1 | 0 | -3 | +2 |
+| Assembled | 4,139 | 8 | 10 | 6 | 5 | 1 | +4 | 0 | -3 | -1 |
+| Near assembly | 1,995 | 72 | 60 | 59 | 41 | 40 | +1 | +7 | -7 | -1 |
+| Pick | 1,139 | 19 | 9 | 7 | 9 | 7 | +2 | 0 | -2 | 0 |
+| Grasp near goal | 1,817 | 18 | 8 | 5 | 8 | 5 | +3 | 0 | -2 | -1 |
+| Grasped | 1,870 | 13 | 13 | 12 | 12 | 11 | +1 | -1 | 0 | 0 |
+| Near grasp | 4,758 | 80 | 90 | 72 | 78 | 60 | +18 | -8 | -6 | -4 |
+
+### Five slots with no clean completion in the ordinary run under splitting
+
+We identified five slots using the ordinary training run alone. The same worker and slot IDs apply to every row. A slot with no observed success may still be solvable. Identifying the slots on one arm favors seeing improvement on another. This check is descriptive and all slots remain in the primary result.
+
+| Training run | Actions at five slots | Clean | Failures | Share of failures | Share of actions | Share of weight | Share of loss coefficient | Other failures | Other root ESS |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Ordinary | 6,173 | 0 | 1,381 | 2.79% | 0.00235% | 2.786% | 2.786% | 48,194 | 48,194 |
+| Limited splits | 6,885 | 0 | 1,561 | 2.46% | 0.00263% | 2.830% | 2.829% | 61,789 | 46,217 |
+| Averaged returns | 7,140 | 0 | 1,594 | 2.63% | 0.00272% | 2.927% | 2.926% | 59,097 | 44,550 |
+
+| Method vs ordinary | Change in failures | At five slots | At all other slots | Fraction of increase at five slots |
+|---|---:|---:|---:|---:|
+| Limited splits | 13,775 | 180 | 13,595 | 1.31% |
+| Averaged returns | 11,116 | 213 | 10,903 | 1.92% |
+
+Weight uses the collection weights of failing transitions. Loss coefficient uses those same weights after the rollout normalization and precision conversion used in PPO. Other root ESS combines the loss coefficients by original start for the remaining 16,379 slots. [The calculation](fixed_slots.py) also records each slot and checks the partition against the full totals. A fraction is shown only when total failures increased.
+
+The [underlying counts](searchScreenStarts.json) include all 35 combinations of task and starting type. Regenerate from the archived records and public summaries with the following CPU command.
+
+    ./pyfast "$a/start_groups.py" "$root" searchScreen > searchScreenStarts.json
