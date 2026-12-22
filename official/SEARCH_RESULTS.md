@@ -669,3 +669,163 @@ The change in the method advantage between these two runs is −0.071 [−0.201,
 [Run comparison](confirmScore49Pairs.json) from [training_pairs.py](training_pairs.py). Reproduce after scoring all trials.
 
     ./pyfast "$a/training_pairs.py" "$root" "$a/confirmScore49.json" > confirmScore49Pairs.json
+
+## Independent replication of adaptive resets
+
+Adaptive resets lost both independent comparisons. The positive screen (+24 on 20,480 trials) did not replicate. Each run used 1,000 updates of 262,144 simulator actions from the same checkpoint at 53,000, with the original reward and zero entropy bonus. The sampling rule uses past outcomes for each initial slot and keeps half of the ordinary reset distribution.
+
+![Comparison with the matched ordinary policy](confirmHistory45.png)
+
+[中文图表](confirmHistory45CN.png)
+
+| Policy | Successes | Rate | Safety | Timeout | By 4 s | By 14 s |
+|---|---:|---:|---:|---:|---:|---:|
+| 53,000 | 80,822 | 98.660% | 873 | 225 | 67,565 | 80,790 |
+| 74/75 Ordinary, entropy zero | 81,088 | 98.984% | 602 | 230 | 71,786 | 81,079 |
+| 74/75 Adaptive resets | 81,001 | 98.878% | 662 | 257 | 71,476 | 80,972 |
+| 76/77 Ordinary, entropy zero | 81,087 | 98.983% | 587 | 246 | 71,172 | 81,063 |
+| 76/77 Adaptive resets | 81,033 | 98.917% | 658 | 229 | 71,595 | 81,003 |
+
+The early columns count clean completions by actions 100 and 350 on the same evaluation trajectories. The primary endpoint is action 375, or 15 seconds. Safety takes precedence over simultaneous timeout and assembly.
+
+| Contrast | Change in pp [95% interval] | Large gear | Peg 16 | Peg 12 | Rod 8 | RJ45 |
+|---|---:|---:|---:|---:|---:|---:|
+| Pair 1 | -0.106 [-0.201, -0.011] | -0.293 | -0.116 | -0.067 | -0.043 | -0.012 |
+| Pair 2 | -0.066 [-0.161, +0.032] | -0.012 | +0.128 | -0.037 | -0.085 | -0.323 |
+| Equal average | -0.086 [-0.155, -0.016] | -0.153 | +0.006 | -0.052 | -0.064 | -0.168 |
+| Method vs 53,000 | +0.238 [+0.146, +0.327] | -0.195 | +0.128 | +0.061 | +0.098 | +1.099 |
+| Ordinary vs 53,000 | +0.324 [+0.233, +0.413] | -0.043 | +0.122 | +0.113 | +0.162 | +1.266 |
+
+The first two rows subtract ordinary from the selected method within each training pair. The third row averages them equally. Task columns show changes in percentage points. Average comparisons to the unmodified policy use those same four new tables.
+
+| Contrast | RJ45, pp [95% interval] | Other four, pp [95% interval] |
+|---|---:|---:|
+| Pair 1 | -0.012 [-0.302, +0.277] | -0.130 [-0.223, -0.034] |
+| Pair 2 | -0.323 [-0.601, -0.043] | -0.002 [-0.098, +0.096] |
+| Equal average | -0.168 [-0.368, +0.032] | -0.066 [-0.134, +0.001] |
+| Method vs 53,000 | +1.099 [+0.798, +1.406] | +0.023 [-0.062, +0.103] |
+| Ordinary vs 53,000 | +1.266 [+0.964, +1.565] | +0.089 [+0.004, +0.170] |
+
+These are descriptive contrasts. The second column pools trials of the connector task and the third averages the other four tasks equally in every resample. The primary metric uses all five tasks.
+
+| Table | Pair 1 won | Lost | Net | Pair 2 won | Lost | Net | Mean pp omitting table |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2452000 | 150 | 197 | -47 | 159 | 165 | -6 | -0.072 |
+| 2452100 | 170 | 181 | -11 | 176 | 166 | 10 | -0.114 |
+| 2452200 | 149 | 181 | -32 | 168 | 180 | -12 | -0.079 |
+| 2452300 | 173 | 170 | 3 | 162 | 208 | -46 | -0.080 |
+
+Removing one table at a time is descriptive. The registered decision uses all four tables and both pairs. The 95% paired intervals resample starting slots within table and task and exclude variation across training runs.
+
+| Run | Failures | Safety | Timeout | Failure roots | Root ESS | Arm SD | Above 0.9 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 74/75 Ordinary, entropy zero | 49,802 | 39,476 | 10,326 | 49,802 | 49,802 | 0.3015 | 13.553% |
+| 74/75 Adaptive resets | 81,491 | 65,155 | 16,336 | 81,491 | 58,745 | 0.2995 | 13.171% |
+| 76/77 Ordinary, entropy zero | 49,894 | 38,967 | 10,927 | 49,894 | 49,894 | 0.3044 | 13.484% |
+| 76/77 Adaptive resets | 67,191 | 52,819 | 14,372 | 67,191 | 55,224 | 0.2992 | 13.644% |
+
+Training failures count terminal transitions. Failure roots count separate episode starts with at least one failure. Root ESS is the Kish effective sample size after adding the normalized loss coefficients of failures that share an episode start. It measures weight concentration. It cannot establish the independence or quality of the updates. Arm SD is the average of the seven final action standard deviations. Above 0.9 counts the fraction of training actions exceeding at least one arm limit used at evaluation. The training commands were uncapped.
+
+| Comparison | Early to clean | Clean to early | Later to clean | Clean to later | Timeout to clean | Clean to timeout | Safety to timeout | Timeout to safety | Net clean | Actions on common successes |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Pair 1 | 92 | 90 | 373 | 437 | 177 | 202 | 6 | 4 | -87 | 0.45 |
+| Pair 2 | 111 | 90 | 367 | 456 | 187 | 173 | 3 | 6 | -54 | −0.63 |
+
+Each transition goes from the reference to the candidate on the same trial. Early and later refer to safety failures by action five and after action five. Changes between safety failure and timeout do not affect clean success. The last column gives the mean change in actions where both succeeded. A negative value means earlier completion.
+
+[All transitions by task and against the starting policy](confirmHistory45Outcomes.json) come from [search_outcomes.py](search_outcomes.py).
+
+<details>
+
+<summary>Action limits and learning diagnostics</summary>
+
+| Workers and arm | Raw failure ESS | Loss ESS | Safety loss ESS | Later safety loss ESS | Timeout loss ESS |
+|---|---:|---:|---:|---:|---:|
+| 74/75 Ordinary | 49,802 | 49,802 | 39,476 | 32,671 | 10,326 |
+| 74/75 Adaptive resets | 58,797 | 58,745 | 44,430 | 35,967 | 14,330 |
+| 76/77 Ordinary | 49,894 | 49,894 | 38,967 | 31,703 | 10,927 |
+| 76/77 Adaptive resets | 55,253 | 55,224 | 42,215 | 34,307 | 13,030 |
+
+Raw uses the initial importance ratio at the time the reset was issued. Loss uses the coefficient after normalization over the worker rollout. Later safety failures occur after action five. There are no branches in these arms.
+
+| Workers | Candidate | Starts | Failures | Failure ESS | Safety ESS after five | Timeout ESS | Failures on flagged slots |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [74/75](historyReplay74.json) | Actual | 4,562,245 | 80,794 | 58,409 | 35,679 | 14,337 | 14,412 |
+| [74/75](historyReplay74.json) | Uniform replay | 4,491,890 | 48,222 | 48,222 | 31,191 | 11,503 | 1,986 |
+| [74/75](historyReplay74.json) | With success factor | 4,568,284 | 64,720 | 56,962 | 35,297 | 13,621 | 4,480 |
+| [74/75](historyReplay74.json) | Actual with PPO scaling | 4,562,245 | 80,794 | 58,357 | 35,651 | 14,330 | 14,412 |
+| [76/77](historyReplay76.json) | Actual | 4,556,428 | 66,707 | 54,905 | 34,042 | 13,037 | 2,560 |
+| [76/77](historyReplay76.json) | Uniform replay | 4,502,971 | 46,429 | 46,429 | 30,358 | 10,627 | 509 |
+| [76/77](historyReplay76.json) | With success factor | 4,566,178 | 60,989 | 53,956 | 33,789 | 12,479 | 954 |
+| [76/77](historyReplay76.json) | Actual with PPO scaling | 4,556,428 | 66,707 | 54,876 | 34,030 | 13,030 | 2,560 |
+
+The [equal-cost replay](HISTORY.md#equal-cost-replay-of-the-online-run) restricts all rows to starts that could run for 350 actions. The uniform and success-factor rows are projections, rounded to whole counts, holding the observed outcomes fixed. The success factor discounts states with a low estimated chance of success. A flagged slot had at least 32 previous observations and no successes in the available history when sampled. Flags have no effect on inclusion.
+
+| Workers | Proposal | Raw | Raw, scaled | Standardized | Standardized, scaled |
+|---|---:|---:|---:|---:|---:|
+| [74/75](slotAdvantage74.json) | Uniform | 1.0000 | 1.0000 | 1.0000 | 1.0000 |
+| [74/75](slotAdvantage74.json) | Failure score | 1.0014 | 0.9725 | 1.0016 | 0.9716 |
+| [74/75](slotAdvantage74.json) | Advantage score | 0.9439 | 0.9516 | 0.9417 | 0.9499 |
+| [74/75](slotAdvantage74.json) | Recorded PPO | — | 0.9724 | — | 0.9714 |
+| [76/77](slotAdvantage76.json) | Uniform | 1.0000 | 1.0000 | 1.0000 | 1.0000 |
+| [76/77](slotAdvantage76.json) | Failure score | 0.9934 | 0.9714 | 0.9932 | 0.9705 |
+| [76/77](slotAdvantage76.json) | Advantage score | 0.9453 | 0.9524 | 0.9434 | 0.9508 |
+| [76/77](slotAdvantage76.json) | Recorded PPO | — | 0.9713 | — | 0.9704 |
+
+The [advantage comparison](HISTORY.md#does-the-failure-proposal-also-reduce-the-second-moment-of-the-advantage) gives second moments of the weighted advantages relative to uniform. Scaled projections divide by the squared mean weight per action in each time stratum. The recorded PPO row uses the actual per-rollout scaling. Only the failure score was used in training. The comparison omits gradients, clipping and feedback.
+
+| Workers | Task | Median correlation | Clean | Failed | Weighted failure rate |
+|---|---:|---:|---:|---:|---:|
+| 74/75 | Large gear | 0.647 | 112,270 | 15,704 | 7.203% |
+| 74/75 | 16 mm peg | 0.574 | 103,923 | 6,557 | 3.053% |
+| 74/75 | 12 mm peg | 0.596 | 108,401 | 5,357 | 3.109% |
+| 74/75 | 8 mm rod | 0.394 | 109,365 | 5,163 | 3.010% |
+| 74/75 | RJ45 | 0.526 | 98,143 | 13,250 | 5.776% |
+| 76/77 | Large gear | 0.784 | 120,479 | 12,671 | 6.476% |
+| 76/77 | 16 mm peg | 0.632 | 108,578 | 3,900 | 2.464% |
+| 76/77 | 12 mm peg | 0.613 | 108,879 | 4,304 | 2.724% |
+| 76/77 | 8 mm rod | 0.647 | 113,124 | 5,450 | 2.954% |
+| 76/77 | RJ45 | 0.487 | 100,553 | 9,618 | 5.770% |
+
+Correlation measures the relation between raw advantage scores and smoothed failure rates over slots in the same task. Counts use the top tenth of the latest available ranking on each worker, omitting the initial period without a ranking. The last column uses the original issue weights.
+
+| Workers | Center shift in SD | Mean absolute shift | SD ratio | RMS change | Sign flips | Flips by weight | Zero on either side | Absolute signal on flips |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [74/75](advantageHistory74U1000.json) | +0.005 | 0.005 | 0.948 | 0.055 | 0.687% | 0.696% | 0.000% | 0.005% |
+| [76/77](advantageHistory76U1000.json) | +0.005 | 0.005 | 0.946 | 0.059 | 0.618% | 0.627% | 0.000% | 0.004% |
+
+The [normalization diagnostic](SEARCH.md#advantage-normalization-diagnostic) applies the sampling coefficients when centering and scaling the same raw advantages. Each worker rollout is reduced separately. The first two columns after the worker IDs measure the center shift in units of the original SD. RMS is the root mean squared change in standardized advantages under the loss weights. The last column is the share of weighted absolute advantage on actions whose sign would reverse. Training still uses ordinary standardization.
+
+</details>
+
+The matched shortfalls were 87 and 54 successes in 81,920 trials per pair. The mean difference was −0.086 percentage points with a 95% paired interval of [−0.155, −0.016]. Removing any one evaluation table kept the sign negative. Across both pairs, transitions between success and safety failures after action five cost 153 net successes. Early safety transitions gained 23 and pure timeouts cost 11. The RJ45 shortfall was concentrated in the second pair.
+
+The [host audit](hostWave2.json) binds all four training runs to the same code, matches the two start records and verifies all 20 evaluation files. Each fitted pair used the same physical GPU for both evaluations on each table. The 32,768 new training slots and 32,768 evaluation slots passed exact task-state duplicate checks against each other and 72 earlier tables.
+
+Both runs raised the effective count of weighted failure examples by episode start (about 18% and 11%). Neither gain predicted the sign of the change in success. We retain these measurements as diagnostics and keep five-task success as the decision criterion.
+
+### RJ45 shares of sampled actions and loss terms
+
+These are shares of actions and loss diagnostics on the two adaptive runs. The residual is the difference between the initial value estimate and the return target. The last two columns apply the PPO sampling coefficients to the squared residual and absolute standardized advantage. They describe quantities before the minibatch updates. Actual clipped gradients can differ.
+
+| Worker seeds | Actions | Loss coefficient | Weighted squared residual | Weighted absolute advantage |
+|---|---:|---:|---:|---:|
+| [74/75](exposureHistory74U1000.json) | 29.70% | 29.58% | 34.60% | 33.95% |
+| [76/77](exposureHistory76U1000.json) | 30.14% | 29.84% | 35.78% | 34.41% |
+
+[Selection lock](choiceHistory45.json) and [full replication report](confirmHistory45.json) produced with [search_confirm.py](search_confirm.py).
+
+### How much did the two training runs differ?
+
+Each column of success counts uses the same 81,920 trials. The two runs per arm differ in both training random streams and initial-state catalogs. The separately selected run on workers 66/67 uses a different evaluation bank and is excluded here.
+
+| Arm | 74/75 clean | 76/77 clean | Only second | Only first | Both fail | Second minus first, pp [95% interval] |
+|---|---:|---:|---:|---:|---:|---:|
+| Ordinary | 81,088 | 81,087 | 649 | 650 | 183 | −0.001 [−0.096, +0.094] |
+| Method | 81,001 | 81,033 | 759 | 727 | 160 | +0.039 [−0.065, +0.142] |
+
+The change in the method advantage between these two runs is +0.040 [−0.094, +0.173] percentage points. We computed both paired differences on each trial before drawing slots jointly. These intervals capture uncertainty in evaluation slots, conditional on the trained policies. Two training runs do not establish a general range for variation between seeds.
+
+[Run comparison](confirmHistory45Pairs.json) from [training_pairs.py](training_pairs.py). Reproduce after scoring all trials.
+
+    ./pyfast "$a/training_pairs.py" "$root" "$a/confirmHistory45.json" > confirmHistory45Pairs.json
