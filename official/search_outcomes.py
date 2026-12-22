@@ -77,18 +77,26 @@ def pair(a,b):
     return result
 
 
-def run(root,path):
+def run(root,path,*,screen_dir=None):
     data=json.loads(path.read_text())
     assert data['tasks']==list(TASKS)
     screen=data.get('selection_only',False)
     if screen:
         records=[data['evaluation']]
         assert records[0]['seed']==8741 and records[0]['bank']==SCREEN
-        folders=[root/'validation8741']
-        stems={k:z['stem']+'-54000' for k,z in data['training'].items()}
-        stems.update(start='valid-53000',ordinary_default='LongControlStableA-54000')
         pairs=[('ordinary',k) for k in data['net']]
-        pairs.append(('ordinary_default','ordinary'))
+        if 'order' in data:
+            assert screen_dir is not None and digest(screen_dir/'bank.pt')==SCREEN
+            assert list(data['net'])==data['order']
+            folders=[screen_dir]
+            stems={k:z['stem'] for k,z in data['training'].items()}
+            stems.update(start='start')
+        else:
+            assert screen_dir is None
+            folders=[root/'validation8741']
+            stems={k:z['stem']+'-54000' for k,z in data['training'].items()}
+            stems.update(start='valid-53000',ordinary_default='LongControlStableA-54000')
+            pairs.append(('ordinary_default','ordinary'))
     else:
         records=data['evaluations']
         plan=data['plan']
@@ -123,4 +131,6 @@ def run(root,path):
 
 
 if __name__=='__main__':
-    print(json.dumps(run(Path(sys.argv[1]),Path(sys.argv[2])),indent=2,allow_nan=False))
+    assert len(sys.argv) in (3,4)
+    folder=Path(sys.argv[3]) if len(sys.argv)==4 else None
+    print(json.dumps(run(Path(sys.argv[1]),Path(sys.argv[2]),screen_dir=folder),indent=2,allow_nan=False))

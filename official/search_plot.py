@@ -18,14 +18,36 @@ def entries(data,zh):
                mean=label('Averaged branches','分支回报取均值'),
                history=label('Adaptive resets','按开局历史重采样'),
                score=label('Per-step splits','逐步按分数分裂'),
-               repeat=label('Long safety splits','安全分裂长训'))
+               repeat=label('Long safety splits','安全分裂长训'),
+               quarter=label('Risk, 25% capacity','风险分数，名额 25%'),
+               mass=label('Risk / D, 50% capacity','风险分数除以 D，名额 50%'),
+               thin=label('Risk / D, 25% capacity','风险分数除以 D，名额 25%'),
+               rms=label('Advantage RMS','按优势均方根抽初态'),
+               pulse=label('Every 4 steps','间隔 4 步'),
+               sparse=label('Every 16 steps','间隔 16 步'),
+               narrow=label('Top 0.5%','风险前 0.5%'),
+               broad=label('Top 2%','风险前 2%'),
+               mild=label('25% adaptive','按历史抽 25%'),
+               strong=label('75% adaptive','按历史抽 75%'),
+               recent=label('Half-life 100','半衰期 100 次'),
+               long=label('Half-life 900','半衰期 900 次'))
     rows=[]
     if data.get('selection_only'):
         d=data['evaluation']['models']
-        assert data['updates']==1000 and data['steps']==262144000
-        single=[k for k in ('history','score') if k in data['net']]
-        assert len(single)<=1
-        selected=tuple(single) if single else ('split','mean')
+        if 'order' in data:
+            selected=tuple(data['order'])
+            assert len(set(selected))==len(selected)==4
+            assert set(data['training'])=={'ordinary',*selected}
+            for r in data['training'].values():
+                assert r['updates']==1000 and r['total']['steps']==262144000
+                assert r['solver_faults']==r['entropy']==0
+            best=max(selected,key=data['net'].__getitem__)
+            assert data['nomination']==(best if data['net'][best]>0 else None)
+        else:
+            assert data['updates']==1000 and data['steps']==262144000
+            single=[k for k in ('history','score') if k in data['net']]
+            assert len(single)<=1
+            selected=tuple(single) if single else ('split','mean')
         assert set(data['net'])==set(selected)
         for k in ('ordinary',*selected):
             a=d[k]
@@ -83,7 +105,7 @@ def draw(data,dest,zh=False,*,preview=False):
     warn='#ae541e'
     mpl.rcParams.update({'font.family':'Noto Sans CJK JP' if zh else 'DejaVu Sans',
                          'text.color':ink,'font.size':11,'axes.unicode_minus':False})
-    fig=plt.figure(figsize=(13,5.45),facecolor='white')
+    fig=plt.figure(figsize=(13,6.9 if len(rows)>3 else 5.45),facecolor='white')
     def put(x,y,s,**kw):
         fig.text(x,y,s,va='center',**kw)
     put(.035,.910,title,fontsize=21,weight='bold')
