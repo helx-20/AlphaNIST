@@ -73,6 +73,8 @@ def test(rms=False):
     age=torch.zeros(n,dtype=torch.long)
     horizon=9+(lanes*43)%342
     horizon[::8]=350
+    if rms:
+        horizon[1]=244
     count=torch.zeros_like(age)
     rows=[]
     blocks=[]
@@ -109,11 +111,16 @@ def test(rms=False):
         count+=done
         horizon[done]=9+(count[done]*13+ids*43)%342
         horizon[::8]=350
+        if rms:
+            horizon[1]=244
+            if t==1952:
+                assert done[1] and int(age[1])==243
         age=torch.where(done,0,age+1)
         if rms and t%32==0:
             # The real runner leaves inference mode after GAE, before alg.update().
             with torch.inference_mode(False):
                 sam.after_returns(t,data[:t//32])
+                assert not torch.is_inference_mode_enabled()
         for b in boundaries:
             if b<=t<b+100:
                 s=acc.sampled_slots.long()
