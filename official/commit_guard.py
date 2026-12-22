@@ -201,8 +201,12 @@ def install(runner, factor):
             audit=TreeAudit(env.num_envs,env.device,os.getenv('NIST_SPLIT_AUDIT'))
             audit.slots=(target.slots if target else SlotAudit(reset_info.state_cell_indices,reset_info.state_tag_names))
             if light:
-                from survival_returns import SurvivorReturns, CORRECTED
-                if name in CORRECTED:
+                from survival_returns import SurvivorReturns
+                from protected_pool import PROTECTED, RETAINED, Protection
+                if name in PROTECTED:
+                    audit.protection=Protection(name)
+                    event('PROTECT_POOL',raw.cfg.seed,name,'safety+timeout')
+                if name in RETAINED:
                     audit.retained=diagnostics.pool
                     assert isinstance(audit.retained,SurvivorReturns)
                     event('SURVIVOR_PREFIX',raw.cfg.seed,name,'4/3')
@@ -228,7 +232,8 @@ def install(runner, factor):
             if ticks>0 and ticks%period==0:
                 cloud=obs['perception'].reshape(env.num_envs,768,3)[:,::16].flatten(1)
                 features=torch.cat((obs['policy'],cloud),1)
-                scores=reset_info.split_net(features).softmax(1)[:,1]
+                probabilities=reset_info.split_net(features).softmax(1)
+                scores=probabilities[:,1]
                 if light and tree and not scored and audit.temporal is not None:
                     scores=audit.temporal.score(features,scores)
                 weight=reset_info.episode_ratio
@@ -239,7 +244,10 @@ def install(runner, factor):
                     task=reset_info.sampled_cells%5
                     age=raw.episode_length_buf
                     origin=target.draw.ratio[reset_info.sampled_slots.long()] if joint else None
-                    p=tree_plan(task,age,weight,scores,coin,origin=origin)
+                    options={}
+                    if light and audit.protection is not None:
+                        options['low_score']=audit.protection.score(probabilities)
+                    p=tree_plan(task,age,weight,scores,coin,origin=origin,**options)
                     if light:
                         audit.inspect(p)
                     if len(p.src):

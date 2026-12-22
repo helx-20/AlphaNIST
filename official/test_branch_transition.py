@@ -14,7 +14,8 @@ import search_trial
 from light_split import TUNED,LightAudit,schedule
 from temporal_rank import TIMED,AHEAD,validate as verify_temporal
 from fork_returns import ForkReturns
-from survival_returns import CORRECTED, SurvivorReturns, check as verify_survivors
+from protected_pool import PROTECTED, RETAINED, validate as verify_protected
+from survival_returns import SurvivorReturns, check as verify_survivors
 from guard import limits
 from tree_slots import SlotAudit
 
@@ -140,7 +141,7 @@ def run(folder,mode,*,light=False,method=None):
     agent=Learner(obs)
     storage=agent.storage
     if method:
-        if method in CORRECTED:
+        if method in RETAINED:
             agent.gamma,agent.lam=.995,.9
             pool=SurvivorReturns(agent,period)
         else:
@@ -164,7 +165,7 @@ def run(folder,mode,*,light=False,method=None):
     def prepare_audit(*args,**kwargs):
         audits.append(LightAudit(*args,**kwargs))
         return audits[-1]
-    if method in CORRECTED:
+    if method in RETAINED or method in PROTECTED:
         config['NIST_SPLIT_AUDIT']=str(folder/method)
     if method in TIMED:
         config['NIST_BRANCH_CAUSE']=str(folder/'StableEqual20.pt')
@@ -238,11 +239,15 @@ def run(folder,mode,*,light=False,method=None):
         assert len(counts)==32//period and min(counts)>0 and repeat>0
         if method:
             assert pool.summary(1)[1]==sum(counts[:-1])
-        if method in CORRECTED:
+        if method in PROTECTED or method in RETAINED:
             audit,=audits
             audit.save(33,0)
             data=torch.load(folder/f'{method}-0.pt',weights_only=True)
             assert 'temporal' not in data
+            if method in PROTECTED:
+                info=verify_protected(method,data['rows'].numpy(),data['protection'],data['dropped'].numpy())
+                assert sum(x['drawn']['n'] for x in info['by_task'])==sum(counts)
+        if method in RETAINED:
             stats=verify_survivors(data['retained'],data['rows'].numpy(),env.num_envs,1)
             assert stats['draws']==sum(counts[:-1])
             assert stats['changed']==stats['prefixes']>0

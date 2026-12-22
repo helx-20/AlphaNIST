@@ -4,13 +4,15 @@ from typing import NamedTuple
 import torch
 import torch.distributed as dist
 from survival_returns import CORRECTED
+from protected_pool import PROTECTED
 
 TWELFTHS=(3,6,12,16)
 FIELDS=('tick','task','age','slot','fan','units_before','score','copy_count')
 BUCKET=('steps','completed','failed','safety')
 PERIOD=8
 TUNED={'pulse':(4,100),'sparse':(16,100),'narrow':(8,200),'broad':(8,50),
-       'softtime':(8,50),'producttime':(8,50),**CORRECTED}
+       'softtime':(8,50),'producttime':(8,50),**CORRECTED,
+       **{m:(8,50) for m in PROTECTED}}
 
 
 def schedule(method):
@@ -36,11 +38,14 @@ class Plan(NamedTuple):
     drop:torch.Tensor
 
 
-def plan(task,age,weight,score,generator,*,origin=None,quota=100):
+def plan(task,age,weight,score,generator,*,origin=None,quota=100,low_score=None):
     """Rank by task. The first quarter of the selected fraction can branch four ways."""
     assert quota in (50,100,200)
     assert origin is None
     torch._assert_async((torch.isfinite(score)&(score>=0)&(score<=1)).all(),'bad safety score')
+    if low_score is not None:
+        assert low_score.shape==score.shape and quota==50 and low_score.dtype==torch.float64
+        torch._assert_async(((low_score>=score)&(low_score<=1.000001)).all(),'bad pool score')
     eligible=(age>0)&((weight==1)|(weight==.5))
     sizes=[]
     sources=[]
@@ -53,6 +58,8 @@ def plan(task,age,weight,score,generator,*,origin=None,quota=100):
         ranked=ids[score[ids].argsort(descending=True,stable=True)]
         low=ranked[n//quota:].flip(0)
         low=low[weight[low]==1]
+        if low_score is not None:
+            low=low[low_score[low].argsort(stable=True)]
         pools.append(low)
         # Every extra child needs a fresh quartet. First allocate two-way
         # events, then grant extra pairs of copies in descending risk order.
@@ -86,6 +93,7 @@ class LightAudit:
         self.period,self.quota=schedule(method)
         self.temporal=None
         self.retained=None
+        self.protection=None
         self.per_check=[]
         if not prefix:
             raise ValueError('Expected a fresh split audit prefix')
@@ -118,6 +126,8 @@ class LightAudit:
                              (before/p.fan>=.25)).all(),'leaf limit exceeded')
         if self.temporal is not None:
             self.temporal.record(p)
+        if self.protection is not None:
+            self.protection.record(p)
         self.before=(w[ids]*12).round().long().sum()
         child=before/p.fan
         self.after=torch.cat((child,child[p.owner],torch.full_like(w[p.keep].flatten(),4/3)))
@@ -163,6 +173,8 @@ class LightAudit:
         assert int(self.dropped.sum())==int(counts[:,4].sum())
         assert int(self.total[:,0].sum())==tick*self.n
         extra={} if self.temporal is None else {'temporal':self.temporal.data()}
+        if self.protection is not None:
+            extra['protection']=self.protection.data()
         if self.retained is not None:
             extra['retained']=self.retained.data()
         with path.open('xb') as out:

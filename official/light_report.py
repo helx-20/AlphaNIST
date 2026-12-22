@@ -216,8 +216,14 @@ def audit_rank(root,arm,seed,rank,ticks,bank,smoke,*,trial=None):
             side=folder/f'tree-{ticks//32}-{rank}.pt'
             ledger=load(side)
             details,bucket=forks(ledger,rank,ticks,cells,a['slots'],trial.name if trial else None)
-            from survival_returns import CORRECTED,check as verify_retained
-            if trial and trial.name in CORRECTED:
+            from protected_pool import PROTECTED, RETAINED, validate as verify_protected
+            if trial and trial.name in PROTECTED:
+                details['protection']=verify_protected(trial.name,ledger['rows'].numpy(),
+                                                       ledger['protection'],ledger['dropped'].numpy())
+            else:
+                assert 'protection' not in ledger
+            from survival_returns import check as verify_retained
+            if trial and trial.name in RETAINED:
                 details['retained']=verify_retained(ledger['retained'],ledger['rows'].numpy(),N,ticks//32)
             else:
                 assert 'retained' not in ledger
@@ -318,8 +324,10 @@ def run(root,arm,updates,*,trial=None):
     assert bool(trial)==any(x.startswith('SEARCH_START ') for x in lines)
     start=Path(Path('stable.path').read_text().strip())
     assert digest(start)==START
-    from survival_returns import CORRECTED
-    expected=[f'SURVIVOR_PREFIX {s} {trial.name} 4/3' for s in seeds] if trial and trial.name in CORRECTED else []
+    from protected_pool import PROTECTED, RETAINED
+    pool_log=[f'PROTECT_POOL {s} {trial.name} safety+timeout' for s in seeds] if trial and trial.name in PROTECTED else []
+    assert sorted(x for x in lines if x.startswith('PROTECT_POOL '))==sorted(pool_log)
+    expected=[f'SURVIVOR_PREFIX {s} {trial.name} 4/3' for s in seeds] if trial and trial.name in RETAINED else []
     assert sorted(x for x in lines if x.startswith('SURVIVOR_PREFIX '))==sorted(expected)
     from temporal_rank import TIMED, metadata
     timing=[]
