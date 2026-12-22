@@ -28,6 +28,8 @@ def protocol(wave):
         import prior_study as spec
     elif wave==9:
         import band_study as spec
+    elif wave==10:
+        import mix_study as spec
     else:
         raise ValueError(wave)
     return spec

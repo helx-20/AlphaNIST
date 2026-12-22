@@ -49,7 +49,7 @@ def test():
     assert seed_pair(2)==[74,76] and seed_pair(3)==[78,80]
     assert tables(4)==[2454000,2454100,2454200,2454300]
     parallel=base
-    for w in (4,5,6,7,8,9):
+    for w in (4,5,6,7,8,9,10):
         base=parallel
         if w==8:
             original=f.parent/'historyScreen.json'
@@ -71,7 +71,7 @@ def test():
                 v['net'][name]=2
                 v['paired'][name+'_minus_ordinary']=dict(net=2,won=9,lost=7,macro=dict(pp=200/20480))
                 assert choose(v,base,w)['classifier']==SAFETY
-        if w in (6,8):
+        if w in (6,8,10):
             assert plan['classifier'] is None
         assert plan['method']==spec.SLATE[0] and t['m2'].name==plan['method']
         assert list(t['c1'].seeds+t['m2'].seeds)==list(range(spec.SEEDS[0],spec.SEEDS[0]+4))
