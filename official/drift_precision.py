@@ -72,13 +72,25 @@ def repeat_frames(nets,x,r,l,device,rounds=ROUNDS,lanes=LANES):
     return torch.cat(out)
 
 
+def distinct_frames(tickets):
+    r,l=tickets[:,[1,3]].long().T
+    assert ((r>=0)&(r<ROUNDS)&(l>=0)&(l<LANES)).all()
+    key=r*LANES+l
+    order=key.argsort(stable=True)
+    first=torch.cat((torch.tensor([True]),key[order].diff()!=0))
+    return order[first]
+
+
 def audit(d,record,source,parent,weights):
     assert d['cfg']==record['cfg'] and record['source']==digest(source)
     assert record['n']==LANES and record['rounds']==ROUNDS and record['device']=='2'
     cpu,actual=cpu_scores(d,parent,weights)
     z=compare(actual,record['matched'],cpu,record['full'])
     assert z==record['comparison']
-    return dict(tickets=len(actual),lanes=LANES,hardware=record['hardware'],
+    idx=distinct_frames(d['tickets'])
+    per_frame=compare(actual[idx],record['matched'][idx],cpu[idx],record['full'][idx])
+    return dict(tickets=len(actual),unique_frames=len(idx),unique_comparison=per_frame,
+                lanes=LANES,hardware=record['hardware'],
                 torch=record['torch'],**z)
 
 

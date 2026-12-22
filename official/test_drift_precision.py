@@ -1,6 +1,6 @@
 """Check duplicate ticket indexing, absent rounds and both precision gates."""
 import torch
-from drift_precision import repeat_frames,compare
+from drift_precision import repeat_frames,compare,distinct_frames
 
 
 def reject(f):
@@ -18,6 +18,10 @@ def run():
     data=torch.randn(5,8,5)
     r=torch.tensor([0,0,0,1,3,3,4,4])
     l=torch.tensor([7,7,2,0,0,1,3,0])
+    t=torch.zeros(len(r),9)
+    t[:,1]=r
+    t[:,3]=l
+    assert distinct_frames(t).tolist()==[2,0,3,4,5,7,6]
     x=data[r,l]
     flat=torch.stack([b(data).softmax(-1)[:,:,1] for b in nets],2)[r,l]
     y=repeat_frames(nets,x,r,l,'cpu',5,8)
