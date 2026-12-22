@@ -7,6 +7,7 @@ import json
 
 from slate_confirm import BASELINE,Trial,choose,protocol,tables,seed_pair,trial_map,host_log
 from state_risk import digest
+from slate_confirm import reference_sha
 from slate_confirm import predecessors,require_prior,previous_tables,ADMITTED
 
 
@@ -21,7 +22,10 @@ def reject(fn):
 def fake(base,w):
     spec=protocol(w)
     data=deepcopy(base)
-    data.update(order=list(spec.SLATE),selection_only=True,baseline=BASELINE)
+    data.setdefault('paired',{})
+    from five import TASKS
+    data.setdefault('tasks',list(TASKS))
+    data.update(order=list(spec.SLATE),selection_only=True,baseline=reference_sha(w))
     data['training']={'ordinary':data['training']['ordinary']}
     m=data['evaluation']['models']
     data['evaluation']['models']=m={'ordinary':m['ordinary'],'start':m['start']}
@@ -44,7 +48,15 @@ def test():
     base=json.loads(f.read_text())
     assert seed_pair(2)==[74,76] and seed_pair(3)==[78,80]
     assert tables(4)==[2454000,2454100,2454200,2454300]
-    for w in (4,5,6,7):
+    parallel=base
+    for w in (4,5,6,7,8):
+        base=parallel
+        if w==8:
+            original=f.parent/'historyScreen.json'
+            assert digest(original)==reference_sha(8)!=BASELINE
+            base=protocol(8).baseline(json.loads(original.read_text()))
+            reject(lambda:choose(fake(base,w),parallel,w))
+            reject(lambda:choose(dict(fake(base,w),baseline=BASELINE),base,w))
         spec=protocol(w)
         d=fake(base,w)
         plan=choose(d,base,w)

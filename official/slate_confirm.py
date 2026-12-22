@@ -23,6 +23,8 @@ def protocol(wave):
         import memory_study as spec
     elif wave==7:
         import blend_study as spec
+    elif wave==8:
+        import prior_study as spec
     else:
         raise ValueError(wave)
     return spec
@@ -38,10 +40,21 @@ def tables(w):
     return [2450000+1000*w+100*j for j in range(4)]
 
 
+def reference_sha(wave):
+    return protocol(8).BASELINE if wave==8 else BASELINE
+
+
+def reference(wave):
+    ref=Path('historyScreen.json' if wave==8 else 'parallelStudy.json')
+    assert digest(ref)==reference_sha(wave)
+    raw=json.loads(ref.read_text())
+    return protocol(8).baseline(raw) if wave==8 else raw
+
+
 def choose(source,base,wave):
     spec=protocol(wave)
     assert spec.SEEDS==seed_pair(wave) and spec.BANKS==tables(wave)
-    assert source['baseline']==BASELINE and source['selection_only'] is True
+    assert source['baseline']==reference_sha(wave) and source['selection_only'] is True
     assert source['tasks']==list(TASKS) and source['start']==base['start']==START
     assert source['order']==list(spec.SLATE)
     assert source['evaluation']['bank']==base['evaluation']['bank']==SCREEN
@@ -74,7 +87,7 @@ def choose(source,base,wave):
     return dict(wave=wave,method=m,control='ordinary',updates=1000,entropy=0.,
                 start=START,classifier=None if m in ONLINE else SAFETY,
                 first_seeds=seed_pair(wave),evaluation_seeds=tables(wave),
-                order=list(spec.SLATE),net=net[m],all_gains=net,baseline=BASELINE)
+                order=list(spec.SLATE),net=net[m],all_gains=net,baseline=reference_sha(wave))
 
 
 def trial_map(p):
@@ -158,11 +171,9 @@ def previous_tables(root,wave,prior):
 
 
 def freeze(root,source,wave):
-    ref=Path('parallelStudy.json')
-    assert digest(ref)==BASELINE
     payload=source.read_bytes()
     data=json.loads(payload)
-    p=choose(data,json.loads(ref.read_text()),wave)
+    p=choose(data,reference(wave),wave)
     if p is None:
         raise ValueError('no positive eligible endpoint')
     assert data==json.loads(json.dumps(protocol(wave).study(root),allow_nan=False))
@@ -186,12 +197,11 @@ def freeze(root,source,wave):
 def locked(root,stamp,wave):
     folder=folder_for(root,wave)
     lock=folder/'choice.json'
-    ref=Path('parallelStudy.json')
     screen=folder/'screen.json'
-    assert digest(lock)==stamp and digest(ref)==BASELINE
+    assert digest(lock)==stamp
     p=json.loads(lock.read_text())
     assert p['wave']==wave and p['screen']==digest(screen)
-    q=choose(json.loads(screen.read_text()),json.loads(ref.read_text()),wave)
+    q=choose(json.loads(screen.read_text()),reference(wave),wave)
     assert q is not None
     q.update(prior=p['prior'],reference_tables=p['reference_tables'],screen=p['screen'])
     assert p==q
