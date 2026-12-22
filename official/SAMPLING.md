@@ -418,3 +418,18 @@ Each transition goes from the reference to the candidate on the same trial. Earl
 </details>
 
 [Pilot checks](memoryPilot.json) · [Matched development results](memoryStudy.json) · [Audit code](memory_study.py)
+
+### Direct comparison with the original history sampler
+
+The same host ran the reference with a 50% history mixture and a half-life of 300 updates. It already gained 24 successes over ordinary PPO in this screen. Each row below changes one setting and compares 20,480 paired trials with this reference. These secondary comparisons were computed after the choice was locked.
+
+| Change | Won | Lost | Net | Difference in pp [95% interval] | Large gear | Peg 16 | Peg 12 | Rod 8 | RJ45 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 25% adaptive | 164 | 164 | 0 | 0.000 [-0.184, +0.183] | -11 | -2 | +18 | +4 | -9 |
+| 75% adaptive | 152 | 172 | -20 | -0.098 [-0.276, +0.083] | -6 | -4 | +14 | +2 | -26 |
+| Half-life 100 | 153 | 171 | -18 | -0.088 [-0.272, +0.092] | -22 | +2 | +10 | +5 | -13 |
+| Half-life 900 | 159 | 150 | +9 | +0.044 [-0.135, +0.219] | -4 | +2 | +14 | +5 | -8 |
+
+The 900-update version gained nine successes, with 14 more on the 12 mm peg and eight fewer on RJ45. It recorded three more safety failures and 12 fewer pure timeouts in total. All four intervals include zero. They account for repeated initial states within this table and exclude variation across training runs.
+
+[Paired outcomes and failure counts](proposalReference.json) · [Reproduction code](proposal_comparison.py)
