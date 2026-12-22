@@ -74,6 +74,8 @@ def save_plan(root,choices,screen_file,curve_file,*,first_file=None):
     if first_file is not None:
         data['original_screen']=first_file.read_bytes()
         validate_records(json.loads(data['original_screen']),curve)
+    if choices['wave']==2 and choices['previous'] is not None:
+        data['scored_screen']=screen_file.with_name('scoreScreen.json').read_bytes()
     lock=root/'search45'/f"wave{choices['wave']}"
     lock.mkdir(mode=0o700,parents=True,exist_ok=False)
     for k,payload in data.items():
@@ -102,7 +104,14 @@ def locked(root,stamp,wave=1):
         assert p['original_screen']==digest(folder/'original_screen.json')
         if wave==2:
             assert p['classifier'] is None and p['first_seeds']==[74,76] and p['method']=='history'
-            assert p['prior_score']==score_tables(root)[1]
+            if p['previous'] is not None:
+                assert p['previous']==digest(root/'search45/wave1/choice.json')
+                record=folder/'scored_screen.json'
+                assert digest(record)==p['scored_screen']
+                base=json.loads((folder/'original_screen.json').read_text())
+                assert p['prior_score']==prior_score(root,base,record)
+            else:
+                assert p['prior_score']==score_tables(root)[1]
         else:
             from score_split import SWEEP,scales
             assert p['method']=='score' and p['classifier']==SAFETY and p['first_seeds']==[78,80]
@@ -330,6 +339,19 @@ def score_gain(candidate,screen):
     return gain
 
 
+def prior_score(root,original,record):
+    """Decide whether wave 3 must exist from its measured screen, before reading the archive."""
+    assert record.is_file()
+    gain=score_gain(json.loads(record.read_text()),original)
+    folder=root/'search45/wave3'
+    assert (gain>0)==folder.is_dir()
+    if gain>0:
+        assert digest(folder/'screen.json')==digest(record)
+    _,prior=score_tables(root)
+    assert (gain>0)==(prior is not None)
+    return prior
+
+
 def history_plan(history,screen,curve,prior,original=None,*,scored=False):
     """An ordinary shared control is permitted in screening only."""
     assert history['selection_only'] and history['updates']==1000
@@ -381,7 +403,12 @@ def freeze_history(root,history_file,screen_file,curve_file,*,scored=False):
         assert prior['plan']['curve']==digest(saved)
         choices['original_curve']=digest(saved)
     if not scored:
-        choices['prior_score']=score_tables(root)[1]
+        if prior is not None:
+            record=history_file.with_name('scoreScreen.json')
+            choices['prior_score']=prior_score(root,first,record)
+            choices['scored_screen']=digest(record)
+        else:
+            choices['prior_score']=score_tables(root)[1]
     save_plan(root,choices,history_file,curve_file,first_file=screen_file)
 
 

@@ -35,6 +35,7 @@ def fixture(gain):
 
 
 def run():
+    from search_confirm import prior_score
     with TemporaryDirectory() as temp:
         root=Path(temp)
         src,update,old=[root/(k+'.json') for k in ('base','new','old')]
@@ -44,8 +45,11 @@ def run():
             for p,v in zip((src,update,old),(base,new,curve),strict=True):
                 p.write_text(json.dumps(v))
             if gain<=0:
+                assert prior_score(root,base,update) is None
                 rejects(lambda:freeze_history(root,update,src,old,scored=True))
                 assert not (root/'search45').exists()
+        rejects(lambda:prior_score(root,base,update))
+        rejects(lambda:prior_score(root,base,root/'missing.json'))
         for key,value in [('scale_sha','b'*64),('score_scales',[.1]*5),('path_limit',16),
                           ('period',8),('stem','SearchMeanS66U1000'),('initial_lr',1e-5)]:
             other=deepcopy(new)
@@ -64,6 +68,20 @@ def run():
         assert trials['m1'].control==trials['c1']
         assert trials['m2'].reference(root)==trials['c2'].folder(root)
         rejects(lambda:freeze_history(root,update,src,old,scored=True))
+        for s in p['evaluation_seeds']:
+            path=folder/str(s)
+            path.mkdir()
+            (path/'bank.pt').write_text(str(s))
+        for k in ('c1','c2'):
+            t=trials[k]
+            path=t.folder(root/'target20')
+            path.mkdir(parents=True)
+            for s in t.seeds:
+                (path/f'catalog-{s}.pt').write_text(str(s))
+        stamps=prior_score(root,base,update)
+        assert stamps['lock']==stamp and len(stamps['tables'])==8
+        update.write_text(json.dumps(fixture(-1)[1]))
+        rejects(lambda:prior_score(root,base,update))
         p['net']=10
         lock.write_text(json.dumps(p))
         rejects(lambda:locked(root,digest(lock),3))
