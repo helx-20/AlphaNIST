@@ -435,3 +435,88 @@ The same host ran the reference with a 50% history mixture and a half-life of 30
 The 900-update version gained nine successes, with 14 more on the 12 mm peg and eight fewer on RJ45. It recorded three more safety failures and 12 fewer pure timeouts in total. All four intervals include zero. They account for repeated initial states within this table and exclude variation across training runs.
 
 [Paired outcomes and failure counts](proposalReference.json) · [Reproduction code](proposal_comparison.py)
+
+## Independent replication of the reset schedule (Half-life 900)
+
+Met both predeclared criteria. The two newly trained pairs gained 50 and 155 clean completions. Pooling both gives 205 additional successes across 163,840 trials, a gain of 0.125 percentage points with a paired 95% interval of +0.058 to +0.192.
+
+The [locked plan](choiceWave6.json) used new training seeds and four new evaluation tables. The 32,768 training and 32,768 test slots were mutually disjoint and had no exact task-state matches in the 88 reference tables. The [replication report](confirmMemory53.json) records each table, both paired launches, the model hashes and all 20 evaluation logs by digest.
+
+![New pairs and pooled change](confirmMemory53.png)
+
+[中文图](confirmMemory53CN.png)
+
+| Policy | Successes | Rate | Safety | Timeout | By 4 s | By 14 s |
+|---|---:|---:|---:|---:|---:|---:|
+| 53,000 | 80,813 | 98.649% | 902 | 205 | 67,846 | 80,780 |
+| 90/91 Ordinary, entropy zero | 81,035 | 98.920% | 664 | 221 | 72,257 | 81,009 |
+| 90/91 Half-life 900 | 81,085 | 98.981% | 615 | 220 | 71,885 | 81,067 |
+| 92/93 Ordinary, entropy zero | 81,015 | 98.895% | 661 | 244 | 71,931 | 80,998 |
+| 92/93 Half-life 900 | 81,170 | 99.084% | 562 | 188 | 72,012 | 81,149 |
+
+Each row covers 81,920 trials. The early columns count clean completions by actions 100 and 350. The decision uses all 375 actions.
+
+| Contrast | Change in pp [95% interval] | Large gear | Peg 16 | Peg 12 | Rod 8 | RJ45 |
+|---|---:|---:|---:|---:|---:|---:|
+| Pair 1 | +0.061 [-0.036, +0.153] | +0.214 | +0.116 | +0.122 | -0.110 | -0.037 |
+| Pair 2 | +0.189 [+0.099, +0.284] | +0.110 | +0.238 | +0.195 | +0.110 | +0.293 |
+| Equal average | +0.125 [+0.058, +0.192] | +0.162 | +0.177 | +0.159 | 0.000 | +0.128 |
+| Method vs 53,000 | +0.384 [+0.293, +0.475] | -0.031 | +0.290 | +0.162 | +0.156 | +1.343 |
+| Ordinary vs 53,000 | +0.259 [+0.168, +0.349] | -0.192 | +0.113 | +0.003 | +0.156 | +1.215 |
+
+| Contrast | RJ45, pp [95% interval] | Other four, pp [95% interval] |
+|---|---:|---:|
+| Pair 1 | -0.037 [-0.319, +0.242] | +0.085 [-0.010, +0.179] |
+| Pair 2 | +0.293 [+0.019, +0.564] | +0.163 [+0.075, +0.255] |
+| Equal average | +0.128 [-0.066, +0.326] | +0.124 [+0.058, +0.190] |
+| Method vs 53,000 | +1.343 [+1.058, +1.641] | +0.144 [+0.059, +0.229] |
+| Ordinary vs 53,000 | +1.215 [+0.931, +1.508] | +0.020 [-0.066, +0.106] |
+
+| Table | Pair 1 won | Lost | Net | Pair 2 won | Lost | Net | Mean pp omitting table |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2456000 | 145 | 148 | -3 | 166 | 126 | 40 | +0.137 |
+| 2456100 | 179 | 151 | 28 | 161 | 126 | 35 | +0.116 |
+| 2456200 | 156 | 150 | 6 | 180 | 142 | 38 | +0.131 |
+| 2456300 | 186 | 167 | 19 | 172 | 130 | 42 | +0.117 |
+
+Changes in percentage points use the paired evaluations with equal weight for both pairs. Omitting a table is a sensitivity check only. The intervals describe variation in evaluation slots for these specific trained policies.
+
+| Run | Failures | Safety | Timeout | Failure roots | Root ESS | Arm SD | Above 0.9 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 90/91 Ordinary, entropy zero | 48,409 | 38,453 | 9,956 | 48,409 | 48,409 | 0.2986 | 13.605% |
+| 90/91 Half-life 900 | 75,429 | 62,635 | 12,794 | 75,429 | 53,228 | 0.2989 | 13.315% |
+| 92/93 Ordinary, entropy zero | 48,272 | 37,898 | 10,374 | 48,272 | 48,272 | 0.3020 | 13.716% |
+| 92/93 Half-life 900 | 77,731 | 64,749 | 12,982 | 77,731 | 54,752 | 0.2991 | 13.776% |
+
+### How much did the two training runs differ?
+
+Each column of success counts uses the same 81,920 trials. The two runs per arm differ in both training random streams and initial-state catalogs. The separately selected run on workers 66/67 uses a different evaluation bank and is excluded here.
+
+| Arm | 90/91 clean | 92/93 clean | Only second | Only first | Both fail | Second minus first, pp [95% interval] |
+|---|---:|---:|---:|---:|---:|---:|
+| Ordinary | 81,035 | 81,015 | 677 | 697 | 208 | −0.024 [−0.124, +0.074] |
+| Method | 81,085 | 81,170 | 639 | 554 | 196 | +0.104 [+0.014, +0.192] |
+
+The change in the method advantage between these two runs is +0.128 [−0.000, +0.259] percentage points. We computed both paired differences on each trial before drawing slots jointly. These intervals capture uncertainty in evaluation slots, conditional on the trained policies. Two training runs do not establish a general range for variation between seeds.
+
+[Run comparison](confirmMemory53Pairs.json) from [training_pairs.py](training_pairs.py). Reproduce after scoring all trials.
+
+    ./pyfast "$a/training_pairs.py" "$root" "$a/confirmMemory53.json" > confirmMemory53Pairs.json
+
+
+<details>
+
+<summary>Changes in individual outcomes</summary>
+
+| Comparison | Early to clean | Clean to early | Later to clean | Clean to later | Timeout to clean | Clean to timeout | Safety to timeout | Timeout to safety | Net clean | Actions on common successes |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Pair 1 | 99 | 89 | 403 | 367 | 164 | 160 | 5 | 2 | 50 | 0.49 |
+| Pair 2 | 77 | 58 | 412 | 329 | 190 | 137 | 3 | 6 | 155 | −0.08 |
+
+Each transition goes from the reference to the candidate on the same trial. Early and later refer to safety failures by action five and after action five. Changes between safety failure and timeout do not affect clean success. The last column gives the mean change in actions where both succeeded. A negative value means earlier completion.
+
+[All transitions by task and against the starting policy](confirmMemory53Outcomes.json) come from [search_outcomes.py](search_outcomes.py).
+
+</details>
+
+This is the first positive replication among six methods. Across the two pairs, 148 fewer safety failures and 57 fewer pure timeouts account for the gain. Four tasks gained and the 8 mm rod was unchanged. The test covers evaluation-slot uncertainty for two trained pairs. It does not correct for configuration search or estimate training variability. The [precommitted repeat](FOLLOWUP.md) will test this exact recipe again using two new training pairs and four new tables. Its result will be reported separately.
