@@ -58,3 +58,21 @@ pooled paired 95% lower bound to exceed zero. Resample matched slots
 within tasks with both training pairs kept together. This interval is
 conditional on the fitted policies. Two training pairs cannot quantify
 training variation precisely.
+
+### Pilot log and provenance
+
+[The scoring script](variant_study.py) checks the earlier report's full
+digest, the exact control training summary and both baseline trial records
+before any ranking. The 36-update branch pilots use workers 966/967 and a
+matched 36-update ordinary check. The RMS pilot uses 128 updates, long
+enough for two proposal changes. The failure-history pilot has the same
+128-update schedule and supplies its input checks. None of the pilot scores
+enter selection.
+
+The first RMS pilot stopped during the first proposal update at tick 1,952.
+The PPO runner had left inference mode, preventing an in-place accounting
+update on a tensor created during collection. The failed log (SHA-256
+2349fa6c6c72bf38878f3c5aecb0c3c8a0a293729d1734dd4f4417784ab4c256)
+was retained. No policy was selected or resumed from that attempt.
+The fix confines the accounting to inference mode. A regression test now
+crosses the same mode boundary. The repeat starts from 53,000.

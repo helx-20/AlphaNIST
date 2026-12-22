@@ -33,9 +33,9 @@ def path_check(job,name,stamp):
     assert hashlib.sha256(str(job.parent).encode()).hexdigest()==stamp
 
 
-def provenance(lines,t,stamp=JOBS):
-    g=GPU[t.name]
-    exact(lines,'HOST_RUN',f'HOST_RUN {t.stem} {g} {g+1} {LAB} {BASE}')
+def provenance(lines,t,stamp=JOBS,*,gpu=None,base=BASE):
+    g=GPU[t.name] if gpu is None else gpu
+    exact(lines,'HOST_RUN',f'HOST_RUN {t.stem} {g} {g+1} {LAB} {base}')
     checkpoints=[]
     for line in lines:
         if not line.startswith('VERIFIED '):
@@ -51,13 +51,13 @@ def provenance(lines,t,stamp=JOBS):
     assert checkpoints==expected
 
 
-def evaluation_log(lines,name,stem,sha,bank,record,summary,stamp=JOBS):
-    g=GPU[name]
+def evaluation_log(lines,name,stem,sha,bank,record,summary,stamp=JOBS,*,gpu=None,base=BASE,prefix='e51-'):
+    g=GPU[name] if gpu is None else gpu
     starts=[v for v in lines if v.startswith('HOST_EVAL ')]
     assert len(starts)==1
     job=Path(starts[0].split()[-1])
-    path_check(job,'e51-'+stem,stamp)
-    exact(lines,'HOST_EVAL',f'HOST_EVAL {stem} {g} {LAB} {BASE} {EVALUATOR} {sha} {bank} {job}')
+    path_check(job,prefix+stem,stamp)
+    exact(lines,'HOST_EVAL',f'HOST_EVAL {stem} {g} {LAB} {base} {EVALUATOR} {sha} {bank} {job}')
     exact(lines,'EVAL_FILES',f'EVAL_FILES {stem} {record} {summary}')
     exact(lines,'EVAL_VERIFIED',f'EVAL_VERIFIED {stem} {g}')
     assert sum(s.startswith('EVAL_DONE 2560 ') for s in lines)==8
@@ -119,12 +119,13 @@ def engineering(folder,old):
                 parallel=[compact(r) for r in rows])
 
 
-def comparisons(outcomes,slots):
-    assert set(outcomes)=={'start',*METHODS}
+def comparisons(outcomes,slots,*,methods=METHODS):
+    assert 'ordinary' in methods and len(set(methods))==len(methods)
+    assert set(outcomes)=={'start',*methods}
     assert slots.shape==(5,4096)
     assert all(y.shape==slots.shape and np.isin(y,[0,1]).all() for y in outcomes.values())
     delta={}
-    for m in METHODS:
+    for m in methods:
         for k in ('start','ordinary'):
             if k!=m:
                 delta[m+'_minus_'+k]=outcomes[m].astype(np.int8)-outcomes[k].astype(np.int8)
