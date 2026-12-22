@@ -408,6 +408,11 @@ def run(root,arm,updates,*,trial=None):
                       score_scales=scales(),path_limit=32,period=1)
     if online:
         from online_starts import MEMORY
+        from slot_prior import PRIORS
+        if trial.name in PRIORS:
+            group,temper,cost=PRIORS[trial.name]
+            result.update(proposal_mix=.5,half_life_updates=300,
+                          cell_prior=group,variance_factor=temper,cost_exponent=cost)
         if trial.name in MEMORY:
             result['proposal_mix'],result['half_life_updates']=MEMORY[trial.name]
         # All histories have one unbranched path per reset and continuous weights.

@@ -1,6 +1,7 @@
 """Delayed feedback for uniform-target resets. No branch or action selection."""
 import torch
 from target_reset import TestStarts,probabilities
+from slot_prior import PRIORS,value
 
 SPAN=50*32
 CAP=350
@@ -14,7 +15,7 @@ FIELDS=('end','lane','slot','length','result','ratio_bits','ticket')
 
 
 def options(method):
-    if method in ('history','rms'):
+    if method in ('history','rms',*PRIORS):
         return MIX,HALF
     mix,updates=MEMORY[method]
     return mix,updates*32
@@ -23,6 +24,8 @@ def options(method):
 def propose(cells,h,method='history'):
     """Posterior failure probability per expected action, estimated within task."""
     assert h.dtype==torch.float64 and h.shape==(len(cells),3) and (h>=0).all()
+    if method in PRIORS:
+        return probabilities(cells,value(cells,h,method),mix=MIX)[1]
     cost,n,bad=h.T
     assert (bad<=n).all() and (n<=cost).all() and (cost<=CAP*n+1e-6).all()
     task=cells.long()%5
@@ -171,6 +174,6 @@ class OnlineStarts(TestStarts):
                  limits=self.issued+[self.total],laws=torch.stack(self.tables),cdf=torch.stack(self.cdfs),
                  uniforms=torch.cat(self.uniforms)[:self.total].cpu().clone(),
                  rows=torch.cat((rows,tail)))
-        if self.method in MEMORY:
+        if self.method in (*MEMORY,*PRIORS):
             out.update(proposal=self.method,mix=self.mix,half=self.half)
         return out
