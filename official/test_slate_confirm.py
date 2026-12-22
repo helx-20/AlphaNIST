@@ -42,7 +42,43 @@ def fake(base,w):
     return data
 
 
+def test_paired():
+    from paired_jobs import resolve,fingerprint
+    from test_paired_development import example
+    from search_trial import SAFETY
+    from light_split import schedule
+    from temporal_rank import TIMED
+    from slate_confirm import reference
+    w=13
+    cfg=resolve(w)
+    assert cfg['order']==list(TIMED)==['softtime','producttime']
+    assert all(schedule(name)==(8,50) for name in cfg['order'])
+    from paired_development import reference as frozen
+    old=frozen(Path(__file__).parent/'confirmVariants52.json')
+    with patch('paired_groups.reference',return_value=old):
+        assert reference(w)==old
+    assert reference_sha(w)==cfg['baseline']!=BASELINE
+    d=example(old,cfg['order'])
+    host=d['host']=dict(code=cfg['code'],plan=fingerprint(cfg),training={},tests=[{} for _ in range(4)])
+    for i,(k,v) in enumerate(cfg['jobs'].items()):
+        host['training'][k]=dict(gpu=v['training_gpu'],stage=f'{i:064x}')
+        for j,g in enumerate(v['evaluation_gpus']):
+            host['tests'][j][k]=dict(gpu=g,log=f'{8+4*i+j:064x}',summary='f'*64)
+    output=choose(d,old,w)
+    assert output['classifier']==SAFETY and output['development']==cfg
+    assert output['first_seeds']==[118,120] and output['evaluation_seeds']==tables(13)
+    assert output['method']=='softtime' and output['net']==27
+    assert trial_map(output)['m2'].stem=='SearchSofttimeS120U1000'
+    reject(lambda:choose(dict(d,nomination='producttime'),old,w))
+    reject(lambda:choose(dict(d,wave=12),old,w))
+    reject(lambda:choose(dict(d,order=cfg['order'][::-1]),old,w))
+    reject(lambda:choose(dict(d,host=dict(host,code='0'*40)),old,w))
+    reject(lambda:protocol(30))
+    print('PAIRED_SLATE_OK')
+
+
 def test():
+    test_paired()
     f=Path(__file__).parent/'parallelStudy.json'
     assert digest(f)==BASELINE
     base=json.loads(f.read_text())

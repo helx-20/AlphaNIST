@@ -16,8 +16,7 @@ def reject(fn):
     raise AssertionError('bad development report accepted')
 
 
-def example(base):
-    order = ('quarter','thin')
+def example(base, order=('quarter','thin')):
     rows = []
     training = {k:compact(base['training'][k]) for k in ('c1','c2')}
     # Duplicate the published method under two labels to create an exact tie.
@@ -36,11 +35,11 @@ def example(base):
                                   record=stamp)
         rows.append(r)
     score = tally(rows,order)
-    assert score['net'] == {'quarter':27,'thin':27}
-    assert score['counts']['thin']['pairs'] == [-1,28]
-    assert score['counts']['thin']['banks'] == [sum(j['net'] for j in row)
+    assert score['net'] == {name:27 for name in order}
+    assert score['counts'][order[1]]['pairs'] == [-1,28]
+    assert score['counts'][order[1]]['banks'] == [sum(j['net'] for j in row)
                                                for row in base['result']['switches']]
-    assert score['counts']['thin']['tasks'][-1] == -55
+    assert score['counts'][order[1]]['tasks'][-1] == -55
     assert score['nomination'] == order[0]
     d = base['result']['contrasts']['pooled']
     sw = base['result']['switches']
@@ -50,7 +49,7 @@ def example(base):
                 selection_only=True,baseline=BASELINE,start=START,
                 training=training,evaluations=rows,
                 switches={k:deepcopy(switches) for k in order},
-                contrasts=dict(quarter=d,thin=d,second_minus_first={'macro':{'pp':0.}}),
+                contrasts=dict({k:d for k in order},second_minus_first={'macro':{'pp':0.}}),
                 **score)
 
 

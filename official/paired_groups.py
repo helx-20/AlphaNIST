@@ -6,6 +6,7 @@ from risk_bands import BANDS
 from state_risk import digest
 
 GROUPS = {
+    13:(('softtime','producttime'),'4791c1fbb2a33081a36a3a56c005e1316102f22b'),
 }
 
 

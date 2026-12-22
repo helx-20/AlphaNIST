@@ -34,6 +34,10 @@ def protocol(wave):
         import cap_study as spec
     elif wave==12:
         import tilt_study as spec
+    elif 13<=wave<30:
+        import paired_groups as spec
+        if wave not in spec.GROUPS:
+            raise ValueError(wave)
     else:
         raise ValueError(wave)
     return spec
@@ -50,10 +54,14 @@ def tables(w):
 
 
 def reference_sha(wave):
+    if 13<=wave<30:
+        return protocol(wave).BASELINE
     return protocol(8).BASELINE if wave in (8,11) else BASELINE
 
 
 def reference(wave):
+    if 13<=wave<30:
+        return protocol(wave).reference()
     ref=Path('historyScreen.json' if wave in (8,11) else 'parallelStudy.json')
     assert digest(ref)==reference_sha(wave)
     raw=json.loads(ref.read_text())
@@ -62,6 +70,8 @@ def reference(wave):
 
 def choose(source,base,wave):
     spec=protocol(wave)
+    if 13<=wave<30:
+        return spec.candidate(source,base,wave)
     assert spec.SEEDS==seed_pair(wave) and spec.BANKS==tables(wave)
     assert source['baseline']==reference_sha(wave) and source['selection_only'] is True
     assert source['tasks']==list(TASKS) and source['start']==base['start']==START
@@ -186,7 +196,9 @@ def freeze(root,source,wave):
     p=choose(data,reference(wave),wave)
     if p is None:
         raise ValueError('no positive eligible endpoint')
-    assert data==json.loads(json.dumps(protocol(wave).study(root),allow_nan=False))
+    spec=protocol(wave)
+    rebuilt=spec.repeat_study(root,wave) if 13<=wave<30 else spec.study(root)
+    assert data==json.loads(json.dumps(rebuilt,allow_nan=False))
     refs,p['prior']=history(root,wave)
     ts=trial_map(p)
     for t in ts.values():

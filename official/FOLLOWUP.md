@@ -56,3 +56,14 @@ no task veto or minimum failure-count requirement.
 A nomination still requires a separate confirmation with two new training
 pairs and four new banks. Its decision rule is unchanged. The earlier
 group 4 result remains in the record as originally evaluated.
+
+## Group 13. Prioritizing imminent safety failures
+
+The [top 2% rule](confirmTune53.json) had positive point estimates for both training pairs in group 5, with a pooled interval that included zero. Keep its allocation and change how states are ranked. Use the [frozen calibration](timingCalibration53.json) for the episode safety score $c$ and the conditional probability $h$ that a safety failure would occur within the next eight actions given that it eventually occurs. The original safety model labels every pre-action state in a safety-failure episode as positive.
+
+1. `softtime` ranks by $c(0.125 + 0.875h)$. The floor retains some priority for more distant failures.
+2. `producttime` ranks by $ch$, an estimate of near-term safety risk.
+
+Every eight steps, use the same ranking for selecting high-risk sources and low-risk quartets within each task. The top 2% can split, with four children allowed in the top 0.5%. Retain three of each low-ranked quartet at random and multiply their weights by 4/3. Keep the return averaging, 1/4 minimum branch weight, uniform resets and ordinary PPO comparator. Neither network chooses policy actions. [Timing diagnostics](TIMING.md) motivated the scores. Only final clean success enters selection.
+
+[Registered order and code](paired_groups.py) · [Launch and evaluation checks](paired_jobs.py) · [Frozen plan and independent tests](slate_confirm.py)
