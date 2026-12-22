@@ -58,6 +58,7 @@ def install(runner, factor):
     if os.getenv('NIST_SEARCH'):
         from search_trial import Diagnostics
         diagnostics=Diagnostics(runner,runtime)
+    scored=diagnostics is not None and diagnostics.trial.name=='score'
     pending = {}
     ticks = 0
     last = torch.zeros(env.num_envs, dtype=torch.long, device=env.device)
@@ -166,7 +167,15 @@ def install(runner, factor):
         from split_plan import plan,transfer
         from clone_state import Clone
         tree=getattr(reset_info,'recursive_split',False)
-        if tree:
+        if scored:
+            from score_audit import ScoreAudit
+            from score_split import SWEEP
+            assert tree and light and cover is not None and diagnostics.pool is not None
+            audit=ScoreAudit(env.num_envs,env.device,os.environ['NIST_SPLIT_AUDIT'],
+                             32*diagnostics.trial.updates)
+            audit.slots=target.slots
+            event('SCORE_TREE',raw.cfg.seed,SWEEP,'fan 8 leaves 32 period 1 coin',int(raw.cfg.seed)+820000)
+        elif tree:
             if light:
                 from light_split import plan as tree_plan,transfer as tree_transfer,LightAudit as TreeAudit
             else:
@@ -186,14 +195,17 @@ def install(runner, factor):
         act=alg.act
         coin=torch.Generator(device=env.device).manual_seed(int(raw.cfg.seed)+820000)
         branches=cuts=0
-        period=8 if (joint or light) else 32
+        period=1 if scored else (8 if (joint or light) else 32)
         def branch_act(obs):
             nonlocal branches,cuts
             if ticks>0 and ticks%period==0:
                 cloud=obs['perception'].reshape(env.num_envs,768,3)[:,::16].flatten(1)
                 scores=reset_info.split_net(torch.cat((obs['policy'],cloud),1)).softmax(1)[:,1]
                 weight=reset_info.episode_ratio
-                if tree:
+                if scored:
+                    branches+=audit.apply(ticks,reset_info,raw.episode_length_buf,scores,coin,
+                                          splitter,obs,cover,diagnostics.pool,last)
+                elif tree:
                     task=reset_info.sampled_cells%5
                     age=raw.episode_length_buf
                     origin=target.draw.ratio[reset_info.sampled_slots.long()] if joint else None
@@ -289,7 +301,10 @@ def install(runner, factor):
         if splitter is not None:
             if not tail:
                 failure=done & ~(success & ~fail)
-                if tree:
+                if scored:
+                    audit.record(ticks,cover.roots[(ticks-1)%32],slots,cells%5,tree_age,lineage,done,
+                                 failure,fail,term.get_term('assembly_contact_force'),reset_info.sampled_slots)
+                elif tree:
                     audit.add(ticks,cells%5,lineage,done,failure,fail)
                     audit.slots.add(slots,cells%5,lineage,tree_age,done,done & ~(success & ~fail),
                                     fail,term.get_term('assembly_contact_force'))

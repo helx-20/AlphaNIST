@@ -1,6 +1,7 @@
 """Check catalog provenance, separate rolling seeds and arm-specific checkpoints."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from contextlib import chdir
 import json
 
 import torch
@@ -28,7 +29,7 @@ def source():
     screen=dict(updates=1000,selection_only=True,nomination='mean',net=dict(split=1,mean=2),
                 evaluation=dict(bank=SCREEN,models={k:dict(success=n) for k,n in marks.items()}))
     stamped(screen,curve)
-    with TemporaryDirectory() as tmp:
+    with TemporaryDirectory() as tmp, chdir(tmp):
         base=Path(tmp)
         root=base/'target20'
         src=root/'runA'

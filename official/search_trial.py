@@ -12,7 +12,7 @@ from run_event import event
 
 START='95cc37b7206a80ddf1cd6890c95b71652fabf048fad1bb41a540fafec4fad0fd'
 SAFETY='426e2dbb4927af0f1f3024757a50d9baf0def03afa06d49e68872fe370099ea2'
-METHODS=('ordinary','split','mean','reference','repeat','history')
+METHODS=('ordinary','split','mean','reference','repeat','history','score')
 
 
 @dataclass(frozen=True)
@@ -141,8 +141,11 @@ class Diagnostics:
         assert self.limit.shape==(7,)
         self.counts=torch.zeros(2,dtype=torch.long,device=self.limit.device)
         self.pool=None
-        if t.name=='mean':
-            from fork_returns import ForkReturns
+        if t.name in ('mean','score'):
+            if t.name=='score':
+                from score_returns import ScoreReturns as ForkReturns
+            else:
+                from fork_returns import ForkReturns
             self.pool=ForkReturns(runner.alg)
             runner.alg.compute_returns=self.pool.compute
         event('SEARCH_START',t.stem,self.seed,t.entropy,t.updates)

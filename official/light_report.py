@@ -159,6 +159,7 @@ def audit_rank(root,arm,seed,rank,ticks,bank,smoke,*,trial=None):
     assert len(cells)==8192 and torch.equal(cells,a['slots']['cells'])
     p,q=probabilities(cells)
     online=trial is not None and trial.name=='history'
+    scored=trial is not None and trial.name=='score'
     draws=a['draw_summary']
     assert draws['seed']==seed+760000
     torch.testing.assert_close(a['p'],p,rtol=1e-11,atol=1e-13)
@@ -177,6 +178,11 @@ def audit_rank(root,arm,seed,rank,ticks,bank,smoke,*,trial=None):
         assert arm=='control' and not raw[[0,2]].any()
         history,billed=verify(rank,a,load(coverage),N)
         assert len(history)>1
+    elif scored:
+        from score_report import verify
+        assert arm=='tree'
+        side=folder/f'tree-{ticks//32}-{rank}.pt'
+        details,bucket,billed=verify(rank,a,load(side),load(coverage),N)
     else:
         billed=billing(load(coverage),rank,ticks,arm,a['slots'])
     meta=dict(bank=a['bank'],material=a['material'],initial=a['initial'],seed=seed,
@@ -184,8 +190,9 @@ def audit_rank(root,arm,seed,rank,ticks,bank,smoke,*,trial=None):
     if online:
         meta['history']=history
     if arm=='tree':
-        side=folder/f'tree-{ticks//32}-{rank}.pt'
-        details,bucket=forks(load(side),rank,ticks,cells,a['slots'])
+        if not scored:
+            side=folder/f'tree-{ticks//32}-{rank}.pt'
+            details,bucket=forks(load(side),rank,ticks,cells,a['slots'])
         meta.update(split=digest(side),forks=details)
     else:
         assert not raw[[0,2]].any() and (a['draws']>=raw[1,:,1]).all()
@@ -200,6 +207,8 @@ def progress(lines,arm,updates):
     names=['FIVE_WINDOW','RISK_WINDOW','RISK_DRAWS','RISK_TRACE']
     if arm=='tree':
         names.append('LIGHT_BUCKETS')
+    if arm=='score':
+        names.append('SCORE_BUCKETS')
     groups={}
     for name in names:
         data=[v.split(' ',2) for v in lines if v.startswith(name+' ')]
@@ -216,6 +225,10 @@ def progress(lines,arm,updates):
         counts=np.asarray(groups['RISK_TRACE'][i])
         assert counts.shape==(100,4) and counts[:,0].sum()==(d-c).sum()
         assert (counts==counts[:,:1]*[1,5,1,1]).all()
+        if arm=='score':
+            v=np.asarray(groups['SCORE_BUCKETS'][i])
+            assert v.shape==(2,5,4) and (v>=0).all() and (np.diff(v,axis=2)<=0).all()
+            assert np.array_equal(v.sum(0),np.stack((n,d,d-c,s),1))
         if arm=='tree':
             v=np.asarray(groups['LIGHT_BUCKETS'][i])
             assert v.shape==(4,5,4)
@@ -250,6 +263,7 @@ def run(root,arm,updates,*,trial=None):
         assert trial.arm==arm and trial.updates==updates
     ticks=updates*32
     online=trial is not None and trial.name=='history'
+    scored=trial is not None and trial.name=='score'
     smoke=updates==36 or (online and updates==128)
     seeds=(966,967) if smoke else (66,67)
     log=Path(stem(arm,smoke)+'.log')
@@ -303,18 +317,30 @@ def run(root,arm,updates,*,trial=None):
     billed=summarize_bills(rows)
     for kind,label in [('any','failed'),('timeout','timeout'),('safety','safety')]:
         assert billed[kind]['events']==data[label]
-    groups=progress(lines,arm,updates)
+    groups=progress(lines,'score' if scored else arm,updates)
+    if not scored:
+        assert not any(v.startswith(('SCORE_TREE ','SCORE_BUCKETS ','SCORE_END ')) for v in lines)
     if arm=='tree':
         assert sorted(s for s in lines if s.startswith('CAUSE_START '))==[
             f'CAUSE_START {seed} {SAFETY} safety' for seed in seeds]
-        for seed in seeds:
-            assert any(s.startswith(f'LIGHT_TREE {seed} ') and s.endswith(f'coin {seed+820000}') for s in lines)
+        if scored:
+            from score_split import SWEEP
+            assert sorted(s for s in lines if s.startswith('SCORE_TREE '))==[
+                f'SCORE_TREE {seed} {SWEEP} fan 8 leaves 32 period 1 coin {seed+820000}' for seed in seeds]
+            assert not any(s.startswith(('LIGHT_TREE ','LIGHT_BUCKETS ')) for s in lines)
+            for j,r in enumerate(ranks):
+                q=r['forks']
+                assert f"SCORE_END {j} {ticks} {q['events']} {q['copies']} {q['starts']+q['copies']}" in lines
+        else:
+            for seed in seeds:
+                assert any(s.startswith(f'LIGHT_TREE {seed} ') and s.endswith(f'coin {seed+820000}') for s in lines)
         counts=[v['forks']['copies'] for v in ranks]
         cuts=[v['forks']['cuts'] for v in ranks]
         assert f'JOINT_COUNTS {ticks} {counts} {cuts}' in lines
         assert f'SPLIT_FINAL {ticks} {sum(counts)} {counts}' in lines
         if not smoke:
-            assert np.array_equal(bucket,np.sum(groups['LIGHT_BUCKETS'],axis=0))
+            key='SCORE_BUCKETS' if scored else 'LIGHT_BUCKETS'
+            assert np.array_equal(bucket,np.sum(groups[key],axis=0))
     else:
         assert not any(s.startswith(('CAUSE_START ','SPLIT_FINAL ','LIGHT_TREE ')) for s in lines)
         if online:
@@ -337,6 +363,10 @@ def run(root,arm,updates,*,trial=None):
     result=dict(arm=arm,start=initial,updates=updates,model=meta,ranks=ranks,solver_faults=end[0],
                 initial_lr=float(cont[0][5]),simultaneous=simultaneous,total=data,coefficients=billed,
                 intervals=intervals,bucket=bucket.tolist(),twelfths=list(TWELFTHS),fields=list(BUCKET))
+    if scored:
+        from score_split import SWEEP,scales
+        result.update(twelfths=None,group_names=['branched','unbranched'],scale_sha=SWEEP,
+                      score_scales=scales(),path_limit=32,period=1)
     if online:
         # All histories have one unbranched path per reset and continuous weights.
         result.update(bucket=None,twelfths=None,by_task=bucket.sum(0).tolist())

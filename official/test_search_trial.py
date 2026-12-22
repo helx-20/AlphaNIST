@@ -1,6 +1,7 @@
 """CPU checks for the screen, fresh seed pairs and telemetry accounting."""
 from pathlib import Path
 import tempfile
+from contextlib import chdir
 import torch
 from search_trial import Trial
 from search_training import traces,pair
@@ -22,6 +23,12 @@ def plans():
     rejected(lambda:Trial('ordinary',966,1000))
     rejected(lambda:Trial('repeat',70,1000))
     rejected(lambda:Trial('unknown',66,1000))
+    rejected(lambda:Trial('score',66,6000))
+    rejected(lambda:Trial('score',68,5000,1000))
+    assert Trial('score',966,36).control==Trial('ordinary',966,36)
+    for seed in (66,78,80):
+        trial=Trial('score',seed,1000)
+        assert trial.arm=='tree' and trial.entropy==0. and trial.control==Trial('ordinary',seed,1000)
     rejected(lambda:Trial('history',66,128))
     rejected(lambda:Trial('history',966,36))
     rejected(lambda:Trial('ordinary',966,128))
@@ -30,7 +37,7 @@ def plans():
     assert Trial('history',66,1000).reference(Path('root'))==Path('root/runA')
     assert Trial('reference',70,6000).entropy==.006
     assert Trial('repeat',72,6000).control.seeds==(72,73)
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory() as tmp, chdir(tmp):
         root=Path(tmp)
         t=Trial('mean',72,1000)
         assert t.control.entropy==t.entropy==0
@@ -65,6 +72,10 @@ def audit():
     rejected(lambda:traces(t,lines+[lines[1]]))
     rejected(lambda:traces(t,[s.replace(' 0.0 1000',' 0.006 1000') for s in lines]))
     rejected(lambda:traces(t,lines[:-1]+[lines[-1].replace('4000,','7000,')]))
+    scored=Trial('score',70,1000)
+    lines=[s.replace(t.stem,scored.stem) for s in lines]
+    traces(scored,lines[:-1]+[lines[-1].replace('4000,','14000,')])
+    rejected(lambda:traces(scored,lines[:-1]+[lines[-1].replace('4000,','14001,')]))
     d=dict(arm='control',start='s',updates=1000,initial_lr=.00003,entropy=0.,solver_faults=0,
            total=dict(steps=262144000),model=dict(sha='c'),
            ranks=[dict(seed=s,bank=str(s),material='m',initial='i') for s in t.seeds])
