@@ -135,6 +135,29 @@ def section(root,base):
     return parts
 
 
+def side_by_side(root):
+    rows=['## 两种半衰期的独立测试','',
+          '每一行只和同一对训练种子、同一批测试开局的普通 PPO 比。'
+          '各行的两组模型分别测试 81,920 局。不同轮次的训练种子和测试库都变了，'
+          '不能从轮次间的差值确定半衰期的作用。','',
+          '| 轮次 | 半衰期（更新次数） | 训练种子 | 普通 PPO | 抽样方法 | 净增局数 | 增益与配对 95% 区间（百分点） |',
+          '|---|---:|---|---:|---:|---:|---:|']
+    for key,name,half in [('confirmHistory45','第 2 组',300),(RULES[0],'第 6 组',900),
+                          (RULES[1],'第 6 组追加复现',900)]:
+        if key==RULES[1] and not (root/(key+'.json')).exists():
+            continue
+        d,_=read(root,key)
+        assert d['plan']['method']==('history' if half==300 else 'long')
+        for i,s in enumerate(d['plan']['first_seeds'],1):
+            t=d['result']
+            a=t['contrasts'][f'pair{i}']['macro']
+            c,m=[t['models'][f'{k}{i}']['success'] for k in 'cm']
+            assert m-c==t['net_success'][i-1]
+            rows.append(f"|[{name}]({key}.json)|{half}|{s}/{s+1}|{ratio(c,81920)}|{ratio(m,81920)}|"
+                        f"{signed(m-c)}|{a['pp']:+.3f}（{bounds(a['interval'])}）|")
+    return rows+['','[同一段训练记录下比较两种分配规则](MEMORY_REPLAY.md)','']
+
+
 def render(root=ROOT):
     index(root)  # Validate choices, their inputs and all scored trials.
     p,_=read(root,'choiceWave30')
@@ -175,6 +198,7 @@ $$
 [抽样与刷新](online_starts.py) · [任务内概率](target_reset.py) · [批内权重](risk_draw.py) · [加权损失](weighted_ppo.py) · [全部尝试](RESULTS_CN.md)
 """]
     assert sum(source['result']['net_success'])==205
+    parts+=side_by_side(root)
     parts+=section(root,RULES[0])
     if (root/(RULES[1]+'.json')).is_file():
         repeat,_=read(root,RULES[1])
