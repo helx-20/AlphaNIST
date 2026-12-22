@@ -6,7 +6,7 @@ import sys
 import numpy as np
 import torch
 
-from timing_calibration import calibrated, examples, models, combined
+from timing_calibration import calibrated, examples, models, combined, fixed_input, LOCK
 from safety_timing import START, WINDOW
 from state_risk import digest
 
@@ -51,8 +51,9 @@ def reduce_frames(task, unsafe, left, age, raw, adjusted, tables):
 
 
 def generate(folder,tables):
-    base,fit,adj = [json.loads(p.read_text()) for p in tables]
-    assert digest(tables[1])==adj['lock'] and base['actor']==fit['actor']==adj['actor']==START
+    fit = fixed_input(tables[1])
+    base,adj = [json.loads(p.read_text()) for p in tables[::2]]
+    assert LOCK==adj['lock'] and base['actor']==fit['actor']==adj['actor']==START
     nets,ref,sha = models(folder)
     assert base['timing']==fit['timing']==sha and base['safety']==fit['base']
     source,unsafe,left,age,raw,task = examples(folder,nets,ref,2)

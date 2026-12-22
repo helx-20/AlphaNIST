@@ -1,6 +1,8 @@
 import numpy as np
 
-from timing_calibration import fit, inverse, logit, transform, calibrated
+from timing_calibration import fit, inverse, logit, transform, calibrated, fixed_input
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from timing_report import allocate
 
 
@@ -50,7 +52,21 @@ def check_capacity():
     reject(lambda:allocate(task,age,raw,[.05],0,2,dict(other=transformed[:,:2])))
 
 
+def check_lock():
+    file = Path(__file__).with_name('timingCalibration53.json')
+    assert fixed_input(file)['curves']['safety']['fitted_frames']==1259905
+    with TemporaryDirectory() as folder:
+        dest = Path(folder)/file.name
+        dest.write_bytes(file.read_bytes()+b' ')
+        try:
+            fixed_input(dest)
+        except ValueError:
+            return
+        raise AssertionError('accepted a changed calibration table')
+
+
 if __name__=='__main__':
+    check_lock()
     check_fit()
     check_capacity()
     print('TIME_CALIBRATION_OK')

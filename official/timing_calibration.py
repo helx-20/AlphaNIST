@@ -17,6 +17,15 @@ from timing_report import allocate, coverage, link, WARM, HORIZON
 from timing_stream import build_config
 
 EPS = 1.e-6
+LOCK = '820628f41f14bc1f9025f248c0d4e4556b06252544b7841c8d7d6dc20f070a2b'
+
+
+def fixed_input(path):
+    from hashlib import sha256
+    raw = path.read_bytes()
+    if sha256(raw).hexdigest()!=LOCK:
+        raise ValueError('expected the frozen calibration from the development catalog')
+    return json.loads(raw)
 
 
 def logit(p):
@@ -119,18 +128,18 @@ def train(root):
 
 
 def diagnose(root, fixed):
-    record = json.loads(fixed.read_text())
+    record = fixed_input(fixed)
     nets,ref,sha = models(root/'rollouts')
     assert record['source']['bank']==ref['banks'][1] and record['timing']==sha
     source,unsafe,left,age,raw,task = examples(root/'rollouts',nets,ref,2)
     assert source['bank']==record['diagnostics']['capped']
     adjusted = calibrated(raw,record['curves'])
-    return dict(actor=START,lock=digest(fixed),source=source,
+    return dict(actor=START,lock=LOCK,source=source,
                 diagnostic=profile(unsafe,left,adjusted,task,age))
 
 
 def replay(root,it,fixed,reference):
-    record = json.loads(fixed.read_text())
+    record = fixed_input(fixed)
     base = json.loads(reference.read_text())
     cfg,_,_,_,_ = bindings(root,it)
     assert record['diagnostics']['uncapped']==cfg['panel']
@@ -159,7 +168,7 @@ def replay(root,it,fixed,reference):
         assert set(r['rules'])==set(alternatives)|{'safety','mixture','product'}
         table[key] = dict(copies=int(budget.sum()),covered=r,
                           all_selected_frames={k:int((a>0).sum()) for k,a in out.items()})
-    return dict(iteration=it,source=digest(reference),lock=digest(fixed),profile=selected,comparison=table)
+    return dict(iteration=it,source=digest(reference),lock=LOCK,profile=selected,comparison=table)
 
 
 if __name__=='__main__':
