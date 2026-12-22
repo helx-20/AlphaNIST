@@ -1,0 +1,568 @@
+{
+  "actor": "95cc37b7206a80ddf1cd6890c95b71652fabf048fad1bb41a540fafec4fad0fd",
+  "base": "426e2dbb4927af0f1f3024757a50d9baf0def03afa06d49e68872fe370099ea2",
+  "timing": "5dba1336d0e0d507c4fd662db2d29f71fb5c021c66d909b26ba9e5e01f353ae9",
+  "window": 8,
+  "source": {
+    "index": "497ca826ba8e441841e24744c447445751030bea8c3a8fe8bf738f6b837f23c8",
+    "bank": "b298a8bf04d87fc00871ce39c68f4c968a079f57a6779b726bfbdb7d593a4627"
+  },
+  "curves": {
+    "safety": {
+      "offset": -1.70025331016279,
+      "slope": 0.6842603598020803,
+      "clip": 1e-06,
+      "fitted_frames": 1259905,
+      "positive": 9875,
+      "before": 0.04426955377696157,
+      "after": 0.04227015314065279
+    },
+    "timing": {
+      "offset": -1.1467540990114795,
+      "slope": 0.7470819448096229,
+      "clip": 1e-06,
+      "fitted_frames": 9875,
+      "positive": 1378,
+      "before": 0.3780289321559563,
+      "after": 0.31033181884374283
+    }
+  },
+  "diagnostics": {
+    "capped": "9be4b3f0c09cc1550d21a297bb23cb2dc708ec10f76f1086eb1b72fceadf53c2",
+    "uncapped": "6b3987c144d5f52cfc26a7a25e72d553a7408d441b7c8fe8c8b35ce77aa6a931"
+  },
+  "development": {
+    "raw": {
+      "safety": {
+        "frames": 1259905,
+        "positive": 9875,
+        "probability": 0.012945602878062552,
+        "rate": 0.007837892539516868,
+        "brier": 0.008074188454164237,
+        "ece": 0.0052654546178429636,
+        "bins": [
+          {
+            "n": 122619,
+            "positive": 52,
+            "estimated": 0.00031948834437710934,
+            "observed": 0.0004240778345933338
+          },
+          {
+            "n": 106450,
+            "positive": 252,
+            "estimated": 0.0015542814053245983,
+            "observed": 0.0023673085955847814
+          },
+          {
+            "n": 399077,
+            "positive": 1342,
+            "estimated": 0.0033951375250690927,
+            "observed": 0.0033627595677024735
+          },
+          {
+            "n": 249216,
+            "positive": 1579,
+            "estimated": 0.006919226868096619,
+            "observed": 0.00633586928608115
+          },
+          {
+            "n": 144743,
+            "positive": 1579,
+            "estimated": 0.014473640934747995,
+            "observed": 0.0109089904174986
+          },
+          {
+            "n": 188925,
+            "positive": 3126,
+            "estimated": 0.030397401232520344,
+            "observed": 0.016546248511314015
+          },
+          {
+            "n": 33806,
+            "positive": 898,
+            "estimated": 0.06637021849006952,
+            "observed": 0.02656333195290777
+          },
+          {
+            "n": 10450,
+            "positive": 640,
+            "estimated": 0.13623182764321423,
+            "observed": 0.06124401913875598
+          },
+          {
+            "n": 3556,
+            "positive": 269,
+            "estimated": 0.2712060780305294,
+            "observed": 0.07564679415073115
+          },
+          {
+            "n": 851,
+            "positive": 114,
+            "estimated": 0.47844737936270926,
+            "observed": 0.13396004700352526
+          },
+          {
+            "n": 172,
+            "positive": 19,
+            "estimated": 0.6721028987058374,
+            "observed": 0.11046511627906977
+          },
+          {
+            "n": 40,
+            "positive": 5,
+            "estimated": 0.8501795306801796,
+            "observed": 0.125
+          },
+          {
+            "n": 0,
+            "positive": 0,
+            "estimated": null,
+            "observed": null
+          }
+        ]
+      },
+      "given_safety": {
+        "frames": 9875,
+        "positive": 1378,
+        "probability": 0.2571207913877488,
+        "rate": 0.13954430379746835,
+        "brier": 0.12242136353519997,
+        "ece": 0.11916696858734521,
+        "bins": [
+          {
+            "n": 388,
+            "positive": 8,
+            "estimated": 0.0003788661778163756,
+            "observed": 0.020618556701030927
+          },
+          {
+            "n": 254,
+            "positive": 0,
+            "estimated": 0.0014627845760794196,
+            "observed": 0.0
+          },
+          {
+            "n": 550,
+            "positive": 0,
+            "estimated": 0.0033687010407447817,
+            "observed": 0.0
+          },
+          {
+            "n": 543,
+            "positive": 1,
+            "estimated": 0.007250747797774017,
+            "observed": 0.001841620626151013
+          },
+          {
+            "n": 614,
+            "positive": 1,
+            "estimated": 0.014594665027742277,
+            "observed": 0.0016286644951140066
+          },
+          {
+            "n": 960,
+            "positive": 4,
+            "estimated": 0.03343341101620657,
+            "observed": 0.004166666666666667
+          },
+          {
+            "n": 937,
+            "positive": 27,
+            "estimated": 0.07263939167306288,
+            "observed": 0.0288153681963714
+          },
+          {
+            "n": 1075,
+            "positive": 100,
+            "estimated": 0.14743046956699948,
+            "observed": 0.09302325581395349
+          },
+          {
+            "n": 1755,
+            "positive": 266,
+            "estimated": 0.298863314852076,
+            "observed": 0.15156695156695157
+          },
+          {
+            "n": 1423,
+            "positive": 349,
+            "estimated": 0.49281199246079505,
+            "observed": 0.24525650035137034
+          },
+          {
+            "n": 916,
+            "positive": 378,
+            "estimated": 0.6921936310665056,
+            "observed": 0.4126637554585153
+          },
+          {
+            "n": 400,
+            "positive": 221,
+            "estimated": 0.8681726774573326,
+            "observed": 0.5525
+          },
+          {
+            "n": 60,
+            "positive": 23,
+            "estimated": 0.9676040401061375,
+            "observed": 0.38333333333333336
+          }
+        ]
+      },
+      "product": {
+        "frames": 1259905,
+        "positive": 1378,
+        "probability": 0.0033849429736903347,
+        "rate": 0.0010937332576662526,
+        "brier": 0.0012640006123838892,
+        "ece": 0.0022912097160240814,
+        "bins": [
+          {
+            "n": 761165,
+            "positive": 107,
+            "estimated": 0.000256590028626707,
+            "observed": 0.00014057398855701458
+          },
+          {
+            "n": 162558,
+            "positive": 151,
+            "estimated": 0.0014502385483625936,
+            "observed": 0.0009288992236617085
+          },
+          {
+            "n": 185057,
+            "positive": 360,
+            "estimated": 0.003140502698281804,
+            "observed": 0.0019453465688949892
+          },
+          {
+            "n": 73643,
+            "positive": 180,
+            "estimated": 0.0070048221131194625,
+            "observed": 0.0024442241625137486
+          },
+          {
+            "n": 43698,
+            "positive": 196,
+            "estimated": 0.013772163713972626,
+            "observed": 0.00448533113643645
+          },
+          {
+            "n": 21189,
+            "positive": 121,
+            "estimated": 0.030310139993760442,
+            "observed": 0.0057105101703714195
+          },
+          {
+            "n": 7294,
+            "positive": 110,
+            "estimated": 0.06937321028584058,
+            "observed": 0.015080888401425829
+          },
+          {
+            "n": 3796,
+            "positive": 96,
+            "estimated": 0.13660108717305644,
+            "observed": 0.02528977871443625
+          },
+          {
+            "n": 1248,
+            "positive": 42,
+            "estimated": 0.2636897944821379,
+            "observed": 0.03365384615384615
+          },
+          {
+            "n": 189,
+            "positive": 10,
+            "estimated": 0.48663673277885194,
+            "observed": 0.05291005291005291
+          },
+          {
+            "n": 64,
+            "positive": 5,
+            "estimated": 0.6814529383555055,
+            "observed": 0.078125
+          },
+          {
+            "n": 4,
+            "positive": 0,
+            "estimated": 0.8368860930204391,
+            "observed": 0.0
+          },
+          {
+            "n": 0,
+            "positive": 0,
+            "estimated": null,
+            "observed": null
+          }
+        ]
+      }
+    },
+    "adjusted": {
+      "safety": {
+        "frames": 1259905,
+        "positive": 9875,
+        "probability": 0.007837892540005196,
+        "rate": 0.007837892539516868,
+        "brier": 0.007694630434465366,
+        "ece": 0.0005229982359318911,
+        "bins": [
+          {
+            "n": 87134,
+            "positive": 6,
+            "estimated": 0.0003783443966525069,
+            "observed": 6.885945784653522e-05
+          },
+          {
+            "n": 66204,
+            "positive": 120,
+            "estimated": 0.0015503287592824625,
+            "observed": 0.0018125793003443901
+          },
+          {
+            "n": 494617,
+            "positive": 1617,
+            "estimated": 0.0035403888108585793,
+            "observed": 0.0032691961659223195
+          },
+          {
+            "n": 303689,
+            "positive": 2279,
+            "estimated": 0.006794202903596963,
+            "observed": 0.007504387712429492
+          },
+          {
+            "n": 229113,
+            "positive": 3330,
+            "estimated": 0.014378639921699656,
+            "observed": 0.014534312762697883
+          },
+          {
+            "n": 70415,
+            "positive": 1815,
+            "estimated": 0.027160316928374797,
+            "observed": 0.025775758006106653
+          },
+          {
+            "n": 6989,
+            "positive": 523,
+            "estimated": 0.06613821361230934,
+            "observed": 0.07483187866647589
+          },
+          {
+            "n": 1555,
+            "positive": 164,
+            "estimated": 0.13197286457355847,
+            "observed": 0.10546623794212219
+          },
+          {
+            "n": 175,
+            "positive": 18,
+            "estimated": 0.2555927288620148,
+            "observed": 0.10285714285714286
+          },
+          {
+            "n": 14,
+            "positive": 3,
+            "estimated": 0.42290320971156464,
+            "observed": 0.21428571428571427
+          },
+          {
+            "n": 0,
+            "positive": 0,
+            "estimated": null,
+            "observed": null
+          },
+          {
+            "n": 0,
+            "positive": 0,
+            "estimated": null,
+            "observed": null
+          },
+          {
+            "n": 0,
+            "positive": 0,
+            "estimated": null,
+            "observed": null
+          }
+        ]
+      },
+      "given_safety": {
+        "frames": 9875,
+        "positive": 1378,
+        "probability": 0.13954430379749833,
+        "rate": 0.13954430379746835,
+        "brier": 0.09734649696280835,
+        "ece": 0.017866537364319864,
+        "bins": [
+          {
+            "n": 219,
+            "positive": 1,
+            "estimated": 0.00038792192888193144,
+            "observed": 0.0045662100456621
+          },
+          {
+            "n": 206,
+            "positive": 7,
+            "estimated": 0.001460865316388617,
+            "observed": 0.03398058252427184
+          },
+          {
+            "n": 601,
+            "positive": 0,
+            "estimated": 0.0034756187980459247,
+            "observed": 0.0
+          },
+          {
+            "n": 694,
+            "positive": 1,
+            "estimated": 0.007330467463701639,
+            "observed": 0.001440922190201729
+          },
+          {
+            "n": 809,
+            "positive": 2,
+            "estimated": 0.014484054532198476,
+            "observed": 0.002472187886279357
+          },
+          {
+            "n": 1445,
+            "positive": 17,
+            "estimated": 0.03340083788286071,
+            "observed": 0.011764705882352941
+          },
+          {
+            "n": 1314,
+            "positive": 108,
+            "estimated": 0.07303630333862766,
+            "observed": 0.0821917808219178
+          },
+          {
+            "n": 1967,
+            "positive": 305,
+            "estimated": 0.1481523392768611,
+            "observed": 0.1550584646670056
+          },
+          {
+            "n": 1892,
+            "positive": 541,
+            "estimated": 0.27951887403017156,
+            "observed": 0.28594080338266387
+          },
+          {
+            "n": 524,
+            "positive": 294,
+            "estimated": 0.4793187309095242,
+            "observed": 0.5610687022900763
+          },
+          {
+            "n": 179,
+            "positive": 95,
+            "estimated": 0.6797508536614396,
+            "observed": 0.5307262569832403
+          },
+          {
+            "n": 24,
+            "positive": 7,
+            "estimated": 0.8511564502887735,
+            "observed": 0.2916666666666667
+          },
+          {
+            "n": 1,
+            "positive": 0,
+            "estimated": 0.9548684494326157,
+            "observed": 0.0
+          }
+        ]
+      },
+      "product": {
+        "frames": 1259905,
+        "positive": 1378,
+        "probability": 0.0010548690806078118,
+        "rate": 0.0010937332576662526,
+        "brier": 0.0010885190885905377,
+        "ece": 0.00017224281907780525,
+        "bins": [
+          {
+            "n": 921805,
+            "positive": 247,
+            "estimated": 0.0002727465246643358,
+            "observed": 0.00026795254961732687
+          },
+          {
+            "n": 190866,
+            "positive": 347,
+            "estimated": 0.001417092501478149,
+            "observed": 0.0018180294028271144
+          },
+          {
+            "n": 110720,
+            "positive": 383,
+            "estimated": 0.0029492218445570126,
+            "observed": 0.0034591763005780347
+          },
+          {
+            "n": 22038,
+            "positive": 121,
+            "estimated": 0.006789339881124555,
+            "observed": 0.0054905163807968055
+          },
+          {
+            "n": 9039,
+            "positive": 120,
+            "estimated": 0.013856582297240173,
+            "observed": 0.013275804845668768
+          },
+          {
+            "n": 4572,
+            "positive": 126,
+            "estimated": 0.029372305094766512,
+            "observed": 0.027559055118110236
+          },
+          {
+            "n": 689,
+            "positive": 22,
+            "estimated": 0.06519878447642705,
+            "observed": 0.03193033381712627
+          },
+          {
+            "n": 146,
+            "positive": 11,
+            "estimated": 0.13216952646530122,
+            "observed": 0.07534246575342465
+          },
+          {
+            "n": 30,
+            "positive": 1,
+            "estimated": 0.24070289573511416,
+            "observed": 0.03333333333333333
+          },
+          {
+            "n": 0,
+            "positive": 0,
+            "estimated": null,
+            "observed": null
+          },
+          {
+            "n": 0,
+            "positive": 0,
+            "estimated": null,
+            "observed": null
+          },
+          {
+            "n": 0,
+            "positive": 0,
+            "estimated": null,
+            "observed": null
+          },
+          {
+            "n": 0,
+            "positive": 0,
+            "estimated": null,
+            "observed": null
+          }
+        ]
+      }
+    }
+  }
+}

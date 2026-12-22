@@ -17,7 +17,7 @@ from timing_diagnostic import models, profile
 from timing_stream import build_config, TICKS, LANES, WARM, HORIZON
 
 
-def allocate(task, age, scores, cuts, first, divisor):
+def allocate(task, age, scores, cuts, first, divisor, alternatives=None):
     """All ranking inputs available before the action. No oracle chooses ticket counts."""
     assert scores.shape==(*task.shape,2) and task.shape==age.shape
     assert np.isfinite(scores).all() and ((scores>=0)&(scores<=1)).all()
@@ -25,6 +25,10 @@ def allocate(task, age, scores, cuts, first, divisor):
     assert divisor in (2,4)
     c,h = np.moveaxis(scores,-1,0)
     names = {'safety':c,'mixture':combined(c,h),'product':c*h}
+    for key, value in (alternatives or {}).items():
+        assert key not in names and value.shape==c.shape and np.isfinite(value).all()
+        assert value.min()>=0 and value.max()<=1
+        names[key] = value
     out = {k:np.zeros_like(age,dtype=np.int8) for k in names}
     budget = np.zeros((len(task),len(cuts)),dtype=np.int32)
     for t in range(first,len(task)):
@@ -40,7 +44,9 @@ def allocate(task, age, scores, cuts, first, divisor):
             budget[t,k] = n
             if not n:
                 continue
-            for key in ('mixture','product'):
+            for key in names:
+                if key=='safety':
+                    continue
                 priorities = names[key][t,src,None]/BREAKS
                 top = np.argsort(-priorities.ravel(),kind='stable')[:n]
                 out[key][t,src] = np.bincount(top//len(BREAKS),minlength=len(src))
@@ -116,7 +122,9 @@ def coverage(d, extra):
     results['rules'] = report
     paired = {}
     base = seen['safety']
-    for k in ('mixture','product'):
+    for k in seen:
+        if k=='safety':
+            continue
         paired[k] = {}
         for name,a in base.items():
             b = seen[k][name]
