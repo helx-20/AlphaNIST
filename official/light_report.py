@@ -413,6 +413,11 @@ def run(root,arm,updates,*,trial=None):
         from online_starts import MEMORY
         from slot_prior import PRIORS
         from risk_bands import BANDS
+        from joint_reset import JOINT
+        if trial.name in JOINT:
+            cost,pool=JOINT[trial.name]
+            result.update(proposal_mix=.5,half_life_updates=300,
+                          cost_exponent=cost,task_only=pool,joint_normalization=True)
         if trial.name in BANDS:
             strength,label=BANDS[trial.name]
             result.update(proposal_mix=.5,half_life_updates=300,

@@ -3,6 +3,7 @@ import torch
 from target_reset import TestStarts,probabilities
 from slot_prior import PRIORS,value
 from risk_bands import BANDS,score as stratified
+from joint_reset import JOINT,propose as across
 
 SPAN=50*32
 CAP=350
@@ -16,7 +17,7 @@ FIELDS=('end','lane','slot','length','result','ratio_bits','ticket')
 
 
 def options(method):
-    if method in ('history','rms',*PRIORS,*BANDS):
+    if method in ('history','rms',*PRIORS,*BANDS,*JOINT):
         return MIX,HALF
     mix,updates=MEMORY[method]
     return mix,updates*32
@@ -26,6 +27,8 @@ def propose(cells,h,method='history',band_info=None):
     """Posterior failure probability per expected action, estimated within task."""
     assert h.dtype==torch.float64 and h.shape==(len(cells),3) and (h>=0).all()
     assert (band_info is not None)==(method in BANDS)
+    if method in JOINT:
+        return across(cells,h,method)
     if method in BANDS:
         return probabilities(cells,stratified(cells,h,method,band_info),mix=MIX)[1]
     if method in PRIORS:
@@ -182,6 +185,6 @@ class OnlineStarts(TestStarts):
                  rows=torch.cat((rows,tail)))
         if self.method in BANDS:
             out['band_info']=self.band_info
-        if self.method in (*MEMORY,*PRIORS,*BANDS):
+        if self.method in (*MEMORY,*PRIORS,*BANDS,*JOINT):
             out.update(proposal=self.method,mix=self.mix,half=self.half)
         return out
