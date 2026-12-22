@@ -179,6 +179,44 @@ The final columns allocate the change from 53,000 to means and SD by averaging e
 
 On identical inputs, expected clipping rose from 8.56% at 53,000 to 21.78% for ordinary PPO and 22.36% for the method at 59,000. Changed means contributed +14.015 and +14.616 percentage points respectively. Smaller standard deviations partly offset those changes. The expected clipping rate was already higher at 55,000, when both models still improved over their 54,000 measurements.
 
+### Which joint accounts for the drift?
+
+Between 54,000 and 59,000 the number of fixed inputs with at least one out-of-range mean rose by 734 for ordinary PPO and 771 for the method. The increases for joint seven alone, with all six other means still inside the limits, were 707 and 687 respectively. Most of this growth occurred early in each episode. It was already apparent by 55,000, when clean success was at its highest measured level in both groups.
+
+| Update | Group | Any | Only J7 | Any J1–6 | J3 | J7 | Positive J7 | Negative J7 | J7 on visited inputs |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 53,000 | Start | 753 | 1 | 752 | 587 | 1 | 1 | 0 | — |
+| 54,000 | Ordinary | 1,349 | 203 | 1,146 | 776 | 262 | 202 | 60 | 2.06% |
+| 54,000 | Method | 1,380 | 239 | 1,141 | 770 | 265 | 179 | 86 | 1.84% |
+| 55,000 | Ordinary | 1,620 | 448 | 1,172 | 792 | 554 | 395 | 159 | 4.20% |
+| 55,000 | Method | 1,646 | 455 | 1,191 | 806 | 532 | 342 | 190 | 3.91% |
+| 56,000 | Ordinary | 1,814 | 598 | 1,216 | 797 | 726 | 514 | 212 | 5.69% |
+| 56,000 | Method | 1,847 | 644 | 1,203 | 826 | 746 | 468 | 278 | 5.73% |
+| 57,000 | Ordinary | 1,937 | 741 | 1,196 | 800 | 882 | 621 | 261 | 6.97% |
+| 57,000 | Method | 2,082 | 851 | 1,231 | 840 | 989 | 629 | 360 | 7.65% |
+| 58,000 | Ordinary | 2,033 | 838 | 1,195 | 804 | 996 | 716 | 280 | 7.99% |
+| 58,000 | Method | 2,087 | 858 | 1,229 | 856 | 992 | 628 | 364 | 7.69% |
+| 59,000 | Ordinary | 2,083 | 910 | 1,173 | 797 | 1,063 | 769 | 294 | 8.23% |
+| 59,000 | Method | 2,151 | 926 | 1,225 | 869 | 1,066 | 706 | 360 | 8.14% |
+
+The first seven numeric columns after the group count frames among the same 9,600 observations. “Only J7” and “Any J1–6” partition “Any”. J3 and J7 count each joint regardless of overlap. The last column uses the actual validation state distribution of each policy and counts means exceeding the joint seven limit in either direction. The starting validation record predates that counter.
+
+| Group | Inputs | Ordinary, 54k | Ordinary, 59k | Method, 54k | Method, 59k | Extra timeouts, ordinary | Extra timeouts, method |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Large gear | 1,920 | 0.47% | 2.92% | 0.47% | 3.75% | 10 | 20 |
+| 16 mm peg | 1,920 | 3.80% | 13.13% | 3.65% | 13.80% | 28 | 38 |
+| 12 mm peg | 1,920 | 4.11% | 16.35% | 3.54% | 16.72% | 31 | 22 |
+| 8 mm rod | 1,920 | 2.66% | 11.82% | 2.81% | 10.52% | 11 | 13 |
+| RJ45 | 1,920 | 2.60% | 11.15% | 3.33% | 10.73% | 36 | 36 |
+| 1–32 | 4,387 | 3.78% | 16.30% | 4.29% | 17.00% | — | — |
+| 33–100 | 4,397 | 2.07% | 7.19% | 1.64% | 6.62% | — | — |
+| 101–349 | 816 | 0.61% | 3.92% | 0.61% | 3.55% | — | — |
+| All | 9,600 | 2.73% | 11.07% | 2.76% | 11.10% | 116 | 129 |
+
+The middle four columns give the percentage of fixed inputs with an out-of-range joint seven mean. Each frame appears once in the five tasks and once in the three age groups. Age counts completed actions in the original trajectory. The timeout columns are separate changes in counts on the paired validation trials between the same two checkpoints. They cannot be assigned to an individual archived frame. The greatest increase in joint seven exceedance was on the 12 mm peg, while the greatest increase in pure timeouts occurred on RJ45 for ordinary PPO and on the 16 mm peg for the method. Neither a causal effect on timeouts nor a benefit of changing the limit follows from these diagnostics.
+
+See the [joint-level records](jointLimits.json) and [replay code](joint_limits.py). Reproduce from the training directory with `./pyfast "$a/joint_limits.py" "$root"` after the curve and fixed-input audits.
+
 ### What entered training
 
 | Training | Actions | Failures | Safety | Pure timeout | Failure roots | Loss ESS per root | Loss ESS per slot |
