@@ -132,3 +132,88 @@ A start closes when all its descendants finish by the cutoff. The comparison div
 - Risk / D 25% [66–67](copyHostThin66.json)
 - Risk 50%, new pairs [78–79](copyScore78.json), [80–81](copyScore80.json)
 - Risk / D 25%, new pairs [82–83](copyHostThin82.json), [84–85](copyHostThin84.json)
+
+## Independent replication of the selected variant (Risk / D, 25% capacity)
+
+Did not meet both predeclared criteria. One pair lost a single success and the other gained 28 in 81,920 trials per pair. The pooled gain was 0.016 percentage points with a paired interval from −0.051 to +0.086. Leaving out table 2454200 changes the sign of the estimate.
+
+The [locked plan](choiceWave4.json) used new training seeds and four new evaluation tables. The 32,768 training and 32,768 test slots were mutually disjoint and had no exact task-state matches in the 64 reference tables. The [replication report](confirmVariants52.json) records each table, both paired launches, the model hashes and all 20 evaluation logs by digest.
+
+![New pairs and pooled change](confirmVariants52.png)
+
+[中文图](confirmVariants52CN.png)
+
+| Policy | Successes | Rate | Safety | Timeout | By 4 s | By 14 s |
+|---|---:|---:|---:|---:|---:|---:|
+| 53,000 | 80,891 | 98.744% | 798 | 231 | 67,867 | 80,863 |
+| 82/83 Ordinary, entropy zero | 81,060 | 98.950% | 622 | 238 | 71,867 | 81,040 |
+| 82/83 Risk / D, 25% capacity | 81,059 | 98.949% | 609 | 252 | 71,913 | 81,044 |
+| 84/85 Ordinary, entropy zero | 81,070 | 98.962% | 627 | 223 | 71,915 | 81,049 |
+| 84/85 Risk / D, 25% capacity | 81,098 | 98.997% | 583 | 239 | 71,898 | 81,071 |
+
+Each row covers 81,920 trials. The early columns count clean completions by actions 100 and 350. The decision uses all 375 actions.
+
+| Contrast | Change in pp [95% interval] | Large gear | Peg 16 | Peg 12 | Rod 8 | RJ45 |
+|---|---:|---:|---:|---:|---:|---:|
+| Pair 1 | -0.001 [-0.098, +0.097] | +0.018 | -0.079 | +0.067 | +0.079 | -0.092 |
+| Pair 2 | +0.034 [-0.062, +0.135] | +0.140 | +0.012 | +0.171 | +0.092 | -0.244 |
+| Equal average | +0.016 [-0.051, +0.086] | +0.079 | -0.034 | +0.119 | +0.085 | -0.168 |
+| Method vs 53,000 | +0.229 [+0.140, +0.318] | -0.052 | +0.104 | +0.027 | +0.177 | +0.888 |
+| Ordinary vs 53,000 | +0.212 [+0.123, +0.302] | -0.131 | +0.137 | -0.092 | +0.092 | +1.056 |
+
+| Contrast | RJ45, pp [95% interval] | Other four, pp [95% interval] |
+|---|---:|---:|
+| Pair 1 | -0.092 [-0.380, +0.190] | +0.021 [-0.076, +0.124] |
+| Pair 2 | -0.244 [-0.534, +0.056] | +0.104 [+0.007, +0.201] |
+| Equal average | -0.168 [-0.365, +0.036] | +0.063 [-0.008, +0.134] |
+| Method vs 53,000 | +0.888 [+0.608, +1.170] | +0.064 [-0.018, +0.149] |
+| Ordinary vs 53,000 | +1.056 [+0.773, +1.335] | +0.002 [-0.086, +0.092] |
+
+| Table | Pair 1 won | Lost | Net | Pair 2 won | Lost | Net | Mean pp omitting table |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2454000 | 160 | 172 | -12 | 179 | 182 | -3 | +0.034 |
+| 2454100 | 157 | 172 | -15 | 154 | 151 | 3 | +0.032 |
+| 2454200 | 189 | 173 | 16 | 196 | 164 | 32 | -0.017 |
+| 2454300 | 163 | 153 | 10 | 155 | 159 | -4 | +0.017 |
+
+Changes in percentage points use the paired evaluations with equal weight for both pairs. Omitting a table is a sensitivity check only. The intervals describe variation in evaluation slots for these specific trained policies.
+
+| Run | Failures | Safety | Timeout | Failure roots | Root ESS | Arm SD | Above 0.9 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 82/83 Ordinary, entropy zero | 51,976 | 41,709 | 10,267 | 51,976 | 51,976 | 0.3005 | 14.691% |
+| 82/83 Risk / D, 25% capacity | 80,455 | 64,962 | 15,493 | 56,126 | 44,134 | 0.3019 | 13.133% |
+| 84/85 Ordinary, entropy zero | 50,486 | 39,875 | 10,611 | 50,486 | 50,486 | 0.3004 | 14.078% |
+| 84/85 Risk / D, 25% capacity | 77,709 | 59,815 | 17,894 | 57,843 | 45,606 | 0.3057 | 12.680% |
+
+### How much did the two training runs differ?
+
+Each column of success counts uses the same 81,920 trials. The two runs per arm differ in both training random streams and initial-state catalogs. The separately selected run on workers 66/67 uses a different evaluation bank and is excluded here.
+
+| Arm | 82/83 clean | 84/85 clean | Only second | Only first | Both fail | Second minus first, pp [95% interval] |
+|---|---:|---:|---:|---:|---:|---:|
+| Ordinary | 81,060 | 81,070 | 665 | 655 | 195 | +0.012 [−0.083, +0.109] |
+| Method | 81,059 | 81,098 | 672 | 633 | 189 | +0.048 [−0.048, +0.143] |
+
+The change in the method advantage between these two runs is +0.035 [−0.099, +0.173] percentage points. We computed both paired differences on each trial before drawing slots jointly. These intervals capture uncertainty in evaluation slots, conditional on the trained policies. Two training runs do not establish a general range for variation between seeds.
+
+[Run comparison](confirmVariants52Pairs.json) from [training_pairs.py](training_pairs.py). Reproduce after scoring all trials.
+
+    ./pyfast "$a/training_pairs.py" "$root" "$a/confirmVariants52.json" > confirmVariants52Pairs.json
+
+
+<details>
+
+<summary>Changes in individual outcomes</summary>
+
+| Comparison | Early to clean | Clean to early | Later to clean | Clean to later | Timeout to clean | Clean to timeout | Safety to timeout | Timeout to safety | Net clean | Actions on common successes |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Pair 1 | 110 | 84 | 381 | 394 | 178 | 192 | 4 | 4 | -1 | 0.16 |
+| Pair 2 | 91 | 79 | 418 | 388 | 175 | 189 | 3 | 1 | 28 | 0.09 |
+
+Each transition goes from the reference to the candidate on the same trial. Early and later refer to safety failures by action five and after action five. Changes between safety failure and timeout do not affect clean success. The last column gives the mean change in actions where both succeeded. A negative value means earlier completion.
+
+[All transitions by task and against the starting policy](confirmVariants52Outcomes.json) come from [search_outcomes.py](search_outcomes.py).
+
+</details>
+
+Across the two pairs we observed 57 fewer safety failures and 30 more pure timeouts. RJ45 lost 55 successes in total while the other four tasks gained 82. These descriptive results motivate testing whether allocating fewer copies to RJ45 helps the shared policy. They cannot predict the effect of changing the allocation. All four tables are retired from subsequent independent checks.
