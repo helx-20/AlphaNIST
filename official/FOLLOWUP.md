@@ -67,3 +67,54 @@ The [top 2% rule](confirmTune53.json) had positive point estimates for both trai
 Every eight steps, use the same ranking for selecting high-risk sources and low-risk quartets within each task. The top 2% can split, with four children allowed in the top 0.5%. Retain three of each low-ranked quartet at random and multiply their weights by 4/3. Keep the return averaging, 1/4 minimum branch weight, uniform resets and ordinary PPO comparator. Neither network chooses policy actions. [Timing diagnostics](TIMING.md) motivated the scores. Only final clean success enters selection.
 
 [Registered order and code](paired_groups.py) · [Launch and evaluation checks](paired_jobs.py) · [Frozen plan and independent tests](slate_confirm.py)
+
+## Group 14. Returning information across a retention draw
+
+The group 5 runs had 418,888 and 417,260 dropped lanes within rollouts. Each
+represented a random choice among four low-risk lanes. Three continued, so
+the first action preceding a retained lane accounted for about 0.48% of all
+training steps. Counting back to the start of every rollout gives upper
+bounds of 7.67% and 7.64% for the potentially affected fractions. Earlier
+records omit the ages of retained lanes, so the exact fractions are unknown.
+
+We test the original frozen safety score and two source fractions in order.
+`retainbroad` uses 2% and `retainmean` uses 1%. Both inspect every eight
+actions and retain three members of each low-score quartet. At a draw within
+a rollout the original method bootstraps the dropped prefix from its current
+value, so no later advantage crosses that edge. A retained trajectory passes
+its full continuation to its own earlier steps. The inclusion probability for
+each of the four is $\pi=3/4$.
+
+Let $A_t$ denote a lane's possible unstandardized continuation advantage
+at the draw. For fixed potential continuations, the original expected tail
+passed to the preceding action is $\pi\gamma\lambda A_t$. We now multiply a
+survivor's continuation by $1/\pi$ only when crossing this boundary backwards.
+At distance $j$ in its preceding live prefix, the change on a retained lane
+before standardization is
+
+$$
+\Delta A_{t-j}=(\gamma\lambda)^j A_t/3.
+$$
+
+The value target changes by the same amount. Both stop at a reset or a rollout
+boundary. This adjustment leaves the stored target at the draw itself and all
+later targets unchanged on fixed data. Advantage normalization still uses the
+whole rollout. A lane with weight $4/3$ cannot be retained again before its
+next reset. The child-averaging rule for a high-risk source is unchanged.
+
+The adjustment restores the conditional mean of this one tail term. It leaves
+the PPO loss weights unchanged and does not imply an unbiased PPO update.
+For a fixed lane, draw-averaged squared error relative to the complete tail
+increases from $A_t^2/4$ to $A_t^2/3$. For the sum over all four members,
+the corresponding errors are the mean squared tail and $16/9$ times the
+population variance of the four tails. We estimate these with the three
+survivors' mean square and $4/3$ times their sample variance. These estimates
+refer to a hypothetical draw with fixed potential continuations. In an actual
+simulation the draw can affect later allocations.
+
+[Code](survival_returns.py) records the survivor lanes, prefix lengths and raw
+tail terms. It computes both recursions with the same rollout, bootstraps and
+critic call. Only the corrected targets enter training. The [tests](test_survival_returns.py)
+enumerate all four draws and check resets, batch boundaries, raw changes and
+the distance between standardized advantages. Each hardware trial must also
+match the per-rollout calculation from its saved survivor records.

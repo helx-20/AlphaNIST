@@ -42,23 +42,29 @@ def fake(base,w):
     return data
 
 
-def test_paired():
+def test_paired(w):
     from paired_jobs import resolve,fingerprint
     from test_paired_development import example
     from search_trial import SAFETY
     from light_split import schedule
     from temporal_rank import TIMED
     from slate_confirm import reference
-    w=13
+    from survival_returns import CORRECTED
     cfg=resolve(w)
-    assert cfg['order']==list(TIMED)==['softtime','producttime']
-    assert all(schedule(name)==(8,50) for name in cfg['order'])
+    a,b=cfg['order']
+    if w==13:
+        assert cfg['order']==list(TIMED)==['softtime','producttime']
+        assert all(schedule(name)==(8,50) for name in cfg['order'])
+    elif w==14:
+        assert cfg['order']==list(CORRECTED)==['retainbroad','retainmean']
+        assert schedule(a)==(8,50) and schedule(b)==(8,100)
     from paired_development import reference as frozen
     old=frozen(Path(__file__).parent/'confirmVariants52.json')
     with patch('paired_groups.reference',return_value=old):
         assert reference(w)==old
     assert reference_sha(w)==cfg['baseline']!=BASELINE
     d=example(old,cfg['order'])
+    d['wave']=w
     host=d['host']=dict(code=cfg['code'],plan=fingerprint(cfg),training={},tests=[{} for _ in range(4)])
     for i,(k,v) in enumerate(cfg['jobs'].items()):
         host['training'][k]=dict(gpu=v['training_gpu'],stage=f'{i:064x}')
@@ -66,10 +72,10 @@ def test_paired():
             host['tests'][j][k]=dict(gpu=g,log=f'{8+4*i+j:064x}',summary='f'*64)
     output=choose(d,old,w)
     assert output['classifier']==SAFETY and output['development']==cfg
-    assert output['first_seeds']==[118,120] and output['evaluation_seeds']==tables(13)
-    assert output['method']=='softtime' and output['net']==27
-    assert trial_map(output)['m2'].stem=='SearchSofttimeS120U1000'
-    reject(lambda:choose(dict(d,nomination='producttime'),old,w))
+    assert output['first_seeds']==[66+4*w,68+4*w] and output['evaluation_seeds']==tables(w)
+    assert output['method']==a and output['net']==27
+    assert trial_map(output)['m2'].stem==Trial(a,68+4*w,1000).stem
+    reject(lambda:choose(dict(d,nomination=b),old,w))
     reject(lambda:choose(dict(d,wave=12),old,w))
     reject(lambda:choose(dict(d,order=cfg['order'][::-1]),old,w))
     reject(lambda:choose(dict(d,host=dict(host,code='0'*40)),old,w))
@@ -78,7 +84,8 @@ def test_paired():
 
 
 def test():
-    test_paired()
+    for w in (13,14):
+        test_paired(w)
     f=Path(__file__).parent/'parallelStudy.json'
     assert digest(f)==BASELINE
     base=json.loads(f.read_text())

@@ -7,6 +7,7 @@ from state_risk import digest
 
 GROUPS = {
     13:(('softtime','producttime'),'4791c1fbb2a33081a36a3a56c005e1316102f22b'),
+    14:(('retainbroad','retainmean'),'25a996134f8137aba07efabd169d416196b00bf1'),
 }
 
 
