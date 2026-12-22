@@ -128,7 +128,7 @@ def run(root=ROOT):
         '跨机重跑单列在[运行环境核对](parallelStudy.json)，不重复计作候选。','',
         '| 组号及数据 | 方法 | 普通 PPO | 方法 | 净增成功局数 | 筛选结果 |',
         '|---|---|---:|---:|---:|---|',*screens,'',
-        '[前期实验](SEARCH_RESULTS.md) · [后续实验](SAMPLING.md) · [复算脚本](trials_index.py)',''])
+        '[前期实验](SEARCH_RESULTS.md) · [后续实验](SAMPLING.md) · [首次通过后的复现与第 13 组起的筛选规则](FOLLOWUP.md) · [复算脚本](trials_index.py)',''])
 
 
 if __name__=='__main__':

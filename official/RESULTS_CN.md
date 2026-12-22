@@ -34,4 +34,4 @@
 | [5](tuneStudy.json) | 风险前 0.5% | 98.896% | 98.818% | -16 | 未入选 |
 | [5](tuneStudy.json) | 风险前 2% | 98.896% | 99.028% | +27 | 待复核 |
 
-[前期实验](SEARCH_RESULTS.md) · [后续实验](SAMPLING.md) · [复算脚本](trials_index.py)
+[前期实验](SEARCH_RESULTS.md) · [后续实验](SAMPLING.md) · [首次通过后的复现与第 13 组起的筛选规则](FOLLOWUP.md) · [复算脚本](trials_index.py)
