@@ -7,6 +7,7 @@ from slot_projection import score
 from slot_prior import PRIORS,reference
 from risk_bands import BANDS,reference as band_reference
 from joint_reset import JOINT,reference as joint_reference
+from cause_tilt import TILTS,reference as cause_reference
 from target_reset import probabilities
 from tree_slots import SLOT_FIELDS
 from risk_coverage import FIELDS as COVERAGE
@@ -28,7 +29,7 @@ def versions(cells,summary,first,ticks,slots,data=None,*,method=None):
         energy=episode_sums(data,ledger)[:,0]
         starts,expected_laws,_,_=replay(cells,ledger,energy,ticks)
         np.testing.assert_allclose(summary['laws'].numpy(),expected_laws,atol=1e-15,rtol=1e-12)
-    elif method in (*MEMORY,*PRIORS,*BANDS,*JOINT):
+    elif method in (*MEMORY,*PRIORS,*BANDS,*JOINT,*TILTS):
         assert (summary['proposal'],summary['mix'],summary['half'])==(method,mix,half)
     else:
         assert 'proposal' not in summary
@@ -78,6 +79,7 @@ def versions(cells,summary,first,ticks,slots,data=None,*,method=None):
     expected=(table[0]/table).float().numpy()[ver,slot]
     assert np.array_equal(weights,expected)
     hist=torch.zeros(k,len(SLOT_FIELDS),dtype=torch.float64)
+    early=np.zeros(k,np.float64)
     index=(cells.long()%5).argsort(stable=True).numpy()
     task=(cells.numpy().astype(int)%5)[slot]
     windows=[]
@@ -90,7 +92,12 @@ def versions(cells,summary,first,ticks,slots,data=None,*,method=None):
             hist.mul_(2.**(-SPAN/half))
             for col,v in enumerate((length,done,result>=2,result==3)):
                 hist[:,col]+=torch.from_numpy(np.bincount(slot[kept],v[kept],minlength=k))
-            if method in JOINT:
+            if method in TILTS:
+                early*=2.**(-SPAN/half)
+                mask=kept&(length<=5)&(result==3)
+                early+=np.bincount(slot[mask],minlength=k)
+                q=torch.from_numpy(cause_reference(cells.numpy(),hist[:,:4].numpy(),early,method))
+            elif method in JOINT:
                 q=torch.from_numpy(joint_reference(cells.numpy(),hist[:,:3].numpy(),method))
             elif method in BANDS:
                 q=torch.from_numpy(band_reference(cells.numpy(),hist[:,:3].numpy(),method,summary['band_info']))

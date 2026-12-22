@@ -414,6 +414,9 @@ def run(root,arm,updates,*,trial=None):
         from slot_prior import PRIORS
         from risk_bands import BANDS
         from joint_reset import JOINT
+        from cause_tilt import TILTS
+        if trial.name in TILTS:
+            result.update(proposal_mix=.5,half_life_updates=300,cause_multipliers=list(TILTS[trial.name]))
         if trial.name in JOINT:
             cost,pool=JOINT[trial.name]
             result.update(proposal_mix=.5,half_life_updates=300,

@@ -4,6 +4,7 @@ from target_reset import TestStarts,probabilities
 from slot_prior import PRIORS,value
 from risk_bands import BANDS,score as stratified
 from joint_reset import JOINT,propose as across
+from cause_tilt import TILTS,mass
 
 SPAN=50*32
 CAP=350
@@ -17,7 +18,7 @@ FIELDS=('end','lane','slot','length','result','ratio_bits','ticket')
 
 
 def options(method):
-    if method in ('history','rms',*PRIORS,*BANDS,*JOINT):
+    if method in ('history','rms',*PRIORS,*BANDS,*JOINT,*TILTS):
         return MIX,HALF
     mix,updates=MEMORY[method]
     return mix,updates*32
@@ -114,7 +115,8 @@ class OnlineStarts(TestStarts):
         if len(row):
             t,_,slot,length,result,_,_=row.long().T
             cohort=(t-length)//SPAN
-            count=torch.stack((length,torch.ones_like(t),result>1),1).double()
+            bad=mass(length,result,self.method) if self.method in TILTS else result>1
+            count=torch.stack((length,torch.ones_like(t),bad),1).double()
             for c in cohort.unique().tolist():
                 mask=cohort==c
                 self.pending[c][1].index_add_(0,slot[mask],count[mask])
@@ -185,6 +187,6 @@ class OnlineStarts(TestStarts):
                  rows=torch.cat((rows,tail)))
         if self.method in BANDS:
             out['band_info']=self.band_info
-        if self.method in (*MEMORY,*PRIORS,*BANDS,*JOINT):
+        if self.method in (*MEMORY,*PRIORS,*BANDS,*JOINT,*TILTS):
             out.update(proposal=self.method,mix=self.mix,half=self.half)
         return out
