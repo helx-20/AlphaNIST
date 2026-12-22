@@ -21,6 +21,8 @@ def protocol(wave):
         import tune_study as spec
     elif wave==6:
         import memory_study as spec
+    elif wave==7:
+        import blend_study as spec
     else:
         raise ValueError(wave)
     return spec

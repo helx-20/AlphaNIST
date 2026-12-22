@@ -44,7 +44,7 @@ def test():
     base=json.loads(f.read_text())
     assert seed_pair(2)==[74,76] and seed_pair(3)==[78,80]
     assert tables(4)==[2454000,2454100,2454200,2454300]
-    for w in (4,5,6):
+    for w in (4,5,6,7):
         spec=protocol(w)
         d=fake(base,w)
         plan=choose(d,base,w)
