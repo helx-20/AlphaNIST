@@ -14,3 +14,22 @@ After 352 steps of warmup, inspect positive-age states at 96 instants eight acti
 Run two new stochastic continuations per issued ticket. Restore age, physical state, material, slot, observations, action history and warm state. Check live lane isolation, immediate state error, divergent actions, the time limit and solver faults. Report safety terminations per continuation and per 10,000 continuation steps, including the subset within five actions of insertion. Compare rules within policy with paired resampling of disjoint 8-inspection time blocks and, separately, catalog slots. Aggregate weight 1/fan over unsafe extra continuations by reset ID before computing concentration. This quantity excludes the original continuation and does not estimate PPO sample size.
 
 Report observed training counts separately, in 1,000-update windows. The low-weight buckets contain the source after a split as well as its copies. A high failure yield alone says nothing about final policy success.
+
+## Coverage on natural trajectories
+
+The [coverage diagnostic](drift_hits.py) uses the original unbranched actions.
+No replay outcomes are used. Include starts at ticks 352 through 1,112,
+zero based, so every start has the full 350 actions available. Inspect all
+eligible lanes through tick 1,461 **before** filtering by start. A check
+immediately before a terminal action is one action from termination.
+Count a start at most once per horizon and include first-action failures,
+which cannot be selected after a positive age.
+
+Compare the limited rank rule every eight actions with the score rule
+every action, both before and after the latter's same-task room limit of
+half the new resets. The score rule uses the fixed [training scales](SCORE.md).
+All paths have unit weight and multiplier one throughout. A selection here
+does not produce a copy, consume a future slot or reduce a future path's
+remaining capacity. The rates describe opportunities under the natural
+stream. Actual training and independent continuation outcomes are reported
+separately.
