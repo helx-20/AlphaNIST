@@ -1,5 +1,6 @@
 """Exercise ranking, slot alignment and reference checks without launching a job."""
 from copy import deepcopy
+import hashlib
 from pathlib import Path
 import numpy as np
 
@@ -30,7 +31,9 @@ def example(base):
         r = deepcopy(raw)
         r['models'] = {k:r['models'][k] for k in REF}
         for k in labels(order):
-            r['models'][k] = dict(raw['models']['m'+k[1]],sha=training[k]['model']['sha'])
+            stamp = hashlib.sha256((k+str(r['seed'])).encode()).hexdigest()
+            r['models'][k] = dict(raw['models']['m'+k[1]],sha=training[k]['model']['sha'],
+                                  record=stamp)
         rows.append(r)
     score = tally(rows,order)
     assert score['net'] == {'quarter':27,'thin':27}
@@ -58,7 +61,7 @@ def test():
     assert validate(data,b,order) == 'quarter'
     reject(lambda:validate(data,b,order[::-1]))
     reject(lambda:labels(('thin','thin')))
-    for case in range(11):
+    for case in range(16):
         d = deepcopy(data)
         if case == 0: d['evaluations'][1]['models']['c1']['record'] = 'a'*64
         if case == 1: d['counts']['thin']['cells'][0][2] += 1
@@ -71,6 +74,19 @@ def test():
         if case == 8: d['evaluations'][0]['models']['c2']['sha'] = 'b'*64
         if case == 9: d['evaluations'] = d['evaluations'][:-1]
         if case == 10: d['selection_only'] = False
+        if case == 11:
+            for kind in ('won','lost'):
+                d['switches']['quarter'][kind][0][0] += 1000
+        if case == 12: del d['evaluations'][0]['models']['a1']['record']
+        if case == 13: d['evaluations'][0]['models']['a1']['record'] = 'z'*64
+        if case == 14:
+            d['evaluations'][1]['models']['a1']['record'] = d['evaluations'][2]['models']['a1']['record']
+        if case == 15:
+            m = d['evaluations'][0]['models']
+            bound = min(20480-m['c1']['success'],m['a1']['success'])
+            delta = bound+1-d['switches']['quarter']['won'][0][0]
+            for kind in ('won','lost'):
+                d['switches']['quarter'][kind][0][0] += delta
         reject(lambda:validate(d,b,order))
     rows = deepcopy(data['evaluations'])
     for row in rows:

@@ -1,6 +1,7 @@
 """Choose between two samplers on two matched seeds and four opened banks."""
 from pathlib import Path
 import json
+import re
 import shutil
 
 import numpy as np
@@ -114,17 +115,29 @@ def validate(data, base, order):
     score = tally(data['evaluations'],order)
     for name,value in score.items():
         assert data[name] == value
+    fingerprints = set()
     for i,r in enumerate(data['evaluations']):
         matched(base,r,i)
+        for k in REF+CANDIDATES:
+            value = r['models'][k].get('record','')
+            assert isinstance(value,str) and re.fullmatch('[0-9a-f]{64}',value)
+            assert value not in fingerprints
+            fingerprints.add(value)
         for k,train in data['training'].items():
             assert r['models'][k]['sha'] == train['model']['sha']
-    for m in order:
+    def counts(prefix):
+        return np.array([[r['models'][prefix+i]['success'] for r in data['evaluations']]
+                         for i in '12'],dtype=np.int64)
+    ctrl = counts('c')
+    for m,prefix in zip(order,'ab',strict=True):
         row = score['counts'][m]
+        method = counts(prefix)
         assert abs(data['contrasts'][m]['macro']['pp']-row['pp']) < 1e-10
         wins = data['switches'][m]
         a,b = (np.asarray(wins[k]) for k in ('won','lost'))
         assert a.shape == b.shape == (2,4) and a.dtype.kind == b.dtype.kind == 'i'
-        assert (a>=0).all() and (b>=0).all() and (a+b<=20480).all()
+        assert (a>=0).all() and (a<=np.minimum(20480-ctrl,method)).all()
+        assert (b>=0).all() and (b<=np.minimum(20480-method,ctrl)).all()
         assert (a-b).tolist() == row['cells']
     contrast = score['counts'][order[1]]['pp']-score['counts'][order[0]]['pp']
     assert abs(data['contrasts']['second_minus_first']['macro']['pp']-contrast) < 1e-10
