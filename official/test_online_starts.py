@@ -111,7 +111,9 @@ def test(rms=False):
         horizon[::8]=350
         age=torch.where(done,0,age+1)
         if rms and t%32==0:
-            sam.after_returns(t,data[:t//32])
+            # The real runner leaves inference mode after GAE, before alg.update().
+            with torch.inference_mode(False):
+                sam.after_returns(t,data[:t//32])
         for b in boundaries:
             if b<=t<b+100:
                 s=acc.sampled_slots.long()

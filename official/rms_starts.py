@@ -54,6 +54,7 @@ class RmsStarts(OnlineStarts):
         assert self.ticks+1==len(self.tables)*SPAN+CAP
         assert self.ticks<ready(len(self.tables))
 
+    @torch.inference_mode()
     def after_returns(self,tick,data):
         assert tick==self.ticks==self.last_gae+HORIZON and not self.sealed
         self.last_gae=tick
