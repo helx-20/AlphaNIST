@@ -70,7 +70,7 @@ def save_plan(root,choices,screen_file,curve_file,*,first_file=None):
     data={'curve':curve_file.read_bytes(),'screen':screen_file.read_bytes()}
     curve=json.loads(data['curve'])
     validate_records(json.loads(data['screen']),curve)
-    assert (first_file is not None)==(choices['wave']==2)
+    assert choices['wave'] in (1,2,3) and (first_file is not None)==(choices['wave']!=1)
     if first_file is not None:
         data['original_screen']=first_file.read_bytes()
         validate_records(json.loads(data['original_screen']),curve)
@@ -87,7 +87,7 @@ def save_plan(root,choices,screen_file,curve_file,*,first_file=None):
 
 
 def locked(root,stamp,wave=1):
-    assert wave in (1,2)
+    assert wave in (1,2,3)
     folder=root/'search45'/f'wave{wave}'
     lock=folder/'choice.json'
     assert len(stamp)==64 and digest(lock)==stamp
@@ -100,8 +100,16 @@ def locked(root,stamp,wave=1):
         assert p['first_seeds']==[70,72]
     else:
         assert p['original_screen']==digest(folder/'original_screen.json')
-        assert p['classifier'] is None and p['first_seeds']==[74,76]
-        assert p['method']=='history' and p['updates']==1000 and p['net']>0
+        if wave==2:
+            assert p['classifier'] is None and p['first_seeds']==[74,76] and p['method']=='history'
+        else:
+            from score_split import SWEEP,scales
+            assert p['method']=='score' and p['classifier']==SAFETY and p['first_seeds']==[78,80]
+            assert p['capacity']==SWEEP and p['scales']==scales()
+            candidate=json.loads((folder/'screen.json').read_text())
+            original=json.loads((folder/'original_screen.json').read_text())
+            assert p['net']==score_gain(candidate,original)
+        assert p['updates']==1000 and p['net']>0
         assert p['control']=='ordinary' and p['entropy']==0.
     assert p['evaluation_seeds']==[2450000+wave*1000+i*100 for i in range(4)]
     trials={}
@@ -143,13 +151,17 @@ def references(root,trials):
     fresh=target/'valueReplay/live-968/catalog-968.pt'
     if fresh.is_file():
         paths.append(fresh)
-    if trials['m1'].name=='history':
-        prior=root/'search45/wave1'
-        if prior.is_dir():
-            _,p,ts=locked(root,digest(prior/'choice.json'))
-            paths.extend(prior/str(s)/'bank.pt' for s in p['evaluation_seeds'])
-            for t in (ts['c1'],ts['c2']):
-                paths.extend(t.folder(target)/f'catalog-{s}.pt' for s in t.seeds)
+    method=trials['m1'].name
+    if method in ('history','score'):
+        # Wave numbers name protocols. Per-action splitting runs before history.
+        for wave in ((1,3) if method=='history' else (1,)):
+            prior=root/'search45'/f'wave{wave}'
+            if prior.is_dir():
+                _,p,ts=locked(root,digest(prior/'choice.json'),wave)
+                paths.extend(prior/str(s)/'bank.pt' for s in p['evaluation_seeds'])
+                for t in (ts['c1'],ts['c2']):
+                    paths.extend(t.folder(target)/f'catalog-{s}.pt' for s in t.seeds)
+        paths.extend(root/'balanced20'/name/'panel.pt' for name in ('forkMain','forkUniform','forkSmoke'))
     return paths
 
 
@@ -158,6 +170,8 @@ def distinct(info,refs,catalogs,tables):
     forbidden=set()
     def insert(path,fresh):
         data=load(path)
+        if path.name=='panel.pt' and not fresh:
+            data=data['bank']
         assert data['info']==info
         current=keys(data)
         if fresh:
@@ -250,7 +264,30 @@ def check_prefix(original,final):
             assert left[k]==right[k]
 
 
-def history_plan(history,screen,curve,prior,original=None):
+def score_gain(candidate,screen):
+    """Bind the per-step screen to both actual training runs and the prior shared control."""
+    from score_split import SWEEP,scales
+    assert candidate['selection_only'] and candidate['updates']==1000
+    assert candidate['evaluation']['bank']==screen['evaluation']['bank']==SCREEN
+    assert candidate['training']['ordinary']==screen['training']['ordinary']
+    ordinary=candidate['training']['ordinary']
+    trial=candidate['training']['score']
+    pair(ordinary,trial)
+    assert trial['start']==START and trial['entropy']==0. and trial['updates']==1000
+    assert trial['scale_sha']==SWEEP and trial['score_scales']==scales()
+    assert trial['path_limit']==32 and trial['period']==1
+    m=candidate['evaluation']['models']
+    for name in ('ordinary','start','ordinary_default'):
+        assert m[name]==screen['evaluation']['models'][name]
+    for name in ('score','ordinary'):
+        assert candidate['training'][name]['stem']==Trial(name,66,1000).stem
+        assert candidate['training'][name]['model']['sha']==m[name]['sha']
+    gain=m['score']['success']-m['ordinary']['success']
+    assert candidate['net']=={'score':gain} and candidate['nomination']==('score' if gain>0 else None)
+    return gain
+
+
+def history_plan(history,screen,curve,prior,original=None,*,scored=False):
     """An ordinary shared control is permitted in screening only."""
     assert history['selection_only'] and history['updates']==1000
     assert history['evaluation']['bank']==SCREEN and curve['decision']['status']!='rising'
@@ -266,6 +303,14 @@ def history_plan(history,screen,curve,prior,original=None):
     m=history['evaluation']['models']
     for k in ('ordinary','ordinary_default','start'):
         assert m[k]==screen['evaluation']['models'][k]
+    if scored:
+        from score_split import SWEEP,scales
+        net=score_gain(history,screen)
+        if net<=0:
+            return None
+        return dict(wave=3,method='score',control='ordinary',updates=1000,entropy=0.,
+                    start=START,classifier=SAFETY,first_seeds=[78,80],net=net,capacity=SWEEP,
+                    scales=scales(),evaluation_seeds=[2453000+i*100 for i in range(4)])
     net=m['history']['success']-m['ordinary']['success']
     assert history['net']=={'history':net}
     assert history['nomination']==('history' if net>0 else None)
@@ -276,16 +321,16 @@ def history_plan(history,screen,curve,prior,original=None):
                 evaluation_seeds=[2452000+i*100 for i in range(4)])
 
 
-def freeze_history(root,history_file,screen_file,curve_file):
+def freeze_history(root,history_file,screen_file,curve_file,*,scored=False):
     previous=root/'search45/wave1/choice.json'
     # Recompute any previous confirmation and log its digest before opening more data.
     prior=run(root,digest(previous)) if previous.is_file() else None
     hist,first,curve=[json.loads(p.read_text()) for p in (history_file,screen_file,curve_file)]
     saved=previous.parent/'curve.json'
     original=json.loads(saved.read_text()) if prior is not None else None
-    choices=history_plan(hist,first,curve,prior,original)
+    choices=history_plan(hist,first,curve,prior,original,scored=scored)
     if choices is None:
-        raise ValueError('History does not qualify for replication')
+        raise ValueError('Candidate does not qualify for replication')
     choices.update(screen=digest(history_file),original_screen=digest(screen_file),curve=digest(curve_file),
                    previous=digest(previous) if prior is not None else None)
     if prior is not None:
@@ -299,10 +344,11 @@ if __name__=='__main__':
     root=Path(sys.argv[1])
     if sys.argv[2]=='freeze':
         freeze(root,Path(sys.argv[3]),Path(sys.argv[4]))
-    elif sys.argv[2]=='history':
-        freeze_history(root,Path(sys.argv[3]),Path(sys.argv[4]),Path(sys.argv[5]))
-    elif sys.argv[2] in ('score','score-history'):
-        wave=1 if sys.argv[2]=='score' else 2
+    elif sys.argv[2] in ('history','per-step'):
+        freeze_history(root,Path(sys.argv[3]),Path(sys.argv[4]),Path(sys.argv[5]),
+                       scored=sys.argv[2]=='per-step')
+    elif sys.argv[2] in ('score','score-history','score-per-step'):
+        wave=('score','score-history','score-per-step').index(sys.argv[2])+1
         print(json.dumps(run(root,sys.argv[3],wave),allow_nan=False,indent=2))
     else:
         raise ValueError('Expected freeze or score')

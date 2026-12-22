@@ -22,7 +22,8 @@ def select(net):
     return 'split' if net['split']>=net['mean'] else 'mean'
 
 
-def screen(root,*,history=False):
+def screen(root,*,history=False,scored=False):
+    assert not (history and scored)
     bank=root/'validation8741'
     assert digest(bank/'bank.pt')==SCREEN
     start=Path(Path('stable.path').read_text().strip())
@@ -30,7 +31,8 @@ def screen(root,*,history=False):
     old=verified(Path('LongControlStableA.log'),54000)
     models={'start':('valid-53000',start),'ordinary_default':('LongControlStableA-54000',old)}
     results={}
-    methods=('ordinary','history') if history else ('ordinary','split','mean')
+    method='score' if scored else 'history' if history else None
+    methods=('ordinary',method) if method else ('ordinary','split','mean')
     for name in methods:
         t=Trial(name,66,1000)
         row=training(root/'target20',t)
@@ -59,8 +61,8 @@ def screen(root,*,history=False):
             diffs[a+'_minus_'+b]=y[a]-y[b]
     paired=contrasts(np.stack(list(diffs.values()),axis=-1)[None],slots[None],list(diffs))
     net={k:int(diffs[k+'_minus_ordinary'].sum()) for k in methods[1:]}
-    if history:
-        pick='history' if net['history']>0 else None
+    if method:
+        pick=method if net[method]>0 else None
     else:
         pick=select(net)
     for k,z in diffs.items():
@@ -73,5 +75,7 @@ def screen(root,*,history=False):
 
 
 if __name__=='__main__':
-    assert sys.argv[2:] in ([],['history'])
-    print(json.dumps(screen(Path(sys.argv[1]),history=bool(sys.argv[2:])),allow_nan=False,indent=2))
+    args=sys.argv[2:]
+    assert args in ([],['history'],['score'])
+    print(json.dumps(screen(Path(sys.argv[1]),history=args==['history'],scored=args==['score']),
+                     allow_nan=False,indent=2))
