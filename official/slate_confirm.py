@@ -102,26 +102,53 @@ def prior_paths(root,w):
     return paths,dict(wave=w,lock=digest(lock),tables=[digest(path) for path in paths])
 
 
+# Append successful screening locks in actual admission order, regardless of wave number.
+# A plan depends on its predecessors only. Never infer a skipped wave from missing files.
+ADMITTED=(
+    (1,'3ca25cb167822a512ee925a7e86708a31da82e101787ab26549780c2e63bb047'),
+    (3,'e70824a0096dcfa35ce74399f3901522922964f92f3e4d39911c9a618b54befb'),
+)
+
+
+def predecessors(root,wave,admitted=None):
+    if admitted is None:
+        admitted=ADMITTED
+    ids=[w for w,_ in admitted]
+    assert ids[0]==1 and len(ids)==len(set(ids))
+    assert len({h for _,h in admitted})==len(ids)
+    i=ids.index(wave) if wave in ids else len(ids)
+    present={int(q.name[4:]) for q in (root/'search45').glob('wave[0-9]*')
+             if q.is_dir() and q.name[4:].isdigit()}
+    assert set(ids[:i])<=present<=set(ids)|{wave}
+    for w,sha in admitted[:i]:
+        assert digest(folder_for(root,w)/'choice.json')==sha
+    return [dict(wave=w,lock=sha) for w,sha in admitted[1:i]]
+
+
+def require_prior(root,wave,prior):
+    assert prior==predecessors(root,wave)
+
+
 def history(root,wave,*,prior=None):
-    """Record bank hashes before opening the new evaluation. Later slates are separate."""
-    # The published score protocol includes both machines' pilot tables and wave 1.
+    """Verify admissions by lock. Banks can still be in flight during training."""
     paths=initial_refs(root,{'m1':Trial('score',78,1000)})
-    if prior is None:
-        stages=sorted(int(q.name[4:]) for q in (root/'search45').glob('wave[0-9]*')
-                      if q.is_dir() and q.name[4:].isdigit())
-        assert 1 in stages and wave not in stages
-        waves=[w for w in stages if w!=1]
-    else:
-        waves=[v['wave'] for v in prior]
-        assert waves==sorted(set(waves)) and wave not in waves and 1 not in waves
-    items=[]
-    for w in waves:
-        more,r=prior_paths(root,w)
-        paths.extend(more)
-        items.append(r)
+    before=predecessors(root,wave)
     if prior is not None:
-        assert prior==items
-    return paths,items
+        assert before==prior
+    return paths,before
+
+
+def previous_tables(root,wave,prior):
+    """Collect every preceding table before permitting an evaluation."""
+    require_prior(root,wave,prior)
+    paths=[]
+    records=[]
+    for item in prior:
+        more,r=prior_paths(root,item['wave'])
+        assert r['lock']==item['lock'] and len(r['tables'])==8
+        paths.extend(more)
+        records.append(r)
+    return paths,records
 
 
 def freeze(root,source,wave):
@@ -162,6 +189,9 @@ def locked(root,stamp,wave):
     assert q is not None
     q.update(prior=p['prior'],reference_tables=p['reference_tables'],screen=p['screen'])
     assert p==q
+    require_prior(root,wave,p['prior'])
+    if wave in dict(ADMITTED):
+        assert dict(ADMITTED)[wave]==stamp
     return folder,p,trial_map(p)
 
 
@@ -173,8 +203,18 @@ def disjoint(root,p,ts,*,evaluation=True):
     tests=[f/'bank.pt' for f in folders] if evaluation else []
     for f in tests:
         assert digest(f)==f.with_suffix('.sha').read_text().strip()
-    row=distinct(load(root/'validation8741/bank.pt')['info'],refs,catalogs,tests)
-    assert row['reference_tables']==p['reference_tables']
+    more,archive=previous_tables(root,p['wave'],p['prior'])
+    row=distinct(load(root/'validation8741/bank.pt')['info'],refs+more,catalogs,tests)
+    expected=p['reference_tables']+[h for r in archive for h in r['tables']]
+    assert row['reference_tables']==expected
+    row['previous']=archive
+    path=folder_for(root,p['wave'])/'additional.json'
+    saved=dict(choice=digest(path.parent/'choice.json'),previous=archive,training=row['training_tables'])
+    if not evaluation and not path.exists():
+        with path.open('x') as f:
+            json.dump(saved,f,indent=2)
+    assert json.loads(path.read_text())==saved
+    row['additional']=digest(path)
     assert row['new_training_states']==32768 and row['new_states']==len(tests)*8192
     return row
 

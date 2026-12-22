@@ -1,10 +1,13 @@
 """Synthetic ties and incompatible screens. No evaluation outcomes from a held-out test."""
 from copy import deepcopy
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 import json
 
 from slate_confirm import BASELINE,Trial,choose,protocol,tables,seed_pair,trial_map,host_log
 from state_risk import digest
+from slate_confirm import predecessors,require_prior,previous_tables,ADMITTED
 
 
 def reject(fn):
@@ -58,6 +61,44 @@ def test():
         bad['training'][plan['method']]['ranks'][1]['seed']=99
         reject(lambda:choose(bad,base,w))
         reject(lambda:choose(d,base,9-w))
+    with TemporaryDirectory() as tmp:
+        root=Path(tmp)
+        paths=[root/'search45'/('wave'+str(w))/'choice.json' for w in (1,3,4,2)]
+        for p in paths[:2]:
+            p.parent.mkdir(parents=True)
+            p.write_text(p.parent.name)
+        order=[(1,digest(paths[0])),(3,digest(paths[1]))]
+        assert predecessors(root,4,order)==[dict(wave=3,lock=order[1][1])]
+        paths[2].parent.mkdir()
+        paths[2].write_text('wave4')
+        order.append((4,digest(paths[2])))
+        paths[3].parent.mkdir()
+        reject(lambda:predecessors(root,4,order))
+        paths[3].write_text('wave2')
+        order.append((2,digest(paths[3])))
+        assert [r['wave'] for r in predecessors(root,4,order)]==[3]
+        assert [r['wave'] for r in predecessors(root,2,order)]==[3,4]
+        paths[1].write_text('tampered')
+        reject(lambda:predecessors(root,4,order))
+        paths[1].unlink()
+        paths[1].parent.rmdir()
+        reject(lambda:predecessors(root,4,order))
+    with TemporaryDirectory() as tmp,patch('slate_confirm.ADMITTED',ADMITTED[:2]):
+        root=Path(tmp)
+        for w,name in [(1,'choice45'),(3,'choiceScore49')]:
+            p=root/'search45'/('wave'+str(w))/'choice.json'
+            p.parent.mkdir(parents=True)
+            p.write_bytes((f.parent/(name+'.json')).read_bytes())
+        assert dict(ADMITTED)[3]==digest(p)
+        prior=[dict(wave=3,lock=digest(p))]
+        require_prior(root,4,prior)
+        reject(lambda:require_prior(root,4,[]))
+        try:
+            previous_tables(root,4,prior)
+        except FileNotFoundError:
+            pass
+        else:
+            raise AssertionError('missing banks accepted')
     reject(lambda:host_log([],0,'m1','','','','',''))
     print('SLATE_CONFIRM_OK')
 
