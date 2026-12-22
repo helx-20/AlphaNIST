@@ -56,3 +56,26 @@ The number of independent episode starts fell across all RJ45 start types. The s
 
     python copy_plot.py . copyAllocation.png
     python copy_plot.py . copyAllocationCN.png --zh
+
+## Would a later start help?
+
+A delay until action 33 moved copies away from starts near assembly, but covered **fewer** of the later RJ45 safety failures. For starts near grasp it added three later safety failures to the set reached by the rule and lost eight. Seven pure timeouts came into reach and three left. The same change also removed 43 later safety failures from the set reached near assembly.
+
+We replayed the selection decision on the same unbranched streams at 53,000, 54,000 and 59,000. Each tick can use at most one quarter of the newly available lanes of the same task. The first two columns below count capacity across the whole measured stream, including ongoing episodes. The other columns restrict to RJ45 starts during ticks 352–1,112 inclusive, each with a full follow-up. A start counts once per rule, however many times it would receive copies.
+
+| Minimum completed actions | Used / available | Unused | Copies near assembly | Copies near grasp | Later safety reached, all RJ45 / 275 | Later safety reached near grasp / 72 | Pure timeouts reached near grasp / 89 |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 5,746 / 5,746 | 0 | 1,799 | 1,231 | 75 | 18 | 13 |
+| 8 | 5,744 / 5,746 | 2 | 1,452 | 1,322 | 55 | 17 | 11 |
+| 16 | 5,715 / 5,746 | 31 | 1,036 | 1,183 | 44 | 14 | 15 |
+| 32 | 5,570 / 5,746 | 176 | 781 | 1,170 | 33 | 13 | 17 |
+| 1, adjusted | 5,696 / 5,746 | 50 | 1,880 | 878 | 78 | 13 | 8 |
+| 8, adjusted | 5,388 / 5,746 | 358 | 1,405 | 925 | 53 | 13 | 8 |
+| 16, adjusted | 4,730 / 5,746 | 1,016 | 877 | 658 | 40 | 12 | 9 |
+| 32, adjusted | 4,106 / 5,746 | 1,640 | 597 | 596 | 26 | 10 | 8 |
+
+“Later” means a safety termination after the first five actions. For each reached start, the first and the closest selection are measured in actions remaining through termination. A failure on the selected action has one action remaining. Of the three added cases near grasp at a delay of 32, the nearest selection fell 1–5, 6–16 and 33–64 actions before termination, one each. Outcomes always refer to the original trajectories. We simulated no descendant trajectories here, so future scores, free lanes and branch weights still follow the original stream. The checkpoints share a diagnostic catalog. Pooled counts describe opportunities across runs and cannot establish a change in final success.
+
+The adjusted rule uses a separate 20,480-episode development sample from the risk classifier at 53,000, with a 0.9 action cap. The three diagnostic streams use uncapped actions. Within each task and start type, an episode contributes its mean score over active frames above the original request cutoff and one binary safety outcome. Episodes without a request drop out of this fit. With observed count O and predicted sum P, multiply scores by `clip(sqrt((O+8)/(P+8)),0.5,2)` before allocation, capping at one. This heuristic reduced the score more for starts near grasp (×0.573) than near assembly (×0.647). It did little to improve the coverage of interest.
+
+[Replay and inputs](family_replay.py) · [All cells and timing histograms](familyReplay.json) · [Checks](test_family_replay.py)
