@@ -201,6 +201,12 @@ def install(runner, factor):
             audit=TreeAudit(env.num_envs,env.device,os.getenv('NIST_SPLIT_AUDIT'))
             audit.slots=(target.slots if target else SlotAudit(reset_info.state_cell_indices,reset_info.state_tag_names))
             if light:
+                from temporal_rank import TemporalRank, TIMED
+                if name in TIMED:
+                    model=Path(os.environ['NIST_BRANCH_CAUSE']).with_name('StableAhead8.pt')
+                    audit.temporal=TemporalRank(name,model,env.device)
+                    rec=audit.temporal.fields
+                    event('TEMPORAL',raw.cfg.seed,name,rec['model'],rec['calibration'])
                 event('LIGHT_TREE',raw.cfg.seed,banner(light_period,quota),int(raw.cfg.seed)+820000,flush=True)
             else:
                 print('TREE_START',raw.cfg.seed,'tiers 8 4 2','floor 0.0625',flush=True)
@@ -216,7 +222,10 @@ def install(runner, factor):
             nonlocal branches,cuts
             if ticks>0 and ticks%period==0:
                 cloud=obs['perception'].reshape(env.num_envs,768,3)[:,::16].flatten(1)
-                scores=reset_info.split_net(torch.cat((obs['policy'],cloud),1)).softmax(1)[:,1]
+                features=torch.cat((obs['policy'],cloud),1)
+                scores=reset_info.split_net(features).softmax(1)[:,1]
+                if light and tree and not scored and audit.temporal is not None:
+                    scores=audit.temporal.score(features,scores)
                 weight=reset_info.episode_ratio
                 if scored:
                     branches+=audit.apply(ticks,reset_info,raw.episode_length_buf,scores,coin,

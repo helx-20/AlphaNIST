@@ -8,7 +8,8 @@ TWELFTHS=(3,6,12,16)
 FIELDS=('tick','task','age','slot','fan','units_before','score','copy_count')
 BUCKET=('steps','completed','failed','safety')
 PERIOD=8
-TUNED={'pulse':(4,100),'sparse':(16,100),'narrow':(8,200),'broad':(8,50)}
+TUNED={'pulse':(4,100),'sparse':(16,100),'narrow':(8,200),'broad':(8,50),
+       'softtime':(8,50),'producttime':(8,50)}
 
 
 def schedule(method):
@@ -82,6 +83,7 @@ class LightAudit:
     """Check mass exactly in twelfths. Store one row per fork and totals per weight."""
     def __init__(self,n,device,prefix,method=None):
         self.period,self.quota=schedule(method)
+        self.temporal=None
         self.per_check=[]
         if not prefix:
             raise ValueError('Expected a fresh split audit prefix')
@@ -112,6 +114,8 @@ class LightAudit:
         before=w[p.src]
         torch._assert_async((((before==.5)|(before==1))&((p.fan==2)|(p.fan==4))&
                              (before/p.fan>=.25)).all(),'leaf limit exceeded')
+        if self.temporal is not None:
+            self.temporal.record(p)
         self.before=(w[ids]*12).round().long().sum()
         child=before/p.fan
         self.after=torch.cat((child,child[p.owner],torch.full_like(w[p.keep].flatten(),4/3)))
@@ -156,9 +160,10 @@ class LightAudit:
         assert int(counts[:,1].sum())==len(rows)
         assert int(self.dropped.sum())==int(counts[:,4].sum())
         assert int(self.total[:,0].sum())==tick*self.n
+        extra={} if self.temporal is None else {'temporal':self.temporal.data()}
         with path.open('xb') as out:
             torch.save(dict(ticks=tick,rank=rank,fields=list(FIELDS),rows=rows,
                             period=self.period,quota=self.quota,per_check=torch.tensor(self.per_check),
                             counts=counts,dropped=self.dropped.cpu(),twelfths=list(TWELFTHS),bucket_fields=list(BUCKET),
-                            bucket=self.total.view(4,5,4).cpu(),slot_totals=self.slots.data()),out)
+                            bucket=self.total.view(4,5,4).cpu(),slot_totals=self.slots.data(),**extra),out)
         print('LIGHT_END',rank,tick,counts.sum(0).tolist(),flush=True)

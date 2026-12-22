@@ -11,7 +11,8 @@ from rsl_rl.storage import RolloutStorage
 import clone_state
 import commit_guard
 import search_trial
-from light_split import TUNED,schedule
+from light_split import TUNED,LightAudit,schedule
+from temporal_rank import TIMED,AHEAD,validate as verify_temporal
 from fork_returns import ForkReturns
 from guard import limits
 from tree_slots import SlotAudit
@@ -154,8 +155,16 @@ def run(folder,mode,*,light=False,method=None):
         raw.state[dst]=state
     if method:
         config['NIST_SEARCH']=method
+    audits=[]
+    def prepare_audit(*args,**kwargs):
+        audits.append(LightAudit(*args,**kwargs))
+        return audits[-1]
+    if method in TIMED:
+        config['NIST_BRANCH_CAUSE']=str(folder/'StableEqual20.pt')
+        config['NIST_SPLIT_AUDIT']=str(folder/method)
     expected_rng=torch.Generator().manual_seed(335)
-    with patch.object(search_trial,'Diagnostics',return_value=diagnostics), \
+    with patch('light_split.LightAudit',side_effect=prepare_audit), \
+         patch.object(search_trial,'Diagnostics',return_value=diagnostics), \
          patch.dict(os.environ,config,clear=True),patch.object(commit_guard,'dist',dist), \
          patch.object(clone_state,'Clone',return_value=clone), \
          patch.object(clone_state,'get_reset_state',lambda raw,src,*a:raw.state[src].clone()), \
@@ -222,6 +231,15 @@ def run(folder,mode,*,light=False,method=None):
         assert len(counts)==32//period and min(counts)>0 and repeat>0
         if method:
             assert pool.summary(1)[1]==sum(counts[:-1])
+        if method in TIMED:
+            audit,=audits
+            audit.save(33,0)
+            data=torch.load(folder/f'{method}-0.pt',weights_only=True)
+            check=verify_temporal(method,data['rows'].numpy(),data['temporal'])
+            assert check['low']['frames']==sum(counts)*4
+            assert check['high']['frames']==len(data['rows'])
+            assert data['quota']==50 and data['period']==8
+            assert (data['temporal']['high'][:,0]!=data['rows'][:,6]).any()
         print(mode,counts,'from earlier splits',repeat)
         return counts,repeat
 
@@ -234,6 +252,17 @@ if __name__=='__main__':
         copies,_=run(root,'loss',light=True)
         assert copies[0]==30
         for method,(period,quota) in TUNED.items():
-            copies,_=run(root,'loss',light=True,method=method)
+            if method in TIMED:
+                # The real checkpoint is tested separately in test_temporal_rank.
+                fake=torch.nn.Linear(294,2,bias=False)
+                with torch.no_grad():
+                    fake.weight.zero_()
+                    fake.weight[1,0]=2.
+                with patch('temporal_rank.digest',return_value=AHEAD), \
+                     patch('safety_timing.network',return_value=fake) as restore:
+                    copies,_=run(root,'loss',light=True,method=method)
+                    restore.assert_called_once_with(root/'StableAhead8.pt',device='cpu')
+            else:
+                copies,_=run(root,'loss',light=True,method=method)
             assert copies[0]==5*(400//quota+2*(400//(quota*4)))
     print('PASS')

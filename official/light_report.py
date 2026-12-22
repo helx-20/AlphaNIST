@@ -216,6 +216,11 @@ def audit_rank(root,arm,seed,rank,ticks,bank,smoke,*,trial=None):
             side=folder/f'tree-{ticks//32}-{rank}.pt'
             ledger=load(side)
             details,bucket=forks(ledger,rank,ticks,cells,a['slots'],trial.name if trial else None)
+            from temporal_rank import TIMED, validate as validate_temporal
+            if trial and trial.name in TIMED:
+                details['temporal']=validate_temporal(trial.name,ledger['rows'].numpy(),ledger['temporal'])
+            else:
+                assert 'temporal' not in ledger
             if trial and trial.name in TUNED:
                 v=ledger['counts'].numpy()
                 z=ledger['per_check'].numpy()
@@ -308,6 +313,12 @@ def run(root,arm,updates,*,trial=None):
     assert bool(trial)==any(x.startswith('SEARCH_START ') for x in lines)
     start=Path(Path('stable.path').read_text().strip())
     assert digest(start)==START
+    from temporal_rank import TIMED, metadata
+    timing=[]
+    if trial and trial.name in TIMED:
+        info=metadata(trial.name)
+        timing=[f"TEMPORAL {s} {trial.name} {info['model']} {info['calibration']}" for s in seeds]
+    assert sorted(x for x in lines if x.startswith('TEMPORAL '))==sorted(timing)
     offset=trial.offset if trial is not None else 0
     initial=START
     proof=[v for v in lines if v.startswith('EXTEND_START ')]

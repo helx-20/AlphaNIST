@@ -41,7 +41,7 @@ def run(model=None):
             rank=combine(method,c,h,curves)
         check=rankings(np.stack([c.numpy(),h.numpy()],1),curves)[label]
         np.testing.assert_allclose(rank.numpy(),check,atol=1.e-15,rtol=1.e-12)
-        p=plan(task,unit.long(),unit,rank,rng,quota=100)
+        p=plan(task,unit.long(),unit,rank,rng,quota=50)
         expected=torch.stack((c,h,rank.float()),1)
         low=torch.cat((p.dst[:,None],p.keep),1)
         data=dict(**metadata(method),high=expected[p.src],low=expected[low])
