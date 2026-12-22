@@ -7,6 +7,7 @@ import numpy as np
 import torch
 
 from admitted_mass import coefficient_stats
+from search_trial import SCORED
 from joint_compare import verified
 from light_split import FIELDS, BUCKET, TWELFTHS
 from risk_coverage import FIELDS as COVERAGE
@@ -159,7 +160,7 @@ def audit_rank(root,arm,seed,rank,ticks,bank,smoke,*,trial=None):
     assert len(cells)==8192 and torch.equal(cells,a['slots']['cells'])
     p,q=probabilities(cells)
     online=trial is not None and trial.name=='history'
-    scored=trial is not None and trial.name=='score'
+    scored=trial is not None and trial.name in SCORED
     draws=a['draw_summary']
     assert draws['seed']==seed+760000
     torch.testing.assert_close(a['p'],p,rtol=1e-11,atol=1e-13)
@@ -182,7 +183,7 @@ def audit_rank(root,arm,seed,rank,ticks,bank,smoke,*,trial=None):
         from score_report import verify
         assert arm=='tree'
         side=folder/f'tree-{ticks//32}-{rank}.pt'
-        details,bucket,billed=verify(rank,a,load(side),load(coverage),N)
+        details,bucket,billed=verify(rank,a,load(side),load(coverage),N,trial.name)
     else:
         billed=billing(load(coverage),rank,ticks,arm,a['slots'])
     meta=dict(bank=a['bank'],material=a['material'],initial=a['initial'],seed=seed,
@@ -263,7 +264,7 @@ def run(root,arm,updates,*,trial=None):
         assert trial.arm==arm and trial.updates==updates
     ticks=updates*32
     online=trial is not None and trial.name=='history'
-    scored=trial is not None and trial.name=='score'
+    scored=trial is not None and trial.name in SCORED
     smoke=updates==36 or (online and updates==128)
     seeds=(966,967) if smoke else (66,67)
     log=Path(stem(arm,smoke)+'.log')
@@ -365,6 +366,10 @@ def run(root,arm,updates,*,trial=None):
                 intervals=intervals,bucket=bucket.tolist(),twelfths=list(TWELFTHS),fields=list(BUCKET))
     if scored:
         from score_split import SWEEP,scales
+        if trial.name!='score':
+            from score_split import rule
+            divisor,damp=rule(trial.name)
+            result.update(reset_divisor=divisor,divide_by_path=damp)
         result.update(twelfths=None,group_names=['branched','unbranched'],scale_sha=SWEEP,
                       score_scales=scales(),path_limit=32,period=1)
     if online:

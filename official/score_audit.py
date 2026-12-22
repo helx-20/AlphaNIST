@@ -13,13 +13,13 @@ BUCKET=('steps','completed','failed','safety')
 
 
 class ScoreAudit:
-    def __init__(self,n,device,prefix,cutoff):
+    def __init__(self,n,device,prefix,cutoff,method='score'):
         assert prefix and cutoff>0 and cutoff%32==0 and (cutoff+1)*n<2**31
         self.n=n
         self.prefix=prefix
         self.ticks=0
         self.cutoff=cutoff
-        self.state=State(n,device)
+        self.state=State(n,device,method)
         self.lanes=torch.arange(n,device=device)
         self.capacity=torch.zeros((cutoff,5,3),device=device,dtype=torch.long)
         self.requests=torch.zeros((2,5*FAN),device=device,dtype=torch.long)
@@ -129,7 +129,7 @@ class ScoreAudit:
         assert len(discarded)==int(capacity[:,:,2].sum()) and int(self.total[:,0].sum())==tick*self.n
         assert len(ends)==int(capacity[:,:,0].sum())
         with p.open('xb') as stream:
-            torch.save(dict(ticks=tick,rank=rank,scale_sha=SWEEP,scales=self.state.cut.cpu(),
+            torch.save(dict(ticks=tick,rank=rank,method=self.state.method,scale_sha=SWEEP,scales=self.state.cut.cpu(),
                             fields=list(FIELDS),rows=rows,discard_fields=list(DISCARD),discarded=discarded,
                             leaf_fields=list(LEAVES),ends=ends,capacity_fields=list(CAPACITY),
                             capacity=capacity,requests=self.requests.cpu().view(2,5,FAN),

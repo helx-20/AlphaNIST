@@ -13,7 +13,7 @@ import torch
 from advantage_check import sha_file
 from advantage_trace import FIELDS
 from score_audit import FIELDS as FORK, LEAVES, DISCARD
-from search_trial import Trial
+from search_trial import Trial,SCORED
 from state_risk import digest, load
 
 
@@ -154,7 +154,7 @@ def run(root,trial,checked):
     proof=Path(trial.stem+'.json')
     report=json.loads(proof.read_text())
     adv=json.loads(checked.read_text())
-    assert trial.name=='score' and report['stem']==adv['name']==trial.stem
+    assert trial.name in SCORED and report['stem']==adv['name']==trial.stem
     assert report['solver_faults']==0 and report['log']==digest(Path(trial.stem+'.log'))
     assert adv['proof']==digest(proof) and report['model']['sha']==adv['model']
     base=trial.folder(root)
@@ -196,6 +196,7 @@ if __name__=='__main__':
     parser.add_argument('first',type=int)
     parser.add_argument('updates',type=int)
     parser.add_argument('advantage',type=Path)
+    parser.add_argument('--method',choices=SCORED,default='score')
     a=parser.parse_args()
-    t=Trial('score',a.first,a.updates)
+    t=Trial(a.method,a.first,a.updates)
     print(json.dumps(run(a.root,t,a.advantage),indent=2,allow_nan=False))

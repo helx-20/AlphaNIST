@@ -1,7 +1,7 @@
 """Replay all intersections of score thresholds, available room and path limits."""
 import numpy as np
 import torch
-from score_split import FAN,LIMIT,scales
+from score_split import FAN,LIMIT,scales,rule
 
 
 def allocate(key,score,path,task,room,cut):
@@ -34,6 +34,7 @@ def replay(d,times,cells,cap,events,discard,n,ticks):
     assert np.array_equal(left[index],where) and not birth[index].any()
     birth[index]=True
     cut=np.array(scales())
+    divisor,damp=rule(d.get('method','score'))
     by_task=np.zeros((2,5,FAN),dtype=np.int64)
     all_steps=d['bucket'].numpy()[:,:,0].sum(0)
     by_task[:,:,0]=all_steps-cap[:,:,0].sum(0)
@@ -65,8 +66,11 @@ def replay(d,times,cells,cap,events,discard,n,ticks):
             assert (root[pre]==root[idx]).all() and (slot[pre]==slot[idx]).all()
             task=cells[slot[idx]]%5
             group=i*5+task
-            room=cap[start:stop,:,0].ravel()//2
-            raw,eligible,extra,need=allocate(group,piece[i,j],path[pre],task,room,cut)
+            room=cap[start:stop,:,0].ravel()//divisor
+            active_score=piece[i,j].astype(np.float64)
+            if damp:
+                active_score/=path[pre]
+            raw,eligible,extra,need=allocate(group,active_score,path[pre],task,room,cut)
             assert np.array_equal(need,cap[start:stop,:,1].ravel())
             for k,val in enumerate((raw,eligible)):
                 delta=np.bincount(task*FAN+val,minlength=5*FAN).reshape(5,FAN)

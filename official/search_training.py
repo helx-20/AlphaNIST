@@ -7,7 +7,7 @@ import numpy as np
 
 from joint_compare import verified
 from light_report import run as audited, checkpoint, STEPS
-from search_trial import Trial
+from search_trial import Trial,SCORED
 from state_risk import load,digest,check_disjoint
 
 
@@ -23,8 +23,8 @@ def traces(trial,lines):
             assert len(r)==5 and u not in by[seed] and np.isfinite(r).all()
             assert all(isinstance(j,int) for j in r[:4]) and min(r)>=0
             assert r[0]==u*32*4096 and r[1]<=r[0]
-            if trial.name in ('mean','score'):
-                factor=7 if trial.name=='score' else 3
+            if trial.name in ('mean',*SCORED):
+                factor=7 if trial.name in SCORED else 3
                 assert r[2]<=r[3]<=r[2]*factor and r[2]>0 and r[4]>0
             else:
                 assert r[2:]==[0,0,0.]
@@ -65,12 +65,12 @@ def run(root,trial):
         for other in banks:
             check_disjoint(bank,other)
         banks.append(bank)
-        if trial.name in ('mean','score'):
+        if trial.name in ('mean',*SCORED):
             raw=load(trial.folder(root)/f'tree-{trial.updates}-{rank}.pt')['rows']
             for k,rec in series[seed].items():
                 before=raw[(raw[:,0]<k*32)&(raw[:,0]%32!=0)]
                 assert len(before)==rec[2] and int(before[:,7].sum())==rec[3]
-            key='prefix_copies' if trial.name=='score' else 'cuts'
+            key='prefix_copies' if trial.name in SCORED else 'cuts'
             assert series[seed][points[-1]][3]==out['ranks'][rank]['forks'][key]
     rows=[]
     prev=np.zeros(5)

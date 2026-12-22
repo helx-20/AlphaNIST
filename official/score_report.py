@@ -3,7 +3,7 @@ import numpy as np
 import torch
 from risk_coverage import FIELDS as COVERAGE
 from score_audit import FIELDS,DISCARD,LEAVES,CAPACITY,BUCKET
-from score_split import SWEEP,FAN,LIMIT,scales
+from score_split import SWEEP,FAN,LIMIT,scales,rule
 
 
 def segments(initial,slot,events,dropped,ends,n,ticks):
@@ -91,7 +91,9 @@ def audit_events(d,cells,cap,events,discard,n,ticks):
     assert ((fan>=2)&(fan<=eligible)&(fan==copies+1)&(request<=FAN)).all()
     t=cells[slot]%5
     cut=np.array(scales())[t]
-    required=1+((score[:,None]/(np.arange(1,FAN)+.5))>=cut[:,None]).sum(1)
+    divisor,damp=rule(d.get('method','score'))
+    adjusted=score/before if damp else score
+    required=1+((adjusted[:,None]/(np.arange(1,FAN)+.5))>=cut[:,None]).sum(1)
     assert np.array_equal(required,request) and np.array_equal(eligible,np.minimum(request,LIMIT//before))
     assert np.array_equal(np.repeat(t,copies),cells[discard[:,1]]%5)
     wanted=np.bincount(5*tick+t,weights=copies,minlength=ticks*5).reshape(ticks,5)
@@ -101,7 +103,7 @@ def audit_events(d,cells,cap,events,discard,n,ticks):
     assert (counts.sum(2)[0]==counts.sum(2)[1]).all()
     assert counts[0].sum()==n*ticks-cap[:,:,0].sum()
     assert np.array_equal(counts[1]@np.arange(FAN),cap[:,:,1].sum(0))
-    assert np.array_equal(cap[:,:,2],np.minimum(cap[:,:,1],cap[:,:,0]//2))
+    assert np.array_equal(cap[:,:,2],np.minimum(cap[:,:,1],cap[:,:,0]//divisor))
     assert cap[0,:,0].sum()==n and cap[0,:,1:].sum()==0
     assert (counts[0].cumsum(1)<=counts[1].cumsum(1)).all()
     granted=np.bincount(fan,minlength=FAN+1)[1:]
@@ -112,7 +114,7 @@ def audit_events(d,cells,cap,events,discard,n,ticks):
                 boundary_copies=int(copies[tick%32==0].sum()),max_path=int((fan*before).max()),
                 max_fan=int(fan.max()),requested_fan=counts[0].sum(0).tolist(),
                 eligible_fan=counts[1].sum(0).tolist(),issued_fan=granted.tolist(),
-                capacity=int((cap[1:,:,0]//2).sum()),mean_score=float(score.mean()),
+                capacity=int((cap[1:,:,0]//divisor).sum()),mean_score=float(score.mean()),
                 by_task=cap.sum(0).tolist())
 
 
@@ -149,7 +151,9 @@ def audit_usage(data,d,cap,cells,ends,times,n,ticks):
     return mass,bucket,expected
 
 
-def verify(rank,a,d,coverage,n):
+def verify(rank,a,d,coverage,n,method='score'):
+    assert d.get('method','score')==method
+    rule(method)
     ticks=a['ticks']
     assert d['ticks']==ticks and d['rank']==rank and d['scale_sha']==SWEEP
     assert d['scales'].tolist()==scales()

@@ -20,7 +20,7 @@ from test_branch_transition import Toy,Learner,build_clone
 
 
 @torch.inference_mode()
-def run(folder):
+def run(folder,method="score"):
     n=210
     ticks=96
     rng=torch.Generator().manual_seed(866)
@@ -70,7 +70,7 @@ def run(folder):
     st=agent.storage
     runner=Obj(env=env,alg=agent,is_distributed=True,
                save=lambda path,infos:Path(path).write_text('toy'))
-    trial=Obj(name='score',stem='test',updates=ticks//32,seeds=(66,67))
+    trial=Obj(name=method,stem='test',updates=ticks//32,seeds=(66,67))
     original_returns=agent.compute_returns
     reference=[]
     pool=ScoreReturns(agent)
@@ -80,7 +80,7 @@ def run(folder):
         pass
     dist=Obj(is_initialized=lambda:True,get_rank=lambda:0,get_world_size=lambda:1,
              all_reduce=noop,ReduceOp=Obj(SUM='sum',MIN='min'),broadcast=noop,barrier=noop)
-    config=dict(NIST_SEARCH='score',NIST_REWARD='five-official',NIST_LIGHT='1',NIST_RISK_MODE='tree',
+    config=dict(NIST_SEARCH=method,NIST_REWARD='five-official',NIST_LIGHT='1',NIST_RISK_MODE='tree',
                 NIST_PPO_REDUCTION='loss',NIST_TARGET_DIR=str(folder),NIST_SPLIT_AUDIT=str(folder/'tree'))
     def write(raw,state,dst,*args):
         raw.state[dst]=state
@@ -129,8 +129,18 @@ def run(folder):
     cover=load(folder/'coverage-tree-66.pt')
     a=load(folder/'advantages-66.pt')
     stats=check_advantages(a['data'],cover['rows'])
-    meta,_,rows=verify(0,ledger,tree,cover,n)
-    assert tree['rows'][:,6].unique(sorted=True).tolist()==list(range(2,9))
+    meta,_,rows=verify(0,ledger,tree,cover,n,method)
+    assert tree['method']==method
+    if method=='score':
+        assert tree['rows'][:,6].unique(sorted=True).tolist()==list(range(2,9))
+    else:
+        assert 2<=meta['max_fan']<=8
+        try:
+            verify(0,ledger,tree,cover,n,'score')
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError('arm mismatch')
     assert meta['repeated']>0 and meta['boundary_copies']>0
     assert pool.summary(3)[:2]==[meta['events']-int((tree['rows'][:,0]%32==0).sum()),meta['prefix_copies']]
     assert len(rows)>0 and len(stats['shift'])==3
@@ -154,5 +164,7 @@ def run(folder):
 if __name__=='__main__':
     torch.manual_seed(49)
     torch.set_num_threads(1)
-    with TemporaryDirectory() as folder:
-        run(Path(folder))
+    for method in search_trial.SCORED:
+        torch.manual_seed(49)
+        with TemporaryDirectory() as folder:
+            run(Path(folder),method)

@@ -5,6 +5,7 @@ from pathlib import Path
 import torch
 import torch.distributed as dist
 from guard import limits, execute
+from search_trial import SCORED
 
 
 @torch.inference_mode()
@@ -58,7 +59,7 @@ def install(runner, factor):
     if os.getenv('NIST_SEARCH'):
         from search_trial import Diagnostics
         diagnostics=Diagnostics(runner,runtime)
-    scored=diagnostics is not None and diagnostics.trial.name=='score'
+    scored=diagnostics is not None and diagnostics.trial.name in SCORED
     pending = {}
     ticks = 0
     last = torch.zeros(env.num_envs, dtype=torch.long, device=env.device)
@@ -176,7 +177,7 @@ def install(runner, factor):
             from score_split import SWEEP
             assert tree and light and cover is not None and diagnostics.pool is not None
             audit=ScoreAudit(env.num_envs,env.device,os.environ['NIST_SPLIT_AUDIT'],
-                             32*diagnostics.trial.updates)
+                             32*diagnostics.trial.updates,diagnostics.trial.name)
             audit.slots=target.slots
             event('SCORE_TREE',raw.cfg.seed,SWEEP,'fan 8 leaves 32 period 1 coin',int(raw.cfg.seed)+820000)
         elif tree:
