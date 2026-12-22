@@ -50,7 +50,11 @@ def entries(data,zh):
                exceptplug=label('Spare RJ45','RJ45 不分裂'),
                lowplug=label('RJ45 at 1/8','RJ45 名额 1/8'),
                onlyplug=label('RJ45 only','只分裂 RJ45'),
-               eighth=label('All at 1/8','全部名额 1/8'))
+               eighth=label('All at 1/8','全部名额 1/8'),
+               hazards=label('Safety only','只看安全失败'),
+               delays=label('Timeouts only','只看纯超时'),
+               afterfive=label('After action 5','第 5 步后失败'),
+               latehazard=label('Safety after 5','第 5 步后安全失败'))
     rows=[]
     if data.get('selection_only'):
         d=data['evaluation']['models']
