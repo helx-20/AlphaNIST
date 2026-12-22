@@ -22,6 +22,21 @@ def select(net):
     return 'split' if net['split']>=net['mean'] else 'mean'
 
 
+def check_baseline(control,evaluation):
+    """Verify the same training and per-trial references before scoring any new arm."""
+    here=Path(__file__).parent
+    lock=here/'choice45.json'
+    path=here/'searchScreen.json'
+    assert digest(lock)=='3ca25cb167822a512ee925a7e86708a31da82e101787ab26549780c2e63bb047'
+    assert digest(path)==json.loads(lock.read_text())['screen']
+    ref=json.loads(path.read_text())
+    assert ref['selection_only'] and ref['updates']==1000 and ref['steps']==1000*STEPS
+    assert json.loads(json.dumps(control,allow_nan=False))==ref['training']['ordinary']
+    assert evaluation['bank']==ref['evaluation']['bank']==SCREEN
+    for k in ('ordinary','ordinary_default','start'):
+        assert json.loads(json.dumps(evaluation['models'][k],allow_nan=False))==ref['evaluation']['models'][k]
+
+
 def screen(root,*,history=False,scored=False):
     assert not (history and scored)
     bank=root/'validation8741'
@@ -48,6 +63,8 @@ def screen(root,*,history=False,scored=False):
         assert sum(s.startswith('EVAL_DONE 2560 ') for s in lines)==8
         models[name]=(key,model)
     summary,y,slots=audit(bank,8741,models)
+    if method:
+        check_baseline(results['ordinary'],summary)
     baseline=load(start)['actor_state_dict']['distribution.std_param'].flatten()[:7].tolist()
     tails={}
     for key,r in results.items():

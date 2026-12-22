@@ -45,6 +45,30 @@ the 53,000 policy. A relative win can coexist with loss of absolute performance.
   long study is positive, use the long study's terminal training budget and
   optimizer settings for both arms.
 
+### Reusing the ordinary control
+
+Every subsequent 1,000-update screen at the same settings reuses the same
+ordinary endpoint. The [reference record](searchScreen.json) is pinned
+by the [first selection](choice45.json). Before calculating a new
+difference, [check_baseline](search_screen.py) verifies the ordinary
+training record, both catalogs, the starting and ending model digests,
+and the trial records. A different training run with the same success
+count cannot substitute for this baseline.
+
+| Role | Model | Worker seeds | Entropy coefficient | New actions | Clean / 20,480 | Success | Model digest | Trial digest |
+|---|---:|---|---:|---:|---:|---:|---|---|
+| Start | 53,000 | — | — | 0 | 20,209 | 98.677% | 95cc37b7 | 53f98424 |
+| Shared screening control | 54,000 | 66/67 | 0 | 262,144,000 | 20,240 | 98.828% | 89e70245 | 0813dfd9 |
+| Original entropy reference | 54,000 | 66/67 | 0.006 | 262,144,000 | 20,190 | 98.584% | 3eb2d514 | 7ba17a57 |
+
+Digests above are eight-character prefixes. Validation uses the same
+20,480 trials on validation8741 (bank digest 3dab54f3). Use the matching
+entropy coefficient for the baseline. The [long extension](EXTENSION.md)
+reuses the 54,000 control and adds checkpoints from a scheduled episode
+restart on workers 68/69. Its checkpoints apply to the same two-stage
+schedule only. Independent confirmation uses fresh training pairs and
+held-out evaluation tables, kept separate from these screening results.
+
 ### Prefix estimates in the second treatment
 
 At a fork within the current 32-action batch, use all immediate child
