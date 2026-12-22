@@ -169,6 +169,8 @@ def verify(rank,a,d,coverage,n):
     initial,slots,leaves=audit_starts(a,cap,cells,ends,dropped,n,ticks,d['tail'].numpy())
     info=audit_events(d,cells,cap,events,dropped,n,ticks)
     times=segments(initial,slots,events,dropped,ends,n,ticks)
+    from score_priority import replay
+    replay(d,times,cells,cap,events,dropped,n,ticks)
     mass,bucket,expected=audit_usage(a,d,cap,cells,ends,times,n,ticks)
     assert coverage['fields']==list(COVERAGE) and coverage['loss']
     assert coverage['ticks']==ticks and coverage['n']==n

@@ -30,6 +30,10 @@ class ScoreAudit:
         self.total=torch.zeros_like(self.bucket)
         self.mass=torch.empty(cutoff,dtype=torch.float64,device=device)
         self.slots=None
+        # Physical lane order, before assignment. The first action follows only
+        # fresh resets and has no check. Include a zero sentinel row at tick 0.
+        self.buffer=torch.zeros((min(3200,cutoff),n),device=device,dtype=torch.float32)
+        self.frames=[]
 
     def apply(self,tick,acc,age,score,coin,splitter,obs,cover,pool,last):
         assert tick==self.ticks and 0<tick<self.cutoff
@@ -37,6 +41,8 @@ class ScoreAudit:
         slots=acc.sampled_slots
         state=self.state
         w=acc.episode_ratio
+        assert score.dtype==self.buffer.dtype
+        self.buffer[tick%len(self.buffer)].copy_(score)
         p=state.plan(task,age,score,coin)
         a=p.src
         d=p.dst
@@ -95,8 +101,14 @@ class ScoreAudit:
         self.total.index_add_(0,j,v)
         state.reset(done)
 
+    def retain(self,tick):
+        start=self.frames[-1][1] if self.frames else 0
+        assert start<tick<=start+len(self.buffer) and start%3200==0
+        self.frames.append((start,tick,self.buffer[:tick-start].to('cpu',copy=True)))
+
     @torch.inference_mode()
     def flush(self,tick,multi,primary):
+        self.retain(tick)
         if multi:
             dist.all_reduce(self.bucket)
         if primary:
@@ -106,6 +118,8 @@ class ScoreAudit:
     @torch.inference_mode()
     def save(self,tick,rank):
         assert tick==self.cutoff==self.ticks and self.rows
+        if not self.frames or self.frames[-1][1]!=tick:
+            self.retain(tick)
         p=Path(f'{self.prefix}-{rank}.pt')
         rows=torch.cat(self.rows).cpu()
         discarded=torch.cat(self.discards).cpu()
@@ -120,5 +134,5 @@ class ScoreAudit:
                             leaf_fields=list(LEAVES),ends=ends,capacity_fields=list(CAPACITY),
                             capacity=capacity,requests=self.requests.cpu().view(2,5,FAN),
                             bucket_fields=list(BUCKET),bucket=self.total.cpu().view(2,5,4),
-                            mass=self.mass.cpu(),tail=self.tail.cpu()),stream)
+                            mass=self.mass.cpu(),tail=self.tail.cpu(),scores=self.frames),stream)
         event('SCORE_END',rank,tick,len(rows),len(discarded),len(ends))
