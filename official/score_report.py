@@ -184,6 +184,8 @@ def verify(rank,a,d,coverage,n):
     np.testing.assert_allclose(rows[:,5],rows[:,4]*scale[rows[:,0].astype(int)//(n*32)],rtol=2e-9,atol=0)
     assert (rows[:,6]>=0).all() and (np.abs(rows[:,6]-rows[:,5])<1+1e-9).all()
     assert int(a['draws'].sum())==len(initial)+len(dropped)+len(d['tail'])
+    from score_distance import timing
+    info['last_split']=timing(times,rows,n,ticks)
     info.update(starts=len(initial),final_unused=len(d['tail']),unique_failure_starts=len(np.unique(rows[:,1])),
                 leaves_per_start=np.bincount(leaves,minlength=LIMIT+1)[1:].tolist(),
                 min_failure_weight=float(rows[:,4].min()) if len(rows) else None,

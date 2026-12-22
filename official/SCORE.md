@@ -29,3 +29,17 @@ At those scales the historical requests totaled 67,691 and 17,740 fit (95.60% of
 Exclude the 36-update engineering check on workers 966/967. Screen on workers 66/67 against the exact matched zero-entropy control 89e70245 on validation8741 (20,480 paired trials). Evaluate once at 54,000. If and only if the net success difference is positive, lock and retrain each arm on two independent worker pairs 78/79 and 80/81. Score the start and four final policies on four fresh disjoint tables with seeds 2453000, 2453100, 2453200 and 2453300. Keep them separate from all prior training, screening and confirmation catalogs.
 
 Use the [same confirmation rule](SEARCH.md) with 4,096 trials per task per table, stochastic actions at cap 0.9 and 375 steps. Require complete paired trials free of solver faults. A safety termination overrides simultaneous assembly. Require a positive difference for both training pairs and a strictly positive lower limit of the paired 95% interval for their average from 5,000 within-task, within-table slot resamples. The interval describes uncertainty in evaluation slots, conditional on those two training pairs. All results, including failed replications, stay in the record.
+
+### Timing of the last split
+
+[Match each failure](score_distance.py) to the final segment on its physical
+lane, checking the start ID and slot. Measure the number of actions from
+the most recent split on that path through termination, including the
+terminal action. A split just before failure has distance one. Count
+unbranched paths separately. A terminal can propagate directly through
+the most recent fork by averaging GAE only if that fork and terminal are
+in the same rollout and the fork is not on its first step. This describes
+which prefixes could receive that update, not the size of a gradient.
+Multiple leaves from one start count separately. Distinct starts for a
+union of bins are recomputed, since siblings can have different distances.
+A product above 16 cannot split further even if it is below 32.
