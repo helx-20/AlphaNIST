@@ -14,7 +14,7 @@ from light_split import schedule
 from variant_study import BASELINE,check_baseline
 
 
-CODE='5234826e6eaa3bc488701aa05bbd0831d599ccd9'
+CODE='9fe5345f8951324f7f563d74e0438916c9460991'
 CONFIG={'pulse':(4,100),'sparse':(16,100),'narrow':(8,200),'broad':(8,50)}
 SLATE=tuple(CONFIG)
 GPUS=dict(pulse=0,sparse=4,narrow=6,broad=2)
