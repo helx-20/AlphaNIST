@@ -233,3 +233,18 @@ Early and later columns show the change in counts of safety failures through act
 This analysis uses already scored tables and is descriptive. Few action draws per slot limit what a change of sign implies. The [full record](confirm45Cells.json) covers all 35 combinations of task and starting type. To reproduce it from the original trial records, run the [breakdown](replication_cells.py) with the replication summary and its adjacent outcome file.
 
     ./pyfast "$a/replication_cells.py" "$root" "$a/confirm45.json" > confirm45Cells.json
+
+### How much did the two training runs differ?
+
+Each column of success counts uses the same 81,920 trials. The two runs per arm differ in both training random streams and initial-state catalogs. The separately selected run on workers 66/67 uses a different evaluation bank and is excluded here.
+
+| Arm | 70/71 clean | 72/73 clean | Only second | Only first | Both fail | Second minus first, pp [95% interval] |
+|---|---:|---:|---:|---:|---:|---:|
+| Ordinary | 81,081 | 81,017 | 653 | 717 | 186 | −0.078 [−0.175, +0.019] |
+| Method | 81,045 | 81,081 | 700 | 664 | 175 | +0.044 [−0.056, +0.141] |
+
+The change in the method advantage between these two runs is +0.122 [−0.012, +0.257] percentage points. We computed both paired differences on each trial before drawing slots jointly. These intervals capture uncertainty in evaluation slots, conditional on the trained policies. Two training runs do not establish a general range for variation between seeds.
+
+[Run comparison](confirm45Pairs.json) from [training_pairs.py](training_pairs.py). Reproduce after scoring all trials.
+
+    ./pyfast "$a/training_pairs.py" "$root" "$a/confirm45.json" > confirm45Pairs.json
