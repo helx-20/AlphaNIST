@@ -135,6 +135,11 @@ def simulate(self,**kwargs):
     assert torch.equal(clone.friction.cpu()[sample['lane']],sample['friction'])
     del ref,sample
     print('DRIFT_START',iteration,cfg['sha'],cfg['score_sha']['equal'],flush=True)
+    if os.getenv('DRIFT_FOLLOW')=='1':
+        assert iteration==53000 and not os.getenv('DRIFT_FIRST')
+        from drift_follow import run
+        run(root,clone,actor,Step(),lambda:replay_pause(0))
+        return
     if os.getenv('DRIFT_FIRST')=='1':
         assert iteration==53000
         from drift_first import run
