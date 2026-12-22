@@ -44,3 +44,63 @@ To reconstruct the reference audit, use the training directories on either node.
     info = load(root / 'validation8741/bank.pt')['info']
     record = distinct(info, paths, [], [])
     verify(record)
+
+## Same-node results at 54,000
+
+The [five audited evaluations](parallelStudy.json) use bank 8741
+(3dab54f3) with the same 20,480 stochastic trials, 0.9 execution
+limit and 15 s horizon. Training was uncapped. Each of the four runs
+continued from the same 53,000 checkpoint for 262,144,000 actions
+with workers 66 and 67. All three sampling methods finished above
+ordinary PPO on this run. All paired intervals against ordinary
+include zero.
+
+| Policy | Clean | Macro | Won | Lost | Difference vs ordinary, pp [95% interval] | Safety | Pure timeout |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 53,000 | 20,206 | 98.662% | — | — | — | 214 | 60 |
+| Ordinary PPO | 20,254 | 98.896% | — | — | — | 162 | 64 |
+| 8-step mean | 20,287 | 99.058% | 181 | 148 | +0.161 [−0.020, +0.339] | 147 | 46 |
+| Failure history | 20,278 | 99.014% | 178 | 154 | +0.117 [−0.063, +0.301] | 145 | 57 |
+| Per-action score | 20,259 | 98.921% | 174 | 169 | +0.024 [−0.157, +0.210] | 159 | 62 |
+
+Won and lost count trials with opposite outcomes on the same slot and
+evaluation draw. Intervals resample matched initial-state slots by task,
+conditional on this one trajectory of training per arm. The development
+bank and training catalogs were already used on the first node.
+These measurements do not add a new independent confirmation pair.
+The earlier [two-pair check](SEARCH.md) of the mean rule remains in
+the record. The [per-action](SCORE.md) and [history](HISTORY.md)
+decisions still use their preselected first-node controls.
+
+Each task has 4,096 trials. The table gives clean successes.
+
+| Policy | Large gear | 16 mm peg | 12 mm peg | 8 mm rod | RJ45 |
+|---|---:|---:|---:|---:|---:|
+| 53,000 | 4,037 | 4,064 | 4,064 | 4,073 | 3,968 |
+| Ordinary PPO | 4,027 | 4,064 | 4,070 | 4,078 | 4,015 |
+| 8-step mean | 4,039 | 4,068 | 4,075 | 4,080 | 4,025 |
+| Failure history | 4,044 | 4,063 | 4,061 | 4,075 | 4,035 |
+| Per-action score | 4,040 | 4,059 | 4,067 | 4,077 | 4,016 |
+
+The 8-step rule gained 10 RJ45 trials and 12 large-gear trials over PPO.
+The history rule gained 20 and 17 respectively but lost nine on the
+12 mm peg. The largest increase in collected failures came from the
+per-action rule, which had the smallest observed gain in success.
+The number of failures was not used to rank the policies.
+
+| Arm | Model | Completed | Failed | Safety | Pure timeout | Failure ESS by start |
+|---|---:|---:|---:|---:|---:|---:|
+| Ordinary PPO | 2695df90 | 4,562,800 | 51,241 | 39,402 | 11,839 | 51,241 |
+| 8-step mean | 32ca153f | 4,146,164 | 63,702 | 48,426 | 15,276 | 48,059 |
+| Failure history | 37e8f1dd | 4,667,767 | 83,248 | 68,175 | 15,073 | 58,535 |
+| Per-action score | 0d5e5430 | 3,899,548 | 132,576 | 100,867 | 31,709 | 30,336 |
+
+Training failures include every branch. ESS is the Kish effective
+sample size of the failure coefficients after combining leaves of a
+single start. It measures concentration, not the number of independent
+gradient estimates. Solver faults were zero on all four runs.
+
+Recompute from the second node's working directory with access to the
+training logs, verified weights, raw records and evaluations.
+
+    ./pyfast "$a/parallel_report.py" study "$root" > parallelStudy.json
