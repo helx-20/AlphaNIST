@@ -1,0 +1,139 @@
+"""Exercise the actual score-fork and return hooks together on a CPU toy environment."""
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace as Obj
+from unittest.mock import patch
+
+import torch
+
+import clone_state
+import commit_guard
+import search_trial
+import weighted_ppo
+from advantage_check import check as check_advantages
+from score_report import verify
+from score_returns import ScoreReturns
+from state_risk import load
+from test_branch_transition import Toy,Learner,build_clone
+
+
+@torch.inference_mode()
+def run(folder):
+    n=210
+    ticks=96
+    rng=torch.Generator().manual_seed(866)
+    env=Toy(folder,n)
+    acc=env.acc
+    def concentrated(x):
+        score=150*(x[:,0]-.988)
+        return torch.stack((torch.zeros_like(score),score,torch.zeros_like(score)),1)
+    acc.split_net=concentrated
+    target=acc.target_training
+    target.combined=False
+    target.draw.ratio.fill_(1.)
+    env.max_episode_length=8
+    env.get_observations=env.obs
+    slots=acc.sampled_slots
+    draws=slots.bincount(minlength=n)
+    terms={}
+    ledger={}
+    def save(tick):
+        assert tick==ticks
+        ledger.update(ticks=tick,first=target.first,draws=draws.clone(),slots=target.slots.data())
+    target.save=save
+    env.termination_manager.get_term=lambda name:terms.get(name,env.dead)
+    physical=env.step
+
+    def step(actions):
+        physical(actions)
+        age=env.episode_length_buf
+        done=(torch.rand(n,generator=rng)<.25)|(age==env.max_episode_length)
+        bad=done&(torch.rand(n,generator=rng)<.16)
+        terms['abnormal']=bad
+        terms['success']=done&~bad
+        rewards=terms['success'].float()-.01*actions[:,0].abs()
+        age[done]=0
+        new=torch.randint(n,(int(done.sum()),),generator=rng)
+        slots[done]=new
+        acc.sampled_cells[done]=acc.state_cell_indices[new]
+        acc._sampler.state_ids.torch[done]=new
+        env.state[done]=new.float()/n
+        draws.add_(new.bincount(minlength=n))
+        return env.obs(),rewards,done,{}
+
+    env.step=step
+    obs=env.obs()
+    agent=Learner(obs)
+    agent.learning_rate=.001
+    st=agent.storage
+    runner=Obj(env=env,alg=agent,is_distributed=True,
+               save=lambda path,infos:Path(path).write_text('toy'))
+    trial=Obj(name='score',stem='test',updates=ticks//32,seeds=(66,67))
+    pool=ScoreReturns(agent)
+    agent.compute_returns=pool.compute
+    log=Obj(trial=trial,pool=pool,record=lambda actions:None,flush=lambda tick:None)
+    def noop(*args,**kw):
+        pass
+    dist=Obj(is_initialized=lambda:True,get_rank=lambda:0,get_world_size=lambda:1,
+             all_reduce=noop,ReduceOp=Obj(SUM='sum',MIN='min'),broadcast=noop,barrier=noop)
+    config=dict(NIST_SEARCH='score',NIST_REWARD='five-official',NIST_LIGHT='1',NIST_RISK_MODE='tree',
+                NIST_PPO_REDUCTION='loss',NIST_TARGET_DIR=str(folder),NIST_SPLIT_AUDIT=str(folder/'tree'))
+    def write(raw,state,dst,*args):
+        raw.state[dst]=state
+    def consume(a):
+        # The mock consumes every real minibatch with its loss weights but makes no optimizer step.
+        assert a is agent and st.step==32
+        u=0
+        for b in st.mini_batch_generator(4,5):
+            assert (b.loss_weight>0).all() and torch.isfinite(b.advantages).all()
+            u+=len(b.loss_weight)
+        assert u==n*32*5
+        st.clear()
+    clone=build_clone(env)
+    expected=torch.Generator().manual_seed(335)
+    with patch.dict(os.environ,config,clear=True),patch.object(commit_guard,'dist',dist), \
+         patch.object(clone_state,'Clone',return_value=clone), \
+         patch.object(clone_state,'get_reset_state',lambda raw,src,*a:raw.state[src].clone()), \
+         patch.object(clone_state,'set_reset_state',write), \
+         patch.object(search_trial,'Diagnostics',return_value=log),patch.object(weighted_ppo,'update',consume):
+        finish=commit_guard.install(runner,0.)
+        for t in range(ticks):
+            j=t%32
+            # A fresh reset may be overwritten, but its preceding terminal must be untouched.
+            prior_reward=st.rewards[:j].clone()
+            prior_done=st.dones[:j].clone()
+            action=agent.act(obs)
+            assert torch.equal(st.rewards[:j],prior_reward) and torch.equal(st.dones[:j],prior_done)
+            mean=obs['policy'][:,:8]+obs['perception'][:,:8]
+            torch.testing.assert_close(action,mean+(mean.sigmoid()+.25)*torch.randn(mean.shape,generator=expected),
+                                       rtol=0,atol=0)
+            before=obs.clone()
+            obs,reward,done,extras=env.step(action)
+            agent.process_env_step(obs,reward,done,extras)
+            for key in before.keys():
+                assert torch.equal(st.observations[key][j],before[key])
+            if j==31:
+                agent.compute_returns(obs)
+                assert not pool.edges and torch.isfinite(st.advantages).all()
+                agent.update()
+        runner.save(folder/'final.pt')
+        finish()
+    assert (folder/'final.pt').read_text()=='toy'
+    tree=load(folder/'tree-0.pt')
+    cover=load(folder/'coverage-tree-66.pt')
+    a=load(folder/'advantages-66.pt')
+    stats=check_advantages(a['data'],cover['rows'])
+    meta,_,rows=verify(0,ledger,tree,cover,n)
+    assert tree['rows'][:,6].unique(sorted=True).tolist()==list(range(2,9))
+    assert meta['repeated']>0 and meta['boundary_copies']>0
+    assert pool.summary(3)[:2]==[meta['events']-int((tree['rows'][:,0]%32==0).sum()),meta['prefix_copies']]
+    assert len(rows)>0 and len(stats['shift'])==3
+    print('SCORE_TRANSITION_OK',meta['events'],meta['copies'],meta['boundary_copies'],meta['max_path'])
+
+
+if __name__=='__main__':
+    torch.manual_seed(49)
+    torch.set_num_threads(1)
+    with TemporaryDirectory() as folder:
+        run(Path(folder))
