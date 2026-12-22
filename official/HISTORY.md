@@ -190,3 +190,64 @@ future observations, PPO updates or validation success.
 
     ./pyfast "$a/test_proposal_replay.py"
     ./pyfast "$a/proposal_replay.py" "$root/target20" 66 1000 > historyReplay66.json
+
+## Does the failure proposal also reduce the second moment of the advantage?
+
+The [offline comparison](slot_advantage_report.py) is separate from the
+training proposal and from the success criterion. It asks how concentrated
+the per-action coefficients would be for a fixed set of outcomes and
+advantage estimates. Squared advantages can reflect errors in the value
+function as well as hard decisions. They omit the policy score vector,
+temporal covariances, clipping and policy feedback. A smaller second moment
+here does not establish a smaller gradient variance or better performance.
+
+Use the [recorded advantages](SEARCH.md#advantage-normalization-diagnostic)
+of the online reset run. For each episode let $H$ be the sum of squared
+raw advantages over its actions. Use the same 1,600-tick cohorts and
+300-update half-life as the failure proposal. Within task let $u$ be total
+decayed $H$ divided by total decayed actions and let $d$ be the smoothed
+mean duration defined above. For slot $i$, let $h_i$ be decayed $H$ and
+$c_i$ decayed actions. The alternative sampling component is proportional to
+
+$$
+s_i = \sqrt{\frac{h_i+32du}{c_i+32d}}.
+$$
+
+Use half uniform probability within each task and the same 20% task
+allocation. Revert to uniform for a task without any squared advantage.
+Only raw advantages determine this [alternative](slot_advantage.py).
+For every worker, update and task with nonconstant scores, record the
+Pearson correlation over slots with the smoothed failure rate where defined.
+Also count actual successes and failures on slots in the highest tenth of
+the score during the subsequent validity of that ranking. Round the number
+of slots down and break exact ties by slot index. Report the failure fraction
+after correcting back to the target with the issuing weight.
+
+The cohort starting at ticks 0–1,599 can have actions through tick 1,948.
+The actual failure sampler uses it at start 1,950. The final batch for
+its advantages finishes after the reset at 1,952, so the first eligible
+new draw is **start 1,953**. Use this delay on every cohort. Do not drop
+long episodes to update earlier. Include issued starts through the last
+full-horizon opportunity, as in the equal-cost replay. Split each worker
+at every change in either law.
+
+For a candidate $q'$ in each stratum set $r=q'/q$ and $w=p/q'$.
+Measure the second moment per action and divide by the squared step-weighted
+mean for the scaled version.
+
+$$
+M=\frac{\sum r w^2 H}{\sum r L},\qquad
+\bar w=\frac{\sum r w L}{\sum r L},\qquad
+M_{\rm scaled}=M/\bar w^2.
+$$
+
+Average each statistic by the actual actions in its stratum. Repeat for
+the squared standardized advantages, holding the recorded standardization
+fixed. The actual PPO coefficients are normalized separately over each
+worker rollout, including open episodes. Report their measured second
+moment separately on the same eligible starts. All replays retain observed
+histories, including how often each slot was visited.
+
+    ./pyfast "$a/test_slot_advantage.py"
+    ./pyfast "$a/slot_advantage_report.py" "$root/target20" 66 1000 \
+        advantageHistory66U1000.json historyReplay66.json > slotAdvantage66.json
