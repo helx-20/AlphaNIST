@@ -276,13 +276,31 @@ def trained(root,trials):
     return out,reports
 
 
+def history_check(root,stamp,p,trials,*,evaluation=True):
+    """Keep the original history lock and also exclude intervening admissions."""
+    import slate_confirm as ledger
+    assert p['wave']==2 and p['method']=='history'
+    assert dict(ledger.ADMITTED)[2]==stamp
+    refs,prior=ledger.history(root,2)
+    assert [item['wave'] for item in prior]==[3,4] and len(refs)==56
+    plan=dict(p,prior=prior,reference_tables=[digest(path) for path in refs])
+    checked=ledger.disjoint(root,plan,trials,evaluation=evaluation)
+    assert checked['previous'][0]==dict(p['prior_score'],wave=3)
+    assert len(checked['reference_tables'])==72
+    assert checked['independent_tables']==(4 if evaluation else 0)
+    return checked
+
+
 def run(root,stamp,wave=1):
     folder,p,trials=locked(root,stamp,wave)
     records=[]
     samples=[]
     slots=[]
+    if wave==2:
+        checks=history_check(root,stamp,p,trials)
+    else:
+        checks=disjoint(root,trials,[folder/str(s) for s in p['evaluation_seeds']])
     models,details=trained(root,trials)
-    checks=disjoint(root,trials,[folder/str(s) for s in p['evaluation_seeds']])
     for s in p['evaluation_seeds']:
         for label in models:
             lines=Path(f"test45-{s}-{label}.log").read_text().splitlines()
