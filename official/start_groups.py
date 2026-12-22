@@ -178,9 +178,13 @@ def run(root,mode):
             continue
         for t,b in zip(ev[k]['cells'],ev['ordinary']['cells'],strict=True):
             assert t['done']==b['done'] and b['failed']-t['failed']==t['won_vs_ordinary']-t['lost_vs_ordinary']
-    return dict(source={s:digest(here/(s+'.json')) for s in sources},bank=SCREEN,
+    result=dict(source={s:digest(here/(s+'.json')) for s in sources},bank=SCREEN,
                 tasks=list(TASKS),tags=list(TAGS),order='tag * 5 + task',
                 training=tr,validation=ev)
+    if mode!='long':
+        from fixed_slots import run as fixed
+        result['fixed_slots']=fixed(root/'target20',trained)
+    return result
 
 
 if __name__=='__main__':
