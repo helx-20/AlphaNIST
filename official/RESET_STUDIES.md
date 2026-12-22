@@ -61,3 +61,19 @@ We used the [start type replay](priorReplay66.json) and [joint replay](jointRepl
 | bytask | 48,492 | 47,486 | 24.72% | 35.89% | 29.57% |
 
 The [combined replay](jointReplayAll66.json) uses the same launch windows for every row. Weighted steps use the raw ratio at launch, before any PPO normalization. The effective sample size (ESS) column uses the ratio of squared summed failure weights to the sum of squared failure weights before rollout normalization.
+
+## Measuring exposure on the actual rollout
+
+[The step audit](task_exposure.py) joins each PPO action to its originating reset ticket. It checks the stored ratio at every step against the issued ratio, including episodes spanning a proposal refresh. The per-worker multiplier is the reciprocal of the mean ratio across the same 32 × 4,096 entries. We keep raw ratios and normalized loss coefficients separate.
+
+For the [original history run](exposureHistory66.json), these are shares of the total across both workers. The fourth and fifth measures use the squared difference between the stored return target and the predicted value before any minibatch update. They do not include subsequent changes from value clipping or later PPO epochs.
+
+| Task | Actions | Raw ratio | Loss coefficient | Squared residual | Weighted squared residual | Weighted absolute advantage |
+|---|---:|---:|---:|---:|---:|---:|
+| Large gear | 10.570% | 11.008% | 11.008% | 14.853% | 11.813% | 9.371% |
+| Peg 16 mm | 20.198% | 20.204% | 20.204% | 18.216% | 18.966% | 19.664% |
+| Peg 12 mm | 21.062% | 20.991% | 20.991% | 16.609% | 17.467% | 19.464% |
+| Round peg 8 mm | 18.407% | 18.237% | 18.237% | 15.918% | 15.724% | 16.831% |
+| RJ45 | 29.763% | 29.559% | 29.560% | 34.403% | 36.030% | 34.670% |
+
+On the same worker rollouts, weighting the centering and scaling calculation would move the mean by 0.0054 standard deviations in absolute value on average. The mean ratio of weighted to unweighted standard deviations is 0.9422. The actual runs retain unweighted advantage standardization.
