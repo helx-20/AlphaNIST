@@ -128,6 +128,30 @@ def keys(bank):
     return {(int(cell)%5,x.tobytes()) for cell,x in zip(cells.tolist(),(state+0.).numpy(),strict=True)}
 
 
+PILOT_DIGESTS=(
+    ('d7fbd8d0026eaed7e79a2e81e75902eacdaf24f83fcd85f68725aa57bf011fc4',
+     'ef4c4fae6071c74a9fece926c44bd8ebaeb95dca4cfd90bb5c8779ea99668b81'),
+    ('fea9df9d4d4aab3fc403a84028b78dcbed8df43543f630a32fe6116d62b6315c',
+     'd17d8bef3cf8d467700fef21380da975f7cef37fb8ff2bbafbd3a53009bdc717'),
+)
+
+
+def retired_pilots(root,expected=PILOT_DIGESTS):
+    """Require both nodes' actual pilot catalogs, even with identical worker seeds."""
+    rel=Trial('ordinary',970,36).folder(Path('target20'))
+    entries={}
+    for base in (root,root/'retired/node1',root/'retired/node2'):
+        pair=[base/rel/f'catalog-{k}.pt' for k in (970,971)]
+        if base!=root and not any(p.is_file() for p in pair):
+            continue
+        assert all(p.is_file() for p in pair)
+        stamp=tuple(digest(p) for p in pair)
+        assert stamp in expected and stamp not in entries
+        entries[stamp]=pair
+    assert len(entries)==len(expected)
+    return [path for stamp in expected for path in entries[stamp]]
+
+
 def references(root,trials):
     """Includes the risk model's train, validation and diagnostic state tables."""
     a=root/'rollouts'
@@ -145,7 +169,10 @@ def references(root,trials):
     pilots=[f'{k}-{mode}' for k in ('H45000','J47000','K48000') for mode in ('train','valid','diag')]
     old=[root/'reset45000/bank.pt',*[a/x/'bank.pt' for x in pilots+['StableX10-train','smokePlainC']]]
     smoke=Trial('ordinary',970,36)
-    old.extend(smoke.folder(target)/f'catalog-{s}.pt' for s in smoke.seeds)
+    if trials['m1'].name in ('score','history'):
+        old.extend(retired_pilots(root))
+    else:
+        old.extend(smoke.folder(target)/f'catalog-{s}.pt' for s in smoke.seeds)
     paths.extend(x for x in old if x.is_file())
     paths.extend(target/'checkA'/f'catalog-{s}.pt' for s in (966,967))
     fresh=target/'valueReplay/live-968/catalog-968.pt'

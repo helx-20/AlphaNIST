@@ -186,7 +186,31 @@ def state():
         rejects(lambda:distinct({},[a],[b,c],[d]))
 
 
+def pilots():
+    from search_confirm import retired_pilots
+    with TemporaryDirectory() as folder:
+        root=Path(folder)
+        def catalogs(base,tag):
+            q=base/'target20/search/SearchOrdinaryS970U36'
+            q.mkdir(parents=True)
+            pair=[q/f'catalog-{k}.pt' for k in (970,971)]
+            for f in pair:
+                f.write_text(tag+f.name)
+            return pair
+        a=catalogs(root/'retired/node1','one')
+        b=catalogs(root,'two')
+        expected=[tuple(digest(p) for p in group) for group in (a,b)]
+        assert retired_pilots(root,expected)==a+b
+        b[1].write_bytes(a[1].read_bytes())
+        rejects(lambda:retired_pilots(root,expected))
+        b[0].write_bytes(a[0].read_bytes())
+        rejects(lambda:retired_pilots(root,expected))
+        a[1].unlink()
+        rejects(lambda:retired_pilots(root,expected))
+
+
 if __name__=='__main__':
+    pilots()
     candidates()
     followup()
     state()
