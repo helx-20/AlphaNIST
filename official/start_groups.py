@@ -57,10 +57,28 @@ def reduce_cells(fields):
                 cells=[one(slice(i,i+1)) for i in range(CELLS)])
 
 
+def actual_starts(cells,issued,roots,discard,tail,ends,audit):
+    """Count a root exactly once even when its leaves end out of order."""
+    drop=discard[:,1]
+    names=ends[:,2]
+    for idx in (drop,tail,names):
+        assert idx.ndim==1 and idx.dtype.kind in 'iu' and ((idx>=0)&(idx<len(cells))).all()
+    replaced=group(cells[drop])
+    unused=group(cells[tail])
+    starts=issued-replaced-unused
+    assert (starts>=roots).all()
+    assert starts.sum()==audit['starts'] and replaced.sum()==audit['copies']
+    assert unused.sum()==audit['final_unused']
+    _,first,inv=np.unique(ends[:,1],return_index=True,return_inverse=True)
+    assert np.array_equal(names[first[inv]],names)
+    np.testing.assert_array_equal(group(cells[names[first]]),starts)
+    return dict(replaced=replaced,tail=unused,starts=starts)
+
+
 def training(target,ref):
     folder=target/'search'/ref['stem'] if 'stem' in ref else target/'longRun'
     fields={}
-    for meta in ref['ranks']:
+    for rank,meta in enumerate(ref['ranks']):
         s=meta['seed']
         name=f"{ref['arm']}-{s}.pt"
         assert digest(folder/name)==meta['record']
@@ -82,6 +100,13 @@ def training(target,ref):
         record.update(steps=group(cells,counts[:,0]),done=group(cells,counts[:,1]),
                       issued=group(cells,a['draws'].numpy()))
         assert record['issued'].sum()==meta['draws']
+        if ref.get('name')=='score':
+            path=folder/f"tree-{ref['updates']}-{rank}.pt"
+            assert digest(path)==meta['split']
+            branches=load(path)
+            record.update(actual_starts(cells,record['issued'],record['roots'],
+                                       branches['discarded'].numpy(),branches['tail'].numpy(),
+                                       branches['ends'].numpy(),meta['forks']))
         for k,x in record.items():
             fields[k]=fields.get(k,0)+x
     result=reduce_cells(fields)
@@ -141,7 +166,7 @@ def validation(folder,models):
 
 
 def run(root,mode):
-    assert mode in ('long','searchScreen','historyScreen')
+    assert mode in ('long','searchScreen','historyScreen','scoreScreen')
     here=Path(__file__).parent
     def get(name):
         return json.loads((here/(name+'.json')).read_text())

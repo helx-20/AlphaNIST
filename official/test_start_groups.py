@@ -1,7 +1,7 @@
 """Check shared prefixes, rank-local roots and first-five cutoffs."""
 import numpy as np
 
-from start_groups import N,charges,reduce_cells,group
+from start_groups import N,charges,reduce_cells,group,actual_starts
 from start_rates import parts
 
 
@@ -53,6 +53,21 @@ def run():
     for k,v in m['totals'].items():
         assert abs(pieces(y,x)['totals'][k]+v)<1.e-12
     rejects(lambda:pieces(x,[dict(steps=0,failed=0)]+y[1:]))
+    # Four real starts in three cells. Two fresh draws replaced and one not consumed.
+    cells=np.array([0,2,2,7,11])
+    made=group(cells[[0,1,2,3,3,4,0]])
+    drop=np.array([[12,3,1],[15,4,5]])
+    end=np.array([[12,0,1],[13,2,3],[14,0,1],[15,1,2],[16,4,0],[17,2,3]])
+    tail=np.array([0])
+    info=dict(starts=4,copies=2,final_unused=1)
+    def check(x=drop,y=tail,z=end):
+        return actual_starts(cells,made,group(np.array([2,7])),x,y,z,info)
+    np.testing.assert_array_equal(check()['starts'],group(np.array([0,2,2,7])))
+    rejects(lambda:check(y=np.array([1])))
+    rejects(lambda:check(x=np.array([[12,3,1],[15,-1,5]])))
+    bad=end.copy()
+    bad[2,2]=2
+    rejects(lambda:check(z=bad))
     print('START_GROUPS_OK')
 
 

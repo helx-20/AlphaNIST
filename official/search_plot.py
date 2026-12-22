@@ -17,12 +17,15 @@ def entries(data,zh):
                split=label('Safety splits','安全分裂'),
                mean=label('Averaged branches','分支回报取均值'),
                history=label('Adaptive resets','按开局历史重采样'),
+               score=label('Per-step splits','逐步按分数分裂'),
                repeat=label('Long safety splits','安全分裂长训'))
     rows=[]
     if data.get('selection_only'):
         d=data['evaluation']['models']
         assert data['updates']==1000 and data['steps']==262144000
-        selected=('history',) if 'history' in data['net'] else ('split','mean')
+        single=[k for k in ('history','score') if k in data['net']]
+        assert len(single)<=1
+        selected=tuple(single) if single else ('split','mean')
         assert set(data['net'])==set(selected)
         for k in ('ordinary',*selected):
             a=d[k]
