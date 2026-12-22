@@ -1,5 +1,5 @@
 import numpy as np
-from extension_curve import changes
+from extension_curve import changes,indices
 
 
 def test():
@@ -16,6 +16,18 @@ def test():
         for i in range(1,7):
             data[name+str(i)]=rng.integers(0,2,slots.shape,dtype=np.int8)
     raw=changes(data,slots,6,reps=200)
+    partial={k:data[k] for k in ('start','c1','m1','c6','m6')}
+    assert indices('terminal')==(1,6)
+    quick=changes(partial,slots,'terminal',reps=200)
+    assert quick=={k:v for k,v in raw.items() if k[-1] in '16'}
+    assert quick['gap6']==raw['gap6'] and quick['gap_change6']==raw['gap_change6']
+    for k in ('c1','m1','c6','m6'):
+        try:
+            changes({q:v for q,v in partial.items() if q!=k},slots,'terminal',reps=200)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError('missing paired endpoint accepted')
     for j in range(2,7):
         d=data[f'm{j}']-data[f'c{j}']-data['m1']+data['c1']
         z=raw[f'gap_change{j}']

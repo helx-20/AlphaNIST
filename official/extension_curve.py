@@ -18,14 +18,22 @@ from search_trial import Trial
 from state_risk import digest
 
 
+def indices(n):
+    """Score the primary endpoint as soon as available without substituting any other point."""
+    if n=='terminal':
+        return (1,6)
+    if type(n) is not int or not 1<=n<=6:
+        raise ValueError('expected terminal or a cumulative count from 1 to 6')
+    return tuple(range(1,n+1))
+
+
 def changes(ys,slots,n,*,reps=5000):
     """Reuse identical cluster draws for endpoints and within-trial changes of the gap."""
-    assert 1<=n<=6
-    assert set(ys)=={'start',*(f'{a}{j}' for j in range(1,n+1) for a in ('c','m'))}
+    assert set(ys)=={'start',*(f'{a}{j}' for j in indices(n) for a in ('c','m'))}
     assert all(v.shape==slots.shape and np.isin(v,[0,1]).all() for v in ys.values())
     y={k:v.astype(float) for k,v in ys.items()}
     cols={}
-    for i in range(1,n+1):
+    for i in indices(n):
         a,b=y[f'c{i}'],y[f'm{i}']
         cols[f'gap{i}']=b-a
         cols[f'ordinary{i}']=a-y['start']
@@ -41,7 +49,7 @@ def changes(ys,slots,n,*,reps=5000):
             for entry in r.values():
                 entry['pp']*=2
                 entry['interval']=[2*v for v in entry['interval']]
-    for i in range(2,n+1):
+    for i in indices(n)[1:]:
         for k in raw['gap1']:
             a=raw[f'gap{i}'][k]['pp']-raw['gap1'][k]['pp']
             b=raw[f'method_change{i}'][k]['pp']-raw[f'ordinary_change{i}'][k]['pp']
@@ -60,7 +68,7 @@ def models(screen,training,n):
         prior=screen['training'][method]
         stage=r['stage']
         assert stage['start']==prior['model']['sha']
-        for i in range(1,n+1):
+        for i in indices(n):
             t=Trial(method,66,1000) if i==1 else Trial(method,68,5000,1000)
             tag=f'{label}{i}'
             iteration=53000+i*1000
@@ -79,7 +87,6 @@ def models(screen,training,n):
 
 
 def run(root,training_file,n):
-    assert 1<=n<=6
     training=json.loads(training_file.read_text())
     stamp=training['lock']
     screen=selected(root/'target20',stamp)
@@ -105,7 +112,7 @@ def run(root,training_file,n):
                                  limits('cpu',.9).tolist())
             assert abs(tails[key]['rates']['actual'][7]-reference['models'][key]['common_limit_rate'])<1.e-10
     points=[]
-    for i in range(1,n+1):
+    for i in indices(n):
         c,m=f'c{i}',f'm{i}'
         paired=pair(raw[c],raw[m])
         for k,v in [('macro',paired['all']),*paired['tasks'].items()]:
@@ -118,4 +125,5 @@ def run(root,training_file,n):
 
 
 if __name__=='__main__':
-    print(json.dumps(run(Path(sys.argv[1]),Path(sys.argv[2]),int(sys.argv[3])),indent=2,allow_nan=False))
+    n='terminal' if sys.argv[3]=='terminal' else int(sys.argv[3])
+    print(json.dumps(run(Path(sys.argv[1]),Path(sys.argv[2]),n),indent=2,allow_nan=False))
