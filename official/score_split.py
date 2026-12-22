@@ -6,6 +6,7 @@ import torch
 
 from state_risk import digest
 from blend_starts import BLENDS
+from task_capacity import CAPS,Room
 
 
 SWEEP='9fe031f7149246b4fb5b360f0766848125a4a39eddd38d072a375b7620845dfc'
@@ -14,7 +15,9 @@ LIMIT=32
 
 
 def rule(method):
-    """Budget divisor and path penalty for the four per-step samplers."""
+    """The divisor can vary by task. Zero reserves all fresh lanes."""
+    if method in CAPS:
+        return list(CAPS[method]),True
     if method in BLENDS:
         return BLENDS[method][0],True
     if method not in ('score','quarter','mass','thin'):
@@ -58,7 +61,7 @@ def take_sorted(tasks,limits,order):
     return order[p[position<limits[key]]],size
 
 
-def choose(task,age,path,score,gen,cut,ordinal,method='score'):
+def choose(task,age,path,score,gen,cut,ordinal,method='score',room=None):
     """Integer path products bound all leaves. Reset scores never enter the draw."""
     assert task.ndim==1 and task.shape==age.shape==path.shape==score.shape
     assert task.dtype==path.dtype==torch.long and cut.dtype==torch.float64
@@ -77,8 +80,16 @@ def choose(task,age,path,score,gen,cut,ordinal,method='score'):
     # Row-major candidates guarantee lane then ordinal tie breaking.
     lane,j=torch.where(eligible)
     order=priority[lane,j].argsort(descending=True,stable=True)
-    sel,required=take_sorted(task[lane],resets//divisor,order)
-    granted=torch.minimum(required,resets//divisor)
+    if method in CAPS:
+        # A state caches its five divisors on the rollout device.
+        if room is None:
+            room=Room(method,task.device)
+        assert room.method==method
+        spaces=room(resets)
+    else:
+        spaces=resets//divisor
+    sel,required=take_sorted(task[lane],spaces,order)
+    granted=torch.minimum(required,spaces)
     # Strictly decreasing priorities on each eligible source imply prefix allocation.
     extra=counts(lane[sel],len(task))
     torch._assert_async((j[sel]<extra[lane[sel]]).all(),'non-prefix ticket')
@@ -101,13 +112,14 @@ class State:
     def __init__(self,n,device,method='score'):
         self.method=method
         self.divisor,_=rule(method)
+        self.room=Room(method,device) if method in CAPS else None
         self.cut=torch.tensor(scales(),device=device,dtype=torch.float64)
         self.ordinal=torch.arange(1,FAN,device=device)
         self.path=torch.ones(n,device=device,dtype=torch.long)
         self.base=torch.ones(n,device=device,dtype=torch.float32)
 
     def plan(self,task,age,score,gen):
-        return choose(task,age,self.path,score,gen,self.cut,self.ordinal,self.method)
+        return choose(task,age,self.path,score,gen,self.cut,self.ordinal,self.method,self.room)
 
     def transfer(self,task,w,last,p):
         """Thin fresh starts by task independently of slot, then assign equal children."""
@@ -118,7 +130,10 @@ class State:
         torch._assert_async(((d[p.fresh]==1)&(b[p.fresh]==1)&(w[p.fresh]==1)).all(),'stale reset')
         remaining=p.resets-p.granted
         origin=(p.resets.double()/remaining.clamp_min(1)).float()
-        torch._assert_async((p.granted*self.divisor<=p.resets).all(),'too few fresh starts')
+        if self.room is None:
+            torch._assert_async((p.granted*self.divisor<=p.resets).all(),'too few fresh starts')
+        else:
+            torch._assert_async((p.granted<=self.room(p.resets)).all(),'task capacity exceeded')
         b[p.fresh]=origin[task[p.fresh]]
         d[src]*=p.fan
         d[dst]=d[src][p.owner]

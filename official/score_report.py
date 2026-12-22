@@ -5,6 +5,7 @@ from risk_coverage import FIELDS as COVERAGE
 from score_audit import FIELDS,DISCARD,LEAVES,CAPACITY,BUCKET
 from score_split import SWEEP,FAN,LIMIT,scales,rule
 from blend_starts import BLENDS,bound
+from task_capacity import room_by_task
 
 
 def segments(initial,slot,events,dropped,ends,n,ticks):
@@ -104,7 +105,8 @@ def audit_events(d,cells,cap,events,discard,n,ticks):
     assert (counts.sum(2)[0]==counts.sum(2)[1]).all()
     assert counts[0].sum()==n*ticks-cap[:,:,0].sum()
     assert np.array_equal(counts[1]@np.arange(FAN),cap[:,:,1].sum(0))
-    assert np.array_equal(cap[:,:,2],np.minimum(cap[:,:,1],cap[:,:,0]//divisor))
+    room=room_by_task(cap[:,:,0],divisor)
+    assert np.array_equal(cap[:,:,2],np.minimum(cap[:,:,1],room))
     assert cap[0,:,0].sum()==n and cap[0,:,1:].sum()==0
     assert (counts[0].cumsum(1)<=counts[1].cumsum(1)).all()
     granted=np.bincount(fan,minlength=FAN+1)[1:]
@@ -115,7 +117,7 @@ def audit_events(d,cells,cap,events,discard,n,ticks):
                 boundary_copies=int(copies[tick%32==0].sum()),max_path=int((fan*before).max()),
                 max_fan=int(fan.max()),requested_fan=counts[0].sum(0).tolist(),
                 eligible_fan=counts[1].sum(0).tolist(),issued_fan=granted.tolist(),
-                capacity=int((cap[1:,:,0]//divisor).sum()),mean_score=float(score.mean()),
+                capacity=int(room[1:].sum()),mean_score=float(score.mean()),
                 by_task=cap.sum(0).tolist())
 
 

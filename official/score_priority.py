@@ -2,6 +2,7 @@
 import numpy as np
 import torch
 from score_split import FAN,LIMIT,scales,rule
+from task_capacity import room_by_task
 
 
 def allocate(key,score,path,task,room,cut):
@@ -66,7 +67,7 @@ def replay(d,times,cells,cap,events,discard,n,ticks):
             assert (root[pre]==root[idx]).all() and (slot[pre]==slot[idx]).all()
             task=cells[slot[idx]]%5
             group=i*5+task
-            room=cap[start:stop,:,0].ravel()//divisor
+            room=room_by_task(cap[start:stop,:,0],divisor).ravel()
             active_score=piece[i,j].astype(np.float64)
             if damp:
                 active_score/=path[pre]

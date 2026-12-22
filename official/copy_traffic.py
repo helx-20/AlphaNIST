@@ -8,6 +8,7 @@ import numpy as np
 from five import TASKS
 from score_report import segments,audit_starts,audit_events
 from score_split import rule
+from task_capacity import CAPS,room_by_task
 from search_training import pair
 from search_trial import Trial
 from state_risk import digest,load
@@ -87,7 +88,7 @@ def worker(record,side,method,n):
         fresh=offered-copies
         assert fresh==(cells[slots]%5==task).sum()
         live_root=(cells[open_slot]%5==task).sum()
-        limit=(cap[1:,task,0]//rule(method)[0]).sum()
+        limit=room_by_task(cap[1:,:,0],rule(method)[0])[:,task].sum()
         assert copies<=limit
         steps=elapsed[live].sum()
         copied_steps=elapsed[copied].sum()
@@ -113,7 +114,7 @@ def verified(base,trial):
 
 
 def run(root,method,first):
-    assert method in ('score','quarter','mass','thin')
+    assert method in ('score','quarter','mass','thin',*CAPS)
     t=Trial(method,first,1000)
     a,b=(verified(Path('.'),x) for x in (t.control,t))
     pair(a,b)
