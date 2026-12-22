@@ -54,9 +54,43 @@ def entries(data,zh):
                hazards=label('Safety only','只看安全失败'),
                delays=label('Timeouts only','只看纯超时'),
                afterfive=label('After action 5','第 5 步后失败'),
-               latehazard=label('Safety after 5','第 5 步后安全失败'))
+               latehazard=label('Safety after 5','第 5 步后安全失败'),
+               softtime=label('Risk with floor','近期风险保底'),
+               producttime=label('Near-term risk','近期风险'),
+               retainbroad=label('Corrected 2%','修正前 2%'),
+               retainmean=label('Corrected 1%','修正前 1%'),
+               protect=label('Total at low end','低端用总风险'),
+               protectret=label('Plus correction','加回报修正'),
+               strata=label('Uniform strata','均匀分层'),
+               stratarisk=label('Risk strata','风险分层'))
     rows=[]
-    if data.get('selection_only'):
+    if data.get('selection_only') and 'evaluations' in data:
+        from paired_development import reference,validate
+        order=data['order']
+        validate(data,reference(Path(__file__).with_name('confirmVariants52.json')),order)
+        assert data['trials_per_arm']==163840
+        def columns(prefix):
+            joint=[table['models'][prefix+j] for table in data['evaluations'] for j in '12']
+            ok=sum(x['success'] for x in joint)
+            unsafe=sum(sum(x['safety']) for x in joint)
+            late=sum(sum(x['timeout']) for x in joint)
+            assert ok+unsafe+late==163840
+            return ok,[f"{ok/163840:.3%}",f"{unsafe:,}",f"{late:,}"]
+        ordinary,ctrl=columns('c')
+        assert ordinary==data['control']
+        rows.append((names['ordinary'],ctrl,None))
+        for k,p in zip(order,'ab',strict=True):
+            value,cell=columns(p)
+            assert value-ordinary==data['net'][k]
+            rows.append((names[k],cell,data['contrasts'][k]['macro']))
+        title=label('Screening with two training seeds and four tables',
+                    '用两组训练种子和四个初态库筛选候选方法')
+        sub=label('1,000 updates per run   /   163,840 trials per method   /   Previously opened development tables',
+                  '每次续训 1,000 轮，每种方法共 163,840 局，复用第 4 组已公开的四个测试库')
+        header=[label('Method','方法'),label('Success','成功率'),label('Unsafe','安全失败'),label('Timeout','超时')]
+        foot=label('The highest positive difference qualifies for a fresh test. This screen cannot establish a win.',
+                   '平均增益为正的首名进入独立复核。筛选结果不能单独证明方法优于普通组。')
+    elif data.get('selection_only'):
         d=data['evaluation']['models']
         if 'order' in data:
             selected=tuple(data['order'])
