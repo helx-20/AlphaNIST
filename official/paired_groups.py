@@ -1,0 +1,32 @@
+"""Development arms ordered before training. Omit waves without a registered design."""
+from paired_development import BASELINE, reference, validate
+from paired_jobs import resolve, score, validate_host
+from search_trial import ONLINE, SAFETY, START, Trial
+from risk_bands import BANDS
+from state_risk import digest
+
+GROUPS = {
+}
+
+
+def candidate(source,base,wave):
+    cfg=resolve(wave)
+    assert source['wave']==wave and source['baseline']==BASELINE
+    validate_host(source,cfg)
+    winner=validate(source,base,cfg['order'])
+    if winner is None:
+        return None
+    from slate_confirm import seed_pair, tables
+    assert source['net'][winner]>0
+    t=Trial(winner,seed_pair(wave)[0],1000)
+    assert t.entropy==0 and t.control.name=='ordinary'
+    return dict(wave=wave,method=winner,control='ordinary',updates=1000,entropy=0.,
+                start=START,classifier=None if winner in ONLINE and winner not in BANDS else SAFETY,
+                first_seeds=seed_pair(wave),evaluation_seeds=tables(wave),
+                order=cfg['order'],net=source['net'][winner],all_gains=source['net'],
+                baseline=BASELINE,development=cfg)
+
+
+def repeat_study(root,wave):
+    path=root/'development'/f'wave{wave}'/'plan.json'
+    return score(root,wave,digest(path))
