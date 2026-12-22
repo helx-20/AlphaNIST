@@ -43,3 +43,45 @@ which prefixes could receive that update, not the size of a gradient.
 Multiple leaves from one start count separately. Distinct starts for a
 union of bins are recomputed, since siblings can have different distances.
 A product above 16 cannot split further even if it is below 32.
+
+## What does averaging the continuations change?
+
+The [prefix calculation](score_prefix.py) holds the realized actions,
+values, rewards, terminal flags and lane assignments fixed. It compares
+the observed return estimator with following only the continuing source
+at each fork. Both estimators still see every branch as a separate
+training example after the fork. This is a diagnostic on one collection.
+It cannot estimate the success of a policy retrained with different returns.
+
+Let $A_t$ be the logged raw advantage, measured as return minus value.
+On a source about to split define $d_t$ as the arithmetic mean of $A_t$
+over its immediate children, including itself, minus its own $A_t$.
+Set $d_t=0$ elsewhere. With $\Delta_t$ denoting the source-only advantage
+minus the logged advantage, work backward within the current rollout.
+
+$$
+\Delta_{31}=0,\qquad
+\Delta_t=\gamma\lambda(1-\mathrm{done}_t)(\Delta_{t+1}-d_{t+1}).
+$$
+
+The correction uses the continuing lane's own future change once.
+The child mean already includes any later pooling on the logged paths.
+The first action of a rollout has no predecessor inside that rollout.
+The check compares the sum of absolute fork changes with the online
+counter. Float32 addition and subtraction of the value can cause small
+rounding errors. A [CPU rollout test](test_score_transition.py) compares
+all restored values with a second pass through the installed ordinary GAE.
+
+The prefix share counts actions with a reachable later fork in this
+rollout, even if all child advantages agree. Separately standardize
+each estimator on its own worker rollout, using the original unweighted
+mean and sample standard deviation. Report the coefficient-weighted
+root mean squared difference relative to the root mean square of the
+logged estimates. Standardization can also change non-prefix actions.
+These quantities precede PPO clipping.
+
+For each distinct start, classify all final leaves as all successful,
+all failed or mixed. Exclude an entire start from this breakdown if
+any leaf is unfinished at the cutoff. Report these censored starts
+separately and retain them in the full sample accounting. Repeated
+failures from one start remain part of the training counts.

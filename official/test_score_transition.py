@@ -13,6 +13,7 @@ import search_trial
 import weighted_ppo
 from advantage_check import check as check_advantages
 from score_report import verify
+from score_prefix import restore,measure_rank,summary
 from score_returns import ScoreReturns
 from state_risk import load
 from test_branch_transition import Toy,Learner,build_clone
@@ -70,6 +71,8 @@ def run(folder):
     runner=Obj(env=env,alg=agent,is_distributed=True,
                save=lambda path,infos:Path(path).write_text('toy'))
     trial=Obj(name='score',stem='test',updates=ticks//32,seeds=(66,67))
+    original_returns=agent.compute_returns
+    reference=[]
     pool=ScoreReturns(agent)
     agent.compute_returns=pool.compute
     log=Obj(trial=trial,pool=pool,record=lambda actions:None,flush=lambda tick:None)
@@ -114,6 +117,8 @@ def run(folder):
             for key in before.keys():
                 assert torch.equal(st.observations[key][j],before[key])
             if j==31:
+                original_returns(obs)
+                reference.append((st.returns-st.values)[...,0].clone())
                 agent.compute_returns(obs)
                 assert not pool.edges and torch.isfinite(st.advantages).all()
                 agent.update()
@@ -129,6 +134,20 @@ def run(folder):
     assert meta['repeated']>0 and meta['boundary_copies']>0
     assert pool.summary(3)[:2]==[meta['events']-int((tree['rows'][:,0]%32==0).sum()),meta['prefix_copies']]
     assert len(rows)>0 and len(stats['shift'])==3
+    # Compare the offline recursion with installed RSL-RL GAE on the exact same
+    # observations, rewards, terminal flags and critic. No averaging in that path.
+    raw=a['data'][:,0].double().numpy()
+    events=tree['rows'][:,:-1].long().numpy()
+    shift,mask,diffs=restore(raw,events,tree['discarded'].numpy(),tree['ends'].numpy(),
+                             0,agent.gamma*agent.lam)
+    ref=torch.stack(reference).double()
+    err=float((ref-torch.from_numpy(raw+shift)).abs().max())
+    assert err<2.e-6 and mask.any() and abs(shift).max()>1.e-3
+    assert len(diffs)==pool.count and abs(abs(diffs).sum()-float(pool.change))<pool.count*1.e-6
+    num,roots=measure_rank(a['data'],tree,agent.gamma*agent.lam,block=1)
+    assert summary([num])['events']==pool.count and num['prefixes']==mask.sum()
+    assert roots['branched']['mixed']>0 and roots['branched']['censored']>0
+    print('SCORE_PREFIX_DIRECT_OK',err,mask.sum(),num['events'],roots['branched'])
     print('SCORE_TRANSITION_OK',meta['events'],meta['copies'],meta['boundary_copies'],meta['max_path'])
 
 
