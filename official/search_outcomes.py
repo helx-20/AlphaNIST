@@ -85,7 +85,14 @@ def run(root,path,*,screen_dir=None):
         records=[data['evaluation']]
         assert records[0]['seed']==8741 and records[0]['bank']==SCREEN
         pairs=[('ordinary',k) for k in data['net']]
-        if 'order' in data:
+        if data.get('host')=='original':
+            from prior_study import BASELINE,SLATE
+            assert data['baseline']==BASELINE and data['order']==list(SLATE)
+            assert screen_dir is None and list(data['net'])==list(SLATE)
+            folders=[root/'validation8741']
+            stems={k:z['stem']+'-54000' for k,z in data['training'].items()}
+            stems.update(start='valid-53000')
+        elif 'order' in data:
             assert screen_dir is not None and digest(screen_dir/'bank.pt')==SCREEN
             assert list(data['net'])==data['order']
             folders=[screen_dir]

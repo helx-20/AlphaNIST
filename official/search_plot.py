@@ -34,7 +34,11 @@ def entries(data,zh):
                blendlow=label('History 25%, cap 25%','历史 25%，名额 25%'),
                blendhigh=label('History 50%, cap 25%','历史 50%，名额 25%'),
                widelow=label('History 25%, cap 50%','历史 25%，名额 50%'),
-               widehigh=label('History 50%, cap 50%','历史 50%，名额 50%'))
+               widehigh=label('History 50%, cap 50%','历史 50%，名额 50%'),
+               cellvar=label('Type and variance','分组加方差项'),
+               cell=label('Start type','按起始类型分组'),
+               variance=label('Variance','加方差项'),
+               softcost=label('Type, fourth root cost','分组加局长四次根'))
     rows=[]
     if data.get('selection_only'):
         d=data['evaluation']['models']
