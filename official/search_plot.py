@@ -38,7 +38,11 @@ def entries(data,zh):
                cellvar=label('Type and variance','分组加方差项'),
                cell=label('Start type','按起始类型分组'),
                variance=label('Variance','加方差项'),
-               softcost=label('Type, fourth root cost','分组加局长四次根'))
+               softcost=label('Type, fourth root cost','分组加局长四次根'),
+               bandweak=label('Safety strata, 8','安全分档，8 局'),
+               band=label('Safety strata, 32','安全分档，32 局'),
+               bandfirm=label('Safety strata, 128','安全分档，128 局'),
+               bandtotal=label('All failures, 32','总风险分档，32 局'))
     rows=[]
     if data.get('selection_only'):
         d=data['evaluation']['models']
