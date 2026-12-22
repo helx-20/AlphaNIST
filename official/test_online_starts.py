@@ -41,7 +41,7 @@ def edge():
 
 
 @torch.inference_mode()
-def test():
+def test(rms=False):
     edge()
     n=64
     ticks=4096
@@ -55,7 +55,16 @@ def test():
         acc.sampled_slots[env_ids]=state_ids[env_ids]
         return acc.sampled_slots
     acc._sampler=SimpleNamespace(reset=reset)
-    sam=OnlineStarts(cells,seed+760000)
+    data=None
+    if rms:
+        from rms_starts import RmsStarts
+        from slot_advantage import ready
+        sam=RmsStarts(cells,seed+760000)
+        data=torch.zeros((ticks//32,3,32,n))
+        boundaries=(ready(1),ready(2))
+    else:
+        sam=OnlineStarts(cells,seed+760000)
+        boundaries=(SPAN+CAP,2*SPAN+CAP)
     sam.attach(acc)
     base=TestStarts(cells,seed+760000)
     audit=SlotAudit(cells,['a','b','c'])
@@ -73,6 +82,11 @@ def test():
         slot=acc.sampled_slots.long().clone()
         weight=acc.episode_ratio.clone()
         start=t-1-age
+        if rms:
+            u,j=divmod(t-1,32)
+            data[u,2,j]=weight
+            data[u,0,j]=(slot.float()+1)**1.3*((lanes+t)%7-3)
+            data[u,1,j]=1.2
         if t==SPAN+CAP+1:
             reject(lambda:sam.observe(t,slot,age,weight+0.001,age<0,age<0,age<0,ticket))
         if t%32==1:
@@ -89,14 +103,16 @@ def test():
         ids=lanes[done]
         if len(ids):
             acc._sampler.reset(env_ids=ids)
-            if t<SPAN+CAP:
+            if t<boundaries[0]:
                 assert torch.equal(acc.sampled_slots[ids],base.draw(len(ids)))
         sam.observe(t,slot,age,weight,done,failed,unsafe,ticket)
         count+=done
         horizon[done]=9+(count[done]*13+ids*43)%342
         horizon[::8]=350
         age=torch.where(done,0,age+1)
-        for b in (SPAN+CAP,2*SPAN+CAP):
+        if rms and t%32==0:
+            sam.after_returns(t,data[:t//32])
+        for b in boundaries:
             if b<=t<b+100:
                 s=acc.sampled_slots.long()
                 old=(t-age)<b
@@ -116,10 +132,20 @@ def test():
                   step_draws=torch.tensor([[0,32*n,0]]*(ticks//32)))
     result=dict(seed=seed,ticks=ticks,first=initial,slots=audit.data(),draws=sam.counts,
                 draw_summary=sam.audit(),p=sam.p,q=sam.q)
-    win,billed=verify(0,result,coverage,n)
+    if rms:
+        assert sam.boundaries==[0,1953,3553]
+        assert not torch.equal(sam.tables[1],sam.tables[2])
+        wrong=data.clone()
+        wrong[0,0,3,0]+=1.e4
+        reject(lambda:verify(0,result,coverage,n,wrong))
+        # Advantages from starts made after all eligible cohorts must not leak.
+        wrong=data.clone()
+        wrong[-1,0]+=1.e4
+        verify(0,result,coverage,n,wrong)
+    win,billed=verify(0,result,coverage,n,data)
     assert len(win)==3 and np.array_equal(billed,coverage['rows'].numpy())
     assert sum(d['failed'] for d in win)==len(billed)
-    other=verify(1,result,coverage,n)[1]
+    other=verify(1,result,coverage,n,data)[1]
     parts=measures(np.concatenate((billed,other)),ticks,n)
     assert parts['any']['reset']['events']==2*len(billed)
     assert parts['safety']['loss']==parts['later_safety']['loss']
@@ -138,24 +164,25 @@ def test():
             a[1]+=1
         else:
             a[-1]=1.
-        reject(lambda:verify(0,x,coverage,n))
+        reject(lambda:verify(0,x,coverage,n,data))
     # Two requests at the same tick, swapped tickets preserve every per-slot total.
     altered=copy.deepcopy(result)
     a=altered['draw_summary']['rows']
     idx=torch.where(a[:,6]<n)[0]
     i,j=idx[0],idx[torch.where(a[idx,2]!=a[idx[0],2])[0][0]]
     a[[i,j],6]=a[[j,i],6]
-    reject(lambda:verify(0,altered,coverage,n))
+    reject(lambda:verify(0,altered,coverage,n,data))
     # These starts consumed the same 65,536-uniform buffer despite two proposal changes.
     assert 0<sam.total<65536 and len(sam.buffer)==65536-sam.total
     broken=copy.deepcopy(coverage)
     broken['rows'][0,5]*=.99
-    reject(lambda:verify(0,result,broken,n))
+    reject(lambda:verify(0,result,broken,n,data))
     assert sam.draw(0).numel()==0
     reject(sam.audit)
-    print('ONLINE_RESET_OK',len(billed),[w['starts'] for w in win])
+    print('RMS_RESET_OK' if rms else 'ONLINE_RESET_OK',len(billed),[w['starts'] for w in win])
     return result,coverage
 
 
 if __name__=='__main__':
     test()
+    test(True)

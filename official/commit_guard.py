@@ -5,7 +5,7 @@ from pathlib import Path
 import torch
 import torch.distributed as dist
 from guard import limits, execute
-from search_trial import SCORED
+from search_trial import SCORED,ONLINE
 
 
 @torch.inference_mode()
@@ -131,7 +131,7 @@ def install(runner, factor):
             assert target is not None and not target.combined and loss=='loss'
             assert torch.equal(target.draw.ratio,torch.ones_like(target.draw.ratio))
             assert hasattr(reset_info,'split_net')==(target.mode=='tree')
-            if diagnostics is not None and diagnostics.trial.name=='history':
+            if diagnostics is not None and diagnostics.trial.name in ONLINE:
                 from online_starts import OnlineStarts
                 online=target.draw
                 assert target.mode=='control' and isinstance(online,OnlineStarts)
@@ -362,6 +362,8 @@ def install(runner, factor):
             observer.collect(alg.storage)
         if trace is not None:
             trace.read(ticks,alg.storage,draws)
+            if diagnostics.trial.name=='rms':
+                online.after_returns(ticks,trace.data[:trace.n])
         result = update()
         if observer is not None:
             observer.after(ticks,alg.actor,result)

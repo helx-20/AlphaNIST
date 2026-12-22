@@ -9,11 +9,20 @@ from tree_slots import SLOT_FIELDS
 from risk_coverage import FIELDS as COVERAGE
 
 
-def versions(cells,summary,first,ticks,slots):
+def versions(cells,summary,first,ticks,slots,data=None):
     p,_=probabilities(cells)
     n=len(first)
     k=len(cells)
     starts=np.array([0,*range(SPAN+CAP,ticks+2,SPAN)],dtype=np.int64)
+    if data is not None:
+        from slot_advantage import episode_sums,replay
+        assert summary['proposal']=='rms' and data.shape==(ticks//32,3,32,n)
+        ledger=summary['rows'].numpy()
+        energy=episode_sums(data,ledger)[:,0]
+        starts,expected_laws,_,_=replay(cells,ledger,energy,ticks)
+        np.testing.assert_allclose(summary['laws'].numpy(),expected_laws,atol=1e-15,rtol=1e-12)
+    else:
+        assert 'proposal' not in summary
     assert summary['boundaries']==starts.tolist()
     assert summary['fields']==list(FIELDS)
     table=summary['laws']
@@ -71,7 +80,8 @@ def versions(cells,summary,first,ticks,slots):
             hist.mul_(2.**(-SPAN/HALF))
             for col,v in enumerate((length,done,result>=2,result==3)):
                 hist[:,col]+=torch.from_numpy(np.bincount(slot[kept],v[kept],minlength=k))
-            q=probabilities(cells,score(cells,hist,'any_cost'),mix=MIX)[1]
+            q=(probabilities(cells,score(cells,hist,'any_cost'),mix=MIX)[1] if data is None
+               else torch.from_numpy(expected_laws[j]))
             torch.testing.assert_close(table[j],q,rtol=1e-12,atol=1e-15)
         chosen=ver==j
         law=table[j].numpy()
@@ -102,14 +112,14 @@ def versions(cells,summary,first,ticks,slots):
     return windows,columns
 
 
-def verify(rank,a,coverage,n):
+def verify(rank,a,coverage,n,data=None):
     seed,ticks=a['seed'],a['ticks']
     summary=a['draw_summary']
     cells=a['slots']['cells']
     assert len(a['first'])==n and summary['seed']==seed+760000
     assert torch.equal(a['p'],summary['laws'][0]) and torch.equal(a['q'],summary['laws'][-1])
     assert torch.equal(a['draws'],torch.bincount(summary['rows'][:,2].long(),minlength=len(cells)))
-    windows,expected=versions(cells,summary,a['first'],ticks,a['slots'])
+    windows,expected=versions(cells,summary,a['first'],ticks,a['slots'],data)
     assert coverage['fields']==list(COVERAGE) and coverage['ticks']==ticks and coverage['n']==n and coverage['loss']
     step=coverage['step_draws'].numpy()
     assert step.shape==(ticks//32,3) and (step[:,1]==n*32).all()

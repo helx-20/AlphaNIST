@@ -7,7 +7,7 @@ import numpy as np
 import torch
 
 from admitted_mass import coefficient_stats
-from search_trial import SCORED
+from search_trial import SCORED,ONLINE
 from joint_compare import verified
 from light_split import FIELDS, BUCKET, TWELFTHS
 from risk_coverage import FIELDS as COVERAGE
@@ -159,7 +159,7 @@ def audit_rank(root,arm,seed,rank,ticks,bank,smoke,*,trial=None):
     cells=catalog['cells']
     assert len(cells)==8192 and torch.equal(cells,a['slots']['cells'])
     p,q=probabilities(cells)
-    online=trial is not None and trial.name=='history'
+    online=trial is not None and trial.name in ONLINE
     scored=trial is not None and trial.name in SCORED
     draws=a['draw_summary']
     assert draws['seed']==seed+760000
@@ -177,7 +177,14 @@ def audit_rank(root,arm,seed,rank,ticks,bank,smoke,*,trial=None):
     if online:
         from online_report import verify
         assert arm=='control' and not raw[[0,2]].any()
-        history,billed=verify(rank,a,load(coverage),N)
+        data=None
+        if trial.name=='rms':
+            from advantage_trace import FIELDS
+            ledger=load(folder/f'advantages-{seed}.pt')
+            assert ledger['seed']==seed and ledger['name']==trial.stem and ledger['fields']==list(FIELDS)
+            data=ledger['data']
+            assert data.shape==(ticks//32,3,32,N)
+        history,billed=verify(rank,a,load(coverage),N,data)
         assert len(history)>1
     elif scored:
         from score_report import verify
@@ -263,7 +270,7 @@ def run(root,arm,updates,*,trial=None):
     else:
         assert trial.arm==arm and trial.updates==updates
     ticks=updates*32
-    online=trial is not None and trial.name=='history'
+    online=trial is not None and trial.name in ONLINE
     scored=trial is not None and trial.name in SCORED
     smoke=updates==36 or (online and updates==128)
     seeds=(966,967) if smoke else (66,67)

@@ -13,7 +13,8 @@ from run_event import event
 START='95cc37b7206a80ddf1cd6890c95b71652fabf048fad1bb41a540fafec4fad0fd'
 SAFETY='426e2dbb4927af0f1f3024757a50d9baf0def03afa06d49e68872fe370099ea2'
 SCORED=('score','quarter','mass','thin')
-METHODS=('ordinary','split','mean','reference','repeat','history',*SCORED)
+ONLINE=('history','rms')
+METHODS=('ordinary','split','mean','reference','repeat',*ONLINE,*SCORED)
 
 
 @dataclass(frozen=True)
@@ -30,7 +31,7 @@ class Trial:
             assert (self.first,self.updates) in ((68,5000),(974,36))
             return
         assert self.first in (66,966,970) or (70<=self.first<200 and self.first%2==0)
-        if self.name=='history':
+        if self.name in ONLINE:
             assert self.updates==(128 if self.first==966 else 1000) and self.first!=970
         else:
             assert (self.first in (966,970))==(self.updates==36)
@@ -42,7 +43,7 @@ class Trial:
 
     @property
     def arm(self):
-        return 'control' if self.name in ('ordinary','reference','history') else 'tree'
+        return 'control' if self.name in ('ordinary','reference',*ONLINE) else 'tree'
 
     @property
     def seeds(self):

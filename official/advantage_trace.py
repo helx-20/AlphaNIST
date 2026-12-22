@@ -4,7 +4,7 @@ from pathlib import Path
 import torch
 
 from run_event import event
-from search_trial import SCORED
+from search_trial import SCORED,ONLINE
 
 
 FIELDS=('returns_minus_values','advantage','weight')
@@ -13,7 +13,7 @@ FIELDS=('returns_minus_values','advantage','weight')
 class Trace:
     """One float32 ledger per worker. Never change the minibatches or the RNG."""
     def __init__(self,folder,trial,seed,storage):
-        assert trial.name in (*SCORED,'history') and seed in trial.seeds
+        assert trial.name in (*SCORED,*ONLINE) and seed in trial.seeds
         self.seed=int(seed)
         self.name=trial.stem
         self.path=Path(folder)/f'advantages-{seed}.pt'

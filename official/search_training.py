@@ -7,7 +7,7 @@ import numpy as np
 
 from joint_compare import verified
 from light_report import run as audited, checkpoint, STEPS
-from search_trial import Trial,SCORED
+from search_trial import Trial,SCORED,ONLINE
 from state_risk import load,digest,check_disjoint
 
 
@@ -38,8 +38,8 @@ def traces(trial,lines):
 
 
 def pair(left,right):
-    assert left['arm']=='control' and left.get('name')!='history'
-    if right.get('name')=='history':
+    assert left['arm']=='control' and left.get('name') not in ONLINE
+    if right.get('name') in ONLINE:
         assert left['name']=='ordinary' and right['arm']=='control'
         assert all(r['history'] for r in right['ranks'])
     else:

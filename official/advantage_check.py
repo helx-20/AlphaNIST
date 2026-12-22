@@ -9,7 +9,7 @@ import torch
 
 from advantage_trace import FIELDS
 from risk_coverage import FIELDS as COVERAGE
-from search_trial import Trial,SCORED
+from search_trial import Trial,SCORED,ONLINE
 from state_risk import digest, load
 
 
@@ -91,7 +91,7 @@ def run(root,trial,proof):
     report=json.loads(proof.read_text())
     folder=trial.folder(root)
     log=Path(trial.stem+'.log')
-    assert report['name']==trial.name and trial.name in ('history',*SCORED)
+    assert report['name']==trial.name and trial.name in (*ONLINE,*SCORED)
     assert report['stem']==trial.stem and report['log']==digest(log)
     assert report['updates']==trial.updates and report['solver_faults']==0
     assert report['total']['steps']==2*32*4096*trial.updates
@@ -125,7 +125,7 @@ def run(root,trial,proof):
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('root',type=Path)
-    parser.add_argument('method',choices=['history',*SCORED])
+    parser.add_argument('method',choices=[*ONLINE,*SCORED])
     parser.add_argument('first',type=int)
     parser.add_argument('updates',type=int)
     args=parser.parse_args()

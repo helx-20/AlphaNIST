@@ -8,7 +8,7 @@ import sys
 import torch
 
 from capture import check_disjoint
-from search_trial import Trial,SCORED
+from search_trial import Trial,SCORED,ONLINE
 from state_risk import digest, load
 from target_training import fingerprint
 
@@ -36,7 +36,7 @@ def records(trial, log):
 
 def stage(root,t,logs=Path('.')):
     """Use check mode to launch the method after this operation."""
-    if (t.name not in (*SCORED,'history','mean','split') or t.offset or t.first==66
+    if (t.name not in (*SCORED,*ONLINE,'mean','split') or t.offset or t.first==66
             or t.reference(root)!=t.control.folder(root) or t.entropy!=0):
         raise ValueError('expected a new pair of workers with its own ordinary catalogs')
     src=t.reference(root)
