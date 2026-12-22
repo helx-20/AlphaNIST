@@ -2,10 +2,10 @@
 import torch
 
 
-def probabilities(cells,high=None,*,mix=.5):
+def probabilities(cells,high=None,*,mix=.5,strong=False):
     """Construct joint target p and proposal q for a rank-local catalog."""
-    if not 0<=mix<=.5:
-        raise ValueError('Use at most half proposal mass')
+    if not (mix==.75 if strong else 0<=mix<=.5):
+        raise ValueError('Unexpected proposal mass')
     task=cells.long()%5
     if cells.ndim!=1 or not len(cells) or (cells<0).any():
         raise ValueError('Expected a vector of assigned cells')
@@ -25,7 +25,7 @@ def probabilities(cells,high=None,*,mix=.5):
     for prob in (p,q):
         mass=prob.new_zeros(5).scatter_add_(0,task,prob)
         torch.testing.assert_close(mass,torch.full_like(mass,.2),rtol=0,atol=1e-12)
-    assert ((q>=.5*p)&(p>0)).all()
+    assert ((q>=(1-mix)*p)&(p>0)).all()
     return p,q
 
 

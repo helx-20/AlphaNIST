@@ -7,11 +7,20 @@ CAP=350
 HALF=300*32
 PSEUDO=32
 MIX=.5
+# Values are proposal mass and the half-life measured in policy updates.
+MEMORY={'mild':(.25,300),'strong':(.75,300),'recent':(.5,100),'long':(.5,900)}
 FIELDS=('end','lane','slot','length','result','ratio_bits','ticket')
 # result 0: incomplete (including a reset at the boundary), 1: clean, 2: timeout, 3: unsafe.
 
 
-def propose(cells,h):
+def options(method):
+    if method in ('history','rms'):
+        return MIX,HALF
+    mix,updates=MEMORY[method]
+    return mix,updates*32
+
+
+def propose(cells,h,method='history'):
     """Posterior failure probability per expected action, estimated within task."""
     assert h.dtype==torch.float64 and h.shape==(len(cells),3) and (h>=0).all()
     cost,n,bad=h.T
@@ -23,15 +32,19 @@ def propose(cells,h):
     avg=(total+640)/(visits+10)
     # Both smoothed means have denominator n + PSEUDO, which cancels.
     score=((bad+PSEUDO*prior)/(cost+PSEUDO*avg)).sqrt()
-    return probabilities(cells,score,mix=MIX)[1]
+    mix,_=options(method)
+    return probabilities(cells,score,mix=mix,strong=method=='strong')[1]
 
 
 class OnlineStarts(TestStarts):
     """Draw with the latest law. A live lane keeps its original weight."""
     block=128
 
-    def __init__(self,cells,seed):
+    def __init__(self,cells,seed,method='history'):
         super().__init__(cells,seed)
+        self.method=method
+        self.mix,self.half=options(method)
+        self.max_weight=1./(1-self.mix)
         self.guided=True
         self.buffer=self.q[:0]
         self.uniforms=[]
@@ -102,8 +115,8 @@ class OnlineStarts(TestStarts):
         issued,closed=self.pending.pop(c)
         # The last start in this cohort has now had all 350 actions.
         assert torch.equal(issued.cpu(),closed[:,1]) and int(issued.sum())>0
-        self.history.mul_(2.**(-SPAN/HALF)).add_(closed)
-        self._set_law(first,propose(self.cells,self.history))
+        self.history.mul_(2.**(-SPAN/self.half)).add_(closed)
+        self._set_law(first,propose(self.cells,self.history,self.method))
 
     def _set_law(self,first,q):
         self.previous=self.ratio
@@ -154,7 +167,10 @@ class OnlineStarts(TestStarts):
         last.scatter_reduce_(0,rows[:,1].long(),rows[:,0],reduce='amax')
         tail[:,3]=self.ticks-last
         assert ((tail[:,3]>=0)&(tail[:,3]<CAP)).all()
-        return dict(seed=self.seed,total=self.total,fields=list(FIELDS),boundaries=self.boundaries,
-                    limits=self.issued+[self.total],laws=torch.stack(self.tables),cdf=torch.stack(self.cdfs),
-                    uniforms=torch.cat(self.uniforms)[:self.total].cpu().clone(),
-                    rows=torch.cat((rows,tail)))
+        out=dict(seed=self.seed,total=self.total,fields=list(FIELDS),boundaries=self.boundaries,
+                 limits=self.issued+[self.total],laws=torch.stack(self.tables),cdf=torch.stack(self.cdfs),
+                 uniforms=torch.cat(self.uniforms)[:self.total].cpu().clone(),
+                 rows=torch.cat((rows,tail)))
+        if self.method in MEMORY:
+            out.update(proposal=self.method,mix=self.mix,half=self.half)
+        return out

@@ -41,7 +41,7 @@ def edge():
 
 
 @torch.inference_mode()
-def test(rms=False):
+def test(rms=False,method='history'):
     edge()
     n=64
     ticks=4096
@@ -63,7 +63,7 @@ def test(rms=False):
         data=torch.zeros((ticks//32,3,32,n))
         boundaries=(ready(1),ready(2))
     else:
-        sam=OnlineStarts(cells,seed+760000)
+        sam=OnlineStarts(cells,seed+760000,method=method)
         boundaries=(SPAN+CAP,2*SPAN+CAP)
     sam.attach(acc)
     base=TestStarts(cells,seed+760000)
@@ -151,15 +151,16 @@ def test(rms=False):
         wrong=data.clone()
         wrong[-1,0]+=1.e4
         verify(0,result,coverage,n,wrong)
-    win,billed=verify(0,result,coverage,n,data)
+    opts={'method':'rms' if rms else method}
+    win,billed=verify(0,result,coverage,n,data,**opts)
     assert len(win)==3 and np.array_equal(billed,coverage['rows'].numpy())
     assert sum(d['failed'] for d in win)==len(billed)
-    other=verify(1,result,coverage,n,data)[1]
+    other=verify(1,result,coverage,n,data,**opts)[1]
     parts=measures(np.concatenate((billed,other)),ticks,n)
     assert parts['any']['reset']['events']==2*len(billed)
     assert parts['safety']['loss']==parts['later_safety']['loss']
     assert parts['any']['reset']['root_ess']<2*len(billed)
-    assert win[0]['min_ratio']==1 and win[1]['min_ratio']<1<win[1]['max_ratio']<2
+    assert win[0]['min_ratio']==1 and win[1]['min_ratio']<1<win[1]['max_ratio']<sam.max_weight
     for key in ('laws','rows','limits','uniforms','cdf'):
         x=copy.deepcopy(result)
         a=x['draw_summary'][key]
@@ -173,19 +174,19 @@ def test(rms=False):
             a[1]+=1
         else:
             a[-1]=1.
-        reject(lambda:verify(0,x,coverage,n,data))
+        reject(lambda:verify(0,x,coverage,n,data,**opts))
     # Two requests at the same tick, swapped tickets preserve every per-slot total.
     altered=copy.deepcopy(result)
     a=altered['draw_summary']['rows']
     idx=torch.where(a[:,6]<n)[0]
     i,j=idx[0],idx[torch.where(a[idx,2]!=a[idx[0],2])[0][0]]
     a[[i,j],6]=a[[j,i],6]
-    reject(lambda:verify(0,altered,coverage,n,data))
+    reject(lambda:verify(0,altered,coverage,n,data,**opts))
     # These starts consumed the same 65,536-uniform buffer despite two proposal changes.
     assert 0<sam.total<65536 and len(sam.buffer)==65536-sam.total
     broken=copy.deepcopy(coverage)
     broken['rows'][0,5]*=.99
-    reject(lambda:verify(0,result,broken,n,data))
+    reject(lambda:verify(0,result,broken,n,data,**opts))
     assert sam.draw(0).numel()==0
     reject(sam.audit)
     print('RMS_RESET_OK' if rms else 'ONLINE_RESET_OK',len(billed),[w['starts'] for w in win])

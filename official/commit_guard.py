@@ -140,7 +140,7 @@ def install(runner, factor):
             from branch_bootstrap import truncate
             assert target is not None and target.combined
         risk_window = RiskWindow(env.device,getattr(reset_info,'risk_support',None),
-                                 max_weight=2.25 if joint else 2.)
+                                 max_weight=online.max_weight if online is not None else (2.25 if joint else 2.))
         draws = None
         if hasattr(reset_info,'episode_ratio'):
             from risk_draw import RiskDraw

@@ -195,7 +195,7 @@ def audit_rank(root,arm,seed,rank,ticks,bank,smoke,*,trial=None):
             assert ledger['seed']==seed and ledger['name']==trial.stem and ledger['fields']==list(FIELDS)
             data=ledger['data']
             assert data.shape==(ticks//32,3,32,N)
-        history,billed=verify(rank,a,load(coverage),N,data)
+        history,billed=verify(rank,a,load(coverage),N,data,method=trial.name)
         assert len(history)>1
     elif scored:
         from score_report import verify
@@ -405,6 +405,9 @@ def run(root,arm,updates,*,trial=None):
         result.update(twelfths=None,group_names=['branched','unbranched'],scale_sha=SWEEP,
                       score_scales=scales(),path_limit=32,period=1)
     if online:
+        from online_starts import MEMORY
+        if trial.name in MEMORY:
+            result['proposal_mix'],result['half_life_updates']=MEMORY[trial.name]
         # All histories have one unbranched path per reset and continuous weights.
         result.update(bucket=None,twelfths=None,by_task=bucket.sum(0).tolist())
     if trial is not None and arm=='control':

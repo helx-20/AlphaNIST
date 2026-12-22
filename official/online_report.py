@@ -2,14 +2,18 @@
 import numpy as np
 import torch
 
-from online_starts import SPAN,CAP,FIELDS,MIX,HALF
+from online_starts import SPAN,CAP,FIELDS,MEMORY,options
 from slot_projection import score
 from target_reset import probabilities
 from tree_slots import SLOT_FIELDS
 from risk_coverage import FIELDS as COVERAGE
 
 
-def versions(cells,summary,first,ticks,slots,data=None):
+def versions(cells,summary,first,ticks,slots,data=None,*,method=None):
+    if method is None:
+        method='rms' if data is not None else 'history'
+    assert (method=='rms')==(data is not None)
+    mix,half=options(method)
     p,_=probabilities(cells)
     n=len(first)
     k=len(cells)
@@ -21,6 +25,8 @@ def versions(cells,summary,first,ticks,slots,data=None):
         energy=episode_sums(data,ledger)[:,0]
         starts,expected_laws,_,_=replay(cells,ledger,energy,ticks)
         np.testing.assert_allclose(summary['laws'].numpy(),expected_laws,atol=1e-15,rtol=1e-12)
+    elif method in MEMORY:
+        assert (summary['proposal'],summary['mix'],summary['half'])==(method,mix,half)
     else:
         assert 'proposal' not in summary
     assert summary['boundaries']==starts.tolist()
@@ -64,7 +70,7 @@ def versions(cells,summary,first,ticks,slots,data=None):
     limits=np.bincount(ver,minlength=len(starts)).cumsum()
     assert summary['limits']==[0,*limits.tolist()]
     weights=bits.view(np.float32).astype(np.float64)
-    assert ((weights>0)&(weights<=2)).all()
+    assert ((weights>0)&(weights<=np.float32(1./(1-mix)))).all()
     expected=(table[0]/table).float().numpy()[ver,slot]
     assert np.array_equal(weights,expected)
     hist=torch.zeros(k,len(SLOT_FIELDS),dtype=torch.float64)
@@ -77,10 +83,10 @@ def versions(cells,summary,first,ticks,slots,data=None):
             a,b=(j-1)*SPAN,j*SPAN
             kept=(start>=a)&(start<b)
             assert kept.any() and done[kept].all() and (end[kept]<boundary).all()
-            hist.mul_(2.**(-SPAN/HALF))
+            hist.mul_(2.**(-SPAN/half))
             for col,v in enumerate((length,done,result>=2,result==3)):
                 hist[:,col]+=torch.from_numpy(np.bincount(slot[kept],v[kept],minlength=k))
-            q=(probabilities(cells,score(cells,hist,'any_cost'),mix=MIX)[1] if data is None
+            q=(probabilities(cells,score(cells,hist,'any_cost'),mix=mix,strong=method=='strong')[1] if data is None
                else torch.from_numpy(expected_laws[j]))
             torch.testing.assert_close(table[j],q,rtol=1e-12,atol=1e-15)
         chosen=ver==j
@@ -112,14 +118,14 @@ def versions(cells,summary,first,ticks,slots,data=None):
     return windows,columns
 
 
-def verify(rank,a,coverage,n,data=None):
+def verify(rank,a,coverage,n,data=None,*,method=None):
     seed,ticks=a['seed'],a['ticks']
     summary=a['draw_summary']
     cells=a['slots']['cells']
     assert len(a['first'])==n and summary['seed']==seed+760000
     assert torch.equal(a['p'],summary['laws'][0]) and torch.equal(a['q'],summary['laws'][-1])
     assert torch.equal(a['draws'],torch.bincount(summary['rows'][:,2].long(),minlength=len(cells)))
-    windows,expected=versions(cells,summary,a['first'],ticks,a['slots'],data)
+    windows,expected=versions(cells,summary,a['first'],ticks,a['slots'],data,method=method)
     assert coverage['fields']==list(COVERAGE) and coverage['ticks']==ticks and coverage['n']==n and coverage['loss']
     step=coverage['step_draws'].numpy()
     assert step.shape==(ticks//32,3) and (step[:,1]==n*32).all()

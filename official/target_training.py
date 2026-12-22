@@ -95,13 +95,16 @@ class TargetTraining:
         acc.risk_support=high>0
         proposal=high if (self.mode=='guided' or self.combined) else None
         import os
-        if os.getenv('NIST_SEARCH') in ('history','rms'):
-            if os.environ['NIST_SEARCH']=='rms':
-                from rms_starts import RmsStarts as OnlineStarts
+        from search_trial import ONLINE
+        method=os.getenv('NIST_SEARCH')
+        if method in ONLINE:
+            assert self.mode=='control' and not self.combined and proposal is None
+            if method=='rms':
+                from rms_starts import RmsStarts
+                self.draw=RmsStarts(acc.state_cell_indices,self.seed+760000)
             else:
                 from online_starts import OnlineStarts
-            assert self.mode=='control' and not self.combined and proposal is None
-            self.draw=OnlineStarts(acc.state_cell_indices,self.seed+760000)
+                self.draw=OnlineStarts(acc.state_cell_indices,self.seed+760000,method=method)
         else:
             self.draw=TestStarts(acc.state_cell_indices,self.seed+760000,proposal,mix=1/9 if self.combined else .5)
         self.draw.attach(acc,record_weight=not self.combined)

@@ -21,13 +21,13 @@ def sha_file(path):
     return h.hexdigest()
 
 
-def compare(data):
+def compare(data,*,max_weight=2.):
     """Rows are worker updates. Columns after flattening are actions in tick/lane order."""
     assert data.ndim==4 and data.shape[1]==3 and data.dtype==torch.float32
     assert torch.isfinite(data).all()
     raw,applied,w=data.flatten(2).double().unbind(1)
     n=w.shape[1]
-    assert n>1 and (w>0).all() and (w<=2).all()
+    assert n>1 and (w>0).all() and (w<=float(np.float32(max_weight))).all()
     # The loss casts the per-rollout normalized coefficient to float32.
     norm=w*(n/w.sum(1,keepdim=True))
     coef=norm.float().double()
@@ -58,7 +58,7 @@ def compare(data):
     return {k:z.flatten().numpy() for k,z in measures.items()},norm
 
 
-def check(data,rows,block=8):
+def check(data,rows,block=8,*,max_weight=2.):
     """Reconcile physical terminal indices with the independent PPO coverage audit."""
     assert data.ndim==4 and rows.ndim==2 and rows.shape[1]==len(COVERAGE)
     n=data.shape[2]*data.shape[3]
@@ -68,7 +68,7 @@ def check(data,rows,block=8):
     assert torch.equal(rows[:,4],data[:,2].reshape(-1)[idx].double())
     values=[]
     for i in range(0,len(data),block):
-        out,norm=compare(data[i:i+block])
+        out,norm=compare(data[i:i+block],max_weight=max_weight)
         select=(idx>=i*n)&(idx<(i+len(norm))*n)
         torch.testing.assert_close(norm.flatten()[idx[select]-i*n],rows[select,5],rtol=1.e-10,atol=1.e-12)
         values.append(out)
@@ -108,7 +108,9 @@ def run(root,trial,proof):
         a=load(path)
         assert a['name']==trial.stem and a['fields']==list(FIELDS) and a['seed']==seed
         assert a['data'].shape==(trial.updates,3,32,4096)
-        z=check(a['data'],c['rows'])
+        from online_starts import MEMORY
+        bound=1./(1.-MEMORY[trial.name][0]) if trial.name in MEMORY else 2.
+        z=check(a['data'],c['rows'],max_weight=bound)
         joined.append(z)
         sources.append(dict(seed=seed,trace=sha_file(path),coverage=r['coverage'],
                             terminals=len(c['rows']),summary=summarize(z)))
