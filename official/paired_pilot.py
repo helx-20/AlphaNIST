@@ -8,6 +8,7 @@ from paired_jobs import fingerprint, resolve
 from parallel_report import signature, compact
 from protected_pool import PROTECTED, RETAINED
 from reset_strata import STRATA
+from slot_prior import LONG_PRIORS
 from search_training import run
 from search_trial import Trial, ONLINE
 from state_risk import digest
@@ -27,7 +28,7 @@ def pilot(t,record,ref):
     assert ref['total']['steps']==record['total']['steps']==262144*t.updates
     assert record['model']['sha']!=ref['model']['sha']
     result=compact(record)
-    if t.name in STRATA:
+    if t.name in (*STRATA,*LONG_PRIORS):
         assert t.updates==128 and t.name in ONLINE and result['prefix_copies']==0
         assert record['proposal_mix']==(0. if t.name=='strata' else .5)
         for rank in record['ranks']:
@@ -39,7 +40,14 @@ def pilot(t,record,ref):
                     assert v['min_ratio']==v['max_ratio']==1.
                 else:
                     assert 0<v['min_ratio']<1<v['max_ratio']<=2.
-        result.update(proposal_mix=record['proposal_mix'],order=record['order'])
+        if t.name in LONG_PRIORS:
+            group,variance,strength=LONG_PRIORS[t.name]
+            assert record['half_life_updates']==900 and record['cost_exponent']==.5
+            assert (record['cell_prior'],record['variance_factor'],record['slot_prior'])==(group,variance,strength)
+            result.update(proposal_mix=.5,cell_prior=group,variance_factor=variance,
+                          slot_prior=strength,half_life_updates=900)
+        else:
+            result.update(proposal_mix=record['proposal_mix'],order=record['order'])
     else:
         assert t.updates==36 and t.name not in ONLINE and result['prefix_copies']>0
         assert (record['period'],record['quota'])==schedule(t.name)
@@ -63,7 +71,7 @@ def pilot(t,record,ref):
 
 def verify(root,w):
     plan=resolve(w)
-    steps=128 if w==16 else 36
+    steps=128 if w in (16,17) else 36
     name,sha=CHECKS[steps]
     ref=Trial(name,966,steps)
     p=Path(ref.stem+'.json')

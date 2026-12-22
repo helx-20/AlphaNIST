@@ -10,6 +10,7 @@ GROUPS = {
     14:(('retainbroad','retainmean'),'25a996134f8137aba07efabd169d416196b00bf1'),
     15:(('protect','protectret'),'d54c0b8e42dcb58697281ed61bba7f6a0690f8c2'),
     16:(('strata','stratarisk'),'861a517c689aabfcbb70098de85326090c7b0250'),
+    17:(('weaklong','celllong'),'8f603144cbf82972cb2b45577990ec05d71e0260'),
 }
 
 

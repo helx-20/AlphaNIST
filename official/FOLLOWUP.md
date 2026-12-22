@@ -200,3 +200,33 @@ context only. The decision here compares each candidate with the matched
 ordinary PPO controls.
 
 [Sampling and replay](reset_strata.py) · [Boundary and rollout tests](test_reset_strata.py)
+
+## Group 17. Slot priors with a 900-update half-life
+
+The [first positive independent confirmation](confirmMemory53.json) changed the
+half-life to 900 updates. The 300-update method lost both of its earlier
+comparisons. Training seeds and evaluation banks also changed. On the same
+histories the two laws are close in [total variation](MEMORY_REPLAY.md). The
+separate repeat of the long method was registered before this design. Its
+training and evaluation results were unavailable when choosing these two
+variants.
+
+Keep the 900-update decay, delayed closed cohorts, half-uniform mixture,
+equal task probabilities, full PPO loss weighting and ordinary controls.
+Use the following order for the two-pair, four-bank development comparison.
+
+1. `weaklong` uses a task prior equivalent to eight episodes per slot.
+   The score is the square root of the smoothed failure rate divided by the
+   smoothed duration, with both rates inside the square root.
+2. `celllong` uses the task and start-type prior from group 8. Smooth each
+   type toward the task and each slot toward its type using 32 episodes at
+   both levels. The score is $\sqrt{f(1-f)/\ell}$, where $f$ and $\ell$
+   are the resulting failure rate and mean number of steps.
+
+The first arm tests weaker shrinkage. The second combines two changes from
+the development leader of group 8. There is no claim that this comparison
+isolates their effects. Both use training code `8f60314`.
+Selection and any subsequent confirmation use the rules above. Neither
+training failure counts nor effective sample sizes decide the outcome.
+
+[Score implementation](slot_prior.py) · [Delayed updates](online_starts.py) · [Checks](test_long_prior.py)

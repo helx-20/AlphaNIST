@@ -14,7 +14,8 @@ STUDIES={
     13:('timingStudy','confirmTiming53'),
     14:('retainStudy','confirmRetain53'),
     15:('protectStudy','confirmProtect53'),
-    16:('strataStudy','confirmStrata53')}
+    16:('strataStudy','confirmStrata53'),
+    17:('strengthStudy','confirmStrength53')}
 LABEL={
     'split':'定期分裂，保留原支回报','mean':'定期分裂，回报取均值','history':'按近期失败重抽初态',
     'score':'逐步分裂，名额 1/2','quarter':'逐步分裂，名额 1/4','mass':'降低重复优先级，名额 1/2',
@@ -38,7 +39,9 @@ LABEL={
     'protect':'低端按总风险排序',
     'protectret':'低端按总风险排序并修正回报',
     'strata':'按任务和类型均匀分层',
-    'stratarisk':'按历史风险分层'}
+    'stratarisk':'按历史风险分层',
+    'weaklong':'长记忆，8 局先验',
+    'celllong':'长记忆，同类型先验与方差分数'}
 
 
 def read(root,key):

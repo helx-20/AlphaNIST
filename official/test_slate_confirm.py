@@ -68,6 +68,11 @@ def test_paired(w):
         from online_starts import options
         assert cfg['order']==list(STRATA)==['strata','stratarisk']
         assert options(a)==(0.,9600) and options(b)==(.5,9600)
+    elif w==17:
+        from slot_prior import LONG_PRIORS
+        from online_starts import options
+        assert cfg['order']==list(LONG_PRIORS)==['weaklong','celllong']
+        assert options(a)==options(b)==(.5,28800)
     from paired_development import reference as frozen
     old=frozen(Path(__file__).parent/'confirmVariants52.json')
     with patch('paired_groups.reference',return_value=old):
@@ -81,7 +86,7 @@ def test_paired(w):
         for j,g in enumerate(v['evaluation_gpus']):
             host['tests'][j][k]=dict(gpu=g,log=f'{8+4*i+j:064x}',summary='f'*64)
     output=choose(d,old,w)
-    assert output['classifier']==(None if w==16 else SAFETY) and output['development']==cfg
+    assert output['classifier']==(None if w in (16,17) else SAFETY) and output['development']==cfg
     assert output['first_seeds']==[66+4*w,68+4*w] and output['evaluation_seeds']==tables(w)
     assert output['method']==a and output['net']==27
     assert trial_map(output)['m2'].stem==Trial(a,68+4*w,1000).stem
@@ -94,7 +99,7 @@ def test_paired(w):
 
 
 def test():
-    for w in (13,14,15,16):
+    for w in (13,14,15,16,17):
         test_paired(w)
     f=Path(__file__).parent/'parallelStudy.json'
     assert digest(f)==BASELINE

@@ -39,10 +39,18 @@ def check(folder,parallel):
         r['ranks'][0]['forks']['copies']+=1
         reject(lambda:pilot(t,r,ref))
     ref=load(folder,'history',128)
-    for name in ('strata','stratarisk'):
+    for name in ('strata','stratarisk','weaklong','celllong'):
         t=Trial(name,966,128)
         r=load(folder,'bandweak',128)
         r.update(stem=t.stem,name=t.name,proposal_mix=0 if name=='strata' else .5,order='task')
+        if name in ('weaklong','celllong'):
+            cell=name=='celllong'
+            r.update(cell_prior=cell,variance_factor=cell,half_life_updates=900,
+                     slot_prior=32 if cell else 8,cost_exponent=.5)
+            for field,x in [('half_life_updates',300),('slot_prior',100),('variance_factor',not cell)]:
+                bad=deepcopy(r)
+                bad[field]=x
+                reject(lambda:pilot(t,bad,ref))
         if name=='strata':
             for rank in r['ranks']:
                 for v in rank['history']:
