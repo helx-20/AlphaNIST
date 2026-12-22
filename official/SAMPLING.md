@@ -276,3 +276,88 @@ Each transition goes from the reference to the candidate on the same trial. Earl
 </details>
 
 [Pilot checks](tunePilot.json) · [Matched development results](tuneStudy.json) · [Audit code](tune_study.py)
+
+## Independent replication of the split schedule (Top 2%)
+
+Did not meet both predeclared criteria. Both pairs improved, by 48 and 37 trials. The pooled difference was +0.052 percentage points, with a paired 95% interval from −0.015 to +0.121. This interval includes zero.
+
+The [locked plan](choiceWave5.json) used new training seeds and four new evaluation tables. The 32,768 training and 32,768 test slots were mutually disjoint and had no exact task-state matches in the 80 reference tables. The [replication report](confirmTune53.json) records each table, both paired launches, the model hashes and all 20 evaluation logs by digest.
+
+![New pairs and pooled change](confirmTune53.png)
+
+[中文图](confirmTune53CN.png)
+
+| Policy | Successes | Rate | Safety | Timeout | By 4 s | By 14 s |
+|---|---:|---:|---:|---:|---:|---:|
+| 53,000 | 80,857 | 98.702% | 870 | 193 | 67,788 | 80,824 |
+| 86/87 Ordinary, entropy zero | 81,056 | 98.945% | 650 | 214 | 71,835 | 81,034 |
+| 86/87 Top 2% | 81,104 | 99.004% | 599 | 217 | 71,716 | 81,077 |
+| 88/89 Ordinary, entropy zero | 80,986 | 98.860% | 715 | 219 | 71,699 | 80,954 |
+| 88/89 Top 2% | 81,023 | 98.905% | 674 | 223 | 71,597 | 80,997 |
+
+Each row covers 81,920 trials. The early columns count clean completions by actions 100 and 350. The decision uses all 375 actions.
+
+| Contrast | Change in pp [95% interval] | Large gear | Peg 16 | Peg 12 | Rod 8 | RJ45 |
+|---|---:|---:|---:|---:|---:|---:|
+| Pair 1 | +0.059 [-0.032, +0.151] | +0.201 | -0.079 | +0.024 | -0.018 | +0.165 |
+| Pair 2 | +0.045 [-0.053, +0.145] | -0.012 | +0.018 | +0.171 | +0.012 | +0.037 |
+| Equal average | +0.052 [-0.015, +0.121] | +0.095 | -0.031 | +0.098 | -0.003 | +0.101 |
+| Method vs 53,000 | +0.252 [+0.165, +0.340] | -0.089 | +0.052 | -0.012 | +0.006 | +1.303 |
+| Ordinary vs 53,000 | +0.200 [+0.110, +0.290] | -0.183 | +0.082 | -0.110 | +0.009 | +1.202 |
+
+| Contrast | RJ45, pp [95% interval] | Other four, pp [95% interval] |
+|---|---:|---:|
+| Pair 1 | +0.165 [-0.125, +0.456] | +0.032 [-0.060, +0.125] |
+| Pair 2 | +0.037 [-0.251, +0.318] | +0.047 [-0.054, +0.148] |
+| Equal average | +0.101 [-0.095, +0.297] | +0.040 [-0.029, +0.109] |
+| Method vs 53,000 | +1.303 [+1.025, +1.594] | -0.011 [-0.094, +0.074] |
+| Ordinary vs 53,000 | +1.202 [+0.907, +1.497] | -0.050 [-0.136, +0.034] |
+
+| Table | Pair 1 won | Lost | Net | Pair 2 won | Lost | Net | Mean pp omitting table |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2455000 | 159 | 141 | 18 | 173 | 167 | 6 | +0.050 |
+| 2455100 | 176 | 158 | 18 | 208 | 185 | 23 | +0.036 |
+| 2455200 | 167 | 152 | 15 | 159 | 179 | -20 | +0.073 |
+| 2455300 | 165 | 168 | -3 | 186 | 158 | 28 | +0.049 |
+
+Changes in percentage points use the paired evaluations with equal weight for both pairs. Omitting a table is a sensitivity check only. The intervals describe variation in evaluation slots for these specific trained policies.
+
+| Run | Failures | Safety | Timeout | Failure roots | Root ESS | Arm SD | Above 0.9 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 86/87 Ordinary, entropy zero | 52,107 | 41,820 | 10,287 | 52,107 | 52,107 | 0.3002 | 13.517% |
+| 86/87 Top 2% | 65,965 | 51,118 | 14,847 | 55,187 | 45,395 | 0.3047 | 12.404% |
+| 88/89 Ordinary, entropy zero | 50,248 | 39,146 | 11,102 | 50,248 | 50,248 | 0.3023 | 13.432% |
+| 88/89 Top 2% | 68,560 | 52,315 | 16,245 | 56,516 | 46,582 | 0.3043 | 12.407% |
+
+### How much did the two training runs differ?
+
+Each column of success counts uses the same 81,920 trials. The two runs per arm differ in both training random streams and initial-state catalogs. The separately selected run on workers 66/67 uses a different evaluation bank and is excluded here.
+
+| Arm | 86/87 clean | 88/89 clean | Only second | Only first | Both fail | Second minus first, pp [95% interval] |
+|---|---:|---:|---:|---:|---:|---:|
+| Ordinary | 81,056 | 80,986 | 660 | 730 | 204 | −0.085 [−0.184, +0.013] |
+| Method | 81,104 | 81,023 | 623 | 704 | 193 | −0.099 [−0.199, −0.003] |
+
+The change in the method advantage between these two runs is −0.013 [−0.154, +0.122] percentage points. We computed both paired differences on each trial before drawing slots jointly. These intervals capture uncertainty in evaluation slots, conditional on the trained policies. Two training runs do not establish a general range for variation between seeds.
+
+[Run comparison](confirmTune53Pairs.json) from [training_pairs.py](training_pairs.py). Reproduce after scoring all trials.
+
+    ./pyfast "$a/training_pairs.py" "$root" "$a/confirmTune53.json" > confirmTune53Pairs.json
+
+
+<details>
+
+<summary>Changes in individual outcomes</summary>
+
+| Comparison | Early to clean | Clean to early | Later to clean | Clean to later | Timeout to clean | Clean to timeout | Safety to timeout | Timeout to safety | Net clean | Actions on common successes |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Pair 1 | 85 | 72 | 418 | 375 | 164 | 172 | 1 | 6 | 48 | 0.19 |
+| Pair 2 | 105 | 83 | 446 | 422 | 175 | 184 | 0 | 5 | 37 | −0.02 |
+
+Each transition goes from the reference to the candidate on the same trial. Early and later refer to safety failures by action five and after action five. Changes between safety failure and timeout do not affect clean success. The last column gives the mean change in actions where both succeeded. A negative value means earlier completion.
+
+[All transitions by task and against the starting policy](confirmTune53Outcomes.json) come from [search_outcomes.py](search_outcomes.py).
+
+</details>
+
+Across both trained pairs the method had 92 fewer safety failures and seven more pure timeouts. The improvement appeared on RJ45 and on the other four tasks combined. The two training pairs are insufficient to establish a general advantage. No extension of these evaluation tables enters the decision.
