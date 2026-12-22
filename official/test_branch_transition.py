@@ -14,6 +14,7 @@ import search_trial
 from light_split import TUNED,LightAudit,schedule
 from temporal_rank import TIMED,AHEAD,validate as verify_temporal
 from fork_returns import ForkReturns
+from survival_returns import CORRECTED, SurvivorReturns, check as verify_survivors
 from guard import limits
 from tree_slots import SlotAudit
 
@@ -139,7 +140,11 @@ def run(folder,mode,*,light=False,method=None):
     agent=Learner(obs)
     storage=agent.storage
     if method:
-        pool=ForkReturns(agent,period)
+        if method in CORRECTED:
+            agent.gamma,agent.lam=.995,.9
+            pool=SurvivorReturns(agent,period)
+        else:
+            pool=ForkReturns(agent,period)
         agent.compute_returns=pool.compute
         diagnostics=Obj(trial=Obj(name=method),pool=pool,record=lambda *args:None)
     else:
@@ -159,6 +164,8 @@ def run(folder,mode,*,light=False,method=None):
     def prepare_audit(*args,**kwargs):
         audits.append(LightAudit(*args,**kwargs))
         return audits[-1]
+    if method in CORRECTED:
+        config['NIST_SPLIT_AUDIT']=str(folder/method)
     if method in TIMED:
         config['NIST_BRANCH_CAUSE']=str(folder/'StableEqual20.pt')
         config['NIST_SPLIT_AUDIT']=str(folder/method)
@@ -231,6 +238,14 @@ def run(folder,mode,*,light=False,method=None):
         assert len(counts)==32//period and min(counts)>0 and repeat>0
         if method:
             assert pool.summary(1)[1]==sum(counts[:-1])
+        if method in CORRECTED:
+            audit,=audits
+            audit.save(33,0)
+            data=torch.load(folder/f'{method}-0.pt',weights_only=True)
+            assert 'temporal' not in data
+            stats=verify_survivors(data['retained'],data['rows'].numpy(),env.num_envs,1)
+            assert stats['draws']==sum(counts[:-1])
+            assert stats['changed']==stats['prefixes']>0
         if method in TIMED:
             audit,=audits
             audit.save(33,0)

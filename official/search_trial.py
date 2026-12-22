@@ -10,6 +10,7 @@ import torch.distributed as dist
 from state_risk import digest,load
 from run_event import event
 from light_split import TUNED,schedule
+from survival_returns import CORRECTED
 from online_starts import MEMORY
 from slot_prior import PRIORS
 from risk_bands import BANDS
@@ -154,6 +155,8 @@ class Diagnostics:
         if t.name in ('mean',*SCORED,*TUNED):
             if t.name in SCORED:
                 from score_returns import ScoreReturns as ForkReturns
+            elif t.name in CORRECTED:
+                from survival_returns import SurvivorReturns as ForkReturns
             else:
                 from fork_returns import ForkReturns
             self.pool=(ForkReturns(runner.alg,schedule(t.name)[0]) if t.name in TUNED

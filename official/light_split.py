@@ -3,13 +3,14 @@ from pathlib import Path
 from typing import NamedTuple
 import torch
 import torch.distributed as dist
+from survival_returns import CORRECTED
 
 TWELFTHS=(3,6,12,16)
 FIELDS=('tick','task','age','slot','fan','units_before','score','copy_count')
 BUCKET=('steps','completed','failed','safety')
 PERIOD=8
 TUNED={'pulse':(4,100),'sparse':(16,100),'narrow':(8,200),'broad':(8,50),
-       'softtime':(8,50),'producttime':(8,50)}
+       'softtime':(8,50),'producttime':(8,50),**CORRECTED}
 
 
 def schedule(method):
@@ -84,6 +85,7 @@ class LightAudit:
     def __init__(self,n,device,prefix,method=None):
         self.period,self.quota=schedule(method)
         self.temporal=None
+        self.retained=None
         self.per_check=[]
         if not prefix:
             raise ValueError('Expected a fresh split audit prefix')
@@ -161,6 +163,8 @@ class LightAudit:
         assert int(self.dropped.sum())==int(counts[:,4].sum())
         assert int(self.total[:,0].sum())==tick*self.n
         extra={} if self.temporal is None else {'temporal':self.temporal.data()}
+        if self.retained is not None:
+            extra['retained']=self.retained.data()
         with path.open('xb') as out:
             torch.save(dict(ticks=tick,rank=rank,fields=list(FIELDS),rows=rows,
                             period=self.period,quota=self.quota,per_check=torch.tensor(self.per_check),

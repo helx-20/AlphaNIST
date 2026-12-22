@@ -201,6 +201,11 @@ def install(runner, factor):
             audit=TreeAudit(env.num_envs,env.device,os.getenv('NIST_SPLIT_AUDIT'))
             audit.slots=(target.slots if target else SlotAudit(reset_info.state_cell_indices,reset_info.state_tag_names))
             if light:
+                from survival_returns import SurvivorReturns, CORRECTED
+                if name in CORRECTED:
+                    audit.retained=diagnostics.pool
+                    assert isinstance(audit.retained,SurvivorReturns)
+                    event('SURVIVOR_PREFIX',raw.cfg.seed,name,'4/3')
                 from temporal_rank import TemporalRank, TIMED
                 if name in TIMED:
                     model=Path(os.environ['NIST_BRANCH_CAUSE']).with_name('StableAhead8.pt')

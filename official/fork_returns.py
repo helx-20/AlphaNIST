@@ -67,6 +67,12 @@ class ForkReturns:
         state=alg.critic.get_hidden_state()
         final=alg.critic(obs).detach()
         alg.critic.reset(hidden_state=state)
+        self.estimate(final)
+
+    @torch.inference_mode()
+    def estimate(self,final):
+        alg=self.alg
+        st=alg.storage
         adv=0
         for t in reversed(range(st.num_transitions_per_env)):
             nxt=final if t==st.num_transitions_per_env-1 else st.values[t+1]
