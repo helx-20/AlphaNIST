@@ -5,7 +5,7 @@ import sys
 import numpy as np
 import torch
 
-from cause_risk import network
+from drift_precision import audit as audit_precision
 from drift_plan import CLOCK,COPIES,COUNT,HORIZON,LANES,ROUNDS,SEED,TICKS,WARM,plan
 from drift_source import bindings
 from drift_stats import describe
@@ -64,24 +64,6 @@ def check_stream(d,catalog):
     return rt,sl,ag,summary
 
 
-@torch.inference_mode()
-def check_scores(d,parent,weights):
-    summary=load(parent)['summary']
-    saved=d['states']
-    cloud=saved['obs_perception'].reshape(-1,768,3)[:,::16].flatten(1)
-    x=torch.cat((saved['obs_policy'],cloud),1).float()
-    r,l=d['tickets'][:,[1,3]].long().T
-    errors=[]
-    for j,w in enumerate(weights):
-        net=network(w,summary)
-        val=torch.cat([net(batch).softmax(1)[:,1] for batch in x.split(2048)])
-        ref=d['scores'][r,l,j]
-        delta=float((val-ref).abs().max())
-        assert delta<2e-4,delta
-        errors.append(delta)
-    return errors
-
-
 def check_replay(z,age):
     m=len(age)
     assert z['flags'].shape==(m,COPIES,6) and z['flags'].dtype==torch.bool
@@ -115,13 +97,15 @@ def run(root,it):
     assert d['signature']==z['signature'] and len(d['signature'])==64
     assert cfg['sha']==digest(model) and cfg['seed']==SEED
     rt,slot,age,trace=check_stream(d,load(panel)['bank']['cells'].long())
-    errors=check_scores(d,parent,weights)
+    precision=folder/'precision.pt'
+    detail=audit_precision(d,load(precision),source,parent,weights)
+    errors=detail['simulator_vs_matched_gpu']['max_abs']
     length,unsafe,timeout=check_replay(z,age)
     result=describe(d['tickets'].numpy(),rt.numpy(),slot.numpy(),age.numpy(),
                     length.numpy(),unsafe.numpy(),timeout.numpy())
     return dict(config=cfg,sources=z['source'],replay=digest(gate),ticks=z['ticks'],
                 original_signature=z['signature'],original=trace,max_error=float(z['error'].max()),
-                score_check_max_abs=errors,**result)
+                score_check_max_abs=errors,precision=digest(precision),precision_check=detail,**result)
 
 
 if __name__=='__main__':

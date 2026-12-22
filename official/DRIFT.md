@@ -33,3 +33,21 @@ does not produce a copy, consume a future slot or reduce a future path's
 remaining capacity. The rates describe opportunities under the natural
 stream. Actual training and independent continuation outcomes are reported
 separately.
+
+## Checking the recorded scores
+
+The original CPU reproduction did **not** meet its 0.0002 tolerance at 53,000.
+The two largest absolute discrepancies were 0.000954 and 0.000916. Of 47,232
+tickets, 618 and 3,129 respectively reached the tolerance. These counts
+include repeated tickets. The saved outcomes and selected rows are unchanged.
+
+The Isaac Lab entrypoint enables TF32 for CUDA matrix multiplications.
+Before inspecting the independent continuation results, we added a
+[same-device check](drift_precision.py). Reload the saved features into their
+original lane numbers, keeping the batch size at 2,560. The classifier is
+row-local, so unselected rows may be zero. Run each classifier on the same
+GPU with the original backend settings and require a maximum discrepancy
+below 0.000001. Disable TF32 on that GPU, repeat the forward pass, and require
+agreement with the independent CPU FP32 pass within 0.0002. Keep the original
+CPU versus simulator errors, counts and pass flag in each report, alongside
+the matched comparisons. Neither scoring check changes any ticket or label.
