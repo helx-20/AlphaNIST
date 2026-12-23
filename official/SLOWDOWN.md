@@ -41,3 +41,25 @@
 回报、优势、损失、网络、优化器、每个小批量的学习率、动作标准差、归一化和随机流均符合零容差断言。两份更新代码与此轮训练时的版本相同。该检查支持全 1 权重路径与官方更新在这些输入下等价。它不覆盖分裂、仿真器、GPU 归约、两种实现共用的逻辑或完整训练过程。现有数据无法把同步回落归给单一因素。
 
 [复算与输入约束](slowdown.py) · [单元测试](test_slowdown.py)
+
+## 在原训练机复核
+
+在模拟器目录执行下列 Bash 命令。两个进程用同一线程数。原始 JSON 没有记录线程数，下面的设置来自运行命令。按此设置分别执行自检，PyTorch 返回 2 和 5。改用不同线程数时，浮点归约次序可能改变跨运行的参数摘要。两条更新路径的等价性在同一次运行内按零容差检验。
+
+```bash
+set -eu
+export CUDA_VISIBLE_DEVICES='' OPENBLAS_NUM_THREADS=1
+export PYTHONPATH="$PWD/../AlphaNIST/official${PYTHONPATH:+:$PYTHONPATH}"
+: "${ROOT:?directory containing the official run data}"
+out=$(mktemp -d)
+for shape in '128 12 2' '4096 3 5'; do
+  read -r n reps threads <<< "$shape"
+  export OMP_NUM_THREADS=$threads MKL_NUM_THREADS=$threads
+  ./pyfast -c 'import torch, os; assert torch.get_num_threads()==int(os.environ["OMP_NUM_THREADS"])'
+  for it in 55000 59000; do
+    ./pyfast -m torch.distributed.run --standalone --nproc_per_node=2 --no-python \
+      "$PWD/pyfast" "$PWD/../AlphaNIST/official/ppo_path.py" \
+      "$ROOT" "$out/$it-$n.json" "$it" "$n" "$reps"
+  done
+done
+```
