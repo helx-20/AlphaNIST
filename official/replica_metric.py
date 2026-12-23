@@ -47,6 +47,14 @@ def evidence(file,report,s,names):
     assert report['order']==names and report['seeds']==list(s)
     assert report['tasks']==list(TASKS) and report['manifest']==STAMP
     rows=verify(report)
+    assert set(report['training'])==set(names)
+    for j,key in enumerate(names):
+        t=report['training'][key]
+        assert t['choice']==report['choice'] and t['round']==report['round']
+        assert t['method']==(report['control'] if j%2==0 else report['selected'])
+        assert t['seed']==s[j//2] and t['age']==59000 and t['parent']==OFFICIAL
+        assert t['entropy_on']==4000 and t['entropy_off']==1000
+        assert t['sha']==report['totals'][key]['sha']
     with np.load(file,allow_pickle=False) as data:
         assert set(data.files)=={'slots','clean','binding'}
         slots=data['slots']
