@@ -28,6 +28,8 @@ def stream(method):
             f'LIGHT_START {arm} {s} 58001 0.995 0.9 0.006 0.01',f'SEARCH_START {tag} {s} 0.006 {n}',
             f'TARGET_START {arm} {s} {BANK} {s0} 0.0 0 age_zero',
             f'GROW_FIRST {s} {str(rank)*64} {s0} {s0}',f"FLOW_START {rank} {e['model']} 512 1024 1536"])
+        lines.extend(f"GROW_ACTION {s} {i} {s0} {'b'*64} {s0}" for i in range(32))
+        lines.append(f'GROW_BEFORE_UPDATE {s} {s0}')
         if arm=='tree':
             t=metadata('softtime')
             lines.extend([f"CAUSE_START {s} {e['risk']} safety",f"LIGHT_TREE {s} {banner(8,50)} {820000+s}",
@@ -58,6 +60,7 @@ def test():
         errors.extend([('POOL_UPDATE 68 49 0.0','POOL_UPDATE 68 49 0.006'),
                        ('POOL_UPDATE 69 1 0.006','POOL_UPDATE 69 1 0.0'),
                        ('FLOW_READY 0 1536','FLOW_READY 0 1544'),('GROW_FIRST 69','GROW_FIRST 68'),
+                       ('GROW_ACTION 69 5 ','GROW_ACTION 69 4 '),('GROW_BEFORE_UPDATE 68','BAD 68'),
                        ('age_zero','random_age'),('58001','59001'),(' 1920 2268',' 1920 2400')])
         if k=='growtree':
             errors.extend([('GROW_SCORE 0 8 ','GROW_SCORE 0 16 '),('GROW_SCORE 1 1024','WRONG 1 1024')])

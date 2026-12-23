@@ -11,7 +11,7 @@ from light_report import progress
 from light_split import banner
 from temporal_rank import metadata
 
-TRAIN='b69b658f137675134c3711fc9969e43ae521f342'
+TRAIN='dfe923a0da73d54034d6575b5e425b90ed851334'
 SIM='2b21af59b17d7dd645db68b61eb457d396cfbf9f'
 BANK='7b956cb0825e03b34334a2fb22e755da6a4b03bc908b2db01a630fb32d00f1b4'
 MATERIAL='aa8548a75551c1f07271e92321e2cb23d7df32fbbff0955ee920ea97cc5ef679'
@@ -40,6 +40,23 @@ def verified(log,age):
 
 def valid_sha(x):
     return re.fullmatch('[0-9a-f]{64}',x) is not None
+
+
+def rollout(lines,seeds):
+    """Fingerprints only. The simulator may also consume randomness between calls."""
+    seq=[v.split() for v in lines if v.startswith('GROW_ACTION ')]
+    end=[v.split() for v in lines if v.startswith('GROW_BEFORE_UPDATE ')]
+    assert len(seq)==len(seeds)*32 and len(end)==len(seeds)
+    out=[]
+    for s in seeds:
+        part=[v for v in seq if int(v[1])==s]
+        assert [int(v[2]) for v in part]==list(range(32))
+        assert all(len(v)==6 and all(valid_sha(t) for t in v[3:]) and v[3]!=v[4] for v in part)
+        stop,=[v for v in end if int(v[1])==s]
+        assert len(stop)==3 and valid_sha(stop[2])
+        out.append(dict(seed=s,before=[v[3] for v in part],after=[v[4] for v in part],
+                        actions=[v[5] for v in part],update=stop[2]))
+    return out
 
 
 def refits(lines,entry,n,seen,split):
@@ -164,6 +181,7 @@ def trace(raw,name,age,pilot=None):
         assert total[:,1].sum()==count[step-1,1] and total[:,0].sum()==ticks*8192
         summary=total.tolist()
     return dict(stem=tag,age=age,method=name,arm=arm,parent=entry['actor'],bank=BANK,code=TRAIN,
-                sim=SIM,initial=initial,first=first,changes=changes,entropy_on=min(step,cutover),
+                sim=SIM,initial=initial,first=first,actions=rollout(lines,SEEDS),changes=changes,
+                entropy_on=min(step,cutover),
                 entropy_off=max(0,step-cutover),ticks=ticks,verified_at=sealed,lr=rates[0][step-1],
                 training=summary,solver_faults=0,log=sha256(raw).hexdigest())
