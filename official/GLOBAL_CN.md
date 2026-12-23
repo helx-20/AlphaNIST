@@ -240,3 +240,5 @@ PPO 对每一步使用来源开局权重乘以该路径的分支权重，再按�
 [任务分配核验](global_traffic.py)把每种任务在每张卡上的开局、复制、让位和终局逐项对齐。若任务 $t$ 有 $A_t$ 次开局、$C_t$ 个从它复制出的额外副本、$D_t$ 次为其他路径让出位置，结束了 $E_t$ 局，则训练结束时仍分给它的环境数应为 $A_t+C_t-D_t-E_t$。同任务复制在这项统计里相互抵消。每卡五项合计仍为 4,096。分裂多采到的失败分成来自不同开局的失败和同一次开局的重复失败。
 
 [复制代码](pool_clone.py) · [冻结策略检查](pool_probe.py) · [逐方向判断](pool_check.py) · [开局抽样测试](test_pool_draw.py) · [全局分裂测试](test_pool_split.py) · [训练记录复算测试](test_global_replay.py) · [迁移诊断测试](test_global_transfer.py)
+
+[逐千轮五库对照](GLOBAL_EVAL_CN.md) · [在线更新后的分类质量和各任务开局概率](GLOBAL_REFRESH_CN.md)

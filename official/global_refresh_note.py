@@ -73,6 +73,23 @@ def render(folder,n):
     print()
     print('Brier 分数是总风险预测和实际失败标记的加权均方误差，越低越好。首轮更新后，两条训练的首帧覆盖率都上升，随机帧覆盖率都略降。两种帧上的均方误差都下降。不能据此推断逐步路由或分裂收益。')
     print()
+    print('### 各任务内部最高 1% 对本任务失败的覆盖率')
+    print()
+    print('合计改善并不意味着每个任务同时改善。第一轮只重采初态组的 8 mm 杆首帧覆盖略降，大齿轮的随机帧覆盖在两组都升。')
+    print()
+    print('| 更新轮次 | 方法 | 取帧 | 大齿轮 | 16 mm 销 | 12 mm 销 | 8 mm 杆 | RJ45 |')
+    print('|---:|---|---|---:|---:|---:|---:|---:|')
+    for j in range(n):
+        for k,v in fits.items():
+            f=v[j]['fit']
+            for frame,kind in [('initial','首帧'),('uniform','随机帧')]:
+                columns=[]
+                for task in range(5):
+                    pair=[f[q][frame]['tasks'][task] for q in ('before','after')]
+                    assert all(x['task']==task for x in pair) and pair[0]['bad']==pair[1]['bad']>0.
+                    columns.append(' → '.join(p(x['hit']/x['bad']) for x in pair))
+                print(f'| {56000+j*2000:,} | {LABEL[k]} | {kind} | '+' | '.join(columns)+' |')
+    print()
     print('## 全库统一打分')
     print()
     total=r['totals']
@@ -86,6 +103,20 @@ def render(folder,n):
         z=[v['predicted'],v['observed'],v['top']['0.01']['coverage'],v['top']['0.1']['coverage'],
            a['first_per_slot']['top']['0.01']['coverage']]
         print('| '+name+' | '+' | '.join(map(p,z))+' |')
+    print()
+    print('### 全库最高 1% 捕获的失败来自哪里')
+    print()
+    print('分母是五个任务的全部加权失败，各列相加得到上表最高 1% 的覆盖率。首轮两版增加的覆盖主要来自大齿轮，16 mm 销和 8 mm 杆对总覆盖的贡献都下降。')
+    print()
+    print('| 分类器来源 | 大齿轮 | 16 mm 销 | 12 mm 销 | 8 mm 杆 | RJ45 |')
+    print('|---|---:|---:|---:|---:|---:|')
+    for a in r['models']:
+        name='更新前' if 'at' not in a else f"{54000+a['at']//32:,}，{LABEL[a['fit']]}"
+        h=a['per_episode']
+        assert list(h['by_task'])==['gear_mesh_large','peg_insert_16mm','peg_insert_12mm','rod_insert_8mm','rj45']
+        xs=[v['global_top1_captured'] for v in h['by_task'].values()]
+        assert abs(sum(xs)-h['top']['0.01']['coverage'])<1.e-10
+        print('| '+name+' | '+' | '.join(f'{100*x:.3f}%' for x in xs)+' |')
     print()
     print('## 更新后各任务的开局概率')
     print()
