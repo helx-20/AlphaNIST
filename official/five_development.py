@@ -28,6 +28,7 @@ ORDERS={
     15:["protect","protectret"],
     16:["strata","stratarisk"],
     17:["weaklong","celllong"],
+    18:["bandlong","bandvar"],
 }
 
 

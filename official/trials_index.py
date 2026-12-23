@@ -41,7 +41,8 @@ LABEL={
     'strata':'按任务和类型均匀分层',
     'stratarisk':'按历史风险分层',
     'weaklong':'长记忆，8 局先验',
-    'celllong':'长记忆，同类型先验与方差分数'}
+    'celllong':'长记忆，同类型先验与方差分数',
+    'bandlong':'总风险分档，半衰期 900 次更新','bandvar':'总风险分档，半衰期 900 次更新并按方差抽样'}
 
 
 def read(root,key):
