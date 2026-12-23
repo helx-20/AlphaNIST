@@ -36,9 +36,12 @@
 | 起始点 | 每进程 128 道，连续 12 次 | 每进程 4,096 道，连续 3 次 |
 |---|---|---|
 | 55,000 | [逐项相同](ppoPath55.json) | [逐项相同](ppoPathFull.json) |
+| 58,000 | [逐项相同](ppoPath58.json) | [逐项相同](ppoPathFull58.json) |
 | 59,000 | [逐项相同](ppoPath59.json) | [逐项相同](ppoPathFull59.json) |
 
 回报、优势、损失、网络、优化器、每个小批量的学习率、动作标准差、归一化和随机流均符合零容差断言。两份更新代码与此轮训练时的版本相同。该检查支持全 1 权重路径与官方更新在这些输入下等价。它不覆盖分裂、仿真器、GPU 归约、两种实现共用的逻辑或完整训练过程。现有数据无法把同步回落归给单一因素。
+
+[小批观测器](kl_trace.py)另外记录每次调整学习率时两卡平均的 KL 散度、调整前后的学习率、概率比超界的样本数和真正改变代理损失的样本数。在上表六组 CPU 输入上，开启观测后与安装的原版 PPO 逐项比较；再把开启和关闭观测时的结果文件逐字节比较，六组均相同。这只验证观测代码在本次输入下没有改变可见的更新结果。真实仿真中小批的 KL 需要单独测量。
 
 [复算与输入约束](slowdown.py) · [单元测试](test_slowdown.py)
 
@@ -134,10 +137,14 @@ for shape in '128 12 2' '4096 3 5'; do
   read -r n reps threads <<< "$shape"
   export OMP_NUM_THREADS=$threads MKL_NUM_THREADS=$threads
   ./pyfast -c 'import torch, os; assert torch.get_num_threads()==int(os.environ["OMP_NUM_THREADS"])'
-  for it in 55000 59000; do
+  for it in 55000 58000 59000; do
     ./pyfast -m torch.distributed.run --standalone --nproc_per_node=2 --no-python \
       "$PWD/pyfast" "$PWD/../AlphaNIST/official/ppo_path.py" \
       "$ROOT" "$out/$it-$n.json" "$it" "$n" "$reps"
+    ./pyfast -m torch.distributed.run --standalone --nproc_per_node=2 --no-python \
+      "$PWD/pyfast" "$PWD/../AlphaNIST/official/kl_equivalence.py" \
+      "$ROOT" "$it" "$n" "$reps" "$out/observed-$it-$n.json"
+    cmp "$out/$it-$n.json" "$out/observed-$it-$n.json"
   done
 done
 ```
