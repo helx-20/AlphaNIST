@@ -8,9 +8,12 @@
 |---|---|
 | 从哪里开始，和谁比？ | [起点与历史经验](BASELINE_CN.md) · [官方配置续训](OFFICIAL_CN.md) · [同预算均匀 PPO 和换种子规则](REPLICATION_CN.md) |
 | 五个任务怎样一起抽样？ | [全库初态与跨任务分裂](GLOBAL_CN.md) · [逐槽历史和轻量分裂](CATALOG_CN.md) |
+| 怎样区分训练记录和评测成绩？ | [统计口径](TRAIN_GAP_CN.md) · [按开局概率还原后的差距](GLOBAL_GAP_CN.md) |
+| 每万步的失败量受什么影响？ | [局长和权重的前向估计](DURATION_CN.md) · [按来源统计的真实失败](GLOBAL_DIVERSITY_CN.md) |
 | 每次更新 criticality 后，哪些失败更容易识别？ | [近期留出](GLOBAL_REFRESH_CN.md) · [更新后才发生的开局](GLOBAL_FORWARD_CN.md) |
 | 分裂带来的失败有多少来自不同开局？ | [路径、开局与初态数](GLOBAL_DIVERSITY_CN.md) · [分支成败](GLOBAL_SPLIT_CN.md) |
 | 只重采初态与叠加分裂，成绩有何不同？ | [固定和更新分类器的五库对照](GLOBAL_EVAL_CN.md) |
+| 最后关熵的 1,000 轮有哪些变化？ | [末三次均值和终点差](MEAN_POOL_CN.md) · [完成时间与动作噪声](TIME_POOL_CN.md) · [冻结策略的噪声互换方案](NOISE_PLAN_CN.md) |
 | 何时在新旧策略间切换？ | [验证集选阈值](ROUTING_CN.md) · [路由试接](ROUTE_PILOT_CN.md) |
 
 训练只改变环境抽样与相应的概率校正。推理路由单独评估，单策略筛选按 59,000 轮成绩锁定。五张测试表已多次用于开发，按初态槽配对的区间只反映给定模型的评测波动。
