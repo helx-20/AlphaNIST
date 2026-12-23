@@ -19,7 +19,7 @@
 | 只重采初态与叠加分裂，成绩有何不同？ | [固定和更新分类器的五库对照](GLOBAL_EVAL_CN.md) |
 | 最后关熵的 1,000 轮有哪些变化？ | [相对均匀组的变化](RELATIVE_CN.md) · [末三次均值和终点差](MEAN_CATALOG_CN.md) · [完成时间与动作噪声](TIME_CATALOG_CN.md) · [冻结策略的噪声互换方案](NOISE_PLAN_CN.md) |
 | 在新旧策略间切换能多成功几局？ | [验证集选阈值](ROUTING_CN.md) · [路由试接](ROUTE_PILOT_CN.md) · [更新风险、不分裂的五库实测](ROUTE_FLOWPLAIN59_CN.md) |
-| 延后关熵时间有帮助吗？ | [从 58,000 轮延训](GROW_CN.md) · [直接关熵对照](COOLDOWN_CN.md) · [同预算均匀组](FLAT_CN.md) |
+| 延后关熵时间有帮助吗？ | [延训曲线](GROW_EVAL_CN.md) · [延训方案](GROW_CN.md) · [直接关熵对照](COOLDOWN_CN.md) · [同预算均匀组](FLAT_CN.md) · [同一起点的抽样与熵对照](MATCH_CN.md) |
 
 筛选使用原二值奖励，只改变环境抽样与相应的概率校正。推理全程使用新策略。五张测试表已多次用于开发，按初态槽配对的区间只反映给定模型的评测波动。每种方法先训练一次，选中后再换训练种子与均匀 PPO 配对复核。
 
