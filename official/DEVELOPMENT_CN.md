@@ -44,4 +44,4 @@
 | 12 | afterfive | 830 | 878 | -36、-7、-10、-3、+8 | -1、+2、-26、-28、+5 |
 | 12 | latehazard | 834 | 749 | +25、-5、-3、+10、+58 | +31、+36、+7、+9、+2 |
 
-[调参方案](ITERATION.md) · [前八组](RESULTS_CN.md) · [开局抽样](RESET_STUDIES.md) · [第 9 组预测诊断](BAND_CN.md) · [评测汇总](five_development.py) · [独立重算](five_replay.py)
+[调参方案](ITERATION.md) · [前八组](RESULTS_CN.md) · [开局抽样](RESET_STUDIES.md) · [第 9 组预测诊断](BAND_CN.md) · [第 12 组失败类型](LATE_CN.md) · [评测汇总](five_development.py) · [独立重算](five_replay.py)
