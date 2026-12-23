@@ -19,6 +19,22 @@ def fixture():
 
 
 def test():
+    from fixed_five import SEEDS
+    from route_report import bank_change
+    transition=[[20188,90,42],[97,10,0],[46,0,7]]
+    assert sum(map(sum,transition))==20480
+    effect=dict(won=715,lost=660,by_bank=[11]*5)
+    case=dict(seeds=list(SEEDS),counts=dict(new=dict(success=20320*5),step=dict(success=20331*5)),
+              pairs=dict(step_minus_new=dict(candidate='step',reference='new',by_bank=[transition]*5,
+                                             outcomes=dict(clean=effect))))
+    assert bank_change(case,'step')==[(20320,143,132)]*5
+    effect['by_bank'][0]+=1
+    try:
+        bank_change(case,'step')
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError('bank check')
     data=fixture()
     assert combined(data)==dict(step='step',start='new')
     for k in ('success','switched','new','excluded','level','macro','by_task','decision'):

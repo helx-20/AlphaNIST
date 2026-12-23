@@ -148,6 +148,53 @@ def combined(lock):
     return selected
 
 
+def confirmation_table(lock):
+    from route_tables import CONFIRM
+    rows=[lock['reports'][str(s)] for s in CONFIRM]
+    assert all(sum(row[k]['success'] for row in rows)==lock['confirm'][k]['success'] for k in MODES)
+    if any(row[k]['valid']!=20480 for row in rows for k in MODES):
+        return
+    print('\n两张复核表分别列出，防止两次方向相反的变化在合计中抵消。每行 20,480 局。\n')
+    print('| 复核表 | 全旧 | 全新 | 逐步 | 仅开局 | 逐步比全新 | 仅开局比全新 |')
+    print('|---|---:|---:|---:|---:|---:|---:|')
+    for seed,row in zip(CONFIRM,rows,strict=True):
+        a,b,c,d=[row[k]['success'] for k in MODES]
+        print(f'| {seed} | {a:,} | {b:,} | {c:,} | {d:,} | {c-b:+d} | {d-b:+d} |')
+
+
+def bank_change(result,mode):
+    from fixed_five import SEEDS
+    assert result['seeds']==list(SEEDS)
+    r=result['pairs'][mode+'_minus_new']
+    assert (r['candidate'],r['reference'])==(mode,'new')
+    effect=r['outcomes']['clean']
+    out=[]
+    for v,t in zip(r['by_bank'],effect['by_bank'],strict=True):
+        assert len(v)==3 and all(len(row)==3 and min(row)>=0 for row in v)
+        assert sum(map(sum,v))==20480
+        won=v[1][0]+v[2][0]
+        lost=v[0][1]+v[0][2]
+        assert won-lost==t
+        out.append((sum(v[0]),won,lost))
+    counts=result['counts']
+    assert sum(i[0] for i in out)==counts['new']['success']
+    assert sum(i[0]+i[1]-i[2] for i in out)==counts[mode]['success']
+    assert sum(i[1] for i in out)==effect['won'] and sum(i[2] for i in out)==effect['lost']
+    return out
+
+
+def changes_table(result):
+    a,b=[bank_change(result,k) for k in ('step','start')]
+    print('\n### 分表看混合策略和全新的差别\n')
+    print('每张表各 20,480 局。“赢”指混合成功但全新失败，“输”指混合失败但全新成功。'
+          '两次仿真本身也可能造成成败变化，翻转的局数不能直接归因于路由。\n')
+    print('| 测试表 | 全新成功 | 逐步赢 | 逐步输 | 逐步净增 | 仅开局赢 | 仅开局输 | 仅开局净增 |')
+    print('|---|---:|---:|---:|---:|---:|---:|---:|')
+    for s,(x,g,l),(y,u,v) in zip(result['seeds'],a,b,strict=True):
+        assert x==y
+        print(f'| {s} | {x:,} | {g:,} | {l:,} | {g-l:+d} | {u:,} | {v:,} | {u-v:+d} |')
+
+
 def decision_table(lock):
     selected=combined(lock)
     print('\n## 四张验证表合并后的选择\n')
@@ -223,6 +270,7 @@ def report(folder,name,final):
         else:
             print('\n复核没有重选阈值。两段都按表、任务、初态槽配对重抽 5,000 次，同一槽上的各次评测一起取样。'
                   '复核表和全旧、全新、首帧对照列的是逐项区间。')
+    confirmation_table(decision)
     selected=decision_table(decision)
     benefit,_=source(folder,'Benefit',name)
     assert benefit['name']==name and benefit['proof']==proof and benefit['tasks']==list(TASKS)
@@ -263,6 +311,7 @@ def report(folder,name,final):
         for i,t in enumerate(TASK_NAMES):
             old,new,step,start=[result['counts'][k]['by_task']['clean'][i] for k in ('old','new','step','start')]
             print(f'| {t} | {old:,} | {new:,} | {step:,} | {start:,} | {step-old:+d} |')
+        changes_table(result)
         timing_table(result['routing'])
         print('\n区间反映给定两版模型的评测波动，不包含训练随机性的影响。五张表此前用于方法筛选，'
               '这些路由阈值只从验证表确定。')
