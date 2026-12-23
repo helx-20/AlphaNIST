@@ -1,0 +1,127 @@
+"""Render all calibrated thresholds, the separate validation repeat and the locked test."""
+from hashlib import sha256
+import json
+from pathlib import Path
+import sys
+
+from fixed_five import STAMP, TASKS
+
+NAMES={
+    'poolplain59':'固定风险重采初态',
+    'pooltree59':'固定风险重采初态并分裂',
+    'flowplain59':'更新风险重采初态',
+    'flowtree59':'更新风险重采初态并分裂',
+    'histplain59':'分档和逐槽历史',
+    'histtree59':'分档和逐槽历史加 2% 分裂',
+    'histlight59':'分档和逐槽历史加 0.5% 分裂',
+    'flatplain59':'全库均匀 PPO',
+}
+MODES={'old':'全旧','new':'全新','step':'逐步','start':'仅开局'}
+TASK_NAMES=['大齿轮','16 mm 方销','12 mm 方销','8 mm 圆销','RJ45']
+
+
+def signed(v):
+    return f'{v:+.3f}'
+
+
+def interval(pair):
+    return f'[{signed(pair[0])}, {signed(pair[1])}]'
+
+
+def gain(row,key='interval'):
+    return f"{signed(row['pp'])} {interval(row[key])}"
+
+
+def source(folder,kind,name):
+    p=folder/f'route{kind}64-{name}.json'
+    return json.loads(p.read_bytes()),sha256(p.read_bytes()).hexdigest()
+
+
+def report(folder,name,final):
+    val,_=source(folder,'Validation',name)
+    decision,proof=source(folder,'Lock',name)
+    assert val['proof']==proof and val['name']==name and val['task_order']==list(TASKS)
+    for role in ('old','new'):
+        assert val[role]==decision['proof'][role]
+    first=decision['interior']['start']['level']
+    threshold=val['level']
+    assert threshold==decision['interior']['step']['level']
+    early=val['early']['rows']
+    repeat=val['confirm']['rows']
+    best,=[r for r in early if r['level']==threshold and r['mode']=='step']
+    assert len(early)==9 and len(repeat)==4
+    assert max(r['macro'] for r in early[2:8])==best['macro']
+    assert [r['level'] for r in repeat]==[1.,-1.,threshold,first]
+    print(f'# 路由验证 · {NAMES[name]}\n')
+    print(f'逐步路由在前两张验证表选出的阈值为 **{threshold:.9g}**。'
+          f'另两张复核表比全旧策略 {gain(repeat[2]["vs_old"])} 个百分点，'
+          f'比全新策略 {gain(repeat[2]["vs_new"])} 个百分点。括号内为按初态配对的 95% 区间。\n')
+    print('旧模型为官方 54,000 轮，候选新模型为同起点训练到 59,000 轮的单个检查点。'
+          '每步用旧模型对应的风险分类器对当前状态打分，五项任务共用一个阈值，严格高于时切换为新策略，否则回到旧策略。'
+          '只在开局选择的对照另外定阈值，锁定阈值后都在仿真中实际执行。')
+    for key,title in [('early','筛选'),('confirm','复核')]:
+        data=val[key]
+        print(f'\n## {title}的两张验证表\n')
+        print(f'共 {data["trials"]:,} 局，{data["slots"]:,} 个不同初态。'
+              '下表的成功率按五任务等权。接管比例按实际使用新策略的动作数计算。')
+        print()
+        print('| 方案 | 阈值 | 新动作 | 成功局 / 有效局 | 成功率 | 相对全旧，百分点 | 相对全新，百分点 |')
+        print('|---|---:|---:|---:|---:|---:|---:|')
+        for j,a in enumerate(data['rows']):
+            tag=['全旧','全新'][j] if j<2 else MODES[a['mode']]
+            if j>=2 and a['mode']=='step' and a['level']==threshold:
+                tag+='（入选）'
+            level=f"{a['level']:.9g}" if j>=2 else '—'
+            band='simultaneous' if key=='early' and a['mode']=='step' and j>=2 else 'interval'
+            print(f"| {tag} | {level} | {a['new']/a['actions']:.2%} | {a['success']:,} / {a['total']:,} | "
+                  f"{a['macro']:.3%} | {gain(a['vs_old'],band) if j!=0 else '—'} | "
+                  f"{gain(a['vs_new'],band) if j!=1 else '—'} |")
+        if key=='early':
+            print('\n六档由旧策略的动作前风险分位数给出，目标触发步数占比分别为 0.5%、2%、10%、35%、70%、95%。'
+                  '按逐步路由成功率择优，平手时优先用较少的新动作，再选较高阈值。六档差值区间使用同批重抽中六档最大绝对偏差的 95% 分位数，两个参照分别计算。'
+                  '首帧方案只用两端成败扫描产生候选，再实际仿真。筛选成绩可能偏高。')
+        else:
+            print('\n复核没有重选阈值。两段都按表、任务、初态槽配对重抽 5,000 次，同一槽上的各次评测一起取样。'
+                  '复核表和全旧、全新、首帧对照列的是逐项区间。')
+    print('\n## 固定五张测试表\n')
+    if final:
+        result,_=source(folder,'Test',name)
+        assert result['validation_lock']==proof and result['manifest']==STAMP
+        assert result['models']==decision['proof'] and result['tasks']==list(TASKS)
+        print('同一批 102,400 局，按 37,530 个初态槽重抽。此处保留两种路由实际运行的结果，包含验证时全旧或全新更好的情况。\n')
+        print('| 方案 | 成功局 | 成功率 | 安全失败 | 纯超时 | 相对全旧，百分点 | 相对全新，百分点 |')
+        print('|---|---:|---:|---:|---:|---:|---:|')
+        for k in ('old','new','step','start'):
+            x=result['counts'][k]
+            diffs=[]
+            for ref in ('old','new'):
+                if k==ref:
+                    diffs.append('—')
+                elif k=='old':
+                    row=result['pairs']['new_minus_old']['outcomes']['clean']['macro']
+                    diffs.append(gain(dict(pp=-row['pp'],interval=[-v for v in reversed(row['interval'])])))
+                else:
+                    diffs.append(gain(result['pairs'][k+'_minus_'+ref]['outcomes']['clean']['macro']))
+            print(f"| {MODES[k]} | {x['success']:,} | {x['macro']:.3%} | {sum(x['by_task']['safety']):,} | "
+                  f"{sum(x['by_task']['timeout']):,} | {diffs[0]} | {diffs[1]} |")
+        print()
+        for k in ('step','start'):
+            r=result['routing'][k]['pooled']
+            print(f"{MODES[k]}方案在四张验证表合计与两端比较时选中{MODES[result['selected'][k]]}。"
+                  f"实际混合测试用新动作 {r['fraction']:.2%}，有 {r['changed']:,} 局切换，{r['multiple']:,} 局切换至少两次。\n")
+        print('| 任务 | 全旧 | 全新 | 逐步 | 仅开局 | 逐步相对全旧净增 |')
+        print('|---|---:|---:|---:|---:|---:|')
+        for i,t in enumerate(TASK_NAMES):
+            old,new,step,start=[result['counts'][k]['by_task']['clean'][i] for k in ('old','new','step','start')]
+            print(f'| {t} | {old:,} | {new:,} | {step:,} | {start:,} | {step-old:+d} |')
+        print('\n区间反映给定两版模型的评测波动，不包含训练随机性的影响。五张表此前用于方法筛选，'
+              '这些路由阈值只从验证表确定。')
+    else:
+        print('阈值已锁定，测试成绩待五张表完成。')
+    links=['Validation','Lock','Screen','Start']+(['Test'] if final else [])
+    print('\n'+' · '.join(f'[{k}](route{k}64-{name}.json)' for k in links))
+
+
+if __name__=='__main__':
+    assert len(sys.argv)==4 and sys.argv[3] in ('validation','final')
+    report(Path(sys.argv[1]),sys.argv[2],sys.argv[3]=='final')
