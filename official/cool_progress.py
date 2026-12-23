@@ -55,6 +55,55 @@ def check(root,kind):
     return d
 
 
+def alignment(root,d):
+    """Check equal-step and displaced alignment independently against the startup prefixes."""
+    proof=here(root,'firstAll65.json')
+    initial=here(root,'firstOpen65.json')
+    logs=proof['inputs']
+    assert set(logs)=={'60','7000','40','1000'} and proof['steps']==32
+    assert all(logs[k]==r for k,r in initial['inputs'].items())
+    assert initial['pairs']['60_7000']==proof['pairs']['60_7000']
+    for n in ('40','60','1000'):
+        actual=here(root,'SearchGrowplainS68U'+n+'.json')
+        for key in ('initial','first','actions'):
+            assert logs[n][key]==actual[key]
+    for n,model in [('1000','reclose59'),('7000','growplain59')]:
+        for key in ('initial','first'):
+            assert logs[n][key]==d['training'][model][key]
+    result=[]
+    for i,row in enumerate(d['checks']['first_rollout']):
+        r=proof['pairs']['7000_1000'][i]
+        assert row['seed']==r['seed']==68+i
+        a,b=[logs[k]['actions'][i] for k in ('7000','1000')]
+        assert r['update_equal']==row['update']==(a['update']==b['update'])
+        assert r['last']==[v['after'][-1]==v['update'] for v in (a,b)]
+        assert r['adjacent']==[sum(u==w for u,w in zip(v['after'][:-1],v['before'][1:],strict=True)) for v in (a,b)]
+        for key in ('before','after','actions'):
+            assert row[key]==[j for j in range(32) if a[key][j]!=b[key][j]]
+            assert r[key]==[j for j in range(32) if j not in row[key]]
+        z=[[j,k] for j in range(32) for k in range(32)
+           if all(a[v][j]==b[v][k] for v in ('before','after'))]
+        assert z==r['pairs']
+        offsets=[j-k for j,k in z]
+        assert r['offsets']==[[t,offsets.count(t)] for t in sorted(set(offsets))]
+        result.append(r)
+    return result
+
+
+def explain_alignment(root,d):
+    print('\n### 把调用顺序和随机数状态分开核对\n')
+    print('下表按开熵版的步号减关熵版的步号分组，只计采样前后状态均相同的调用。'
+          '例如步差 +2 表示开熵版第 2 步与关熵版第 0 步这类配对。两边都从第 0 步计数，'
+          '不移动或替换实际训练数据。连续次数指一次采样后的随机状态与紧接着一次采样前相同。\n')
+    print('| 进程种子 | 开熵版连续次数 | 关熵版连续次数 | 步差和匹配次数 |')
+    print('|---|---:|---:|---|')
+    for r in alignment(root,d):
+        a,b=r['adjacent']
+        msg='、'.join(f'{signed(v)}（{n} 次）' for v,n in r['offsets']) or '无匹配'
+        print(f"| {r['seed']} | {a}/31 | {b}/31 | {msg} |")
+    print('\n共享开局和进程种子不能保证动作随机状态或仿真轨迹一致。熵系数要到首次 PPO 更新时才通过梯度影响策略。[两版首轮摘要](firstAll65.json) · [核对方法](first_alignment.py)')
+
+
 def render(root):
     a,b=[check(root,k) for k in SPECS]
     same(a,b,['flowplain59'])
@@ -99,6 +148,7 @@ def render(root):
     for v in b['checks']['first_rollout']:
         print(f"| {v['seed']} | "+' | '.join(f'{32-len(v[k])}/32' for k in ('before','after','actions'))
               +f" | {'是' if v['update'] else '否'} |")
+    explain_alignment(root,b)
     print('\n每条仅训练一次。五库反复用于开发，按 37,530 个初态槽配对重抽 5,000 次的区间没有覆盖训练波动，也没有多重校正。'
           '这两条训练不参与七种方法的排序。\n')
     print('[预定比较](COOLDOWN_CN.md) · [54,000 起点](cool65direct.json) · [58,000 起点](cool65reclose.json) · '
