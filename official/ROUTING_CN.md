@@ -29,4 +29,6 @@
 
 [验证库核验](route_tables.py) · [核验摘要](routeTables64.json) · [路由](route_policy.py) · [接入冻结评测](route_run.py) · [逐帧复算](route_evidence.py) · [动作随机流、阈值边界和跨局测试](test_route_policy.py)
 
-[阈值扫描和锁定](route_selection.py) · [相邻浮点数、同分和不等分母反例](test_route_selection.py)
+[阈值扫描和锁定](route_selection.py) · [相邻浮点数、同分和不等分母反例](test_route_selection.py) · [验证表上的仿真检查](ROUTE_PILOT_CN.md) · [固定五库核验](route_holdout.py)
+
+四种控制规则使用同一任务、初态、道号和起始随机种子。不同仿真没有逐步强制共享随机状态。首帧扫描只用于产生候选阈值，其预估成绩不参与最终比较。锁定时使用该阈值在四张验证表上的实际仿真。
