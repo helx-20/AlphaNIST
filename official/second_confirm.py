@@ -13,6 +13,9 @@ from state_risk import digest
 
 
 REPEAT=31
+# Pin the exact published report of each non-nominating group before advancing.
+SKIPPED={
+}
 FILES={i:(name+'Study.json','confirm'+name.capitalize()+'53.json')
        for i,name in enumerate(('prior','band','mix','cap','tilt','timing','retain',
                                 'protect','strata','strength'),8)}
@@ -50,8 +53,10 @@ def collect(root,until,prior,*,replay=False):
         info=dict(wave=w,development=digest(screen),development_file=dev)
         if chosen is None:
             assert w not in admitted and src['nomination'] is None
+            assert SKIPPED.get(w)==info['development']
             records.append(dict(**info,method=None,passed=False))
             continue
+        assert w not in SKIPPED
         stamp=admitted[w]
         lock=folder/'choice.json'
         assert digest(lock)==stamp

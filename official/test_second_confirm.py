@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from search_trial import START
-from second_confirm import FILES,REPEAT,TASKS,candidate,collect,derive,digest,freeze,locked,slate,triggers
+from second_confirm import SKIPPED,FILES,REPEAT,TASKS,candidate,collect,derive,digest,freeze,locked,slate,triggers
 
 
 def invalid(f):
@@ -85,7 +85,8 @@ def check(last,skip):
     r=Path.cwd()
     logs,data=fixture(r,last,skip)
     n=last-7
-    with patch.object(slate,'ADMITTED',tuple(logs)),patch.object(slate,'reference',return_value=None), \
+    hashes={w:digest(Path(FILES[w][0])) for w in skip}
+    with patch.dict(SKIPPED,hashes,clear=True),patch.object(slate,'ADMITTED',tuple(logs)),patch.object(slate,'reference',return_value=None), \
          patch.object(slate,'choose',side_effect=choose),patch.object(slate,'initial_refs',return_value=[]), \
          patch.object(slate,'run',side_effect=lambda root,h,w:data[w]):
         p=derive(r,last,replay=True)
@@ -98,6 +99,13 @@ def check(last,skip):
             file.unlink()
             invalid(lambda:derive(r,last))
             file.write_bytes(content)
+            if w in skip:
+                # This valid non-nominating report is byte-different and must be rejected.
+                put(file,dict(wave=w,nomination=None,comment='modified'))
+                invalid(lambda:derive(r,last,replay=True))
+                file.write_bytes(content)
+                with patch.dict(SKIPPED,{},clear=True):
+                    invalid(lambda:derive(r,last))
         rows=p['completed']
         if len(rows)>1:
             invalid(lambda:triggers(rows[1:],p['prior']))
@@ -119,6 +127,13 @@ def check(last,skip):
             assert locked(r,stamp,REPEAT)[1]==p
             invalid(lambda:locked(r,'0'*64,REPEAT))
             invalid(lambda:freeze(r,last))
+            if skip:
+                file=Path(FILES[skip[0]][0])
+                saved=file.read_bytes()
+                file.write_bytes(saved+bytes([10]))
+                assert json.loads(saved)==json.loads(file.read_bytes())
+                invalid(lambda:locked(r,stamp,REPEAT))
+                file.write_bytes(saved)
             altered=deepcopy(data[last])
             altered['result']['net_success'][0]+=1
             put(Path(FILES[last][1]),altered)
