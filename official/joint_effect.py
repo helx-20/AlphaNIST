@@ -80,9 +80,19 @@ def effects(rows,slots,reps=5000):
                 diff={}
                 for age in (55,59):
                     diff[age]=point(age,case)-point(age,'full')
-                    if case=='release':
-                        columns[f'{arm}{age}_{case}_{key}']=diff[age]
+                    columns[f'{arm}{age}_{case}_{key}']=diff[age]
                 columns[f'{arm}_change_{case}_{key}']=diff[59]-diff[55]
+            # Recompute the intervention against each full-cap replay separately.
+            # Direct paired draws retain their covariance; do not subtract two CIs.
+            for age in (55,59):
+                relative=point(age,'release')-point(age,'repeat')
+                assert np.array_equal(relative,columns[f'{arm}{age}_release_{key}']-
+                                     columns[f'{arm}{age}_repeat_{key}'])
+                columns[f'{arm}{age}_vs_repeat_{key}']=relative
+            change=columns[f'{arm}59_vs_repeat_{key}']-columns[f'{arm}55_vs_repeat_{key}']
+            assert np.array_equal(change,columns[f'{arm}_change_release_{key}']-
+                                  columns[f'{arm}_change_repeat_{key}'])
+            columns[f'{arm}_change_vs_repeat_{key}']=change
             if key in ('by100','by375','timeout'):
                 # Compare late-versus-early drift under each cap rule separately.
                 for case in ('full','release'):

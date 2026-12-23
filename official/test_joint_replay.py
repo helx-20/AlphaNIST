@@ -70,6 +70,18 @@ def test():
     assert results['plain_change_release_timeout']['net']==-2
     assert results['plain_change_repeat_by375']['net']==0
     assert results['fixed_change_release_by375']['net']==0
+    assert results['plain_change_vs_repeat_by375']==results['plain_change_release_by375']
+    # A second full-cap replay that differs from the first at age 59.
+    data['plain59']['repeat']=deepcopy(a)
+    z=effects(data,np.arange(50).reshape(5,10),100)
+    assert z['plain59_repeat_by375']['net']==1
+    assert z['plain59_vs_repeat_by375']['net']==0
+    assert z['plain59_vs_repeat_by375']['macro']['interval']==[0.,0.]
+    assert z['plain55_vs_repeat_by375']['net']==-1
+    assert z['plain_change_vs_repeat_by375']['net']==1
+    assert z['plain_change_vs_repeat_timeout']['net']==-1
+    assert z['plain_change_repeat_by375']['net']==1
+    assert z['plain_change_release_by375']==results['plain_change_release_by375']
     print('JOINT_REPLAY_OK')
 
 
