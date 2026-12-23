@@ -144,6 +144,7 @@ def report(folder,name,final):
         result,_=source(folder,'Test',name)
         assert result['validation_lock']==proof and result['manifest']==STAMP
         assert result['models']==decision['proof'] and result['tasks']==list(TASKS)
+        print(f'![逐步路由六档筛选和两种路由的复核及五库结果](routeCurve64{name}.png)\n')
         print('同一批 102,400 局，按 37,530 个初态槽重抽。此处保留两种路由实际运行的结果，包含验证时全旧或全新更好的情况。\n')
         print('| 方案 | 成功局 | 成功率 | 安全失败 | 纯超时 | 相对全旧，百分点 | 相对全新，百分点 |')
         print('|---|---:|---:|---:|---:|---:|---:|')
