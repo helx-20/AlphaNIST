@@ -54,7 +54,9 @@ def probe(self,**kwargs):
     # Keep this diagnostic even if a bad variant triggers an assertion on the copy.
     deltas={k:int((v[s]!=v[d]).any(1)[cross].sum()) for k,v in clone.model.items()}
     print('PRE_COPY',deltas,flush=True)
-    assert deltas['body_variant']==deltas['solver_geom_dataid']==20*n
+    assert deltas['body_variant']==deltas['shape_source_ptr']==20*n
+    # Each distinct task changes the pair of Newton shape sources, not a global MuJoCo mesh ID.
+    assert torch.unique(clone.model['shape_source_ptr'][s],dim=0).shape[0]==5
     clone.copy(s,d,obs)
     after=get_reset_state(raw,d,a.reset_assets,True)
     copy_err=(after-before).abs().amax(1)
@@ -83,7 +85,7 @@ def probe(self,**kwargs):
     def aggregate(ix):
         return {k:describe(v[ix[keep]]) for k,v in finite.items()}
     result=dict(model=START,seed=int(raw.cfg.seed),lanes=env.num_envs,per_pair=n,precopy_different=deltas,
-                checked=clone.parts,copy_error=describe(copy_err),termination_mismatch=pairs,
+                contacts='Newton',checked=clone.parts,copy_error=describe(copy_err),termination_mismatch=pairs,
                 same=aggregate(~cross),cross=aggregate(cross),results=groups)
     clone.restore(torch.ones(raw.num_envs,dtype=torch.bool,device=env.device))
     assert torch.equal(clone.mu,clone.base.orig_mu) and torch.equal(clone.friction,clone.base.orig_friction)

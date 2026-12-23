@@ -27,7 +27,12 @@ def physics(raw):
             if label=='source_ptr':
                 t=t.view(torch.int64)
             out[name]=t[idx].view(n,-1)
-    for name in ('geom_dataid','geom_size','body_mass','body_inertia','geom_friction'):
+    # This solver consumes Newton contacts. MuJoCo's static geom_dataid is shared.
+    assert backend.solver._use_mujoco_contacts is False
+    assert backend.solver_ops.uses_collision_pipeline() and backend.collision_pipeline is not None
+    assert backend.solver.mjw_model.geom_dataid.shape[0]==1
+    for name in ('geom_size','geom_pos','geom_quat','body_mass','body_inertia',
+                 'body_ipos','body_iquat','geom_friction'):
         a=wp.to_torch(getattr(backend.solver.mjw_model,name))
         assert a.shape[0]==n,(name,a.shape)
         out['solver_'+name]=a.view(n,-1)

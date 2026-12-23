@@ -41,7 +41,8 @@ def run():
     mesh=obj.ids[obj.acc.sampled_cells%5]
     obj.var=NS(variant_ids=mesh,held_asset=NS(mesh_variant_ids=NS(torch=mesh.clone())))
     obs={'policy':tensor(150),'perception':tensor(2304)}
-    obj.model={'solver_geom_dataid':tensor(14),'body_inertia':tensor(24)}
+    obj.model={'shape_source_ptr':torch.arange(n*14).reshape(n,14),'body_inertia':tensor(24),
+               'solver_geom_quat':tensor(56),'solver_body_iquat':tensor(64)}
     obj.warm=tensor(12)
     all_rows=(*lanes(obj.raw,obj.acc),mesh,obj.var.held_asset.mesh_variant_ids.torch,
               *obj.model.values(),obj.warm,*obs.values())
