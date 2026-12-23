@@ -106,6 +106,33 @@ def check_files(plan,score,prefixes):
                 assert q['by_task'][t][i]==n(l)-n(r)
 
 
+def secondary(score):
+    out=['## 大齿轮接近抓取','',
+         '依据[前两轮观察](MEMORY_CELLS.md)，补跑前单列这一格。以下仍以全部局数为分母，'
+         '两项贡献相加等于五任务平均变化。区间按与主表相同的初态槽重抽，端点不能相加。','',
+         '| 对照 | 本格每对局数 | 66/67 净增 | 70/71 净增 | 72/73 净增 | 本格贡献（百分点） | 其余贡献（百分点） |',
+         '|---|---:|---:|---:|---:|---:|---:|']
+    for case in CASES:
+        a,b=case.split('-')
+        v=score['secondary'][case]
+        cells=v['cells']
+        assert [r['cell'] for r in cells]==list(range(35))
+        assert sum(r['per_pair'] for r in cells)==COUNT
+        for r in cells:
+            assert [w-l for w,l in zip(r['won'],r['lost'],strict=True)]==r['net']
+            assert len(r['net'])==3 and all(0<=w+l<=r['per_pair'] for w,l in zip(r['won'],r['lost']))
+        net=[sum(r['net'][i] for r in cells) for i in range(3)]
+        assert score['counts'][case]['net']==net
+        f=cells[30]
+        assert (f['task'],f['tag'])==('gear_mesh_large','start_near_grasped')
+        assert abs(v['focus']['pp']-100*sum(f['net'])/(3*COUNT))<1e-10
+        assert abs(v['focus']['pp']+v['rest']['pp']-score['intervals'][case]['macro']['pp'])<1e-10
+        vals=' | '.join(f'{i:+,}' for i in f['net'])
+        out.append(f"| {ARMS[a]} 减 {ARMS[b]} | {f['per_pair']:,} | {vals} | "
+                   f"{effect(v['focus'])} | {effect(v['rest'])} |")
+    return out
+
+
 def render(root=ROOT):
     plan,sha=read(root,'decayDesign53')
     assert sha==STAMP
@@ -134,6 +161,7 @@ def render(root=ROOT):
            '|---|---:|---:|---:|---:|---:|',*rows,'',
            '每项任务在每个测试库内按初态槽配对重抽 5,000 次，九个模型使用同一组抽样。区间只反映已训好模型的测试波动。'
            '这里只比较开发设置，不能替代[新种子和未用测试库的独立复核](LONG_MEMORY.md)。','',
+           *secondary(score),'',
            '## 何时出现可见差异','',
            '训练初态表、材质和首个观测均已逐卡配对。第 1,950 步首次刷新时，旧记录为空。'
            '半衰期最早在第 3,550 步刷新时改变抽样。按同一时刻和并行环境匹配开局，统计这之前就可见的差异。'

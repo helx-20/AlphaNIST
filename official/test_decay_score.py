@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 import numpy as np
 
 from decay_data import folder,install,new_job
-from decay_score import compute,direction,grid
+from decay_score import compute,direction,grid,profile
 from search_scoring import confirmation
 from state_risk import digest
 
@@ -29,6 +29,17 @@ def test_score():
     assert q['counts']['long-history']['net']==[200,200,200]
     assert q['intervals']['history-ordinary']['macro']['interval']==[-50.,-50.]
     assert q['intervals']['long-ordinary']['macro']['interval']==[50.,50.]
+    tags=np.broadcast_to(np.arange(5)[None,:,None],slots.shape).copy()
+    tags[:,0,:4]=30
+    ids=slots+np.arange(5)[None,:,None]*4
+    d=profile(ys,ids,tags,q,100)['long-history']
+    assert d['cells'][30]['net']==[20,20,20] and d['cells'][30]['per_pair']==20
+    assert d['focus']['pp']==10 and d['rest']['pp']==90
+    assert d['focus']['interval'][0]<10<d['focus']['interval'][1]
+    assert d['cells'][7]['net']==[0,0,0]
+    reject(lambda:profile(ys,slots,tags,q,100))
+    tags[0,0,0]=0
+    reject(lambda:profile(ys,ids,tags,q,100))
     ys['long70'][:]=0
     q=compute(ys,slots,100)
     assert q['matched_direction']=='unresolved' and q['counts']['long-history']['net']==[200,0,200]

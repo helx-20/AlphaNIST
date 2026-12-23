@@ -9,7 +9,8 @@ from decay_design import ARMS,PAIRS,TABLES,check,grid
 from five import TASKS
 from search_scoring import audit,contrasts
 from search_training import pair
-from state_risk import digest
+from state_risk import digest,load
+from start_groups import TAGS
 
 
 def direction(net,interval):
@@ -50,6 +51,46 @@ def compute(ys,slots,reps=5000):
     return dict(summary=result,counts=table,intervals=ci,matched_direction=verdict)
 
 
+def profile(ys,slots,cells,result,reps=5000):
+    """Decompose the matched contrasts without changing any primary resampling."""
+    assert slots.shape==cells.shape and cells.dtype.kind in 'iu'
+    assert ((cells>=0)&(cells<35)).all()
+    assert (cells%5==np.arange(5)[None,:,None]).all()
+    for labels,table in zip(cells,slots,strict=True):
+        _,idx,inv=np.unique(table.ravel(),return_index=True,return_inverse=True)
+        assert np.array_equal(labels.ravel()[idx][inv],labels.ravel())
+    assert len(TAGS)==7 and TAGS[6]=='start_near_grasped' and TASKS[0]=='gear_mesh_large'
+    data={}
+    matrix={}
+    for p in manifest()['estimates']:
+        left,right=p.split('-')
+        z=np.stack([ys[left+str(s)].astype(np.int8)-ys[right+str(s)].astype(np.int8)
+                    for s in PAIRS],axis=-1)
+        parts=[]
+        for i in range(35):
+            keep=cells==i
+            sub=z[keep]
+            parts.append(dict(cell=i,task=TASKS[i%5],tag=TAGS[i//5],per_pair=int(keep.sum()),
+                              net=sub.sum(0).tolist(),won=(sub==1).sum(0).tolist(),
+                              lost=(sub==-1).sum(0).tolist()))
+        assert sum(r['per_pair'] for r in parts)==slots.size
+        for k,field in [('net','net'),('won','wins'),('lost','losses')]:
+            np.testing.assert_array_equal(np.sum([r[k] for r in parts],0),result['counts'][p][field])
+        matrix[p]=z.mean(-1)
+        matrix[p+'.focus']=matrix[p]*(cells==30)
+        matrix[p+'.rest']=matrix[p]*(cells!=30)
+        data[p]=dict(cells=parts)
+    ci=contrasts(np.stack(list(matrix.values()),axis=-1),slots,list(matrix),reps)
+    for p,row in data.items():
+        for k in ('pp','interval'):
+            np.testing.assert_allclose(ci[p]['macro'][k],result['intervals'][p]['macro'][k],
+                                       atol=1e-10,rtol=0)
+        row.update(focus=ci[p+'.focus']['macro'],rest=ci[p+'.rest']['macro'])
+        assert abs(row['focus']['pp']-sum(row['cells'][30]['net'])*100./(3*slots.size))<1e-10
+        assert abs(row['focus']['pp']+row['rest']['pp']-ci[p]['macro']['pp'])<1e-10
+    return data
+
+
 def run(root):
     design=manifest()
     trials=grid()
@@ -78,7 +119,12 @@ def run(root):
         all_banks.append((q,x,s))
     records,results,slots=zip(*all_banks,strict=True)
     z={k:np.stack([row[k] for row in results],0) for k in models}
-    return dict(plan=STAMP,training=training,tasks=list(TASKS),evaluations=list(records),**compute(z,np.stack(slots)))
+    slots=np.stack(slots)
+    result=compute(z,slots)
+    cells=np.stack([load(folder(root,seed)/'bank.pt')['cells'].long().numpy()[slot]
+                    for seed,slot in zip(TABLES,slots,strict=True)])
+    return dict(plan=STAMP,training=training,tasks=list(TASKS),evaluations=list(records),
+                **result,secondary=profile(z,slots,cells,result))
 
 
 def verify_evaluation(key,seed,score,record,expected,path):

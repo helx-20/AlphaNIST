@@ -3,8 +3,8 @@ import copy
 import numpy as np
 
 from decay_data import manifest
-from decay_score import compute
-from decay_summary import ARMS,PAIRS,STAMP,check_files,matched
+from decay_score import compute,profile
+from decay_summary import ARMS,PAIRS,STAMP,check_files,matched,secondary
 
 
 def reject(fn):
@@ -44,6 +44,16 @@ def test():
         banks.append(dict(b,models=models))
     slots=np.tile(np.arange(4096)//2,(5,5,1))
     score=dict(plan=STAMP,training=train,evaluations=banks,**compute(y,slots,100))
+    tags=np.broadcast_to(np.arange(5)[None,:,None],slots.shape).copy()
+    tags[:,0,:2048]=30
+    score['secondary']=profile(y,slots+np.arange(5)[None,:,None]*4096,tags,score,100)
+    assert '10,240' in secondary(score)[-1]
+    bad=copy.deepcopy(score)
+    bad['secondary']['long-history']['cells'][30]['net'][0]+=1
+    reject(lambda:secondary(bad))
+    bad=copy.deepcopy(score)
+    bad['secondary']['long-history']['rest']['pp']+=.00001
+    reject(lambda:secondary(bad))
     check_files(plan,score,prefixes)
     assert '| +5 | +10 | +15 | +30 |' in matched(score)[0]
     for mutate in (
