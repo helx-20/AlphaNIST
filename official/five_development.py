@@ -30,6 +30,7 @@ ORDERS={
     17:["weaklong","celllong"],
     18:["bandlong","bandvar"],
     19:["bandfloor","bandlimit"],
+    20:["bandfront","bandback"],
 }
 
 
