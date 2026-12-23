@@ -7,7 +7,7 @@ import torch
 
 from five_banks import BANKS,EVAL,OFFICIAL,locate
 from fixed_five import STAMP,TASKS
-from global_suite import source
+from catalog_suite import ARMS,METHODS,source
 from pool_catalog import identities
 from pool_publish import BANK,CLASSIFIER
 from refresh_fit import signature
@@ -91,6 +91,7 @@ def validate(root):
 
 
 def policies(root,name):
+    assert name=='poolplain55' or name in [m+'59' for m in (*ARMS,*METHODS)]
     a,old,record=locate('original','official')
     b,proof=source(root,name)
     assert digest(a)==OFFICIAL==old==proof['parent']

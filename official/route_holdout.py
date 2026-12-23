@@ -8,6 +8,7 @@ import torch
 from five_development import run as official
 from fixed_five import STAMP,TASKS,SEEDS,verify
 from global_suite import ARMS,run as suite
+from catalog_suite import METHODS,study
 from long_panel import read_lanes,indicators
 from refresh_endpoint import compare
 from route_evidence import read,totals
@@ -103,8 +104,15 @@ def chosen(selection,mode):
     return key
 
 
+def suite_for(name):
+    if name in [m+'59' for m in ARMS]:
+        return suite
+    assert name in [m+'59' for m in METHODS]
+    return study
+
+
 def run(root,name):
-    assert name in [m+'59' for m in ARMS]
+    evaluate=suite_for(name)
     file=Path('routeLock64-'+name+'.json')
     proof=digest(file)
     selected=json.loads(file.read_bytes())
@@ -114,7 +122,7 @@ def run(root,name):
     old=json.loads(p.read_bytes())
     assert old==official(root,55)
     native,ix=read_lanes(root,[old])
-    fresh,models,slots=suite(root,59000)
+    fresh,models,slots=evaluate(root,59000)
     assert np.array_equal(slots,ix) and verify(fresh)==verify(old)
     rows=verify(fresh)
     assert old['totals']['official']['sha']==selected['proof']['old']
