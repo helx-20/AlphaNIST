@@ -20,6 +20,8 @@ def test():
     uniform,_=probabilities(cells)
     high=propose(cells,h,'bandtotal',info)
     assert not torch.equal(uniform,high)
+    assert options('bandlight')==(.25,9600) and options('bandheavy')==(.75,9600)
+    assert options('bandfront')==options('bandback')==(.5,9600)
     for m,(a,b) in SCHEDULE.items():
         reject(lambda:propose(cells,h,m,info))
         reject(lambda:propose(cells,h,m,info,refresh=0))

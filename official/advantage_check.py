@@ -108,10 +108,10 @@ def run(root,trial,proof):
         a=load(path)
         assert a['name']==trial.stem and a['fields']==list(FIELDS) and a['seed']==seed
         assert a['data'].shape==(trial.updates,3,32,4096)
-        from online_starts import MEMORY
+        from online_starts import options
         from blend_starts import fp_bound as upper,BLENDS
         bound=(upper(trial.name) if trial.name in BLENDS else
-               1./(1.-MEMORY[trial.name][0]) if trial.name in MEMORY else 2.)
+               1./(1.-options(trial.name)[0]) if trial.name in ONLINE else 2.)
         z=check(a['data'],c['rows'],max_weight=bound)
         if trial.name in BLENDS:
             from blend_report import verify_steps

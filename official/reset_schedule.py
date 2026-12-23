@@ -1,6 +1,7 @@
 """Interpolate the risk component between refreshes 1 and 19, inclusive."""
 
-SCHEDULE={'bandfront':(.5,0.),'bandback':(0.,.5)}
+SCHEDULE={'bandfront':(.5,0.),'bandback':(0.,.5),
+          'bandlight':(.25,.25),'bandheavy':(.75,.75)}
 REFRESHES=19
 
 
@@ -20,6 +21,10 @@ def check_fraction(method,j):
         return (19-j)/36.
     if method=='bandback':
         return (j-1)/36.
+    if method=='bandlight':
+        return .25
+    if method=='bandheavy':
+        return .75
     raise ValueError(method)
 
 
