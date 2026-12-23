@@ -442,7 +442,7 @@ def run(root,arm,updates,*,trial=None):
         from reset_schedule import SCHEDULE,record as mix_record
         from bounded_reset import LIMITS
         from risk_bands import BANDS,LONG_BANDS
-        from joint_reset import JOINT
+        from joint_reset import ACROSS as JOINT,TASK_STRENGTH
         from nested_reset import TASK_MIX,floor
         from cause_tilt import TILTS
         from reset_strata import STRATA,SHUFFLE
@@ -454,7 +454,7 @@ def run(root,arm,updates,*,trial=None):
             result.update(proposal_mix=.5,half_life_updates=300,cause_multipliers=list(TILTS[trial.name]))
         if trial.name in JOINT:
             cost,pool=JOINT[trial.name]
-            result.update(proposal_mix=.5,half_life_updates=300,
+            result.update(proposal_mix=TASK_STRENGTH.get(trial.name,.5),half_life_updates=300,
                           cost_exponent=cost,task_only=pool,joint_normalization=True)
         if trial.name in BANDS:
             strength,label=BANDS[trial.name]

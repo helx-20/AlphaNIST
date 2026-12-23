@@ -15,7 +15,7 @@ from online_starts import MEMORY
 from reset_strata import STRATA
 from slot_prior import PRIORS,LONG_PRIORS
 from risk_bands import BANDS
-from joint_reset import JOINT
+from joint_reset import ACROSS as JOINT
 from cause_tilt import TILTS
 from blend_starts import BLENDS
 from task_capacity import CAPS

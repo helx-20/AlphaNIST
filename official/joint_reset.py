@@ -8,9 +8,13 @@ from target_reset import probabilities
 JOINT={'jointcost':(.5,False),'jointsoft':(.25,False),
        'jointfail':(0.,False),'bytask':(0.,True)}
 
+# Additional settings keep the original four-way protocol immutable.
+TASK_STRENGTH={'tasklight':.25,'taskheavy':.75}
+ACROSS={**JOINT,**{k:(0.,True) for k in TASK_STRENGTH}}
+
 
 def propose(cells,h,method):
-    exponent,pool=JOINT[method]
+    exponent,pool=ACROSS[method]
     assert cells.ndim==1 and h.dtype==torch.float64 and h.shape==(len(cells),3)
     assert ((cells>=0)&(cells<35)).all()
     cost,count,bad=h.T
@@ -25,8 +29,9 @@ def propose(cells,h,method):
         pooled=h.new_zeros(5).scatter_add_(0,task,score)
         score=(pooled/torch.bincount(task,minlength=5))[task]
     tilted=p*score
-    q=.5*p+.5*tilted/tilted.sum()
-    assert torch.isfinite(q).all() and (q>=.5*p).all() and abs(float(q.sum())-1)<1.e-12
+    alpha=TASK_STRENGTH.get(method,.5)
+    q=(1-alpha)*p+alpha*tilted/tilted.sum()
+    assert torch.isfinite(q).all() and (q>=(1-alpha)*p).all() and abs(float(q.sum())-1)<1.e-12
     return q
 
 
@@ -49,12 +54,13 @@ def reference(cells,h,method):
         elif method=='jointsoft':
             score/=np.sqrt(np.sqrt(length))
         else:
-            assert method in ('jointfail','bytask')
+            assert method in ('jointfail','bytask','tasklight','taskheavy')
         p[keep]=.2/keep.sum()
-        conditional=np.full_like(score,1/keep.sum()) if method=='bytask' else score/score.sum()
+        conditional=np.full_like(score,1/keep.sum()) if method in ('bytask','tasklight','taskheavy') else score/score.sum()
         tilted[keep]=score.mean()*conditional
-    q=p/2+.5*tilted/tilted.sum()
+    alpha={'tasklight':.25,'taskheavy':.75}.get(method,.5)
+    q=(1-alpha)*p+alpha*tilted/tilted.sum()
     mass=np.bincount(task,weights=q)
-    assert (mass>=.1-1e-12).all() and (q>=.5*p).all() and abs(q.sum()-1)<1.e-12
+    assert (mass>=.2*(1-alpha)-1e-12).all() and (q>=(1-alpha)*p).all() and abs(q.sum()-1)<1.e-12
     np.testing.assert_allclose(np.bincount(task,weights=q*(p/q)),.2,rtol=0.,atol=1.e-12)
     return q

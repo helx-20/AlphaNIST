@@ -9,7 +9,7 @@ from slot_prior import PRIORS,LONG_PRIORS,reference
 from reset_schedule import SCHEDULE,check_fraction
 from risk_bands import BANDS,reference as band_reference
 from nested_reset import TASK_MIX
-from joint_reset import JOINT,reference as joint_reference
+from joint_reset import ACROSS as JOINT,reference as joint_reference
 from cause_tilt import TILTS,reference as cause_reference
 from target_reset import probabilities
 from tree_slots import SLOT_FIELDS

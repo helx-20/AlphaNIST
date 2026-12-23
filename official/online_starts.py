@@ -6,7 +6,7 @@ from reset_schedule import SCHEDULE,fraction
 from bounded_reset import LIMITS,allocate
 from nested_reset import TASK_MIX,propose as nested,floor
 from risk_bands import BANDS,LONG_BANDS,score as stratified
-from joint_reset import JOINT,propose as across
+from joint_reset import ACROSS as JOINT,TASK_STRENGTH,propose as across
 from cause_tilt import TILTS,mass
 from reset_strata import STRATA,ResetStrata
 
@@ -22,6 +22,8 @@ FIELDS=('end','lane','slot','length','result','ratio_bits','ticket')
 
 
 def options(method):
+    if method in TASK_STRENGTH:
+        return TASK_STRENGTH[method],HALF
     if method in TASK_MIX:
         return 1.-floor(method),HALF
     if method in SCHEDULE:
