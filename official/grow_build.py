@@ -58,6 +58,10 @@ def feedback(src):
 
 
 def guard(src):
+    # The updated safety model lives in the previous job. The unchanged time model
+    # remains with the archived reference classifiers, outside the job directory.
+    src=replace(src,"Path(os.environ['NIST_BRANCH_CAUSE']).with_name('StableAhead8.pt')",
+                "Path(os.environ['NIST_RISK_PREFIX']).with_name('StableAhead8.pt')")
     return replace(src,'probabilities=reset_info.split_net(features).softmax(1)',
                    """probabilities=reset_info.split_net(features).softmax(1)
                 from grow_source import first_score

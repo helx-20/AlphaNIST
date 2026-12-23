@@ -94,6 +94,9 @@ def test():
         assert {k for k,v in base.items() if (dest/k).read_bytes()!=v}=={
             'five.py','pool_schedule.py','pool_runtime.py','search_trial.py','flow_hook.py',
             'flow_paths.py','flow_fit.py','commit_guard.py'}
+        body=(dest/'commit_guard.py').read_text()
+        assert "Path(os.environ['NIST_RISK_PREFIX']).with_name('StableAhead8.pt')" in body
+        assert 'NIST_BRANCH_CAUSE' not in body
         subprocess.run([sys.executable,'-c',CHECKS],cwd=dest,
                        env=dict(os.environ,PYTHONPATH=str(dest)),check=True)
 
