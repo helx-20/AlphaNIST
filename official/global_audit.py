@@ -69,7 +69,15 @@ def read_rank(trial,rank,folder,bank,ref,risk,lines,trace,series=None,*,resume=N
     expected=dict(reference=ref['sha'],model=SAFETY,global_mass=.5)
     cause=SAFETY
     if resume is not None:
-        assert series is not None and trial.name in ('growplain','growtree')
+        assert series is not None
+        if trial.name in ('matchclose','matchopen'):
+            assert mode=='control' and not series['ends'] and resume['table']==ref['table']
+            assert resume['donor_table']==ref['donor_table']!=ref['table'] and ref['global_mass']==0.
+            expected['global_mass']=0.
+        else:
+            assert trial.name in ('growplain','growtree','lagclose')
+            if trial.name=='lagclose':
+                assert mode=='control' and not series['ends'] and resume['table']==ref['table']
         expected.update(model=resume['model'],risk=resume['risk'])
         cause=resume['risk']
     if series is not None and 'history' in series:

@@ -1,11 +1,11 @@
-"""Replay every reset and verify frozen start weights and 1,000 zero-entropy updates."""
+"""Replay every reset and verify frozen start weights and the entropy schedule."""
 import json
 from pathlib import Path
 import sys
 import numpy as np
 import torch
 
-from cool_state import trace,cut,spec
+from cool_state import trace,cut,spec,MATCH_ENTROPY
 from global_audit import reference,read_rank
 from grow_audit import first_draws
 from grow_source import parent_risk
@@ -21,16 +21,18 @@ from target_training import fingerprint
 def run(root,kind,n):
     tag,name,seeds,base,entry=spec(kind,n)
     tr=Trial(name,seeds[0],n)
-    assert tr.stem==tag and tr.seeds==seeds and tr.arm=='control' and tr.entropy==0.
+    entropy=MATCH_ENTROPY.get(kind,0.)
+    assert tr.stem==tag and tr.seeds==seeds and tr.arm=='control' and tr.entropy==entropy
     log=Path(tag+'.log')
     raw=log.read_bytes()
     prefix=cut(raw,n)
     data=trace(prefix,kind,n)
     lines=raw.decode().splitlines()
+    assert not any(s.startswith(('SOLVER_FAULT','Traceback','RuntimeError','AssertionError')) for s in lines)
     start,other=[Path(x.split()[1]) for x in lines if x.startswith('CONTINUE ')]
     assert start==other and digest(start)==entry['actor']
     p=Path(prefix.splitlines()[-1].split()[1].decode())
-    model=checkpoint(p,base+n-53000,0.)
+    model=checkpoint(p,base+n-53000,entropy)
     opt=load(p)['optimizer_state_dict']
     assert [g['lr'] for g in opt['param_groups']]==[data['lr']]
     assert all(torch.isfinite(x).all() for v in opt['state'].values() for x in v.values() if torch.is_tensor(x))
@@ -38,16 +40,23 @@ def run(root,kind,n):
     ref,risk=reference(root,bank)
     assert ref['sha']==REFERENCE
     series=resume=None
-    if kind=='reclose':
+    if base==58000:
         resume=entry
         origin=parent_risk(root,name,REFERENCE)
         risk=origin['scores'].numpy()
         p,q=score_table(bank['cells'],origin['scores'])
+        if kind in MATCH_ENTROPY:
+            from match_proof import uniform_table,draws
+            q=uniform_table(p,q,entry)
         t=bank['cells']%5
         ref.update(model=entry['model'],risk=entry['risk'],ratio=entry['ratio'],table=fingerprint([p,q]),
                    mean_score=[float(risk[t.numpy()==k].mean()) for k in range(5)],
                    q=np.bincount(t.numpy(),weights=q.numpy()).tolist(),min_ratio=float((p/q).min()),
                    max_ratio=float((p/q).max()),expected_reset_ess=float(1/(p*p/q).sum()))
+        if kind in MATCH_ENTROPY:
+            ref.update(donor_table=entry['donor_table'],donor_ratio=entry['donor_ratio'],global_mass=0.)
+            # The independent mixed-law replay yields exactly uniform probabilities for a constant input.
+            risk=np.ones_like(risk)
         series=dict(seeds=seeds,ends=[],meta=[[],[]],cohorts=[],offsets=[[],[]],q=[])
     assert ref['table']==entry['table']
     stats,points=traces(tr,lines)
@@ -56,7 +65,11 @@ def run(root,kind,n):
     for j,s in enumerate(seeds):
         if resume:
             d=load(folder/f'control-{s}.pt')
-            assert data['first'][j]==first_draws(d,name) and d['draw_summary']['after']==[]
+            if kind in MATCH_ENTROPY:
+                assert data['first'][j]==draws(d,p,q,s)
+            else:
+                assert data['first'][j]==first_draws(d,name)
+            assert d['draw_summary']['after']==[]
             del d
         ranks.append(read_rank(tr,j,folder,bank,ref,risk,lines,stats[s],series,resume=resume))
     count=np.sum([r['by_task'] for r in ranks],axis=0)

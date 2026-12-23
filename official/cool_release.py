@@ -1,4 +1,4 @@
-"""Transfer a completed direct-cooldown model only with its pilot and audited training record."""
+"""Transfer a completed continuation model only with its pilot and audited training record."""
 from io import BytesIO
 import json
 import os
@@ -8,7 +8,7 @@ import sys
 import tarfile
 from tempfile import TemporaryDirectory
 import torch
-from cool_state import BASE,spec,trace,cut
+from cool_state import ALL_BASE as BASE,spec,trace,cut,MATCH_ENTROPY
 from light_report import checkpoint
 from pool_publish import files
 from state_risk import digest,load
@@ -20,7 +20,8 @@ def members(kind):
 
 def location(root,kind):
     assert kind in BASE
-    return root/'transport50'/'review'/'cool65'/(kind+'_five_4096_0')
+    study='match65' if kind in MATCH_ENTROPY or kind=='lagclose' else 'cool65'
+    return root/'transport50'/'review'/study/(kind+'_five_4096_0')
 
 
 def inspect(folder,kind):
@@ -34,7 +35,7 @@ def inspect(folder,kind):
     actual=trace((folder/log).read_bytes(),kind,1000)
     assert all(proof[k]==v for k,v in actual.items())
     p=folder/model
-    assert checkpoint(p,proof['age']-53000,0.)==proof['model']
+    assert checkpoint(p,proof['age']-53000,proof['entropy'])==proof['model']
     state=load(p)['optimizer_state_dict']
     assert [g['lr'] for g in state['param_groups']]==[proof['lr']]
     assert all(torch.isfinite(t).all() for v in state['state'].values() for t in v.values() if torch.is_tensor(t))
