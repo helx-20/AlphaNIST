@@ -12,6 +12,16 @@ def case(n,boundary):
         for s in (66,67):
             lines.append(f'POOL_UPDATE {s} {i} {.006 if i<=boundary else 0.} {rates[i]}')
     info=schedule(lines,n)
+    fresh=[s.replace('POOL_PARENT 66 ','POOL_PARENT 142 ').replace('POOL_PARENT 67 ','POOL_PARENT 143 ')
+           .replace('POOL_UPDATE 66 ','POOL_UPDATE 142 ').replace('POOL_UPDATE 67 ','POOL_UPDATE 143 ')
+           for s in lines]
+    assert schedule(fresh,n,(142,143))==info
+    for seeds in ((66,67),(144,145),(142,142),(142,144)):
+        try:
+            schedule(fresh,n,seeds)
+        except AssertionError:
+            continue
+        raise AssertionError('accepted wrong training seeds')
     assert info['open']==boundary and info['closed']==n-boundary
     assert info['lr'][0]['floor']==min(n,1000)//2
     for j in [0,1,2,-1,-2,3*boundary+1]:

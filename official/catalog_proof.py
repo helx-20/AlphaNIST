@@ -57,7 +57,7 @@ def verify(trial,lines,folder,risk,tasks,q0):
     rows=[]
     stamps=[]
     offsets=[]
-    for seed in SEEDS:
+    for seed in trial.seeds:
         path=folder/f'history-{seed}.pt'
         log=load(path)
         assert log['seed']==seed and log['after']==ends and len(log['entries'])==len(ends)
@@ -102,7 +102,7 @@ def verify(trial,lines,folder,risk,tasks,q0):
         assert sha==entry['table']
         same(entry['tv'],.5*np.abs(q-laws[-1]).sum())
         same(entry['expected'],1./(p*p/q).sum())
-        for k,s in enumerate(SEEDS):
+        for k,s in enumerate(trial.seeds):
             prefix=f'HISTORY_READY {s} {t} {offsets[k][j]} {sha} '
             line,=[x for x in lines if x.startswith(prefix)]
             same(float(line[len(prefix):]),entry['tv'])
@@ -110,7 +110,7 @@ def verify(trial,lines,folder,risk,tasks,q0):
         last=t
         audit.append(dict(tick=t,seen=entry['seen'],table=sha,tv=entry['tv'],proposal_ess=entry['expected'],
                           slot_mass=entry['totals'],q=np.bincount(tasks,weights=q,minlength=5).tolist()))
-    return dict(ends=ends,q=laws[1:],offsets=offsets,history=rows,quota=DIVISOR[name]),dict(
+    return dict(seeds=trial.seeds,ends=ends,q=laws[1:],offsets=offsets,history=rows,quota=DIVISOR[name]),dict(
         classifier_fixed=True,method=name,denominator=DIVISOR[name],evidence=stamps,updates=audit)
 
 
@@ -118,7 +118,7 @@ class Check:
     """Rebuild the two integer histograms per cohort strictly from the terminal tape."""
     def __init__(self,series,seed):
         self.edges=np.array(series['ends'],dtype=np.int64)
-        self.saved=series['history'][SEEDS.index(seed)]
+        self.saved=series['history'][series.get('seeds',SEEDS).index(seed)]
         self.counts=np.zeros((len(self.edges),2,2,SIZE),np.int64)
 
     def compare(self,t,done,bad,sf,root,slot,units,task,z):

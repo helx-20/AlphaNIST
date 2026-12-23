@@ -17,7 +17,7 @@ def changes(tasks,p,q,at,slot,u,summary,series):
     assert summary['after']==edges and tables.shape==(1+len(edges),len(tasks))
     cut=np.searchsorted(at//WIDTH,edges,side='right')
     assert list(cut)==summary['reset_offset']
-    assert list(cut)==series['offsets'][SEEDS.index(series['seed'])]
+    assert list(cut)==series['offsets'][series.get('seeds',SEEDS).index(series['seed'])]
     left=0
     by_task=np.zeros(5)
     for j,right in enumerate([*cut,len(at)]):
@@ -41,7 +41,7 @@ def changes(tasks,p,q,at,slot,u,summary,series):
 class Match:
     """Check each fit row against an independently reconstructed completed path."""
     def __init__(self,series,seed):
-        self.rows=series['meta'][SEEDS.index(seed)]
+        self.rows=series['meta'][series.get('seeds',SEEDS).index(seed)]
         self.cohorts=series['cohorts']
         self.cursor=[0]*len(self.cohorts)
 
@@ -128,4 +128,4 @@ def verify(root,trial,lines,bank,reference,limit=2):
     if limit==2 and any(x.startswith('TRAIN_END ') for x in lines):
         for k in range(2):
             assert lines.count(' '.join(map(str,['FLOW_END',k,signature(current),*offsets[k]])))==1
-    return dict(ends=ends,meta=meta,cohorts=cohorts,offsets=offsets,q=q),result
+    return dict(seeds=trial.seeds,ends=ends,meta=meta,cohorts=cohorts,offsets=offsets,q=q),result

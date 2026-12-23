@@ -56,7 +56,7 @@ def reference(root,bank):
 
 
 def read_rank(trial,rank,folder,bank,ref,risk,lines,trace,series=None):
-    seed=SEEDS[rank]
+    seed=trial.seeds[rank]
     ticks=trial.updates*32
     mode=trial.arm
     raw=folder/f'{mode}-{seed}.pt'
@@ -101,11 +101,12 @@ def read_rank(trial,rank,folder,bank,ref,risk,lines,trace,series=None):
     return saved
 
 
-def schedule(lines,n):
+def schedule(lines,n,seeds=SEEDS):
+    assert len(seeds)==2 and seeds[1]==seeds[0]+1
     expected={36:24,5000:4000}[n]
     assert expected==OPEN[n]
     rates=[]
-    for seed in SEEDS:
+    for seed in seeds:
         parent=f'POOL_PARENT {seed} {START} 54000 1080020 8650883072 {PARENT_LR}'
         assert lines.count(parent)==1
         rows=[v.split() for v in lines if v.startswith(f'POOL_UPDATE {seed} ')]
@@ -138,8 +139,8 @@ def run(root,trial):
     cont=[s.split() for s in lines if s.startswith('CONTINUE ')]
     assert len(cont)==2 and all(Path(v[1])==start and v[2:4]==['next','54001'] for v in cont)
     assert cont[0][5]==cont[1][5] and float(cont[0][5])==PARENT_LR
-    plan=schedule(lines,trial.updates)
-    for s in SEEDS:
+    plan=schedule(lines,trial.updates,trial.seeds)
+    for s in trial.seeds:
         for tag in (f'POOL_TABLE {s} {BANK} {SIZE}',f'PPO_REDUCTION {s} loss rollout',
                     f'LIGHT_START {trial.arm} {s} 54001 0.995 0.9 0.006 0.01'):
             assert lines.count(tag)==1,tag
@@ -153,7 +154,7 @@ def run(root,trial):
     assert end==literal_eval(audits[-1][2]) and end[0]==end[4]==0
     # Reuse common traces for softtime forks, while retaining the arm-specific logged stem.
     series,points=traces(SimpleNamespace(name=('softtime' if trial.arm=='tree' else 'ordinary'),
-                                        stem=trial.stem,seeds=SEEDS,entropy=.006,updates=trial.updates),lines)
+                                        stem=trial.stem,seeds=trial.seeds,entropy=.006,updates=trial.updates),lines)
     folder=trial.folder(root/'target20')
     path_check=changes=None
     if trial.name in ('flowplain','flowtree'):
@@ -172,14 +173,14 @@ def run(root,trial):
                        min_ratio=float((p/q).min()),max_ratio=float((p/q).max()),
                        expected_reset_ess=float(1/(p*p/q).sum()))
         path_check,history=prove(trial,lines,folder,risk,tasks,q.numpy())
-    ranks=[read_rank(trial,j,folder,bank,ref,risk,lines,series[s],path_check) for j,s in enumerate(SEEDS)]
+    ranks=[read_rank(trial,j,folder,bank,ref,risk,lines,series[s],path_check) for j,s in enumerate(trial.seeds)]
     count=np.sum([r['by_task'] for r in ranks],axis=0)
     w=np.sum([r['weighted_by_task'] for r in ranks],axis=0)
     n,d,f,b=map(int,count.sum(0))
     assert n==trial.updates*STEPS and d==end[1] and 0<=end[3]+f-d<=b<=f
     if trial.arm=='tree':
         copies=[r['branches']['copies'] for r in ranks]
-        cuts=[series[s][points[-1]][3] for s in SEEDS]
+        cuts=[series[s][points[-1]][3] for s in trial.seeds]
         assert f'JOINT_COUNTS {ticks} {copies} {cuts}' in lines
         assert f'SPLIT_FINAL {ticks} {sum(copies)} {copies}' in lines
         for j,r in enumerate(ranks):
@@ -201,7 +202,7 @@ def run(root,trial):
     return dict(stem=trial.stem,updates=trial.updates,start=START,arm=trial.arm,log=digest(log),
                 entropy=trial.entropy,schedule=plan,initial_lr=float(cont[0][5]),solver_faults=end[0],model=model,
                 reference=ref,total=totals,ranks=ranks,**({'refresh':changes} if changes else {}),
-                **({'history':history} if history else {}),training=[series[s][points[-1]] for s in SEEDS])
+                **({'history':history} if history else {}),training=[series[s][points[-1]] for s in trial.seeds])
 
 def pair(root,updates,flow=False):
     proof=[]
