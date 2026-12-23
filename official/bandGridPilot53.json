@@ -1,0 +1,4253 @@
+{
+  "diagnostic_only": true,
+  "pilot": true,
+  "study": null,
+  "grid": {
+    "task8": [
+      "task",
+      8
+    ],
+    "history": [
+      "task",
+      32
+    ],
+    "task128": [
+      "task",
+      128
+    ],
+    "type8": [
+      "type",
+      8
+    ],
+    "cell": [
+      "type",
+      32
+    ],
+    "type128": [
+      "type",
+      128
+    ],
+    "bandweak": [
+      "safety",
+      8
+    ],
+    "band": [
+      "safety",
+      32
+    ],
+    "bandfirm": [
+      "safety",
+      128
+    ],
+    "total8": [
+      "any",
+      8
+    ],
+    "bandtotal": [
+      "any",
+      32
+    ],
+    "total128": [
+      "any",
+      128
+    ]
+  },
+  "arms": {
+    "bandweak": {
+      "source": "fa505b6a3d807fad8216b3ec9fb309666608c64091d20318bf4003f44d44f32d",
+      "all": {
+        "totals": {
+          "task8": {
+            "log_loss": 0.06400049144249452,
+            "brier": 0.01258178367199436,
+            "failure_rate": 0.013857457940510475,
+            "weighted_starts": 242922.39988983027,
+            "projected": {
+              "starts": 247007.78692287623,
+              "failures": 5138.537069157699,
+              "mass": 3421.362494681847,
+              "square": 3013.8054446373726,
+              "ess": 3884.03350350442
+            }
+          },
+          "history": {
+            "log_loss": 0.0638125382170326,
+            "brier": 0.0128171606808868,
+            "failure_rate": 0.013857457940510475,
+            "weighted_starts": 242922.39988983027,
+            "projected": {
+              "starts": 243976.8499060558,
+              "failures": 4278.531180349407,
+              "mass": 3379.9342843361396,
+              "square": 2999.2438940524667,
+              "ess": 3808.945244194606
+            }
+          },
+          "task128": {
+            "log_loss": 0.06675702001286495,
+            "brier": 0.013277704898193972,
+            "failure_rate": 0.013857457940510475,
+            "weighted_starts": 242922.39988983027,
+            "projected": {
+              "starts": 242976.01381334185,
+              "failures": 3770.6177372712546,
+              "mass": 3366.4317621674113,
+              "square": 3116.354791047698,
+              "ess": 3636.5765675607004
+            }
+          },
+          "type8": {
+            "log_loss": 0.06260840348263678,
+            "brier": 0.012575003511779691,
+            "failure_rate": 0.013857457940510475,
+            "weighted_starts": 242922.39988983027,
+            "projected": {
+              "starts": 231924.26080096446,
+              "failures": 5174.936769959357,
+              "mass": 3213.7333114128437,
+              "square": 2677.894337525877,
+              "ess": 3856.7921266179383
+            }
+          },
+          "cell": {
+            "log_loss": 0.06195012279615057,
+            "brier": 0.012779593330099365,
+            "failure_rate": 0.013857457940510475,
+            "weighted_starts": 242922.39988983027,
+            "projected": {
+              "starts": 233780.86930238383,
+              "failures": 4313.204460349321,
+              "mass": 3239.742852174338,
+              "square": 2769.637545415017,
+              "ess": 3789.641632202076
+            }
+          },
+          "type128": {
+            "log_loss": 0.06420880767850806,
+            "brier": 0.013208438608010086,
+            "failure_rate": 0.013857457940510475,
+            "weighted_starts": 242922.39988983027,
+            "projected": {
+              "starts": 234788.020346445,
+              "failures": 3832.67479923576,
+              "mass": 3253.907348317488,
+              "square": 2911.052854495689,
+              "ess": 3637.1421477569825
+            }
+          },
+          "bandweak": {
+            "log_loss": 0.0635515742301275,
+            "brier": 0.0125773517849831,
+            "failure_rate": 0.013857457940510475,
+            "weighted_starts": 242922.39988983027,
+            "projected": {
+              "starts": 242996.0,
+              "failures": 5320.0,
+              "mass": 3366.2869392811895,
+              "square": 2878.352181987622,
+              "ess": 3936.9358025361507
+            }
+          },
+          "band": {
+            "log_loss": 0.06282497315498847,
+            "brier": 0.012775985581416835,
+            "failure_rate": 0.013857457940510475,
+            "weighted_starts": 242922.39988983027,
+            "projected": {
+              "starts": 240697.7705142083,
+              "failures": 4460.590733748765,
+              "mass": 3334.859453654291,
+              "square": 2862.9165502507335,
+              "ess": 3884.600679210645
+            }
+          },
+          "bandfirm": {
+            "log_loss": 0.06505154413117792,
+            "brier": 0.013197848659922566,
+            "failure_rate": 0.013857457940510475,
+            "weighted_starts": 242922.39988983027,
+            "projected": {
+              "starts": 239995.46623052275,
+              "failures": 3985.101570424125,
+              "mass": 3325.3203056680777,
+              "square": 2953.831566150636,
+              "ess": 3743.529340672138
+            }
+          },
+          "total8": {
+            "log_loss": 0.06363857299254534,
+            "brier": 0.012580469278293335,
+            "failure_rate": 0.013857457940510475,
+            "weighted_starts": 242922.39988983027,
+            "projected": {
+              "starts": 242881.17364932358,
+              "failures": 5311.041147944164,
+              "mass": 3364.9614970836055,
+              "square": 2882.5156975366276,
+              "ess": 3928.154107376292
+            }
+          },
+          "bandtotal": {
+            "log_loss": 0.06292886149778268,
+            "brier": 0.012781753564040432,
+            "failure_rate": 0.013857457940510475,
+            "weighted_starts": 242922.39988983027,
+            "projected": {
+              "starts": 240589.20054771274,
+              "failures": 4450.527712714858,
+              "mass": 3333.607429984637,
+              "square": 2868.0116788005157,
+              "ess": 3874.7884394587
+            }
+          },
+          "total128": {
+            "log_loss": 0.06516685091152163,
+            "brier": 0.01320572319160382,
+            "failure_rate": 0.013857457940510475,
+            "weighted_starts": 242922.39988983027,
+            "projected": {
+              "starts": 239881.22792001796,
+              "failures": 3974.218042937534,
+              "mass": 3323.965719982717,
+              "square": 2959.3541922589206,
+              "ess": 3733.499740085705
+            }
+          }
+        },
+        "no_bad": {
+          "task8": {
+            "log_loss": 0.04568998415660267,
+            "brier": 0.007844600280226361,
+            "failure_rate": 0.007919920146269339,
+            "weighted_starts": 207635.91244451038,
+            "projected": null
+          },
+          "history": {
+            "log_loss": 0.0456831726816222,
+            "brier": 0.007847697340457604,
+            "failure_rate": 0.007919920146269339,
+            "weighted_starts": 207635.91244451038,
+            "projected": null
+          },
+          "task128": {
+            "log_loss": 0.04679427321319964,
+            "brier": 0.00788089579605236,
+            "failure_rate": 0.007919920146269339,
+            "weighted_starts": 207635.91244451038,
+            "projected": null
+          },
+          "type8": {
+            "log_loss": 0.04396231989286453,
+            "brier": 0.00782315649540225,
+            "failure_rate": 0.007919920146269339,
+            "weighted_starts": 207635.91244451038,
+            "projected": null
+          },
+          "cell": {
+            "log_loss": 0.04358549584640242,
+            "brier": 0.007823900468048445,
+            "failure_rate": 0.007919920146269339,
+            "weighted_starts": 207635.91244451038,
+            "projected": null
+          },
+          "type128": {
+            "log_loss": 0.04446196343803457,
+            "brier": 0.007862909949985944,
+            "failure_rate": 0.007919920146269339,
+            "weighted_starts": 207635.91244451038,
+            "projected": null
+          },
+          "bandweak": {
+            "log_loss": 0.04510776104608621,
+            "brier": 0.007830110362076016,
+            "failure_rate": 0.007919920146269339,
+            "weighted_starts": 207635.91244451038,
+            "projected": null
+          },
+          "band": {
+            "log_loss": 0.04467522066392881,
+            "brier": 0.007838030814642486,
+            "failure_rate": 0.007919920146269339,
+            "weighted_starts": 207635.91244451038,
+            "projected": null
+          },
+          "bandfirm": {
+            "log_loss": 0.04551973882186836,
+            "brier": 0.007882668722934257,
+            "failure_rate": 0.007919920146269339,
+            "weighted_starts": 207635.91244451038,
+            "projected": null
+          },
+          "total8": {
+            "log_loss": 0.045203156236420544,
+            "brier": 0.007832621922215153,
+            "failure_rate": 0.007919920146269339,
+            "weighted_starts": 207635.91244451038,
+            "projected": null
+          },
+          "bandtotal": {
+            "log_loss": 0.04478341341487112,
+            "brier": 0.007842875177898919,
+            "failure_rate": 0.007919920146269339,
+            "weighted_starts": 207635.91244451038,
+            "projected": null
+          },
+          "total128": {
+            "log_loss": 0.04563542509427857,
+            "brier": 0.0078890967769219,
+            "failure_rate": 0.007919920146269339,
+            "weighted_starts": 207635.91244451038,
+            "projected": null
+          }
+        },
+        "prior_bad": {
+          "task8": {
+            "log_loss": 0.17174481973585173,
+            "brier": 0.04045674281863446,
+            "failure_rate": 0.048795650059843286,
+            "weighted_starts": 35286.4874453201,
+            "projected": null
+          },
+          "history": {
+            "log_loss": 0.1704909759849785,
+            "brier": 0.042058922322605705,
+            "failure_rate": 0.048795650059843286,
+            "weighted_starts": 35286.4874453201,
+            "projected": null
+          },
+          "task128": {
+            "log_loss": 0.1842236041570159,
+            "brier": 0.04503409277750458,
+            "failure_rate": 0.048795650059843286,
+            "weighted_starts": 35286.4874453201,
+            "projected": null
+          },
+          "type8": {
+            "log_loss": 0.17232735994375756,
+            "brier": 0.040536247672768214,
+            "failure_rate": 0.048795650059843286,
+            "weighted_starts": 35286.4874453201,
+            "projected": null
+          },
+          "cell": {
+            "log_loss": 0.17001290686676263,
+            "brier": 0.04194032548858335,
+            "failure_rate": 0.048795650059843286,
+            "weighted_starts": 35286.4874453201,
+            "projected": null
+          },
+          "type128": {
+            "log_loss": 0.18040495863073638,
+            "brier": 0.044663077501355765,
+            "failure_rate": 0.048795650059843286,
+            "weighted_starts": 35286.4874453201,
+            "projected": null
+          },
+          "bandweak": {
+            "log_loss": 0.17208031303868226,
+            "brier": 0.040511495300036046,
+            "failure_rate": 0.048795650059843286,
+            "weighted_starts": 35286.4874453201,
+            "projected": null
+          },
+          "band": {
+            "log_loss": 0.16962337367481664,
+            "brier": 0.04183234164966272,
+            "failure_rate": 0.048795650059843286,
+            "weighted_starts": 35286.4874453201,
+            "projected": null
+          },
+          "bandfirm": {
+            "log_loss": 0.1799823437289393,
+            "brier": 0.044473906888543135,
+            "failure_rate": 0.048795650059843286,
+            "weighted_starts": 35286.4874453201,
+            "projected": null
+          },
+          "total8": {
+            "log_loss": 0.17211790478731281,
+            "brier": 0.040518178279626435,
+            "failure_rate": 0.048795650059843286,
+            "weighted_starts": 35286.4874453201,
+            "projected": null
+          },
+          "bandtotal": {
+            "log_loss": 0.16970193363334632,
+            "brier": 0.04184354447615819,
+            "failure_rate": 0.048795650059843286,
+            "weighted_starts": 35286.4874453201,
+            "projected": null
+          },
+          "total128": {
+            "log_loss": 0.18009541746804839,
+            "brier": 0.044490292913928836,
+            "failure_rate": 0.048795650059843286,
+            "weighted_starts": 35286.4874453201,
+            "projected": null
+          }
+        }
+      },
+      "starts": 242996,
+      "steps": 14732703,
+      "workers": [
+        {
+          "seed": 966,
+          "record": "4130b08e68bf93d51fec71c503173b27b9bbf69369a01b9c7dad38928f59a450",
+          "bank": "447aca07c0cc63a191186c8f1e4dafd4c60042a911f97f19a997fcbdf983c513",
+          "windows": [
+            {
+              "first": 1950,
+              "starts": 107955,
+              "steps": 6555119,
+              "no_failure_slots": 7090,
+              "unseen_slots": 0,
+              "failures": 2146
+            },
+            {
+              "first": 3550,
+              "starts": 13252,
+              "steps": 813638,
+              "no_failure_slots": 6498,
+              "unseen_slots": 0,
+              "failures": 269
+            }
+          ],
+          "overall": {
+            "totals": {
+              "task8": {
+                "log_loss": 0.06228393985108928,
+                "brier": 0.012156780021320078,
+                "failure_rate": 0.013180816136037096,
+                "weighted_starts": 121112.91849712358,
+                "projected": {
+                  "starts": 123302.40260293058,
+                  "failures": 2327.925315854952,
+                  "mass": 1624.0742709446265,
+                  "square": 1451.8866236568153,
+                  "ess": 1816.6826490218962
+                }
+              },
+              "history": {
+                "log_loss": 0.061748280964926044,
+                "brier": 0.012317246078009979,
+                "failure_rate": 0.013180816136037096,
+                "weighted_starts": 121112.91849712358,
+                "projected": {
+                  "starts": 121839.34660780386,
+                  "failures": 1985.8748689500635,
+                  "mass": 1605.242238653388,
+                  "square": 1439.6664477237268,
+                  "ess": 1789.8608728647898
+                }
+              },
+              "task128": {
+                "log_loss": 0.0642448935712516,
+                "brier": 0.012683861545598665,
+                "failure_rate": 0.013180816136037096,
+                "weighted_starts": 121112.91849712358,
+                "projected": {
+                  "starts": 121349.8515044132,
+                  "failures": 1774.4489430866124,
+                  "mass": 1599.15838726458,
+                  "square": 1489.3138772247166,
+                  "ess": 1717.104491313882
+                }
+              },
+              "type8": {
+                "log_loss": 0.060867380925386405,
+                "brier": 0.012151256388365735,
+                "failure_rate": 0.013180816136037096,
+                "weighted_starts": 121112.91849712358,
+                "projected": {
+                  "starts": 115610.31568830264,
+                  "failures": 2326.7890910575184,
+                  "mass": 1521.6332998778662,
+                  "square": 1278.196915403902,
+                  "ess": 1811.432864055663
+                }
+              },
+              "cell": {
+                "log_loss": 0.05988807293207403,
+                "brier": 0.012282937924571616,
+                "failure_rate": 0.013180816136037096,
+                "weighted_starts": 121112.91849712358,
+                "projected": {
+                  "starts": 116556.2080974837,
+                  "failures": 1997.1902482337307,
+                  "mass": 1534.8054973463081,
+                  "square": 1315.7090187724104,
+                  "ess": 1790.3866896666168
+                }
+              },
+              "type128": {
+                "log_loss": 0.06173316038627478,
+                "brier": 0.012619868307824406,
+                "failure_rate": 0.013180816136037096,
+                "weighted_starts": 121112.91849712358,
+                "projected": {
+                  "starts": 117071.10915564229,
+                  "failures": 1806.3540286541374,
+                  "mass": 1541.986003583199,
+                  "square": 1376.2754774262844,
+                  "ess": 1727.6489149490349
+                }
+              },
+              "bandweak": {
+                "log_loss": 0.061879978000103454,
+                "brier": 0.012157768063433634,
+                "failure_rate": 0.013180816136037096,
+                "weighted_starts": 121112.91849712358,
+                "projected": {
+                  "starts": 121207.0,
+                  "failures": 2415.0,
+                  "mass": 1596.3671104094321,
+                  "square": 1385.419713927745,
+                  "ess": 1839.4338737768735
+                }
+              },
+              "band": {
+                "log_loss": 0.06083276206222662,
+                "brier": 0.01228802346116923,
+                "failure_rate": 0.013180816136037096,
+                "weighted_starts": 121112.91849712358,
+                "projected": {
+                  "starts": 120120.84524723573,
+                  "failures": 2071.803737695562,
+                  "mass": 1582.4293715419403,
+                  "square": 1373.1063876587075,
+                  "ess": 1823.6625642593854
+                }
+              },
+              "bandfirm": {
+                "log_loss": 0.06262741359788336,
+                "brier": 0.012622115888660442,
+                "failure_rate": 0.013180816136037096,
+                "weighted_starts": 121112.91849712358,
+                "projected": {
+                  "starts": 119779.3390834903,
+                  "failures": 1875.327124456012,
+                  "mass": 1578.1179033975927,
+                  "square": 1410.177957311333,
+                  "ess": 1766.0580383573401
+                }
+              },
+              "total8": {
+                "log_loss": 0.06187006092946673,
+                "brier": 0.012158746820547853,
+                "failure_rate": 0.013180816136037096,
+                "weighted_starts": 121112.91849712358,
+                "projected": {
+                  "starts": 121103.11345103376,
+                  "failures": 2412.1931387617424,
+                  "mass": 1595.0528300551803,
+                  "square": 1384.4710480489834,
+                  "ess": 1837.6646692990466
+                }
+              },
+              "bandtotal": {
+                "log_loss": 0.06085206917014794,
+                "brier": 0.012291839263177623,
+                "failure_rate": 0.013180816136037096,
+                "weighted_starts": 121112.91849712358,
+                "projected": {
+                  "starts": 120029.36167150993,
+                  "failures": 2067.4457245518815,
+                  "mass": 1581.298021378701,
+                  "square": 1373.3168222029371,
+                  "ess": 1820.7768171113914
+                }
+              },
+              "total128": {
+                "log_loss": 0.06268068542506347,
+                "brier": 0.012628992857627747,
+                "failure_rate": 0.013180816136037096,
+                "weighted_starts": 121112.91849712358,
+                "projected": {
+                  "starts": 119690.1823054114,
+                  "failures": 1869.2581776753748,
+                  "mass": 1577.035837451481,
+                  "square": 1411.4174631129354,
+                  "ess": 1762.0881826989921
+                }
+              }
+            },
+            "no_bad": {
+              "task8": {
+                "log_loss": 0.0446054625736009,
+                "brier": 0.007647874531341652,
+                "failure_rate": 0.007721833702667431,
+                "weighted_starts": 103739.47497158404,
+                "projected": null
+              },
+              "history": {
+                "log_loss": 0.04443307386259197,
+                "brier": 0.007646184959239907,
+                "failure_rate": 0.007721833702667431,
+                "weighted_starts": 103739.47497158404,
+                "projected": null
+              },
+              "task128": {
+                "log_loss": 0.04540796892598421,
+                "brier": 0.00767327204293447,
+                "failure_rate": 0.007721833702667431,
+                "weighted_starts": 103739.47497158404,
+                "projected": null
+              },
+              "type8": {
+                "log_loss": 0.04285169277245816,
+                "brier": 0.007626568521967092,
+                "failure_rate": 0.007721833702667431,
+                "weighted_starts": 103739.47497158404,
+                "projected": null
+              },
+              "cell": {
+                "log_loss": 0.04233069581791711,
+                "brier": 0.007621136241633242,
+                "failure_rate": 0.007721833702667431,
+                "weighted_starts": 103739.47497158404,
+                "projected": null
+              },
+              "type128": {
+                "log_loss": 0.04308550438537601,
+                "brier": 0.007652435032018495,
+                "failure_rate": 0.007721833702667431,
+                "weighted_starts": 103739.47497158404,
+                "projected": null
+              },
+              "bandweak": {
+                "log_loss": 0.044065789487938704,
+                "brier": 0.007637716719124962,
+                "failure_rate": 0.007721833702667431,
+                "weighted_starts": 103739.47497158404,
+                "projected": null
+              },
+              "band": {
+                "log_loss": 0.043490761334681514,
+                "brier": 0.007643018803621139,
+                "failure_rate": 0.007721833702667431,
+                "weighted_starts": 103739.47497158404,
+                "projected": null
+              },
+              "bandfirm": {
+                "log_loss": 0.04421259596150318,
+                "brier": 0.007681666759216201,
+                "failure_rate": 0.007721833702667431,
+                "weighted_starts": 103739.47497158404,
+                "projected": null
+              },
+              "total8": {
+                "log_loss": 0.044050641577025866,
+                "brier": 0.007637969135942283,
+                "failure_rate": 0.007721833702667431,
+                "weighted_starts": 103739.47497158404,
+                "projected": null
+              },
+              "bandtotal": {
+                "log_loss": 0.043498923856747966,
+                "brier": 0.007644018335673684,
+                "failure_rate": 0.007721833702667431,
+                "weighted_starts": 103739.47497158404,
+                "projected": null
+              },
+              "total128": {
+                "log_loss": 0.044234134696349826,
+                "brier": 0.0076833646462318135,
+                "failure_rate": 0.007721833702667431,
+                "weighted_starts": 103739.47497158404,
+                "projected": null
+              }
+            },
+            "prior_bad": {
+              "task8": {
+                "log_loss": 0.16784481777190688,
+                "brier": 0.03908014081270487,
+                "failure_rate": 0.04577723092763351,
+                "weighted_starts": 17373.443525539686,
+                "projected": null
+              },
+              "history": {
+                "log_loss": 0.16514001739183407,
+                "brier": 0.040208862803792766,
+                "failure_rate": 0.04577723092763351,
+                "weighted_starts": 17373.443525539686,
+                "projected": null
+              },
+              "task128": {
+                "log_loss": 0.17672303700359204,
+                "brier": 0.042602853916937716,
+                "failure_rate": 0.04577723092763351,
+                "weighted_starts": 17373.443525539686,
+                "projected": null
+              },
+              "type8": {
+                "log_loss": 0.16844179629612963,
+                "brier": 0.03916885615092687,
+                "failure_rate": 0.04577723092763351,
+                "weighted_starts": 17373.443525539686,
+                "projected": null
+              },
+              "cell": {
+                "log_loss": 0.16472584335008075,
+                "brier": 0.040119265150014356,
+                "failure_rate": 0.04577723092763351,
+                "weighted_starts": 17373.443525539686,
+                "projected": null
+              },
+              "type128": {
+                "log_loss": 0.17308115194247634,
+                "brier": 0.04228116828159984,
+                "failure_rate": 0.04577723092763351,
+                "weighted_starts": 17373.443525539686,
+                "projected": null
+              },
+              "bandweak": {
+                "log_loss": 0.16825120835406865,
+                "brier": 0.03914768244706566,
+                "failure_rate": 0.04577723092763351,
+                "weighted_starts": 17373.443525539686,
+                "projected": null
+              },
+              "band": {
+                "log_loss": 0.1643844873023996,
+                "brier": 0.04002405309203834,
+                "failure_rate": 0.04577723092763351,
+                "weighted_starts": 17373.443525539686,
+                "projected": null
+              },
+              "bandfirm": {
+                "log_loss": 0.17258509184901719,
+                "brier": 0.042122289418389185,
+                "failure_rate": 0.04577723092763351,
+                "weighted_starts": 17373.443525539686,
+                "projected": null
+              },
+              "total8": {
+                "log_loss": 0.16827252542668658,
+                "brier": 0.039152998292618375,
+                "failure_rate": 0.04577723092763351,
+                "weighted_starts": 17373.443525539686,
+                "projected": null
+              },
+              "bandtotal": {
+                "log_loss": 0.1644703404283088,
+                "brier": 0.040044685270498995,
+                "failure_rate": 0.04577723092763351,
+                "weighted_starts": 17373.443525539686,
+                "projected": null
+              },
+              "total128": {
+                "log_loss": 0.17282784679927873,
+                "brier": 0.04216009147378011,
+                "failure_rate": 0.04577723092763351,
+                "weighted_starts": 17373.443525539686,
+                "projected": null
+              }
+            }
+          }
+        },
+        {
+          "seed": 967,
+          "record": "218aa1dabaf00edd7a94efafe859d10baa9527851a9fbe4defe7c7ce2d0c406a",
+          "bank": "ed82b69cf8b1a37af9aed5e76862016abf78caeb0a366735e392f221417ecf0a",
+          "windows": [
+            {
+              "first": 1950,
+              "starts": 108385,
+              "steps": 6556181,
+              "no_failure_slots": 7050,
+              "unseen_slots": 0,
+              "failures": 2560
+            },
+            {
+              "first": 3550,
+              "starts": 13404,
+              "steps": 807765,
+              "no_failure_slots": 6468,
+              "unseen_slots": 0,
+              "failures": 345
+            }
+          ],
+          "overall": {
+            "totals": {
+              "task8": {
+                "log_loss": 0.06570722699878283,
+                "brier": 0.01300435695542496,
+                "failure_rate": 0.01453023039450959,
+                "weighted_starts": 121809.48139270669,
+                "projected": {
+                  "starts": 123705.38431994566,
+                  "failures": 2810.6117533027473,
+                  "mass": 1797.2882237372205,
+                  "square": 1561.9188209805575,
+                  "ess": 2068.126022808648
+                }
+              },
+              "history": {
+                "log_loss": 0.06586499109240006,
+                "brier": 0.013314216541083303,
+                "failure_rate": 0.01453023039450959,
+                "weighted_starts": 121809.48139270669,
+                "projected": {
+                  "starts": 122137.50329825195,
+                  "failures": 2292.6563113993434,
+                  "mass": 1774.6920456827515,
+                  "square": 1559.5774463287396,
+                  "ess": 2019.47768892379
+                }
+              },
+              "task128": {
+                "log_loss": 0.06925478095477963,
+                "brier": 0.013868152380119136,
+                "failure_rate": 0.01453023039450959,
+                "weighted_starts": 121809.48139270669,
+                "projected": {
+                  "starts": 121626.16230892863,
+                  "failures": 1996.1687941846421,
+                  "mass": 1767.2733749028312,
+                  "square": 1627.040913822981,
+                  "ess": 1919.5922825947123
+                }
+              },
+              "type8": {
+                "log_loss": 0.06433947006848091,
+                "brier": 0.012996327453353405,
+                "failure_rate": 0.01453023039450959,
+                "weighted_starts": 121809.48139270669,
+                "projected": {
+                  "starts": 116313.94511266182,
+                  "failures": 2848.1476789018384,
+                  "mass": 1692.1000115349777,
+                  "square": 1399.6974221219743,
+                  "ess": 2045.5867130883112
+                }
+              },
+              "cell": {
+                "log_loss": 0.06400038090635267,
+                "brier": 0.013273408630543125,
+                "failure_rate": 0.01453023039450959,
+                "weighted_starts": 121809.48139270669,
+                "projected": {
+                  "starts": 117224.66120490013,
+                  "failures": 2316.0142121155905,
+                  "mass": 1704.9373548280296,
+                  "square": 1453.9285266426066,
+                  "ess": 1999.280797248246
+                }
+              },
+              "type128": {
+                "log_loss": 0.0666702980756737,
+                "brier": 0.013793643191275674,
+                "failure_rate": 0.01453023039450959,
+                "weighted_starts": 121809.48139270669,
+                "projected": {
+                  "starts": 117716.9111908027,
+                  "failures": 2026.3207705816228,
+                  "mass": 1711.921344734289,
+                  "square": 1534.777377069405,
+                  "ess": 1909.5112648538386
+                }
+              },
+              "bandweak": {
+                "log_loss": 0.06521361150056221,
+                "brier": 0.012994536132947848,
+                "failure_rate": 0.01453023039450959,
+                "weighted_starts": 121809.48139270669,
+                "projected": {
+                  "starts": 121789.0,
+                  "failures": 2905.0,
+                  "mass": 1769.919828871757,
+                  "square": 1492.9324680598766,
+                  "ess": 2098.297322654109
+                }
+              },
+              "band": {
+                "log_loss": 0.06480579186423863,
+                "brier": 0.013261157308802339,
+                "failure_rate": 0.01453023039450959,
+                "weighted_starts": 121809.48139270669,
+                "projected": {
+                  "starts": 120576.92526697255,
+                  "failures": 2388.786996053203,
+                  "mass": 1752.4300821123509,
+                  "square": 1489.8101625920262,
+                  "ess": 2061.3439683813426
+                }
+              },
+              "bandfirm": {
+                "log_loss": 0.0674618123660353,
+                "brier": 0.013770289125186446,
+                "failure_rate": 0.01453023039450959,
+                "weighted_starts": 121809.48139270669,
+                "projected": {
+                  "starts": 120216.12714703246,
+                  "failures": 2109.7744459681135,
+                  "mass": 1747.202402270485,
+                  "square": 1543.6536088393027,
+                  "ess": 1977.5914862111704
+                }
+              },
+              "total8": {
+                "log_loss": 0.06539697188652212,
+                "brier": 0.012999780132172343,
+                "failure_rate": 0.01453023039450959,
+                "weighted_starts": 121809.48139270669,
+                "projected": {
+                  "starts": 121778.06019828984,
+                  "failures": 2898.848009182421,
+                  "mass": 1769.9086670284253,
+                  "square": 1498.0446494876446,
+                  "ess": 2091.110362227006
+                }
+              },
+              "bandtotal": {
+                "log_loss": 0.06499377776732472,
+                "brier": 0.013268866308570396,
+                "failure_rate": 0.01453023039450959,
+                "weighted_starts": 121809.48139270669,
+                "projected": {
+                  "starts": 120559.83887620282,
+                  "failures": 2383.0819881629764,
+                  "mass": 1752.3094086059357,
+                  "square": 1494.6948565975783,
+                  "ess": 2054.324499703279
+                }
+              },
+              "total128": {
+                "log_loss": 0.06763879935501774,
+                "brier": 0.013779155515057132,
+                "failure_rate": 0.01453023039450959,
+                "weighted_starts": 121809.48139270669,
+                "projected": {
+                  "starts": 120191.04561460654,
+                  "failures": 2104.959865262159,
+                  "mass": 1746.9298825312364,
+                  "square": 1547.9367291459857,
+                  "ess": 1971.5043625615708
+                }
+              }
+            },
+            "no_bad": {
+              "task8": {
+                "log_loss": 0.04677286728861836,
+                "brier": 0.008041028823871175,
+                "failure_rate": 0.008117707328949255,
+                "weighted_starts": 103896.43747292634,
+                "projected": null
+              },
+              "history": {
+                "log_loss": 0.04693138290232959,
+                "brier": 0.008048905284986453,
+                "failure_rate": 0.008117707328949255,
+                "weighted_starts": 103896.43747292634,
+                "projected": null
+              },
+              "task128": {
+                "log_loss": 0.04817848312842469,
+                "brier": 0.008088205879669925,
+                "failure_rate": 0.008117707328949255,
+                "weighted_starts": 103896.43747292634,
+                "projected": null
+              },
+              "type8": {
+                "log_loss": 0.045071269123103386,
+                "brier": 0.008019447471743043,
+                "failure_rate": 0.008117707328949255,
+                "weighted_starts": 103896.43747292634,
+                "projected": null
+              },
+              "cell": {
+                "log_loss": 0.04483840017416935,
+                "brier": 0.00802635836653812,
+                "failure_rate": 0.008117707328949255,
+                "weighted_starts": 103896.43747292634,
+                "projected": null
+              },
+              "type128": {
+                "log_loss": 0.045836342992481675,
+                "brier": 0.00807306689102947,
+                "failure_rate": 0.008117707328949255,
+                "weighted_starts": 103896.43747292634,
+                "projected": null
+              },
+              "bandweak": {
+                "log_loss": 0.046148158436090214,
+                "brier": 0.008022213344556177,
+                "failure_rate": 0.008117707328949255,
+                "weighted_starts": 103896.43747292634,
+                "projected": null
+              },
+              "band": {
+                "log_loss": 0.045857890560317985,
+                "brier": 0.008032748209469226,
+                "failure_rate": 0.008117707328949255,
+                "weighted_starts": 103896.43747292634,
+                "projected": null
+              },
+              "bandfirm": {
+                "log_loss": 0.04682490690409905,
+                "brier": 0.008083367021081412,
+                "failure_rate": 0.008117707328949255,
+                "weighted_starts": 103896.43747292634,
+                "projected": null
+              },
+              "total8": {
+                "log_loss": 0.04635392972366176,
+                "brier": 0.008026980634995516,
+                "failure_rate": 0.008117707328949255,
+                "weighted_starts": 103896.43747292634,
+                "projected": null
+              },
+              "bandtotal": {
+                "log_loss": 0.0460659624185451,
+                "brier": 0.008041431595315337,
+                "failure_rate": 0.008117707328949255,
+                "weighted_starts": 103896.43747292634,
+                "projected": null
+              },
+              "total128": {
+                "log_loss": 0.04703459847981194,
+                "brier": 0.008094518095897698,
+                "failure_rate": 0.008117707328949255,
+                "weighted_starts": 103896.43747292634,
+                "projected": null
+              }
+            },
+            "prior_bad": {
+              "task8": {
+                "log_loss": 0.17552734068391188,
+                "brier": 0.04179187699874738,
+                "failure_rate": 0.05172314437988726,
+                "weighted_starts": 17913.043919780408,
+                "projected": null
+              },
+              "history": {
+                "log_loss": 0.17568074592814498,
+                "brier": 0.043853251902375844,
+                "failure_rate": 0.05172314437988726,
+                "weighted_starts": 17913.043919780408,
+                "projected": null
+              },
+              "task128": {
+                "log_loss": 0.19149822930911714,
+                "brier": 0.04739209464643952,
+                "failure_rate": 0.05172314437988726,
+                "weighted_starts": 17913.043919780408,
+                "projected": null
+              },
+              "type8": {
+                "log_loss": 0.17609587750555566,
+                "brier": 0.04186244881917304,
+                "failure_rate": 0.05172314437988726,
+                "weighted_starts": 17913.043919780408,
+                "projected": null
+              },
+              "cell": {
+                "log_loss": 0.17514070646544416,
+                "brier": 0.04370652943976066,
+                "failure_rate": 0.05172314437988726,
+                "weighted_starts": 17913.043919780408,
+                "projected": null
+              },
+              "type128": {
+                "log_loss": 0.1875081479301247,
+                "brier": 0.04697323570214575,
+                "failure_rate": 0.05172314437988726,
+                "weighted_starts": 17913.043919780408,
+                "projected": null
+              },
+              "bandweak": {
+                "log_loss": 0.1757940723690021,
+                "brier": 0.04183422557896548,
+                "failure_rate": 0.05172314437988726,
+                "weighted_starts": 17913.043919780408,
+                "projected": null
+              },
+              "band": {
+                "log_loss": 0.17470444738487448,
+                "brier": 0.04358615854836833,
+                "failure_rate": 0.05172314437988726,
+                "weighted_starts": 17913.043919780408,
+                "projected": null
+              },
+              "bandfirm": {
+                "log_loss": 0.18715676580681442,
+                "brier": 0.04675468582786554,
+                "failure_rate": 0.05172314437988726,
+                "weighted_starts": 17913.043919780408,
+                "projected": null
+              },
+              "total8": {
+                "log_loss": 0.17584744854633552,
+                "brier": 0.04184223450997439,
+                "failure_rate": 0.05172314437988726,
+                "weighted_starts": 17913.043919780408,
+                "projected": null
+              },
+              "bandtotal": {
+                "log_loss": 0.17477593387045573,
+                "brier": 0.04358821606630635,
+                "failure_rate": 0.05172314437988726,
+                "weighted_starts": 17913.043919780408,
+                "projected": null
+              },
+              "total128": {
+                "log_loss": 0.18714406476368273,
+                "brier": 0.04675030094521889,
+                "failure_rate": 0.05172314437988726,
+                "weighted_starts": 17913.043919780408,
+                "projected": null
+              }
+            }
+          }
+        }
+      ]
+    },
+    "band": {
+      "source": "e4b12a45912bac432a1e2959bd6a06857e473897f117ae9dc4db4c4f37490b9d",
+      "all": {
+        "totals": {
+          "task8": {
+            "log_loss": 0.06251480326544037,
+            "brier": 0.01222832048181554,
+            "failure_rate": 0.013522064259790231,
+            "weighted_starts": 240410.9692014091,
+            "projected": {
+              "starts": 246244.6261924408,
+              "failures": 4972.4530628542525,
+              "mass": 3329.8692695228665,
+              "square": 2930.5896428623414,
+              "ess": 3783.5489452160004
+            }
+          },
+          "history": {
+            "log_loss": 0.06238220295795205,
+            "brier": 0.01248532339829351,
+            "failure_rate": 0.013522064259790231,
+            "weighted_starts": 240410.9692014091,
+            "projected": {
+              "starts": 243336.85866798437,
+              "failures": 4156.06939725913,
+              "mass": 3290.207732689199,
+              "square": 2916.7331238071793,
+              "ess": 3711.5040919881753
+            }
+          },
+          "task128": {
+            "log_loss": 0.0653180366853632,
+            "brier": 0.012958745389523369,
+            "failure_rate": 0.013522064259790231,
+            "weighted_starts": 240410.9692014091,
+            "projected": {
+              "starts": 242398.51388292233,
+              "failures": 3665.134897865782,
+              "mass": 3277.493325431848,
+              "square": 3033.0391672325636,
+              "ess": 3541.6497796339386
+            }
+          },
+          "type8": {
+            "log_loss": 0.06098655665578298,
+            "brier": 0.012222959461170673,
+            "failure_rate": 0.013522064259790231,
+            "weighted_starts": 240410.9692014091,
+            "projected": {
+              "starts": 231197.27648913916,
+              "failures": 5010.807925117579,
+              "mass": 3127.0242374578834,
+              "square": 2589.202338799939,
+              "ess": 3776.561003023488
+            }
+          },
+          "cell": {
+            "log_loss": 0.060407835389557886,
+            "brier": 0.012448658206411767,
+            "failure_rate": 0.013522064259790231,
+            "weighted_starts": 240410.9692014091,
+            "projected": {
+              "starts": 233162.7638160921,
+              "failures": 4189.44109358816,
+              "mass": 3152.9799282155896,
+              "square": 2678.83481909361,
+              "ess": 3711.047189947322
+            }
+          },
+          "type128": {
+            "log_loss": 0.06268638227570751,
+            "brier": 0.012890086363954415,
+            "failure_rate": 0.013522064259790231,
+            "weighted_starts": 240410.9692014091,
+            "projected": {
+              "starts": 234234.3444676753,
+              "failures": 3726.042435794957,
+              "mass": 3167.217266209614,
+              "square": 2820.3848110041727,
+              "ess": 3556.7009055777608
+            }
+          },
+          "bandweak": {
+            "log_loss": 0.06188970445900075,
+            "brier": 0.012221241890017021,
+            "failure_rate": 0.013522064259790231,
+            "weighted_starts": 240410.9692014091,
+            "projected": {
+              "starts": 242694.9901649458,
+              "failures": 5153.666585579402,
+              "mass": 3281.473840855452,
+              "square": 2796.691596645045,
+              "ess": 3850.2888846007113
+            }
+          },
+          "band": {
+            "log_loss": 0.06124005698091538,
+            "brier": 0.012438370416214532,
+            "failure_rate": 0.013522064259790231,
+            "weighted_starts": 240410.9692014091,
+            "projected": {
+              "starts": 240468.0,
+              "failures": 4340.0,
+              "mass": 3250.852574299904,
+              "square": 2780.437756873841,
+              "ess": 3800.855614805919
+            }
+          },
+          "bandfirm": {
+            "log_loss": 0.06346621601541612,
+            "brier": 0.01287065342103192,
+            "failure_rate": 0.013522064259790231,
+            "weighted_starts": 240410.9692014091,
+            "projected": {
+              "starts": 239815.94779563707,
+              "failures": 3881.7560348107745,
+              "mass": 3241.903688599027,
+              "square": 2870.4598347821197,
+              "ess": 3661.4131989586704
+            }
+          },
+          "total8": {
+            "log_loss": 0.06190444922786874,
+            "brier": 0.012220839098449553,
+            "failure_rate": 0.013522064259790231,
+            "weighted_starts": 240410.9692014091,
+            "projected": {
+              "starts": 242480.5027663484,
+              "failures": 5149.966062583637,
+              "mass": 3279.036365773003,
+              "square": 2794.6184141125104,
+              "ess": 3847.4231164315765
+            }
+          },
+          "bandtotal": {
+            "log_loss": 0.061273260778847274,
+            "brier": 0.012438146807654734,
+            "failure_rate": 0.013522064259790231,
+            "weighted_starts": 240410.9692014091,
+            "projected": {
+              "starts": 240264.00672417437,
+              "failures": 4334.9390105042585,
+              "mass": 3248.5545562061648,
+              "square": 2779.6835846721433,
+              "ess": 3796.5136617851936
+            }
+          },
+          "total128": {
+            "log_loss": 0.06351043420569127,
+            "brier": 0.012870927339399558,
+            "failure_rate": 0.013522064259790231,
+            "weighted_starts": 240410.9692014091,
+            "projected": {
+              "starts": 239605.90509251278,
+              "failures": 3875.9147395070618,
+              "mass": 3239.4684336305195,
+              "square": 2870.2023831603015,
+              "ess": 3656.2424287773542
+            }
+          }
+        },
+        "no_bad": {
+          "task8": {
+            "log_loss": 0.04421927734948409,
+            "brier": 0.007557566425537781,
+            "failure_rate": 0.007629226436313464,
+            "weighted_starts": 204895.19108992303,
+            "projected": null
+          },
+          "history": {
+            "log_loss": 0.04432792729119162,
+            "brier": 0.007564699779337435,
+            "failure_rate": 0.007629226436313464,
+            "weighted_starts": 204895.19108992303,
+            "projected": null
+          },
+          "task128": {
+            "log_loss": 0.04546595385251283,
+            "brier": 0.0076003104718242375,
+            "failure_rate": 0.007629226436313464,
+            "weighted_starts": 204895.19108992303,
+            "projected": null
+          },
+          "type8": {
+            "log_loss": 0.04229356515538219,
+            "brier": 0.0075341046089974694,
+            "failure_rate": 0.007629226436313464,
+            "weighted_starts": 204895.19108992303,
+            "projected": null
+          },
+          "cell": {
+            "log_loss": 0.04202302481349742,
+            "brier": 0.007535824096360972,
+            "failure_rate": 0.007629226436313464,
+            "weighted_starts": 204895.19108992303,
+            "projected": null
+          },
+          "type128": {
+            "log_loss": 0.04292377366816634,
+            "brier": 0.007574782712267347,
+            "failure_rate": 0.007629226436313464,
+            "weighted_starts": 204895.19108992303,
+            "projected": null
+          },
+          "bandweak": {
+            "log_loss": 0.04343480366368836,
+            "brier": 0.007545204724541615,
+            "failure_rate": 0.007629226436313464,
+            "weighted_starts": 204895.19108992303,
+            "projected": null
+          },
+          "band": {
+            "log_loss": 0.04314822391081641,
+            "brier": 0.007555481947701299,
+            "failure_rate": 0.007629226436313464,
+            "weighted_starts": 204895.19108992303,
+            "projected": null
+          },
+          "bandfirm": {
+            "log_loss": 0.0440425022675946,
+            "brier": 0.007599927215464813,
+            "failure_rate": 0.007629226436313464,
+            "weighted_starts": 204895.19108992303,
+            "projected": null
+          },
+          "total8": {
+            "log_loss": 0.04344525504335422,
+            "brier": 0.007544938016621533,
+            "failure_rate": 0.007629226436313464,
+            "weighted_starts": 204895.19108992303,
+            "projected": null
+          },
+          "bandtotal": {
+            "log_loss": 0.043170206794930895,
+            "brier": 0.007555005059995001,
+            "failure_rate": 0.007629226436313464,
+            "weighted_starts": 204895.19108992303,
+            "projected": null
+          },
+          "total128": {
+            "log_loss": 0.04407083634467777,
+            "brier": 0.007599398299514029,
+            "failure_rate": 0.007629226436313464,
+            "weighted_starts": 204895.19108992303,
+            "projected": null
+          }
+        },
+        "prior_bad": {
+          "task8": {
+            "log_loss": 0.16806409650838183,
+            "brier": 0.03917451442105392,
+            "failure_rate": 0.04751862004727861,
+            "weighted_starts": 35515.77811148616,
+            "projected": null
+          },
+          "history": {
+            "log_loss": 0.16653969181034056,
+            "brier": 0.04087304768023813,
+            "failure_rate": 0.04751862004727861,
+            "weighted_starts": 35515.77811148616,
+            "projected": null
+          },
+          "task128": {
+            "log_loss": 0.17984731133060466,
+            "brier": 0.04387226058714763,
+            "failure_rate": 0.04751862004727861,
+            "weighted_starts": 35515.77811148616,
+            "projected": null
+          },
+          "type8": {
+            "log_loss": 0.1688288810867443,
+            "brier": 0.039273579270574,
+            "failure_rate": 0.04751862004727861,
+            "weighted_starts": 35515.77811148616,
+            "projected": null
+          },
+          "cell": {
+            "log_loss": 0.1664722235696291,
+            "brier": 0.04079144378785449,
+            "failure_rate": 0.04751862004727861,
+            "weighted_starts": 35515.77811148616,
+            "projected": null
+          },
+          "type128": {
+            "log_loss": 0.17669946835724065,
+            "brier": 0.04355477162003126,
+            "failure_rate": 0.04751862004727861,
+            "weighted_starts": 35515.77811148616,
+            "projected": null
+          },
+          "bandweak": {
+            "log_loss": 0.1683584523245636,
+            "brier": 0.03919791478047541,
+            "failure_rate": 0.04751862004727861,
+            "weighted_starts": 35515.77811148616,
+            "projected": null
+          },
+          "band": {
+            "log_loss": 0.1656142194286207,
+            "brier": 0.04060839565643964,
+            "failure_rate": 0.04751862004727861,
+            "weighted_starts": 35515.77811148616,
+            "projected": null
+          },
+          "bandfirm": {
+            "log_loss": 0.17552417311670612,
+            "brier": 0.043278165532474884,
+            "failure_rate": 0.04751862004727861,
+            "weighted_starts": 35515.77811148616,
+            "projected": null
+          },
+          "total8": {
+            "log_loss": 0.16839796621993747,
+            "brier": 0.03919672690446328,
+            "failure_rate": 0.04751862004727861,
+            "weighted_starts": 35515.77811148616,
+            "projected": null
+          },
+          "bandtotal": {
+            "log_loss": 0.16571215815291707,
+            "brier": 0.040609633248559686,
+            "failure_rate": 0.04751862004727861,
+            "weighted_starts": 35515.77811148616,
+            "projected": null
+          },
+          "total128": {
+            "log_loss": 0.1756600288433334,
+            "brier": 0.04328307110752678,
+            "failure_rate": 0.04751862004727861,
+            "weighted_starts": 35515.77811148616,
+            "projected": null
+          }
+        }
+      },
+      "starts": 240468,
+      "steps": 14721712,
+      "workers": [
+        {
+          "seed": 966,
+          "record": "94f641b71e4de452650b5ba380fd3fe1f36f0ca53afc1546d92689663da89fdb",
+          "bank": "447aca07c0cc63a191186c8f1e4dafd4c60042a911f97f19a997fcbdf983c513",
+          "windows": [
+            {
+              "first": 1950,
+              "starts": 106364,
+              "steps": 6552468,
+              "no_failure_slots": 7084,
+              "unseen_slots": 0,
+              "failures": 1766
+            },
+            {
+              "first": 3550,
+              "starts": 13110,
+              "steps": 807019,
+              "no_failure_slots": 6475,
+              "unseen_slots": 0,
+              "failures": 211
+            }
+          ],
+          "overall": {
+            "totals": {
+              "task8": {
+                "log_loss": 0.061333330396868606,
+                "brier": 0.01189161426685287,
+                "failure_rate": 0.012840011006145978,
+                "weighted_starts": 119446.52717857804,
+                "projected": {
+                  "starts": 122560.55895942656,
+                  "failures": 2212.770055890206,
+                  "mass": 1574.0566042118671,
+                  "square": 1415.1705627349854,
+                  "ess": 1750.7813252380215
+                }
+              },
+              "history": {
+                "log_loss": 0.06074526624994402,
+                "brier": 0.012041181356729552,
+                "failure_rate": 0.012840011006145978,
+                "weighted_starts": 119446.52717857804,
+                "projected": {
+                  "starts": 121120.76818302639,
+                  "failures": 1902.8769967619937,
+                  "mass": 1555.2095727556448,
+                  "square": 1400.4141244022062,
+                  "ess": 1727.11541039566
+                }
+              },
+              "task128": {
+                "log_loss": 0.06314069636752705,
+                "brier": 0.012386310476499733,
+                "failure_rate": 0.012840011006145978,
+                "weighted_starts": 119446.52717857804,
+                "projected": {
+                  "starts": 120647.2519380786,
+                  "failures": 1707.4422199404994,
+                  "mass": 1549.070154999796,
+                  "square": 1447.0925110855512,
+                  "ess": 1658.2342363937696
+                }
+              },
+              "type8": {
+                "log_loss": 0.059714244704463876,
+                "brier": 0.01188455725517756,
+                "failure_rate": 0.012840011006145978,
+                "weighted_starts": 119446.52717857804,
+                "projected": {
+                  "starts": 115459.20558804563,
+                  "failures": 2211.2000342206647,
+                  "mass": 1482.096268547569,
+                  "square": 1247.4143215219653,
+                  "ess": 1760.9300385156337
+                }
+              },
+              "cell": {
+                "log_loss": 0.058685800400664234,
+                "brier": 0.01200329926725751,
+                "failure_rate": 0.012840011006145978,
+                "weighted_starts": 119446.52717857804,
+                "projected": {
+                  "starts": 116414.26966910165,
+                  "failures": 1913.25916349015,
+                  "mass": 1494.2106519002705,
+                  "square": 1282.366751983653,
+                  "ess": 1741.0506540337158
+                }
+              },
+              "type128": {
+                "log_loss": 0.06042770202629846,
+                "brier": 0.01231760743507908,
+                "failure_rate": 0.012840011006145978,
+                "weighted_starts": 119446.52717857804,
+                "projected": {
+                  "starts": 116923.1502894866,
+                  "failures": 1739.9067578704214,
+                  "mass": 1500.6169162117847,
+                  "square": 1340.9852475029911,
+                  "ess": 1679.2512321922045
+                }
+              },
+              "bandweak": {
+                "log_loss": 0.06085894892805821,
+                "brier": 0.011889663675124519,
+                "failure_rate": 0.012840011006145978,
+                "weighted_starts": 119446.52717857804,
+                "projected": {
+                  "starts": 120558.39408016198,
+                  "failures": 2284.331075014443,
+                  "mass": 1548.084898354506,
+                  "square": 1350.7344110489053,
+                  "ess": 1774.2694884423956
+                }
+              },
+              "band": {
+                "log_loss": 0.059811280014786694,
+                "brier": 0.012008692958760241,
+                "failure_rate": 0.012840011006145978,
+                "weighted_starts": 119446.52717857804,
+                "projected": {
+                  "starts": 119474.0,
+                  "failures": 1977.0,
+                  "mass": 1533.6947236188566,
+                  "square": 1336.1218761665707,
+                  "ess": 1760.4827427906557
+                }
+              },
+              "bandfirm": {
+                "log_loss": 0.06153546045482001,
+                "brier": 0.01232254994601771,
+                "failure_rate": 0.012840011006145978,
+                "weighted_starts": 119446.52717857804,
+                "projected": {
+                  "starts": 119139.14801957816,
+                  "failures": 1797.7767316566874,
+                  "mass": 1529.2084458036734,
+                  "square": 1370.5761493773086,
+                  "ess": 1706.2010540455726
+                }
+              },
+              "total8": {
+                "log_loss": 0.060880228532610485,
+                "brier": 0.011889413558800632,
+                "failure_rate": 0.012840011006145978,
+                "weighted_starts": 119446.52717857804,
+                "projected": {
+                  "starts": 120363.0338942183,
+                  "failures": 2279.391209224344,
+                  "mass": 1545.7559911559902,
+                  "square": 1349.373245858134,
+                  "ess": 1770.7195481522408
+                }
+              },
+              "bandtotal": {
+                "log_loss": 0.0598620181772576,
+                "brier": 0.012009490783640164,
+                "failure_rate": 0.012840011006145978,
+                "weighted_starts": 119446.52717857804,
+                "projected": {
+                  "starts": 119292.12164118871,
+                  "failures": 1970.3232781305699,
+                  "mass": 1531.5046145752708,
+                  "square": 1335.8724122173937,
+                  "ess": 1755.7862285456436
+                }
+              },
+              "total128": {
+                "log_loss": 0.06161714797345584,
+                "brier": 0.012324854824296695,
+                "failure_rate": 0.012840011006145978,
+                "weighted_starts": 119446.52717857804,
+                "projected": {
+                  "starts": 118958.5548153539,
+                  "failures": 1789.7307294678035,
+                  "mass": 1526.9447837687183,
+                  "square": 1371.1430683472727,
+                  "ess": 1700.450103641539
+                }
+              }
+            },
+            "no_bad": {
+              "task8": {
+                "log_loss": 0.04387517694754988,
+                "brier": 0.007479727948153921,
+                "failure_rate": 0.007549870750308129,
+                "weighted_starts": 102291.59224705982,
+                "projected": null
+              },
+              "history": {
+                "log_loss": 0.04368310159361406,
+                "brier": 0.00747935229090582,
+                "failure_rate": 0.007549870750308129,
+                "weighted_starts": 102291.59224705982,
+                "projected": null
+              },
+              "task128": {
+                "log_loss": 0.04461947508829794,
+                "brier": 0.007506009171920301,
+                "failure_rate": 0.007549870750308129,
+                "weighted_starts": 102291.59224705982,
+                "projected": null
+              },
+              "type8": {
+                "log_loss": 0.04186994810859686,
+                "brier": 0.007455589185646042,
+                "failure_rate": 0.007549870750308129,
+                "weighted_starts": 102291.59224705982,
+                "projected": null
+              },
+              "cell": {
+                "log_loss": 0.041329685924127786,
+                "brier": 0.007448740022748333,
+                "failure_rate": 0.007549870750308129,
+                "weighted_starts": 102291.59224705982,
+                "projected": null
+              },
+              "type128": {
+                "log_loss": 0.042047359978490524,
+                "brier": 0.007477648476950138,
+                "failure_rate": 0.007549870750308129,
+                "weighted_starts": 102291.59224705982,
+                "projected": null
+              },
+              "bandweak": {
+                "log_loss": 0.04324703261276077,
+                "brier": 0.007469467072649069,
+                "failure_rate": 0.007549870750308129,
+                "weighted_starts": 102291.59224705982,
+                "projected": null
+              },
+              "band": {
+                "log_loss": 0.04270646703072209,
+                "brier": 0.007472676009590669,
+                "failure_rate": 0.007549870750308129,
+                "weighted_starts": 102291.59224705982,
+                "projected": null
+              },
+              "bandfirm": {
+                "log_loss": 0.0434293719345215,
+                "brier": 0.007507210036433659,
+                "failure_rate": 0.007549870750308129,
+                "weighted_starts": 102291.59224705982,
+                "projected": null
+              },
+              "total8": {
+                "log_loss": 0.04327119095311891,
+                "brier": 0.007469077700110568,
+                "failure_rate": 0.007549870750308129,
+                "weighted_starts": 102291.59224705982,
+                "projected": null
+              },
+              "bandtotal": {
+                "log_loss": 0.04275697116401828,
+                "brier": 0.007472002562939739,
+                "failure_rate": 0.007549870750308129,
+                "weighted_starts": 102291.59224705982,
+                "projected": null
+              },
+              "total128": {
+                "log_loss": 0.0434945856635121,
+                "brier": 0.007506370817210553,
+                "failure_rate": 0.007549870750308129,
+                "weighted_starts": 102291.59224705982,
+                "projected": null
+              }
+            },
+            "prior_bad": {
+              "task8": {
+                "log_loss": 0.16543295660665844,
+                "brier": 0.03819884761715714,
+                "failure_rate": 0.044384104419505986,
+                "weighted_starts": 17154.9349315182,
+                "projected": null
+              },
+              "history": {
+                "log_loss": 0.16248368710929043,
+                "brier": 0.039242494597777795,
+                "failure_rate": 0.044384104419505986,
+                "weighted_starts": 17154.9349315182,
+                "projected": null
+              },
+              "task128": {
+                "log_loss": 0.17357919249563833,
+                "brier": 0.04148661269762004,
+                "failure_rate": 0.044384104419505986,
+                "weighted_starts": 17154.9349315182,
+                "projected": null
+              },
+              "type8": {
+                "log_loss": 0.16611636856017284,
+                "brier": 0.03829364581495979,
+                "failure_rate": 0.044384104419505986,
+                "weighted_starts": 17154.9349315182,
+                "projected": null
+              },
+              "cell": {
+                "log_loss": 0.16217698775371586,
+                "brier": 0.03916126395579968,
+                "failure_rate": 0.044384104419505986,
+                "weighted_starts": 17154.9349315182,
+                "projected": null
+              },
+              "type128": {
+                "log_loss": 0.1700261622723652,
+                "brier": 0.041177355968885714,
+                "failure_rate": 0.044384104419505986,
+                "weighted_starts": 17154.9349315182,
+                "projected": null
+              },
+              "bandweak": {
+                "log_loss": 0.16587543366585888,
+                "brier": 0.03824644965637238,
+                "failure_rate": 0.044384104419505986,
+                "weighted_starts": 17154.9349315182,
+                "projected": null
+              },
+              "band": {
+                "log_loss": 0.16180400468630535,
+                "brier": 0.03905609349058743,
+                "failure_rate": 0.044384104419505986,
+                "weighted_starts": 17154.9349315182,
+                "projected": null
+              },
+              "bandfirm": {
+                "log_loss": 0.1694985994291767,
+                "brier": 0.041035499807295546,
+                "failure_rate": 0.044384104419505986,
+                "weighted_starts": 17154.9349315182,
+                "projected": null
+              },
+              "total8": {
+                "log_loss": 0.16587954792000825,
+                "brier": 0.03824702989819207,
+                "failure_rate": 0.044384104419505986,
+                "weighted_starts": 17154.9349315182,
+                "projected": null
+              },
+              "bandtotal": {
+                "log_loss": 0.16185613831993412,
+                "brier": 0.03906566422589341,
+                "failure_rate": 0.044384104419505986,
+                "weighted_starts": 17154.9349315182,
+                "projected": null
+              },
+              "total128": {
+                "log_loss": 0.16967851700114017,
+                "brier": 0.041056552336961906,
+                "failure_rate": 0.044384104419505986,
+                "weighted_starts": 17154.9349315182,
+                "projected": null
+              }
+            }
+          }
+        },
+        {
+          "seed": 967,
+          "record": "51eb7afd279c7bb4b8a95480b65919c72280036a29c83c9c7eefe56f6a2c518d",
+          "bank": "ed82b69cf8b1a37af9aed5e76862016abf78caeb0a366735e392f221417ecf0a",
+          "windows": [
+            {
+              "first": 1950,
+              "starts": 107594,
+              "steps": 6550798,
+              "no_failure_slots": 7013,
+              "unseen_slots": 0,
+              "failures": 2085
+            },
+            {
+              "first": 3550,
+              "starts": 13400,
+              "steps": 811427,
+              "no_failure_slots": 6415,
+              "unseen_slots": 0,
+              "failures": 278
+            }
+          ],
+          "overall": {
+            "totals": {
+              "task8": {
+                "log_loss": 0.063681450494549,
+                "brier": 0.012560801559594935,
+                "failure_rate": 0.014195558810224143,
+                "weighted_starts": 120964.4420228311,
+                "projected": {
+                  "starts": 123684.06723301423,
+                  "failures": 2759.683006964047,
+                  "mass": 1755.8126653109994,
+                  "square": 1515.4190801273555,
+                  "ess": 2034.340306318059
+                }
+              },
+              "history": {
+                "log_loss": 0.06399859866658342,
+                "brier": 0.012923892150826632,
+                "failure_rate": 0.014195558810224143,
+                "weighted_starts": 120964.4420228311,
+                "projected": {
+                  "starts": 122216.090484958,
+                  "failures": 2253.1924004971365,
+                  "mass": 1734.9981599335542,
+                  "square": 1516.3189994049733,
+                  "ess": 1985.2145994042644
+                }
+              },
+              "task128": {
+                "log_loss": 0.06746805478243623,
+                "brier": 0.013523997138326867,
+                "failure_rate": 0.014195558810224143,
+                "weighted_starts": 120964.4420228311,
+                "projected": {
+                  "starts": 121751.26194484375,
+                  "failures": 1957.6926779252829,
+                  "mass": 1728.4231704320518,
+                  "square": 1585.9466561470124,
+                  "ess": 1883.6993315678446
+                }
+              },
+              "type8": {
+                "log_loss": 0.062242903079008594,
+                "brier": 0.012557115247941612,
+                "failure_rate": 0.014195558810224143,
+                "weighted_starts": 120964.4420228311,
+                "projected": {
+                  "starts": 115738.07090109352,
+                  "failures": 2799.607890896914,
+                  "mass": 1644.9279689103146,
+                  "square": 1341.7880172779733,
+                  "ess": 2016.5540219926297
+                }
+              },
+              "cell": {
+                "log_loss": 0.06210826152854279,
+                "brier": 0.012888428586370789,
+                "failure_rate": 0.014195558810224143,
+                "weighted_starts": 120964.4420228311,
+                "projected": {
+                  "starts": 116748.49414699047,
+                  "failures": 2276.18193009801,
+                  "mass": 1658.769276315319,
+                  "square": 1396.468067109957,
+                  "ess": 1970.3390122926419
+                }
+              },
+              "type128": {
+                "log_loss": 0.06491671961523604,
+                "brier": 0.01345538157627941,
+                "failure_rate": 0.014195558810224143,
+                "weighted_starts": 120964.4420228311,
+                "projected": {
+                  "starts": 117311.1941781887,
+                  "failures": 1986.1356779245355,
+                  "mass": 1666.6003499978292,
+                  "square": 1479.3995635011818,
+                  "ess": 1877.489215989395
+                }
+              },
+              "bandweak": {
+                "log_loss": 0.0629075256177009,
+                "brier": 0.012548659316119029,
+                "failure_rate": 0.014195558810224143,
+                "weighted_starts": 120964.4420228311,
+                "projected": {
+                  "starts": 122136.59608478381,
+                  "failures": 2869.335510564959,
+                  "mass": 1733.3889425009463,
+                  "square": 1445.95718559614,
+                  "ess": 2077.957256214191
+                }
+              },
+              "band": {
+                "log_loss": 0.06265090502735701,
+                "brier": 0.012862656092580062,
+                "failure_rate": 0.014195558810224143,
+                "weighted_starts": 120964.4420228311,
+                "projected": {
+                  "starts": 120994.0,
+                  "failures": 2363.0,
+                  "mass": 1717.1578506810476,
+                  "square": 1444.31588070727,
+                  "ess": 2041.541690112577
+                }
+              },
+              "bandfirm": {
+                "log_loss": 0.06537274360887542,
+                "brier": 0.013411879053376017,
+                "failure_rate": 0.014195558810224143,
+                "weighted_starts": 120964.4420228311,
+                "projected": {
+                  "starts": 120676.79977605892,
+                  "failures": 2083.9793031540876,
+                  "mass": 1712.695242795354,
+                  "square": 1499.8836854048113,
+                  "ess": 1955.7016475595215
+                }
+              },
+              "total8": {
+                "log_loss": 0.06291581755286736,
+                "brier": 0.012548105765143867,
+                "failure_rate": 0.014195558810224143,
+                "weighted_starts": 120964.4420228311,
+                "projected": {
+                  "starts": 122117.46887213009,
+                  "failures": 2870.574853359293,
+                  "mass": 1733.280374617013,
+                  "square": 1445.2451682543767,
+                  "ess": 2078.720567985815
+                }
+              },
+              "bandtotal": {
+                "log_loss": 0.06266679448964249,
+                "brier": 0.0128614238679751,
+                "failure_rate": 0.014195558810224143,
+                "weighted_starts": 120964.4420228311,
+                "projected": {
+                  "starts": 120971.88508298567,
+                  "failures": 2364.615732373689,
+                  "mass": 1717.049941630894,
+                  "square": 1443.8111724547493,
+                  "ess": 2041.9986756592702
+                }
+              },
+              "total128": {
+                "log_loss": 0.06537996265234712,
+                "brier": 0.013410147497207564,
+                "failure_rate": 0.014195558810224143,
+                "weighted_starts": 120964.4420228311,
+                "projected": {
+                  "starts": 120647.35027715888,
+                  "failures": 2086.1840100392583,
+                  "mass": 1712.5236498618012,
+                  "square": 1499.0593148130285,
+                  "ess": 1956.385062522875
+                }
+              }
+            },
+            "no_bad": {
+              "task8": {
+                "log_loss": 0.0445623313788131,
+                "brier": 0.007635168204417645,
+                "failure_rate": 0.007708340810145274,
+                "weighted_starts": 102603.59884286321,
+                "projected": null
+              },
+              "history": {
+                "log_loss": 0.04497079214262873,
+                "brier": 0.007649787735163701,
+                "failure_rate": 0.007708340810145274,
+                "weighted_starts": 102603.59884286321,
+                "projected": null
+              },
+              "task128": {
+                "log_loss": 0.04630985856512894,
+                "brier": 0.007694325011537553,
+                "failure_rate": 0.007708340810145274,
+                "weighted_starts": 102603.59884286321,
+                "projected": null
+              },
+              "type8": {
+                "log_loss": 0.04271589402793014,
+                "brier": 0.007612381275324443,
+                "failure_rate": 0.007708340810145274,
+                "weighted_starts": 102603.59884286321,
+                "projected": null
+              },
+              "cell": {
+                "log_loss": 0.04271425533328693,
+                "brier": 0.007622643356598027,
+                "failure_rate": 0.007708340810145274,
+                "weighted_starts": 102603.59884286321,
+                "projected": null
+              },
+              "type128": {
+                "log_loss": 0.043797522277329234,
+                "brier": 0.007671621572739628,
+                "failure_rate": 0.007708340810145274,
+                "weighted_starts": 102603.59884286321,
+                "projected": null
+              },
+              "bandweak": {
+                "log_loss": 0.04362200372288612,
+                "brier": 0.0076207120663163135,
+                "failure_rate": 0.007708340810145274,
+                "weighted_starts": 102603.59884286321,
+                "projected": null
+              },
+              "band": {
+                "log_loss": 0.04358863745537584,
+                "brier": 0.007638036081789909,
+                "failure_rate": 0.007708340810145274,
+                "weighted_starts": 102603.59884286321,
+                "projected": null
+              },
+              "bandfirm": {
+                "log_loss": 0.04465376813674867,
+                "brier": 0.007692362451447883,
+                "failure_rate": 0.007708340810145274,
+                "weighted_starts": 102603.59884286321,
+                "projected": null
+              },
+              "total8": {
+                "log_loss": 0.04361878982326456,
+                "brier": 0.007620567650004635,
+                "failure_rate": 0.007708340810145274,
+                "weighted_starts": 102603.59884286321,
+                "projected": null
+              },
+              "bandtotal": {
+                "log_loss": 0.04358218582038404,
+                "brier": 0.007637755155313468,
+                "failure_rate": 0.007708340810145274,
+                "weighted_starts": 102603.59884286321,
+                "projected": null
+              },
+              "total128": {
+                "log_loss": 0.04464533470901061,
+                "brier": 0.007692142895170284,
+                "failure_rate": 0.007708340810145274,
+                "weighted_starts": 102603.59884286321,
+                "projected": null
+              }
+            },
+            "prior_bad": {
+              "task8": {
+                "log_loss": 0.17052242771721385,
+                "brier": 0.04008610112606715,
+                "failure_rate": 0.05044726613990103,
+                "weighted_starts": 18360.843179967957,
+                "projected": null
+              },
+              "history": {
+                "log_loss": 0.17032930517648273,
+                "brier": 0.042396508871961155,
+                "failure_rate": 0.05044726613990103,
+                "weighted_starts": 18360.843179967957,
+                "projected": null
+              },
+              "task128": {
+                "log_loss": 0.1857037510214674,
+                "brier": 0.04610122327220614,
+                "failure_rate": 0.05044726613990103,
+                "weighted_starts": 18360.843179967957,
+                "projected": null
+              },
+              "type8": {
+                "log_loss": 0.17136324050794063,
+                "brier": 0.04018915240104005,
+                "failure_rate": 0.05044726613990103,
+                "weighted_starts": 18360.843179967957,
+                "projected": null
+              },
+              "cell": {
+                "log_loss": 0.17048535576706048,
+                "brier": 0.04231455624360949,
+                "failure_rate": 0.05044726613990103,
+                "weighted_starts": 18360.843179967957,
+                "projected": null
+              },
+              "type128": {
+                "log_loss": 0.18293448330410556,
+                "brier": 0.04577604274580786,
+                "failure_rate": 0.05044726613990103,
+                "weighted_starts": 18360.843179967957,
+                "projected": null
+              },
+              "bandweak": {
+                "log_loss": 0.1706783906360186,
+                "brier": 0.04008688932993423,
+                "failure_rate": 0.05044726613990103,
+                "weighted_starts": 18360.843179967957,
+                "projected": null
+              },
+              "band": {
+                "log_loss": 0.16917418589306088,
+                "brier": 0.04205874531567003,
+                "failure_rate": 0.05044726613990103,
+                "weighted_starts": 18360.843179967957,
+                "projected": null
+              },
+              "bandfirm": {
+                "log_loss": 0.1811539976036019,
+                "brier": 0.04537353687307717,
+                "failure_rate": 0.05044726613990103,
+                "weighted_starts": 18360.843179967957,
+                "projected": null
+              },
+              "total8": {
+                "log_loss": 0.17075097918574536,
+                "brier": 0.040084049462994535,
+                "failure_rate": 0.05044726613990103,
+                "weighted_starts": 18360.843179967957,
+                "projected": null
+              },
+              "bandtotal": {
+                "log_loss": 0.16931492130933012,
+                "brier": 0.0420521970709563,
+                "failure_rate": 0.05044726613990103,
+                "weighted_starts": 18360.843179967957,
+                "projected": null
+              },
+              "total128": {
+                "log_loss": 0.18124868539026598,
+                "brier": 0.045363355997412265,
+                "failure_rate": 0.05044726613990103,
+                "weighted_starts": 18360.843179967957,
+                "projected": null
+              }
+            }
+          }
+        }
+      ]
+    },
+    "bandfirm": {
+      "source": "a5e3c6fe69c13b341819befa61f2bc4085a8240607c878c4a46cc0b6d1751c44",
+      "all": {
+        "totals": {
+          "task8": {
+            "log_loss": 0.06234315799917814,
+            "brier": 0.0122314789361488,
+            "failure_rate": 0.013613479595541272,
+            "weighted_starts": 237256.10534222747,
+            "projected": {
+              "starts": 244305.45650150752,
+              "failures": 5093.288446638697,
+              "mass": 3322.9762949325545,
+              "square": 2895.6185336459707,
+              "ess": 3813.4068173614423
+            }
+          },
+          "history": {
+            "log_loss": 0.062308586976917976,
+            "brier": 0.012525846501619966,
+            "failure_rate": 0.013613479595541272,
+            "weighted_starts": 237256.10534222747,
+            "projected": {
+              "starts": 241347.92310247614,
+              "failures": 4207.3841117887605,
+              "mass": 3283.5383822376493,
+              "square": 2889.1797072572467,
+              "ess": 3731.725056958482
+            }
+          },
+          "task128": {
+            "log_loss": 0.06539682828883482,
+            "brier": 0.013031512721734003,
+            "failure_rate": 0.013613479595541272,
+            "weighted_starts": 237256.10534222747,
+            "projected": {
+              "starts": 240393.10796821676,
+              "failures": 3684.603190906614,
+              "mass": 3271.2003185099993,
+              "square": 3012.7568918887882,
+              "ess": 3551.8138063610227
+            }
+          },
+          "type8": {
+            "log_loss": 0.06129514156032955,
+            "brier": 0.0122294002785962,
+            "failure_rate": 0.013613479595541272,
+            "weighted_starts": 237256.10534222747,
+            "projected": {
+              "starts": 229980.59719420545,
+              "failures": 5171.810793055123,
+              "mass": 3129.1627675172185,
+              "square": 2595.484338544957,
+              "ess": 3772.5751144795104
+            }
+          },
+          "cell": {
+            "log_loss": 0.06074538655458005,
+            "brier": 0.012492759376505378,
+            "failure_rate": 0.013613479595541272,
+            "weighted_starts": 237256.10534222747,
+            "projected": {
+              "starts": 231856.55174234818,
+              "failures": 4265.020763823139,
+              "mass": 3155.6956331494653,
+              "square": 2688.405360292451,
+              "ess": 3704.2088504076282
+            }
+          },
+          "type128": {
+            "log_loss": 0.06307397877528464,
+            "brier": 0.012965112387348708,
+            "failure_rate": 0.013613479595541272,
+            "weighted_starts": 237256.10534222747,
+            "projected": {
+              "starts": 232894.1586656831,
+              "failures": 3763.225249657249,
+              "mass": 3170.458213710008,
+              "square": 2830.1110393327417,
+              "ess": 3551.7353012591266
+            }
+          },
+          "bandweak": {
+            "log_loss": 0.0619497260219662,
+            "brier": 0.012223283369072323,
+            "failure_rate": 0.013613479595541272,
+            "weighted_starts": 237256.10534222747,
+            "projected": {
+              "starts": 240269.42575358954,
+              "failures": 5278.438006543248,
+              "mass": 3267.265423667162,
+              "square": 2760.363063776615,
+              "ess": 3867.253365608302
+            }
+          },
+          "band": {
+            "log_loss": 0.06131241646715464,
+            "brier": 0.01247302938146816,
+            "failure_rate": 0.013613479595541272,
+            "weighted_starts": 237256.10534222747,
+            "projected": {
+              "starts": 238060.57595878153,
+              "failures": 4402.199219370818,
+              "mass": 3237.8793505182734,
+              "square": 2748.6846657563456,
+              "ess": 3814.1380199492
+            }
+          },
+          "bandfirm": {
+            "log_loss": 0.06357508649547257,
+            "brier": 0.0129326975416938,
+            "failure_rate": 0.013613479595541272,
+            "weighted_starts": 237256.10534222747,
+            "projected": {
+              "starts": 237422.0,
+              "failures": 3920.0,
+              "mass": 3229.8811489940044,
+              "square": 2840.204301885741,
+              "ess": 3673.021771603001
+            }
+          },
+          "total8": {
+            "log_loss": 0.06189730749682983,
+            "brier": 0.01222069099880723,
+            "failure_rate": 0.013613479595541272,
+            "weighted_starts": 237256.10534222747,
+            "projected": {
+              "starts": 240117.3611155771,
+              "failures": 5272.997584422282,
+              "mass": 3265.2489073358074,
+              "square": 2757.298506691202,
+              "ess": 3866.774091011299
+            }
+          },
+          "bandtotal": {
+            "log_loss": 0.06127177241143577,
+            "brier": 0.012469717467517414,
+            "failure_rate": 0.013613479595541272,
+            "weighted_starts": 237256.10534222747,
+            "projected": {
+              "starts": 237909.3254871369,
+              "failures": 4395.676908610472,
+              "mass": 3235.8743761855567,
+              "square": 2746.6016886854986,
+              "ess": 3812.304864439789
+            }
+          },
+          "total128": {
+            "log_loss": 0.06354012554456369,
+            "brier": 0.012929750628621376,
+            "failure_rate": 0.013613479595541272,
+            "weighted_starts": 237256.10534222747,
+            "projected": {
+              "starts": 237262.42311194568,
+              "failures": 3913.1686922329177,
+              "mass": 3227.731255721078,
+              "square": 2838.433503125197,
+              "ess": 3670.4220999674553
+            }
+          }
+        },
+        "no_bad": {
+          "task8": {
+            "log_loss": 0.04405748676126147,
+            "brier": 0.007519590385527276,
+            "failure_rate": 0.007589679249278447,
+            "weighted_starts": 202782.05082198465,
+            "projected": null
+          },
+          "history": {
+            "log_loss": 0.04415162880448929,
+            "brier": 0.007525890214959792,
+            "failure_rate": 0.007589679249278447,
+            "weighted_starts": 202782.05082198465,
+            "projected": null
+          },
+          "task128": {
+            "log_loss": 0.045269003880422994,
+            "brier": 0.007559763713816758,
+            "failure_rate": 0.007589679249278447,
+            "weighted_starts": 202782.05082198465,
+            "projected": null
+          },
+          "type8": {
+            "log_loss": 0.042724687178392166,
+            "brier": 0.00750305971300281,
+            "failure_rate": 0.007589679249278447,
+            "weighted_starts": 202782.05082198465,
+            "projected": null
+          },
+          "cell": {
+            "log_loss": 0.04242554784812099,
+            "brier": 0.007511635462639122,
+            "failure_rate": 0.007589679249278447,
+            "weighted_starts": 202782.05082198465,
+            "projected": null
+          },
+          "type128": {
+            "log_loss": 0.043299824527369815,
+            "brier": 0.007554286629066912,
+            "failure_rate": 0.007589679249278447,
+            "weighted_starts": 202782.05082198465,
+            "projected": null
+          },
+          "bandweak": {
+            "log_loss": 0.04358198550105232,
+            "brier": 0.00751012060665509,
+            "failure_rate": 0.007589679249278447,
+            "weighted_starts": 202782.05082198465,
+            "projected": null
+          },
+          "band": {
+            "log_loss": 0.04326060216061535,
+            "brier": 0.0075219965316077175,
+            "failure_rate": 0.007589679249278447,
+            "weighted_starts": 202782.05082198465,
+            "projected": null
+          },
+          "bandfirm": {
+            "log_loss": 0.04412513323490571,
+            "brier": 0.007566131139913134,
+            "failure_rate": 0.007589679249278447,
+            "weighted_starts": 202782.05082198465,
+            "projected": null
+          },
+          "total8": {
+            "log_loss": 0.04352714905370286,
+            "brier": 0.0075084663849743615,
+            "failure_rate": 0.007589679249278447,
+            "weighted_starts": 202782.05082198465,
+            "projected": null
+          },
+          "bandtotal": {
+            "log_loss": 0.04322627055692575,
+            "brier": 0.00751921680472816,
+            "failure_rate": 0.007589679249278447,
+            "weighted_starts": 202782.05082198465,
+            "projected": null
+          },
+          "total128": {
+            "log_loss": 0.04410247435745087,
+            "brier": 0.007562808584254838,
+            "failure_rate": 0.007589679249278447,
+            "weighted_starts": 202782.05082198465,
+            "projected": null
+          }
+        },
+        "prior_bad": {
+          "task8": {
+            "log_loss": 0.16990247952035376,
+            "brier": 0.03994758128722597,
+            "failure_rate": 0.04904646260135794,
+            "weighted_starts": 34474.054520242724,
+            "projected": null
+          },
+          "history": {
+            "log_loss": 0.1691107971066294,
+            "brier": 0.0419364105892841,
+            "failure_rate": 0.04904646260135794,
+            "weighted_starts": 34474.054520242724,
+            "projected": null
+          },
+          "task128": {
+            "log_loss": 0.18379199732025564,
+            "brier": 0.04521723908464538,
+            "failure_rate": 0.04904646260135794,
+            "weighted_starts": 34474.054520242724,
+            "projected": null
+          },
+          "type8": {
+            "log_loss": 0.1705296043083703,
+            "brier": 0.04003051175538512,
+            "failure_rate": 0.04904646260135794,
+            "weighted_starts": 34474.054520242724,
+            "projected": null
+          },
+          "cell": {
+            "log_loss": 0.1685056867375013,
+            "brier": 0.041792548354303835,
+            "failure_rate": 0.04904646260135794,
+            "weighted_starts": 34474.054520242724,
+            "projected": null
+          },
+          "type128": {
+            "log_loss": 0.1793888018346931,
+            "brier": 0.04479247818966625,
+            "failure_rate": 0.04904646260135794,
+            "weighted_starts": 34474.054520242724,
+            "projected": null
+          },
+          "bandweak": {
+            "log_loss": 0.16999179254506488,
+            "brier": 0.03994688084321268,
+            "failure_rate": 0.04904646260135794,
+            "weighted_starts": 34474.054520242724,
+            "projected": null
+          },
+          "band": {
+            "log_loss": 0.16749615310852467,
+            "brier": 0.04159581777852753,
+            "failure_rate": 0.04904646260135794,
+            "weighted_starts": 34474.054520242724,
+            "projected": null
+          },
+          "bandfirm": {
+            "log_loss": 0.17798290609944664,
+            "brier": 0.044499722539767105,
+            "failure_rate": 0.04904646260135794,
+            "weighted_starts": 34474.054520242724,
+            "projected": null
+          },
+          "total8": {
+            "log_loss": 0.16995359663551338,
+            "brier": 0.03993877012888973,
+            "failure_rate": 0.04904646260135794,
+            "weighted_starts": 34474.054520242724,
+            "projected": null
+          },
+          "bandtotal": {
+            "log_loss": 0.16741837817319152,
+            "brier": 0.04158937545281585,
+            "failure_rate": 0.04904646260135794,
+            "weighted_starts": 34474.054520242724,
+            "projected": null
+          },
+          "total128": {
+            "log_loss": 0.17787558233194756,
+            "brier": 0.044498985218081565,
+            "failure_rate": 0.04904646260135794,
+            "weighted_starts": 34474.054520242724,
+            "projected": null
+          }
+        }
+      },
+      "starts": 237422,
+      "steps": 14734043,
+      "workers": [
+        {
+          "seed": 966,
+          "record": "35314f344a8abc5d24612a25ca202bf028dc8d3d5e7356c365d78e3b841f3b84",
+          "bank": "447aca07c0cc63a191186c8f1e4dafd4c60042a911f97f19a997fcbdf983c513",
+          "windows": [
+            {
+              "first": 1950,
+              "starts": 105007,
+              "steps": 6564882,
+              "no_failure_slots": 7089,
+              "unseen_slots": 0,
+              "failures": 1579
+            },
+            {
+              "first": 3550,
+              "starts": 12924,
+              "steps": 805100,
+              "no_failure_slots": 6483,
+              "unseen_slots": 0,
+              "failures": 198
+            }
+          ],
+          "overall": {
+            "totals": {
+              "task8": {
+                "log_loss": 0.06061109569073169,
+                "brier": 0.011688977045930802,
+                "failure_rate": 0.012641961213265685,
+                "weighted_starts": 117731.20841718199,
+                "projected": {
+                  "starts": 121655.57729865164,
+                  "failures": 2153.0046256201986,
+                  "mass": 1536.2452395839698,
+                  "square": 1379.835781707049,
+                  "ess": 1710.3842844433989
+                }
+              },
+              "history": {
+                "log_loss": 0.06004492081970122,
+                "brier": 0.011854136301078488,
+                "failure_rate": 0.012641961213265685,
+                "weighted_starts": 117731.20841718199,
+                "projected": {
+                  "starts": 120241.32467194877,
+                  "failures": 1856.2595779379285,
+                  "mass": 1519.1107940778616,
+                  "square": 1368.1077899912023,
+                  "ess": 1686.7805457775448
+                }
+              },
+              "task128": {
+                "log_loss": 0.0623748008188948,
+                "brier": 0.012199176090983033,
+                "failure_rate": 0.012641961213265685,
+                "weighted_starts": 117731.20841718199,
+                "projected": {
+                  "starts": 119777.60591258646,
+                  "failures": 1669.8654970306488,
+                  "mass": 1513.8185277508558,
+                  "square": 1414.1035839842264,
+                  "ess": 1620.564830551572
+                }
+              },
+              "type8": {
+                "log_loss": 0.05960672839471217,
+                "brier": 0.011687668726082932,
+                "failure_rate": 0.012641961213265685,
+                "weighted_starts": 117731.20841718199,
+                "projected": {
+                  "starts": 114399.99364507035,
+                  "failures": 2154.8578862436148,
+                  "mass": 1443.4049123022514,
+                  "square": 1220.2503854361853,
+                  "ess": 1707.3690496016854
+                }
+              },
+              "cell": {
+                "log_loss": 0.05855495990893228,
+                "brier": 0.011825953250992595,
+                "failure_rate": 0.012641961213265685,
+                "weighted_starts": 117731.20841718199,
+                "projected": {
+                  "starts": 115339.45045766808,
+                  "failures": 1872.5679625144007,
+                  "mass": 1456.365220860954,
+                  "square": 1253.6111477505526,
+                  "ess": 1691.9119300584096
+                }
+              },
+              "type128": {
+                "log_loss": 0.06016954475763001,
+                "brier": 0.012141452688534482,
+                "failure_rate": 0.012641961213265685,
+                "weighted_starts": 117731.20841718199,
+                "projected": {
+                  "starts": 115849.75169241075,
+                  "failures": 1708.1195283998154,
+                  "mass": 1463.370712906173,
+                  "square": 1307.500964542442,
+                  "ess": 1637.8219989619047
+                }
+              },
+              "bandweak": {
+                "log_loss": 0.06013549283010832,
+                "brier": 0.011681034307381963,
+                "failure_rate": 0.012641961213265685,
+                "weighted_starts": 117731.20841718199,
+                "projected": {
+                  "starts": 119246.9232452829,
+                  "failures": 2239.9478871831275,
+                  "mass": 1503.8155769248215,
+                  "square": 1302.5197436948777,
+                  "ess": 1736.220353164561
+                }
+              },
+              "band": {
+                "log_loss": 0.05903851837647817,
+                "brier": 0.01181012889489335,
+                "failure_rate": 0.012641961213265685,
+                "weighted_starts": 117731.20841718199,
+                "projected": {
+                  "starts": 118239.07409267493,
+                  "failures": 1946.3999582724543,
+                  "mass": 1491.7231865442127,
+                  "square": 1289.8893197488753,
+                  "ess": 1725.1387628411755
+                }
+              },
+              "bandfirm": {
+                "log_loss": 0.06061008551503037,
+                "brier": 0.012119226849048356,
+                "failure_rate": 0.012641961213265685,
+                "weighted_starts": 117731.20841718199,
+                "projected": {
+                  "starts": 117931.0,
+                  "failures": 1777.0,
+                  "mass": 1488.3533704009133,
+                  "square": 1321.7684206912718,
+                  "ess": 1675.9333333332572
+                }
+              },
+              "total8": {
+                "log_loss": 0.06012924788213657,
+                "brier": 0.011680517711496575,
+                "failure_rate": 0.012641961213265685,
+                "weighted_starts": 117731.20841718199,
+                "projected": {
+                  "starts": 119183.69763080069,
+                  "failures": 2236.369972934186,
+                  "mass": 1502.8903179012086,
+                  "square": 1302.3238565325632,
+                  "ess": 1734.345336846496
+                }
+              },
+              "bandtotal": {
+                "log_loss": 0.05906725140717288,
+                "brier": 0.011811837766508798,
+                "failure_rate": 0.012641961213265685,
+                "weighted_starts": 117731.20841718199,
+                "projected": {
+                  "starts": 118175.8253808486,
+                  "failures": 1941.1939039373583,
+                  "mass": 1490.7312910256617,
+                  "square": 1290.3557752761628,
+                  "ess": 1722.2225254638956
+                }
+              },
+              "total128": {
+                "log_loss": 0.0606747728618819,
+                "brier": 0.012123421415043047,
+                "failure_rate": 0.012641961213265685,
+                "weighted_starts": 117731.20841718199,
+                "projected": {
+                  "starts": 117862.78222837942,
+                  "failures": 1770.1768827055546,
+                  "mass": 1487.220170578668,
+                  "square": 1322.8892806501087,
+                  "ess": 1671.9644403567047
+                }
+              }
+            },
+            "no_bad": {
+              "task8": {
+                "log_loss": 0.04327977252489172,
+                "brier": 0.007343188133629371,
+                "failure_rate": 0.007409604361052494,
+                "weighted_starts": 100631.05553875759,
+                "projected": null
+              },
+              "history": {
+                "log_loss": 0.04315234609088657,
+                "brier": 0.007345859354719506,
+                "failure_rate": 0.007409604361052494,
+                "weighted_starts": 100631.05553875759,
+                "projected": null
+              },
+              "task128": {
+                "log_loss": 0.04409787996634209,
+                "brier": 0.00737380024218926,
+                "failure_rate": 0.007409604361052494,
+                "weighted_starts": 100631.05553875759,
+                "projected": null
+              },
+              "type8": {
+                "log_loss": 0.041992129842213365,
+                "brier": 0.007325778121930035,
+                "failure_rate": 0.007409604361052494,
+                "weighted_starts": 100631.05553875759,
+                "projected": null
+              },
+              "cell": {
+                "log_loss": 0.041488624528241314,
+                "brier": 0.007329001609155838,
+                "failure_rate": 0.007409604361052494,
+                "weighted_starts": 100631.05553875759,
+                "projected": null
+              },
+              "type128": {
+                "log_loss": 0.04220155221730111,
+                "brier": 0.007363804922583393,
+                "failure_rate": 0.007409604361052494,
+                "weighted_starts": 100631.05553875759,
+                "projected": null
+              },
+              "bandweak": {
+                "log_loss": 0.04270005742203472,
+                "brier": 0.007331653071905461,
+                "failure_rate": 0.007409604361052494,
+                "weighted_starts": 100631.05553875759,
+                "projected": null
+              },
+              "band": {
+                "log_loss": 0.042221153336218155,
+                "brier": 0.007338137306038751,
+                "failure_rate": 0.007409604361052494,
+                "weighted_starts": 100631.05553875759,
+                "projected": null
+              },
+              "bandfirm": {
+                "log_loss": 0.04295254557450362,
+                "brier": 0.007374438890111969,
+                "failure_rate": 0.007409604361052494,
+                "weighted_starts": 100631.05553875759,
+                "projected": null
+              },
+              "total8": {
+                "log_loss": 0.042692527602336904,
+                "brier": 0.007330542812839102,
+                "failure_rate": 0.007409604361052494,
+                "weighted_starts": 100631.05553875759,
+                "projected": null
+              },
+              "bandtotal": {
+                "log_loss": 0.04224716017251513,
+                "brier": 0.007337054273023858,
+                "failure_rate": 0.007409604361052494,
+                "weighted_starts": 100631.05553875759,
+                "projected": null
+              },
+              "total128": {
+                "log_loss": 0.04299855356928134,
+                "brier": 0.00737374681124002,
+                "failure_rate": 0.007409604361052494,
+                "weighted_starts": 100631.05553875759,
+                "projected": null
+              }
+            },
+            "prior_bad": {
+              "task8": {
+                "log_loss": 0.16260254316266212,
+                "brier": 0.03726309492094116,
+                "failure_rate": 0.04343335803510392,
+                "weighted_starts": 17100.15287842437,
+                "projected": null
+              },
+              "history": {
+                "log_loss": 0.15945441954253337,
+                "brier": 0.03838446447993119,
+                "failure_rate": 0.04343335803510392,
+                "weighted_starts": 17100.15287842437,
+                "projected": null
+              },
+              "task128": {
+                "log_loss": 0.1699309057535647,
+                "brier": 0.04059556929797104,
+                "failure_rate": 0.04343335803510392,
+                "weighted_starts": 17100.15287842437,
+                "projected": null
+              },
+              "type8": {
+                "log_loss": 0.16326519611905194,
+                "brier": 0.03735654190875001,
+                "failure_rate": 0.04343335803510392,
+                "weighted_starts": 17100.15287842437,
+                "projected": null
+              },
+              "cell": {
+                "log_loss": 0.15898700608696748,
+                "brier": 0.03828963422753827,
+                "failure_rate": 0.04343335803510392,
+                "weighted_starts": 17100.15287842437,
+                "projected": null
+              },
+              "type128": {
+                "log_loss": 0.1659076669896942,
+                "brier": 0.0402569754618224,
+                "failure_rate": 0.04343335803510392,
+                "weighted_starts": 17100.15287842437,
+                "projected": null
+              },
+              "bandweak": {
+                "log_loss": 0.1627396204871205,
+                "brier": 0.037276292301753486,
+                "failure_rate": 0.04343335803510392,
+                "weighted_starts": 17100.15287842437,
+                "projected": null
+              },
+              "band": {
+                "log_loss": 0.15800542279037041,
+                "brier": 0.03812692484089251,
+                "failure_rate": 0.04343335803510392,
+                "weighted_starts": 17100.15287842437,
+                "projected": null
+              },
+              "bandfirm": {
+                "log_loss": 0.16452125491018393,
+                "brier": 0.04004137608420487,
+                "failure_rate": 0.04343335803510392,
+                "weighted_starts": 17100.15287842437,
+                "projected": null
+              },
+              "total8": {
+                "log_loss": 0.16274093675798362,
+                "brier": 0.037279269297589776,
+                "failure_rate": 0.04343335803510392,
+                "weighted_starts": 17100.15287842437,
+                "projected": null
+              },
+              "bandtotal": {
+                "log_loss": 0.15805019894195402,
+                "brier": 0.0381450635252653,
+                "failure_rate": 0.04343335803510392,
+                "weighted_starts": 17100.15287842437,
+                "projected": null
+              },
+              "total128": {
+                "log_loss": 0.1646958665910068,
+                "brier": 0.04007432759959465,
+                "failure_rate": 0.04343335803510392,
+                "weighted_starts": 17100.15287842437,
+                "projected": null
+              }
+            }
+          }
+        },
+        {
+          "seed": 967,
+          "record": "aba1baf67d1d41770e49315eb455c8882b4cc6ffdf039373b5705cd30b38da41",
+          "bank": "ed82b69cf8b1a37af9aed5e76862016abf78caeb0a366735e392f221417ecf0a",
+          "windows": [
+            {
+              "first": 1950,
+              "starts": 106339,
+              "steps": 6555466,
+              "no_failure_slots": 7066,
+              "unseen_slots": 0,
+              "failures": 1905
+            },
+            {
+              "first": 3550,
+              "starts": 13152,
+              "steps": 808595,
+              "no_failure_slots": 6451,
+              "unseen_slots": 0,
+              "failures": 238
+            }
+          ],
+          "overall": {
+            "totals": {
+              "task8": {
+                "log_loss": 0.06404922756186625,
+                "brier": 0.012765839598630884,
+                "failure_rate": 0.014570418577187397,
+                "weighted_starts": 119524.89692504547,
+                "projected": {
+                  "starts": 122649.87920285587,
+                  "failures": 2940.2838210184977,
+                  "mass": 1786.7310553485852,
+                  "square": 1515.7827519389216,
+                  "ess": 2106.1117498952162
+                }
+              },
+              "history": {
+                "log_loss": 0.06453828270557721,
+                "brier": 0.013187476468684386,
+                "failure_rate": 0.014570418577187397,
+                "weighted_starts": 119524.89692504547,
+                "projected": {
+                  "starts": 121106.59843052739,
+                  "failures": 2351.1245338508315,
+                  "mass": 1764.4275881597878,
+                  "square": 1521.0719172660447,
+                  "ess": 2046.7176328223852
+                }
+              },
+              "task128": {
+                "log_loss": 0.06837350473917364,
+                "brier": 0.013851358627224716,
+                "failure_rate": 0.014570418577187397,
+                "weighted_starts": 119524.89692504547,
+                "projected": {
+                  "starts": 120615.50205563029,
+                  "failures": 2014.737693875965,
+                  "mass": 1757.3817907591433,
+                  "square": 1598.6533079045619,
+                  "ess": 1931.8702455505677
+                }
+              },
+              "type8": {
+                "log_loss": 0.06295821701497954,
+                "brier": 0.012763002163692149,
+                "failure_rate": 0.014570418577187397,
+                "weighted_starts": 119524.89692504547,
+                "projected": {
+                  "starts": 115580.6035491351,
+                  "failures": 3016.952906811508,
+                  "mass": 1685.757855214967,
+                  "square": 1375.2339531087719,
+                  "ess": 2066.3971682745387
+                }
+              },
+              "cell": {
+                "log_loss": 0.06290294186377246,
+                "brier": 0.013149558863107987,
+                "failure_rate": 0.014570418577187397,
+                "weighted_starts": 119524.89692504547,
+                "projected": {
+                  "starts": 116517.1012846801,
+                  "failures": 2392.4528013087383,
+                  "mass": 1699.3304122885113,
+                  "square": 1434.794212541898,
+                  "ess": 2012.6397394736607
+                }
+              },
+              "type128": {
+                "log_loss": 0.06593482647700562,
+                "brier": 0.013776411574050717,
+                "failure_rate": 0.014570418577187397,
+                "weighted_starts": 119524.89692504547,
+                "projected": {
+                  "starts": 117044.40697327236,
+                  "failures": 2055.1057212574337,
+                  "mass": 1707.0875008038345,
+                  "square": 1522.6100747902997,
+                  "ess": 1913.9159681457054
+                }
+              },
+              "bandweak": {
+                "log_loss": 0.06373673334448192,
+                "brier": 0.012757394997178753,
+                "failure_rate": 0.014570418577187397,
+                "weighted_starts": 119524.89692504547,
+                "projected": {
+                  "starts": 121022.50250830667,
+                  "failures": 3038.490119360121,
+                  "mass": 1763.4498467423402,
+                  "square": 1457.8433200817371,
+                  "ess": 2133.12042462919
+                }
+              },
+              "band": {
+                "log_loss": 0.06355219058049896,
+                "brier": 0.01312598184034986,
+                "failure_rate": 0.014570418577187397,
+                "weighted_starts": 119524.89692504547,
+                "projected": {
+                  "starts": 119821.50186610661,
+                  "failures": 2455.799261098364,
+                  "mass": 1746.1561639740605,
+                  "square": 1458.7953460074702,
+                  "ess": 2090.1227559640106
+                }
+              },
+              "bandfirm": {
+                "log_loss": 0.0664955922425262,
+                "brier": 0.013733960626799562,
+                "failure_rate": 0.014570418577187397,
+                "weighted_starts": 119524.89692504547,
+                "projected": {
+                  "starts": 119491.0,
+                  "failures": 2143.0,
+                  "mass": 1741.5277785930912,
+                  "square": 1518.4358811944694,
+                  "ess": 1997.3968220676907
+                }
+              },
+              "total8": {
+                "log_loss": 0.0636388341607013,
+                "brier": 0.0127527580033046,
+                "failure_rate": 0.014570418577187397,
+                "weighted_starts": 119524.89692504547,
+                "projected": {
+                  "starts": 120933.66348477642,
+                  "failures": 3036.6276114880966,
+                  "mass": 1762.3585894345993,
+                  "square": 1454.9746501586387,
+                  "ess": 2134.681726183523
+                }
+              },
+              "bandtotal": {
+                "log_loss": 0.06344321056775303,
+                "brier": 0.013117724486853728,
+                "failure_rate": 0.014570418577187397,
+                "weighted_starts": 119524.89692504547,
+                "projected": {
+                  "starts": 119733.50010628828,
+                  "failures": 2454.483004673114,
+                  "mass": 1745.1430851598952,
+                  "square": 1456.2459134093358,
+                  "ess": 2091.3530878526362
+                }
+              },
+              "total128": {
+                "log_loss": 0.06636247839783652,
+                "brier": 0.013723979405544597,
+                "failure_rate": 0.014570418577187397,
+                "weighted_starts": 119524.89692504547,
+                "projected": {
+                  "starts": 119399.64088356624,
+                  "failures": 2142.991809527363,
+                  "mass": 1740.51108514241,
+                  "square": 1515.5442224750886,
+                  "ess": 1998.8719514605941
+                }
+              }
+            },
+            "no_bad": {
+              "task8": {
+                "log_loss": 0.0448236291203879,
+                "brier": 0.0076933678877305735,
+                "failure_rate": 0.007767074741392431,
+                "weighted_starts": 102150.99528322708,
+                "projected": null
+              },
+              "history": {
+                "log_loss": 0.045136042847374144,
+                "brier": 0.0077032423341956285,
+                "failure_rate": 0.007767074741392431,
+                "weighted_starts": 102150.99528322708,
+                "projected": null
+              },
+              "task128": {
+                "log_loss": 0.046422702239542084,
+                "brier": 0.007742960171077312,
+                "failure_rate": 0.007767074741392431,
+                "weighted_starts": 102150.99528322708,
+                "projected": null
+              },
+              "type8": {
+                "log_loss": 0.04344634454235559,
+                "brier": 0.007677703470391368,
+                "failure_rate": 0.007767074741392431,
+                "weighted_starts": 102150.99528322708,
+                "projected": null
+              },
+              "cell": {
+                "log_loss": 0.04334853036412052,
+                "brier": 0.00769155184428745,
+                "failure_rate": 0.007767074741392431,
+                "weighted_starts": 102150.99528322708,
+                "projected": null
+              },
+              "type128": {
+                "log_loss": 0.04438175526651505,
+                "brier": 0.007741934092815192,
+                "failure_rate": 0.007767074741392431,
+                "weighted_starts": 102150.99528322708,
+                "projected": null
+              },
+              "bandweak": {
+                "log_loss": 0.04445079106926769,
+                "brier": 0.007685932661657199,
+                "failure_rate": 0.007767074741392431,
+                "weighted_starts": 102150.99528322708,
+                "projected": null
+              },
+              "band": {
+                "log_loss": 0.0442845846689364,
+                "brier": 0.0077031200526095885,
+                "failure_rate": 0.007767074741392431,
+                "weighted_starts": 102150.99528322708,
+                "projected": null
+              },
+              "bandfirm": {
+                "log_loss": 0.04528027356076174,
+                "brier": 0.007754971134889255,
+                "failure_rate": 0.007767074741392431,
+                "weighted_starts": 102150.99528322708,
+                "projected": null
+              },
+              "total8": {
+                "log_loss": 0.044349351885827754,
+                "brier": 0.007683742571168673,
+                "failure_rate": 0.007767074741392431,
+                "weighted_starts": 102150.99528322708,
+                "projected": null
+              },
+              "bandtotal": {
+                "log_loss": 0.04419081242163311,
+                "brier": 0.007698668877556142,
+                "failure_rate": 0.007767074741392431,
+                "weighted_starts": 102150.99528322708,
+                "projected": null
+              },
+              "total128": {
+                "log_loss": 0.0451899695290512,
+                "brier": 0.007749057242212203,
+                "failure_rate": 0.007767074741392431,
+                "weighted_starts": 102150.99528322708,
+                "projected": null
+              }
+            },
+            "prior_bad": {
+              "task8": {
+                "log_loss": 0.1770873957408321,
+                "brier": 0.042589770025823655,
+                "failure_rate": 0.05457112529281081,
+                "weighted_starts": 17373.901641818353,
+                "projected": null
+              },
+              "history": {
+                "log_loss": 0.17861502569051746,
+                "brier": 0.0454323910971778,
+                "failure_rate": 0.05457112529281081,
+                "weighted_starts": 17373.901641818353,
+                "projected": null
+              },
+              "task128": {
+                "log_loss": 0.19743468908511164,
+                "brier": 0.04976608836070557,
+                "failure_rate": 0.05457112529281081,
+                "weighted_starts": 17373.901641818353,
+                "projected": null
+              },
+              "type8": {
+                "log_loss": 0.17767955215368464,
+                "brier": 0.042662349675987705,
+                "failure_rate": 0.05457112529281081,
+                "weighted_starts": 17373.901641818353,
+                "projected": null
+              },
+              "cell": {
+                "log_loss": 0.17787438800453534,
+                "brier": 0.04524026944324482,
+                "failure_rate": 0.05457112529281081,
+                "weighted_starts": 17373.901641818353,
+                "projected": null
+              },
+              "type128": {
+                "log_loss": 0.19265752359775745,
+                "brier": 0.04925651808269533,
+                "failure_rate": 0.05457112529281081,
+                "weighted_starts": 17373.901641818353,
+                "projected": null
+              },
+              "bandweak": {
+                "log_loss": 0.17712969705541337,
+                "brier": 0.042575390735567584,
+                "failure_rate": 0.05457112529281081,
+                "weighted_starts": 17373.901641818353,
+                "projected": null
+              },
+              "band": {
+                "log_loss": 0.1768373444375755,
+                "brier": 0.04501005372709925,
+                "failure_rate": 0.05457112529281081,
+                "weighted_starts": 17373.901641818353,
+                "projected": null
+              },
+              "bandfirm": {
+                "log_loss": 0.1912324511975,
+                "brier": 0.04888782185947272,
+                "failure_rate": 0.05457112529281081,
+                "weighted_starts": 17373.901641818353,
+                "projected": null
+              },
+              "total8": {
+                "log_loss": 0.17705261153202737,
+                "brier": 0.04255636701260077,
+                "failure_rate": 0.05457112529281081,
+                "weighted_starts": 17373.901641818353,
+                "projected": null
+              },
+              "bandtotal": {
+                "log_loss": 0.17663894936953425,
+                "brier": 0.04497941769757733,
+                "failure_rate": 0.05457112529281081,
+                "weighted_starts": 17373.901641818353,
+                "projected": null
+              },
+              "total128": {
+                "log_loss": 0.19084763424697587,
+                "brier": 0.04885392651282765,
+                "failure_rate": 0.05457112529281081,
+                "weighted_starts": 17373.901641818353,
+                "projected": null
+              }
+            }
+          }
+        }
+      ]
+    },
+    "bandtotal": {
+      "source": "8c627424f23a9d75be007cf75dbd76525c63b0f1bf158e1a32dd9799974e3492",
+      "all": {
+        "totals": {
+          "task8": {
+            "log_loss": 0.06382627417509472,
+            "brier": 0.01254600222854025,
+            "failure_rate": 0.013947078254789793,
+            "weighted_starts": 238513.44782969408,
+            "projected": {
+              "starts": 244353.76648259442,
+              "failures": 5129.136830427665,
+              "mass": 3410.8031806622384,
+              "square": 2988.303777923667,
+              "ess": 3893.0373890230408
+            }
+          },
+          "history": {
+            "log_loss": 0.0637897020565838,
+            "brier": 0.012851892143123562,
+            "failure_rate": 0.013947078254789793,
+            "weighted_starts": 238513.44782969408,
+            "projected": {
+              "starts": 241536.510392985,
+              "failures": 4273.738994045059,
+              "mass": 3369.6965313239243,
+              "square": 2978.1806161340646,
+              "ess": 3812.681692877334
+            }
+          },
+          "task128": {
+            "log_loss": 0.06691199972748163,
+            "brier": 0.013356223723594041,
+            "failure_rate": 0.013947078254789793,
+            "weighted_starts": 238513.44782969408,
+            "projected": {
+              "starts": 240681.02344277708,
+              "failures": 3763.948335070681,
+              "mass": 3356.7326369212765,
+              "square": 3100.3303481671273,
+              "ess": 3634.33980589641
+            }
+          },
+          "type8": {
+            "log_loss": 0.0625586219189172,
+            "brier": 0.01254037624287862,
+            "failure_rate": 0.013947078254789793,
+            "weighted_starts": 238513.44782969408,
+            "projected": {
+              "starts": 230306.0214491455,
+              "failures": 5202.885670975273,
+              "mass": 3216.2661125937075,
+              "square": 2676.225691874191,
+              "ess": 3865.2822661508653
+            }
+          },
+          "cell": {
+            "log_loss": 0.062048563925180905,
+            "brier": 0.012814810800863918,
+            "failure_rate": 0.013947078254789793,
+            "weighted_starts": 238513.44782969408,
+            "projected": {
+              "starts": 232344.2465846655,
+              "failures": 4327.174083091525,
+              "mass": 3242.9228109269966,
+              "square": 2772.8598452497718,
+              "ess": 3792.6721668412893
+            }
+          },
+          "type128": {
+            "log_loss": 0.06448936614714197,
+            "brier": 0.013287030056451586,
+            "failure_rate": 0.013947078254789793,
+            "weighted_starts": 238513.44782969408,
+            "projected": {
+              "starts": 233473.678948798,
+              "failures": 3833.410363202106,
+              "mass": 3257.697606201431,
+              "square": 2920.483321657049,
+              "ess": 3633.848416374132
+            }
+          },
+          "bandweak": {
+            "log_loss": 0.06338042833470209,
+            "brier": 0.012533138410427223,
+            "failure_rate": 0.013947078254789793,
+            "weighted_starts": 238513.44782969408,
+            "projected": {
+              "starts": 240546.1356945888,
+              "failures": 5295.809427706179,
+              "mass": 3358.3973880438107,
+              "square": 2859.265796214419,
+              "ess": 3944.6605596976406
+            }
+          },
+          "band": {
+            "log_loss": 0.06276591459046958,
+            "brier": 0.012796072727953177,
+            "failure_rate": 0.013947078254789793,
+            "weighted_starts": 238513.44782969408,
+            "projected": {
+              "starts": 238423.918492527,
+              "failures": 4448.026153706643,
+              "mass": 3327.02234038669,
+              "square": 2846.171813681491,
+              "ess": 3889.110840119803
+            }
+          },
+          "bandfirm": {
+            "log_loss": 0.06512262691040437,
+            "brier": 0.013258015291245845,
+            "failure_rate": 0.013947078254789793,
+            "weighted_starts": 238513.44782969408,
+            "projected": {
+              "starts": 237852.87585967968,
+              "failures": 3975.0103522371223,
+              "mass": 3317.973189707062,
+              "square": 2940.620897237085,
+              "ess": 3743.7488450002224
+            }
+          },
+          "total8": {
+            "log_loss": 0.0633978430922332,
+            "brier": 0.012533122173350527,
+            "failure_rate": 0.013947078254789793,
+            "weighted_starts": 238513.44782969408,
+            "projected": {
+              "starts": 240508.68748107873,
+              "failures": 5288.24236339868,
+              "mass": 3357.8416486874644,
+              "square": 2861.3375376542303,
+              "ess": 3940.4999897018984
+            }
+          },
+          "bandtotal": {
+            "log_loss": 0.06279541101420204,
+            "brier": 0.012796227641738154,
+            "failure_rate": 0.013947078254789793,
+            "weighted_starts": 238513.44782969408,
+            "projected": {
+              "starts": 238398.0,
+              "failures": 4440.0,
+              "mass": 3326.565721700466,
+              "square": 2849.091678358783,
+              "ess": 3884.0587633063196
+            }
+          },
+          "total128": {
+            "log_loss": 0.0651562747541432,
+            "brier": 0.01325889876840439,
+            "failure_rate": 0.013947078254789793,
+            "weighted_starts": 238513.44782969408,
+            "projected": {
+              "starts": 237829.01144977892,
+              "failures": 3967.386739075987,
+              "mass": 3317.4984157991285,
+              "square": 2943.7624236380016,
+              "ess": 3738.6834108808243
+            }
+          }
+        },
+        "no_bad": {
+          "task8": {
+            "log_loss": 0.04540710656752855,
+            "brier": 0.007762536900347452,
+            "failure_rate": 0.007834194167696427,
+            "weighted_starts": 203665.62419917918,
+            "projected": null
+          },
+          "history": {
+            "log_loss": 0.045332558967107695,
+            "brier": 0.007765461538498463,
+            "failure_rate": 0.007834194167696427,
+            "weighted_starts": 203665.62419917918,
+            "projected": null
+          },
+          "task128": {
+            "log_loss": 0.046384314231895964,
+            "brier": 0.007796782632509978,
+            "failure_rate": 0.007834194167696427,
+            "weighted_starts": 203665.62419917918,
+            "projected": null
+          },
+          "type8": {
+            "log_loss": 0.043821140063060704,
+            "brier": 0.007742772158428937,
+            "failure_rate": 0.007834194167696427,
+            "weighted_starts": 203665.62419917918,
+            "projected": null
+          },
+          "cell": {
+            "log_loss": 0.04337261711054684,
+            "brier": 0.007743792148613388,
+            "failure_rate": 0.007834194167696427,
+            "weighted_starts": 203665.62419917918,
+            "projected": null
+          },
+          "type128": {
+            "log_loss": 0.044191437655324524,
+            "brier": 0.007780817754269603,
+            "failure_rate": 0.007834194167696427,
+            "weighted_starts": 203665.62419917918,
+            "projected": null
+          },
+          "bandweak": {
+            "log_loss": 0.044889253878467435,
+            "brier": 0.007751055523641704,
+            "failure_rate": 0.007834194167696427,
+            "weighted_starts": 203665.62419917918,
+            "projected": null
+          },
+          "band": {
+            "log_loss": 0.04441970547117485,
+            "brier": 0.007757807957095553,
+            "failure_rate": 0.007834194167696427,
+            "weighted_starts": 203665.62419917918,
+            "projected": null
+          },
+          "bandfirm": {
+            "log_loss": 0.04522816032043632,
+            "brier": 0.007798541428849892,
+            "failure_rate": 0.007834194167696427,
+            "weighted_starts": 203665.62419917918,
+            "projected": null
+          },
+          "total8": {
+            "log_loss": 0.04491414661347946,
+            "brier": 0.007751989228389414,
+            "failure_rate": 0.007834194167696427,
+            "weighted_starts": 203665.62419917918,
+            "projected": null
+          },
+          "bandtotal": {
+            "log_loss": 0.0444621010104431,
+            "brier": 0.00775969106932911,
+            "failure_rate": 0.007834194167696427,
+            "weighted_starts": 203665.62419917918,
+            "projected": null
+          },
+          "total128": {
+            "log_loss": 0.04528145288995368,
+            "brier": 0.007801252993694333,
+            "failure_rate": 0.007834194167696427,
+            "weighted_starts": 203665.62419917918,
+            "projected": null
+          }
+        },
+        "prior_bad": {
+          "task8": {
+            "log_loss": 0.17147578789506732,
+            "brier": 0.040502624777801303,
+            "failure_rate": 0.049673394091768665,
+            "weighted_starts": 34847.823630514715,
+            "projected": null
+          },
+          "history": {
+            "log_loss": 0.1716611607768942,
+            "brier": 0.042579173680718986,
+            "failure_rate": 0.049673394091768665,
+            "weighted_starts": 34847.823630514715,
+            "projected": null
+          },
+          "task128": {
+            "log_loss": 0.18688459612693,
+            "brier": 0.04584798137306538,
+            "failure_rate": 0.049673394091768665,
+            "weighted_starts": 34847.823630514715,
+            "projected": null
+          },
+          "type8": {
+            "log_loss": 0.17206850060047024,
+            "brier": 0.04057963174646677,
+            "failure_rate": 0.049673394091768665,
+            "weighted_starts": 34847.823630514715,
+            "projected": null
+          },
+          "cell": {
+            "log_loss": 0.17119880543932936,
+            "brier": 0.04245201828006833,
+            "failure_rate": 0.049673394091768665,
+            "weighted_starts": 34847.823630514715,
+            "projected": null
+          },
+          "type128": {
+            "log_loss": 0.18311916409573922,
+            "brier": 0.04546769583883669,
+            "failure_rate": 0.049673394091768665,
+            "weighted_starts": 34847.823630514715,
+            "projected": null
+          },
+          "bandweak": {
+            "log_loss": 0.17145078095515168,
+            "brier": 0.04048168137930709,
+            "failure_rate": 0.049673394091768665,
+            "weighted_starts": 34847.823630514715,
+            "projected": null
+          },
+          "band": {
+            "log_loss": 0.16998902762005816,
+            "brier": 0.042241852479286766,
+            "failure_rate": 0.049673394091768665,
+            "weighted_starts": 34847.823630514715,
+            "projected": null
+          },
+          "bandfirm": {
+            "log_loss": 0.18139442049832785,
+            "brier": 0.04516552158986959,
+            "failure_rate": 0.049673394091768665,
+            "weighted_starts": 34847.823630514715,
+            "projected": null
+          },
+          "total8": {
+            "log_loss": 0.17142449120569414,
+            "brier": 0.040476113274869274,
+            "failure_rate": 0.049673394091768665,
+            "weighted_starts": 34847.823630514715,
+            "projected": null
+          },
+          "bandtotal": {
+            "log_loss": 0.16994313608140105,
+            "brier": 0.04223190706027905,
+            "failure_rate": 0.049673394091768665,
+            "weighted_starts": 34847.823630514715,
+            "projected": null
+          },
+          "total128": {
+            "log_loss": 0.18131325614087082,
+            "brier": 0.04515572093869958,
+            "failure_rate": 0.049673394091768665,
+            "weighted_starts": 34847.823630514715,
+            "projected": null
+          }
+        }
+      },
+      "starts": 238398,
+      "steps": 14732191,
+      "workers": [
+        {
+          "seed": 966,
+          "record": "7670543fcda6b37d142ae7bb448c9f01497424497d69d4ce4b52f42a2ba19570",
+          "bank": "447aca07c0cc63a191186c8f1e4dafd4c60042a911f97f19a997fcbdf983c513",
+          "windows": [
+            {
+              "first": 1950,
+              "starts": 105840,
+              "steps": 6557668,
+              "no_failure_slots": 7100,
+              "unseen_slots": 0,
+              "failures": 1757
+            },
+            {
+              "first": 3550,
+              "starts": 13055,
+              "steps": 813080,
+              "no_failure_slots": 6492,
+              "unseen_slots": 0,
+              "failures": 219
+            }
+          ],
+          "overall": {
+            "totals": {
+              "task8": {
+                "log_loss": 0.060785220581747054,
+                "brier": 0.01174384247994041,
+                "failure_rate": 0.01276793705887862,
+                "weighted_starts": 118881.31104932827,
+                "projected": {
+                  "starts": 121917.28731448411,
+                  "failures": 2218.573062209369,
+                  "mass": 1557.1824644407934,
+                  "square": 1389.3025957207906,
+                  "ess": 1745.34851876806
+                }
+              },
+              "history": {
+                "log_loss": 0.06034438652658116,
+                "brier": 0.011938652210954576,
+                "failure_rate": 0.01276793705887862,
+                "weighted_starts": 118881.31104932827,
+                "projected": {
+                  "starts": 120593.58534992188,
+                  "failures": 1899.8843444931472,
+                  "mass": 1539.837959193207,
+                  "square": 1379.4833153484765,
+                  "ess": 1718.8326340672907
+                }
+              },
+              "task128": {
+                "log_loss": 0.06284212589387625,
+                "brier": 0.012310110434821473,
+                "failure_rate": 0.01276793705887862,
+                "weighted_starts": 118881.31104932827,
+                "projected": {
+                  "starts": 120212.51711871501,
+                  "failures": 1701.618983075227,
+                  "mass": 1534.8519278111457,
+                  "square": 1428.7373496199955,
+                  "ess": 1648.8478032244066
+                }
+              },
+              "type8": {
+                "log_loss": 0.0595156342208381,
+                "brier": 0.011739668575943756,
+                "failure_rate": 0.01276793705887862,
+                "weighted_starts": 118881.31104932827,
+                "projected": {
+                  "starts": 114644.53133632329,
+                  "failures": 2215.9803163639367,
+                  "mass": 1463.3438032410095,
+                  "square": 1225.1993348870906,
+                  "ess": 1747.776892713709
+                }
+              },
+              "cell": {
+                "log_loss": 0.05863626081542373,
+                "brier": 0.011907238374922753,
+                "failure_rate": 0.01276793705887862,
+                "weighted_starts": 118881.31104932827,
+                "projected": {
+                  "starts": 115682.73932813315,
+                  "failures": 1911.182923524822,
+                  "mass": 1476.3519507388837,
+                  "square": 1262.3627590486162,
+                  "ess": 1726.615481031127
+                }
+              },
+              "type128": {
+                "log_loss": 0.06050164963689903,
+                "brier": 0.012249983151031428,
+                "failure_rate": 0.01276793705887862,
+                "weighted_starts": 118881.31104932827,
+                "projected": {
+                  "starts": 116248.44745121391,
+                  "failures": 1731.4740449416622,
+                  "mass": 1483.4157889753178,
+                  "square": 1321.933998654973,
+                  "ess": 1664.6235025502242
+                }
+              },
+              "bandweak": {
+                "log_loss": 0.06044017105109237,
+                "brier": 0.011733580583172091,
+                "failure_rate": 0.01276793705887862,
+                "weighted_starts": 118881.31104932827,
+                "projected": {
+                  "starts": 119889.8398125394,
+                  "failures": 2299.2231437147752,
+                  "mass": 1530.9289845288858,
+                  "square": 1326.495633673832,
+                  "ess": 1766.868654651706
+                }
+              },
+              "band": {
+                "log_loss": 0.059443388937674146,
+                "brier": 0.011892120985554075,
+                "failure_rate": 0.01276793705887862,
+                "weighted_starts": 118881.31104932827,
+                "projected": {
+                  "starts": 118913.75987822238,
+                  "failures": 1983.6181200788988,
+                  "mass": 1517.9832211538683,
+                  "square": 1314.0051922289244,
+                  "ess": 1753.625536133518
+                }
+              },
+              "bandfirm": {
+                "log_loss": 0.061191507880430526,
+                "brier": 0.012228471497828327,
+                "failure_rate": 0.01276793705887862,
+                "weighted_starts": 118881.31104932827,
+                "projected": {
+                  "starts": 118664.21166113138,
+                  "failures": 1802.4963852571805,
+                  "mass": 1514.5598917650407,
+                  "square": 1348.6635421013777,
+                  "ess": 1700.8628128029447
+                }
+              },
+              "total8": {
+                "log_loss": 0.060477877938681465,
+                "brier": 0.011734838823611411,
+                "failure_rate": 0.01276793705887862,
+                "weighted_starts": 118881.31104932827,
+                "projected": {
+                  "starts": 119859.35041145053,
+                  "failures": 2293.626923949447,
+                  "mass": 1530.6707567783692,
+                  "square": 1328.5059502562665,
+                  "ess": 1763.5999034889635
+                }
+              },
+              "bandtotal": {
+                "log_loss": 0.059517770964744504,
+                "brier": 0.011896854445284589,
+                "failure_rate": 0.01276793705887862,
+                "weighted_starts": 118881.31104932827,
+                "projected": {
+                  "starts": 118895.0,
+                  "failures": 1976.0,
+                  "mass": 1517.869096954795,
+                  "square": 1317.101858892697,
+                  "ess": 1749.2394987790108
+                }
+              },
+              "total128": {
+                "log_loss": 0.06130985201035486,
+                "brier": 0.01223651471517196,
+                "failure_rate": 0.01276793705887862,
+                "weighted_starts": 118881.31104932827,
+                "projected": {
+                  "starts": 118651.05315236101,
+                  "failures": 1793.0412826277884,
+                  "mass": 1514.4968701835937,
+                  "square": 1353.0284310152438,
+                  "ess": 1695.2347173331937
+                }
+              }
+            },
+            "no_bad": {
+              "task8": {
+                "log_loss": 0.043588754140338054,
+                "brier": 0.007373631116101057,
+                "failure_rate": 0.007438026527741902,
+                "weighted_starts": 102021.30650574503,
+                "projected": null
+              },
+              "history": {
+                "log_loss": 0.04343136666869934,
+                "brier": 0.007376257560117113,
+                "failure_rate": 0.007438026527741902,
+                "weighted_starts": 102021.30650574503,
+                "projected": null
+              },
+              "task128": {
+                "log_loss": 0.044366569267259084,
+                "brier": 0.007403718511229756,
+                "failure_rate": 0.007438026527741902,
+                "weighted_starts": 102021.30650574503,
+                "projected": null
+              },
+              "type8": {
+                "log_loss": 0.04201052461480919,
+                "brier": 0.007354089515394815,
+                "failure_rate": 0.007438026527741902,
+                "weighted_starts": 102021.30650574503,
+                "projected": null
+              },
+              "cell": {
+                "log_loss": 0.041507962811061276,
+                "brier": 0.007354438660161804,
+                "failure_rate": 0.007438026527741902,
+                "weighted_starts": 102021.30650574503,
+                "projected": null
+              },
+              "type128": {
+                "log_loss": 0.04222778921403142,
+                "brier": 0.007386704441934181,
+                "failure_rate": 0.007438026527741902,
+                "weighted_starts": 102021.30650574503,
+                "projected": null
+              },
+              "bandweak": {
+                "log_loss": 0.04318842791583229,
+                "brier": 0.00736314195229693,
+                "failure_rate": 0.007438026527741902,
+                "weighted_starts": 102021.30650574503,
+                "projected": null
+              },
+              "band": {
+                "log_loss": 0.042660469094058746,
+                "brier": 0.00737002502110846,
+                "failure_rate": 0.007438026527741902,
+                "weighted_starts": 102021.30650574503,
+                "projected": null
+              },
+              "bandfirm": {
+                "log_loss": 0.04336577254951109,
+                "brier": 0.007406167192090745,
+                "failure_rate": 0.007438026527741902,
+                "weighted_starts": 102021.30650574503,
+                "projected": null
+              },
+              "total8": {
+                "log_loss": 0.04322571960846582,
+                "brier": 0.007363972992442644,
+                "failure_rate": 0.007438026527741902,
+                "weighted_starts": 102021.30650574503,
+                "projected": null
+              },
+              "bandtotal": {
+                "log_loss": 0.04271858696297601,
+                "brier": 0.007371008271349951,
+                "failure_rate": 0.007438026527741902,
+                "weighted_starts": 102021.30650574503,
+                "projected": null
+              },
+              "total128": {
+                "log_loss": 0.04343581118664493,
+                "brier": 0.007407046695128438,
+                "failure_rate": 0.007438026527741902,
+                "weighted_starts": 102021.30650574503,
+                "projected": null
+              }
+            },
+            "prior_bad": {
+              "task8": {
+                "log_loss": 0.164842486349358,
+                "brier": 0.038188359258842335,
+                "failure_rate": 0.0450196742716219,
+                "weighted_starts": 16860.004543583105,
+                "projected": null
+              },
+              "history": {
+                "log_loss": 0.16268649316115147,
+                "brier": 0.0395460862344772,
+                "failure_rate": 0.0450196742716219,
+                "weighted_starts": 16860.004543583105,
+                "projected": null
+              },
+              "task128": {
+                "log_loss": 0.17463927402606674,
+                "brier": 0.041999100908111466,
+                "failure_rate": 0.0450196742716219,
+                "weighted_starts": 16860.004543583105,
+                "projected": null
+              },
+              "type8": {
+                "log_loss": 0.16544052575433735,
+                "brier": 0.038277176581048705,
+                "failure_rate": 0.0450196742716219,
+                "weighted_starts": 16860.004543583105,
+                "projected": null
+              },
+              "cell": {
+                "log_loss": 0.16228103363310892,
+                "brier": 0.039456612632694135,
+                "failure_rate": 0.0450196742716219,
+                "weighted_starts": 16860.004543583105,
+                "projected": null
+              },
+              "type128": {
+                "log_loss": 0.17107831706455684,
+                "brier": 0.041678091934816607,
+                "failure_rate": 0.0450196742716219,
+                "weighted_starts": 16860.004543583105,
+                "projected": null
+              },
+              "bandweak": {
+                "log_loss": 0.16483192074552708,
+                "brier": 0.0381794725740355,
+                "failure_rate": 0.0450196742716219,
+                "weighted_starts": 16860.004543583105,
+                "projected": null
+              },
+              "band": {
+                "log_loss": 0.16099824943612598,
+                "brier": 0.03925570426600397,
+                "failure_rate": 0.0450196742716219,
+                "weighted_starts": 16860.004543583105,
+                "projected": null
+              },
+              "bandfirm": {
+                "log_loss": 0.16905653266052087,
+                "brier": 0.04140864071829722,
+                "failure_rate": 0.0450196742716219,
+                "weighted_starts": 16860.004543583105,
+                "projected": null
+              },
+              "total8": {
+                "log_loss": 0.16487214001273692,
+                "brier": 0.0381833158394065,
+                "failure_rate": 0.0450196742716219,
+                "weighted_starts": 16860.004543583105,
+                "projected": null
+              },
+              "bandtotal": {
+                "log_loss": 0.16117104725304415,
+                "brier": 0.03928313055898681,
+                "failure_rate": 0.0450196742716219,
+                "weighted_starts": 16860.004543583105,
+                "projected": null
+              },
+              "total128": {
+                "log_loss": 0.16946717739292433,
+                "brier": 0.04146003217383597,
+                "failure_rate": 0.0450196742716219,
+                "weighted_starts": 16860.004543583105,
+                "projected": null
+              }
+            }
+          }
+        },
+        {
+          "seed": 967,
+          "record": "5134c3adb9be057e4920541d2dec6380ec4372d73febac713b76541886856f10",
+          "bank": "ed82b69cf8b1a37af9aed5e76862016abf78caeb0a366735e392f221417ecf0a",
+          "windows": [
+            {
+              "first": 1950,
+              "starts": 106221,
+              "steps": 6550379,
+              "no_failure_slots": 7012,
+              "unseen_slots": 0,
+              "failures": 2173
+            },
+            {
+              "first": 3550,
+              "starts": 13282,
+              "steps": 811064,
+              "no_failure_slots": 6345,
+              "unseen_slots": 0,
+              "failures": 291
+            }
+          ],
+          "overall": {
+            "totals": {
+              "task8": {
+                "log_loss": 0.06684824174900983,
+                "brier": 0.01334312752573046,
+                "failure_rate": 0.015118819018223182,
+                "weighted_starts": 119632.13678036579,
+                "projected": {
+                  "starts": 122436.47916811032,
+                  "failures": 2910.5637682182964,
+                  "mass": 1853.620716221445,
+                  "square": 1599.0011822028766,
+                  "ess": 2148.785002692615
+                }
+              },
+              "history": {
+                "log_loss": 0.0672133943704416,
+                "brier": 0.013759400471242524,
+                "failure_rate": 0.015118819018223182,
+                "weighted_starts": 119632.13678036579,
+                "projected": {
+                  "starts": 120942.92504306308,
+                  "failures": 2373.854649551912,
+                  "mass": 1829.8585721307168,
+                  "square": 1598.6973007855884,
+                  "ess": 2094.4442655622765
+                }
+              },
+              "task128": {
+                "log_loss": 0.07095633054163933,
+                "brier": 0.01439577147909161,
+                "failure_rate": 0.015118819018223182,
+                "weighted_starts": 119632.13678036579,
+                "projected": {
+                  "starts": 120468.50632406207,
+                  "failures": 2062.329351995454,
+                  "mass": 1821.8807091101303,
+                  "square": 1671.5929985471319,
+                  "ess": 1985.6803187812839
+                }
+              },
+              "type8": {
+                "log_loss": 0.06558251145888899,
+                "brier": 0.013336058571843662,
+                "failure_rate": 0.015118819018223182,
+                "weighted_starts": 119632.13678036579,
+                "projected": {
+                  "starts": 115661.49011282223,
+                  "failures": 2986.905354611336,
+                  "mass": 1752.9223093526982,
+                  "square": 1451.0263569871006,
+                  "ess": 2117.629778280942
+                }
+              },
+              "cell": {
+                "log_loss": 0.0654394510087276,
+                "brier": 0.013716687192708263,
+                "failure_rate": 0.015118819018223182,
+                "weighted_starts": 119632.13678036579,
+                "projected": {
+                  "starts": 116661.50725653235,
+                  "failures": 2415.991159566703,
+                  "mass": 1766.5708601881126,
+                  "square": 1510.4970862011558,
+                  "ess": 2066.056685957863
+                }
+              },
+              "type128": {
+                "log_loss": 0.06845205526721573,
+                "brier": 0.014317568330313057,
+                "failure_rate": 0.015118819018223182,
+                "weighted_starts": 119632.13678036579,
+                "projected": {
+                  "starts": 117225.2314975841,
+                  "failures": 2101.936318260444,
+                  "mass": 1774.2818172261134,
+                  "square": 1598.549323002076,
+                  "ess": 1969.3330206584503
+                }
+              },
+              "bandweak": {
+                "log_loss": 0.06630223220868611,
+                "brier": 0.013327678116245153,
+                "failure_rate": 0.015118819018223182,
+                "weighted_starts": 119632.13678036579,
+                "projected": {
+                  "starts": 120656.2958820494,
+                  "failures": 2996.586283991404,
+                  "mass": 1827.468403514925,
+                  "square": 1532.7701625405869,
+                  "ess": 2178.826837488727
+                }
+              },
+              "band": {
+                "log_loss": 0.06606758767121132,
+                "brier": 0.013694351160102416,
+                "failure_rate": 0.015118819018223182,
+                "weighted_starts": 119632.13678036579,
+                "projected": {
+                  "starts": 119510.15861430464,
+                  "failures": 2464.4080336277448,
+                  "mass": 1809.0391192328216,
+                  "square": 1532.1666214525667,
+                  "ess": 2135.944282490674
+                }
+              },
+              "bandfirm": {
+                "log_loss": 0.06902907376282699,
+                "brier": 0.014281097543541291,
+                "failure_rate": 0.015118819018223182,
+                "weighted_starts": 119632.13678036579,
+                "projected": {
+                  "starts": 119188.6641985483,
+                  "failures": 2172.5139669799423,
+                  "mass": 1803.4132979420212,
+                  "square": 1591.9573551357068,
+                  "ess": 2042.9564351721433
+                }
+              },
+              "total8": {
+                "log_loss": 0.06629948219201694,
+                "brier": 0.013326395400427175,
+                "failure_rate": 0.015118819018223182,
+                "weighted_starts": 119632.13678036579,
+                "projected": {
+                  "starts": 120649.33706962819,
+                  "failures": 2994.615439449233,
+                  "mass": 1827.170891909095,
+                  "square": 1532.8315873979636,
+                  "ess": 2178.0301865433185
+                }
+              },
+              "bandtotal": {
+                "log_loss": 0.06605248019907049,
+                "brier": 0.013689956263448879,
+                "failure_rate": 0.015118819018223182,
+                "weighted_starts": 119632.13678036579,
+                "projected": {
+                  "starts": 119503.0,
+                  "failures": 2464.0,
+                  "mass": 1808.6966247456714,
+                  "square": 1531.9898194660857,
+                  "ess": 2135.3819971900957
+                }
+              },
+              "total128": {
+                "log_loss": 0.068978556884496,
+                "brier": 0.014274866215908387,
+                "failure_rate": 0.015118819018223182,
+                "weighted_starts": 119632.13678036579,
+                "projected": {
+                  "starts": 119177.95829741789,
+                  "failures": 2174.3454564481985,
+                  "mass": 1803.0015456155347,
+                  "square": 1590.7339926227578,
+                  "ess": 2043.5940820829226
+                }
+              }
+            },
+            "no_bad": {
+              "task8": {
+                "log_loss": 0.04723220308565738,
+                "brier": 0.008152885098031522,
+                "failure_rate": 0.008231831154599722,
+                "weighted_starts": 101644.31769343413,
+                "projected": null
+              },
+              "history": {
+                "log_loss": 0.04724080260141774,
+                "brier": 0.008156109036290304,
+                "failure_rate": 0.008231831154599722,
+                "weighted_starts": 101644.31769343413,
+                "projected": null
+              },
+              "task128": {
+                "log_loss": 0.04840954281485038,
+                "brier": 0.008191304590092376,
+                "failure_rate": 0.008231831154599722,
+                "weighted_starts": 101644.31769343413,
+                "projected": null
+              },
+              "type8": {
+                "log_loss": 0.04563847090655396,
+                "brier": 0.008132896387291845,
+                "failure_rate": 0.008231831154599722,
+                "weighted_starts": 101644.31769343413,
+                "projected": null
+              },
+              "cell": {
+                "log_loss": 0.045244187230077094,
+                "brier": 0.008134589710993664,
+                "failure_rate": 0.008231831154599722,
+                "weighted_starts": 101644.31769343413,
+                "projected": null
+              },
+              "type128": {
+                "log_loss": 0.04616236907623201,
+                "brier": 0.008176392794253999,
+                "failure_rate": 0.008231831154599722,
+                "weighted_starts": 101644.31769343413,
+                "projected": null
+              },
+              "bandweak": {
+                "log_loss": 0.04659638803790247,
+                "brier": 0.008140407828403744,
+                "failure_rate": 0.008231831154599722,
+                "weighted_starts": 101644.31769343413,
+                "projected": null
+              },
+              "band": {
+                "log_loss": 0.04618546668359345,
+                "brier": 0.008147029141986175,
+                "failure_rate": 0.008231831154599722,
+                "weighted_starts": 101644.31769343413,
+                "projected": null
+              },
+              "bandfirm": {
+                "log_loss": 0.047097455505073944,
+                "brier": 0.008192370943197141,
+                "failure_rate": 0.008231831154599722,
+                "weighted_starts": 101644.31769343413,
+                "projected": null
+              },
+              "total8": {
+                "log_loss": 0.04660883582877439,
+                "brier": 0.008141444578526398,
+                "failure_rate": 0.008231831154599722,
+                "weighted_starts": 101644.31769343413,
+                "projected": null
+              },
+              "bandtotal": {
+                "log_loss": 0.04621208158063293,
+                "brier": 0.008149815453711731,
+                "failure_rate": 0.008231831154599722,
+                "weighted_starts": 101644.31769343413,
+                "projected": null
+              },
+              "total128": {
+                "log_loss": 0.04713393989745128,
+                "brier": 0.008196921364786017,
+                "failure_rate": 0.008231831154599722,
+                "weighted_starts": 101644.31769343413,
+                "projected": null
+              }
+            },
+            "prior_bad": {
+              "task8": {
+                "log_loss": 0.1776931894410317,
+                "brier": 0.04267178864231078,
+                "failure_rate": 0.054035331296776526,
+                "weighted_starts": 17987.81908693161,
+                "projected": null
+              },
+              "history": {
+                "log_loss": 0.18007312756660365,
+                "brier": 0.045422090205372814,
+                "failure_rate": 0.054035331296776526,
+                "weighted_starts": 17987.81908693161,
+                "projected": null
+              },
+              "task128": {
+                "log_loss": 0.19836215131360554,
+                "brier": 0.0494555416789157,
+                "failure_rate": 0.054035331296776526,
+                "weighted_starts": 17987.81908693161,
+                "projected": null
+              },
+              "type8": {
+                "log_loss": 0.17828090942449168,
+                "brier": 0.042737725752345884,
+                "failure_rate": 0.054035331296776526,
+                "weighted_starts": 17987.81908693161,
+                "projected": null
+              },
+              "cell": {
+                "log_loss": 0.17955744371809368,
+                "brier": 0.04525961560915723,
+                "failure_rate": 0.054035331296776526,
+                "weighted_starts": 17987.81908693161,
+                "projected": null
+              },
+              "type128": {
+                "log_loss": 0.19440506455277753,
+                "brier": 0.049019696152569986,
+                "failure_rate": 0.054035331296776526,
+                "weighted_starts": 17987.81908693161,
+                "projected": null
+              },
+              "bandweak": {
+                "log_loss": 0.17765464661937147,
+                "brier": 0.04263954447152352,
+                "failure_rate": 0.054035331296776526,
+                "weighted_starts": 17987.81908693161,
+                "projected": null
+              },
+              "band": {
+                "log_loss": 0.17841609486477886,
+                "brier": 0.04504077280422699,
+                "failure_rate": 0.054035331296776526,
+                "weighted_starts": 17987.81908693161,
+                "projected": null
+              },
+              "bandfirm": {
+                "log_loss": 0.19295873766197838,
+                "brier": 0.04868685056578912,
+                "failure_rate": 0.054035331296776526,
+                "weighted_starts": 17987.81908693161,
+                "projected": null
+              },
+              "total8": {
+                "log_loss": 0.17756601788830742,
+                "brier": 0.04262515507880328,
+                "failure_rate": 0.054035331296776526,
+                "weighted_starts": 17987.81908693161,
+                "projected": null
+              },
+              "bandtotal": {
+                "log_loss": 0.17816522552915748,
+                "brier": 0.04499579883445849,
+                "failure_rate": 0.054035331296776526,
+                "weighted_starts": 17987.81908693161,
+                "projected": null
+              },
+              "total128": {
+                "log_loss": 0.192416600050924,
+                "brier": 0.04861969447913495,
+                "failure_rate": 0.054035331296776526,
+                "weighted_starts": 17987.81908693161,
+                "projected": null
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
