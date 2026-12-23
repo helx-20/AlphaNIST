@@ -94,6 +94,7 @@ def rows_for(root,d,p,seeds):
         assert torch.equal(q,rec['draw_summary']['versions'][0])
         del rec
         a=inspect(root,tag,mode,s,r,p,q.numpy(),d['updates']*32,False)
+        assert a['when'][0]==0 and len(a['terminal'])==r['raw_failures']
         rows.append(a)
     return rows
 
@@ -131,7 +132,11 @@ def segment(root,tasks,p,name,n):
     edges=range(0,ticks+1,EPOCH) if n==7000 else [0,ticks]
     timeline=[]
     for start,end in zip(edges[:-1],edges[1:],strict=True):
+        previous=mask_info(seen,tasks)
         item,seen=terms(rows,tasks,start,end,seen)
+        if n==7000:
+            item['prior']=previous
+            item['through']=mask_info(seen,tasks)
         item['resolved']=complete(rows,tasks,start+int(start>0),end)
         timeline.append(item)
     assert np.array_equal(last,seen)
