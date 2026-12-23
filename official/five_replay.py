@@ -34,7 +34,8 @@ def record(root,wave,seed,m):
     return directory/'fiveBanks'/str(seed),m
 
 
-def reconstruct(folder,key,bank,seed,stamp,sha,ids,tags):
+def reconstruct(folder,key,bank,seed,stamp,sha,ids,tags,*,iteration=54000):
+    assert iteration in range(54000,59001,1000)
     p=folder/(key+'.json')
     doc=json.loads(p.read_bytes())
     assert digest(p)==stamp
@@ -46,7 +47,7 @@ def reconstruct(folder,key,bank,seed,stamp,sha,ids,tags):
     assert len(rows)==8
     for j,v in enumerate(rows):
         assert v['seed']==seed+j and v['factor']==.9 and v['excluded']==0
-        assert v['sha']==sha and v['model']=='model_54000.pt'
+        assert v['sha']==sha and v['model']==f'model_{iteration}.pt'
         assert v['lane']==list(range(2560)) and v['slots']==ids[j] and v['tag']==tags[j]
         assert len(v['task'])==len(v['length'])==2560 and len(bytes.fromhex(v['initial']))==32
     sign=[(r['initial'],r['task'],r['names']) for r in rows]
