@@ -19,7 +19,8 @@ from test_branch_transition import Toy,Learner
 @torch.inference_mode()
 def run(folder,method='history'):
     n=35
-    ticks=2048
+    # The back-loaded schedule first changes its reset law on refresh two.
+    ticks=4096 if method=='bandback' else 2048
     ids=torch.arange(n)
     env=Toy(folder,n)
     acc=env.acc
@@ -28,8 +29,15 @@ def run(folder,method='history'):
     target.combined=False
     del acc.split_net
     acc.recursive_split=False
+    from risk_bands import BANDS,groups
+    info=None
+    if method in BANDS:
+        cells=acc.state_cell_indices
+        logits=torch.arange(len(cells)*3,dtype=torch.float32).reshape(-1,3).sin()
+        probs=logits.softmax(-1)
+        info=dict(probabilities=probs,groups=groups(cells,probs,method))
     target.draw=sampler=(RmsStarts(acc.state_cell_indices,760066) if method=='rms' else
-                         OnlineStarts(acc.state_cell_indices,760066,method))
+                         OnlineStarts(acc.state_cell_indices,760066,method,info))
 
     def reset(*,env_ids,state_ids):
         acc.sampled_slots[env_ids]=state_ids[env_ids]
@@ -97,7 +105,10 @@ def run(folder,method='history'):
         ledger=dict(seed=66,ticks=ticks,first=target.first,slots=target.slots.data(),draws=sampler.counts,
                     draw_summary=sampler.audit(),p=sampler.p,q=sampler.q)
         versions,rows=verify(0,ledger,data,n,torch.stack(raw) if method=='rms' else None,method=method)
-        assert len(versions)==2 and len(rows)>0 and versions[-1]['failed']>0
+        assert len(versions)==(3 if method=='bandback' else 2) and len(rows)>0 and versions[-1]['failed']>0
+        if method=='bandback':
+            assert versions[1]['mix']==0. and versions[1]['max_ratio']==1.
+            assert versions[2]['mix']>0 and versions[2]['max_ratio']>1.
         if method=='strata':
             assert (rows[:,4:6]==1).all()
         else:
