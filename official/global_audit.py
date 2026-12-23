@@ -16,7 +16,7 @@ from pool_runtime import BANK,average,predictions
 from search_training import traces
 from search_trial import Trial,SAFETY
 from five_banks import OFFICIAL as START
-from pool_schedule import OPEN,PARENT_LR
+from pool_schedule import OPEN
 from state_risk import digest,load
 from target_training import fingerprint
 from temporal_rank import metadata,validate
@@ -55,7 +55,7 @@ def reference(root,bank):
     return info,risk.numpy()
 
 
-def read_rank(trial,rank,folder,bank,ref,risk,lines,trace,series=None):
+def read_rank(trial,rank,folder,bank,ref,risk,lines,trace,series=None,*,resume=None):
     seed=trial.seeds[rank]
     ticks=trial.updates*32
     mode=trial.arm
@@ -67,6 +67,11 @@ def read_rank(trial,rank,folder,bank,ref,risk,lines,trace,series=None):
     assert rec['material']==bank['materials'][rank]['material'] and rec['bank']==BANK
     assert rec['max_score_change']<=1.e-4 and rec['support_changes']==0
     expected=dict(reference=ref['sha'],model=SAFETY,global_mass=.5)
+    cause=SAFETY
+    if resume is not None:
+        assert series is not None and trial.name in ('growplain','growtree')
+        expected.update(model=resume['model'],risk=resume['risk'])
+        cause=resume['risk']
     if series is not None and 'history' in series:
         expected.update(method=trial.name,split_divisor=series['quota'])
         if trial.name=='flatplain':
@@ -87,7 +92,7 @@ def read_rank(trial,rank,folder,bank,ref,risk,lines,trace,series=None):
         assert forks['rank']==rank and forks['ticks']==ticks
         meta=metadata('softtime')
         assert lines.count(f"TEMPORAL {seed} softtime {meta['model']} {meta['calibration']}")==1
-        assert lines.count(f"CAUSE_START {seed} {SAFETY} safety")==1
+        assert lines.count(f"CAUSE_START {seed} {cause} safety")==1
         rows=forks['rows'].numpy()
         saved.update(tree=digest(tree),timing=validate('softtime',rows,forks['temporal']))
         for u,v in trace.items():
@@ -102,6 +107,7 @@ def read_rank(trial,rank,folder,bank,ref,risk,lines,trace,series=None):
 
 
 def schedule(lines,n,seeds=SEEDS):
+    from pool_schedule import PARENT_LR
     assert len(seeds)==2 and seeds[1]==seeds[0]+1
     expected={36:24,5000:4000}[n]
     assert expected==OPEN[n]
@@ -127,6 +133,7 @@ def schedule(lines,n,seeds=SEEDS):
 
 
 def run(root,trial):
+    from pool_schedule import PARENT_LR
     bank=check(root,BANK)
     ref,risk=reference(root,bank)
     log=Path(trial.stem+'.log')

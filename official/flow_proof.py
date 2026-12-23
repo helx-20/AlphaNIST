@@ -1,4 +1,4 @@
-"""Verify both refits before accepting the new tables or any trajectory recorded under them."""
+"""Verify each refit before accepting the new tables or any trajectory recorded under them."""
 from pathlib import Path
 import numpy as np
 import torch
@@ -68,16 +68,25 @@ class Match:
         assert self.cursor==[len(r) for r in self.rows]
 
 
-def verify(root,trial,lines,bank,reference,limit=2):
+def verify(root,trial,lines,bank,reference,limit=2,*,resume=None):
     from flow_fit import train
     from flow_hook import rescore
     from flow_paths import schedule,validate
-    assert limit in (1,2)
+    assert 1<=limit<=len(schedule(trial.updates))
     ref=reference['sha']
     folder=trial.folder(root/'target20')
-    classifier=root/'rollouts'/'StableEqual20.pt'
-    assert digest(classifier)==SAFETY
-    current=load(classifier)['model']
+    if resume is None:
+        assert limit in (1,2)
+        classifier=root/'rollouts'/'StableEqual20.pt'
+        assert digest(classifier)==SAFETY
+        current=load(classifier)['model']
+        initial=load(location(root)/'reference.pt')['scores']
+    else:
+        from grow_source import PARENTS
+        parent=PARENTS[trial.name]
+        assert signature(resume['model'])==parent['model']
+        assert fingerprint([resume['scores']])==parent['scores']
+        current,initial=resume['model'],resume['scores']
     cohorts=schedule(trial.updates)[:limit]
     ends=[c.at for c in cohorts]
     first=signature(current)
@@ -114,7 +123,7 @@ def verify(root,trial,lines,bank,reference,limit=2):
         assert summary['scores']==fingerprint([after]) and torch.equal(after,recorded['scores'])
         current=updated['model']
         p,r=score_table(bank['cells'],after)
-        before=q[-1] if q else score_table(bank['cells'],load(location(root)/'reference.pt')['scores'])[1].numpy()
+        before=q[-1] if q else score_table(bank['cells'],initial)[1].numpy()
         tv=float(np.abs(before-r.numpy()).sum()*.5)
         for k in range(2):
             prefix=f"FLOW_READY {k} {c.at} {signature(current)} {digest(path)} "
@@ -125,7 +134,7 @@ def verify(root,trial,lines,bank,reference,limit=2):
         q.append(r.numpy())
         result.append(dict(fit=summary,sha=digest(path),tv=tv,q=np.bincount(bank['cells'].numpy()%5,
                            weights=q[-1],minlength=5).tolist(),ess=float(1/(p*p/r).sum())))
-    if limit==2 and any(x.startswith('TRAIN_END ') for x in lines):
+    if limit==len(schedule(trial.updates)) and any(x.startswith('TRAIN_END ') for x in lines):
         for k in range(2):
             assert lines.count(' '.join(map(str,['FLOW_END',k,signature(current),*offsets[k]])))==1
     return dict(seeds=trial.seeds,ends=ends,meta=meta,cohorts=cohorts,offsets=offsets,q=q),result
