@@ -1,5 +1,7 @@
 # Five-task NIST experiments
 
+[官方 54,000 轮基线与历史结论](BASELINE_CN.md) · [全库抽样和跨任务分裂](GLOBAL_CN.md)
+
 [五任务成功率对照 · 筛选与独立复核](RESULTS_CN.md) · [Decision rules](SEARCH.md#confirmation) · [Allocation by start type](COPY_ALLOCATION.md) · [Reset sampling studies](RESET_STUDIES.md)
 
 The [ordinary and recursive continuations](TARGET.md#matched-1000-update-results) and the [combined experiment](JOINT.md) start from model 53,000. They draw tasks equally and target uniform initial states within each task. Each continuation uses a shared five-task policy and two training GPUs. The checkpoint and rollout data stay outside this repository.
