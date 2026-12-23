@@ -1,9 +1,12 @@
 """Exhaust every possible threshold on small, unbalanced validation examples."""
 from fractions import Fraction
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import json
 
 import numpy as np
 
-from route_selection import start_sweep,macro,choose
+from route_selection import start_sweep,macro,choose,checked_grid
 
 
 def exhaustive(a,t,y,z,l,m):
@@ -27,6 +30,20 @@ def exhaustive(a,t,y,z,l,m):
 
 
 def tests():
+    with TemporaryDirectory() as folder:
+        p=Path(folder)/'test.json'
+        expected={'validation':[1,2],'levels':[.9,.75,.64,.45,.15,.08]}
+        p.write_text(json.dumps(expected))
+        assert checked_grid(None,p,lambda _:expected)==expected
+        altered=json.loads(p.read_text())
+        altered['levels'][2]=.63
+        p.write_text(json.dumps(altered))
+        try:
+            checked_grid(None,p,lambda _:expected)
+        except AssertionError as e:
+            assert 'Thresholds' in str(e)
+        else:
+            raise AssertionError('Changed threshold passed the old-policy replay')
     lo=np.nextafter(np.float32(.5),np.float32(0))
     hi=np.float32(.5)
     assert np.float32((float(lo)+float(hi))/2)==hi

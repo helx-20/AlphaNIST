@@ -9,7 +9,7 @@ import torch
 
 from route_tables import VALID,DEV,CONFIRM,policies
 from route_run import PARTITION
-from route_evidence import read
+from route_evidence import read,grid as rebuild_grid
 from state_risk import digest
 
 
@@ -136,10 +136,16 @@ def mixed(root,name,mode,level,seed,endpoints):
     return current[0]
 
 
+def checked_grid(root,path,rebuild=rebuild_grid):
+    d=json.loads(path.read_bytes())
+    assert d==rebuild(root), 'Thresholds or old-policy sources changed'
+    return d
+
+
 def screen(root,name):
     assert name.endswith('59')
     grid=Path('routeGrid64.json')
-    table=json.loads(grid.read_bytes())
+    table=checked_grid(root,grid)
     assert tuple(table['validation'])==DEV and table['tables']==PARTITION
     ends={k:(baseline(root,k),direct(root,name,k)) for k in DEV}
     assert [a[0] for a,b in ends.values()]==table['results']
