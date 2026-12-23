@@ -5,8 +5,10 @@ import torch
 
 
 # Weight of the stratum when smoothing the individual slot, and ranking variable.
-BANDS={'bandweak':(8,'safety'),'band':(32,'safety'),
+FIRST_BANDS={'bandweak':(8,'safety'),'band':(32,'safety'),
        'bandfirm':(128,'safety'),'bandtotal':(32,'any')}
+LONG_BANDS={'bandlong':(32,'any'),'bandvar':(32,'any')}
+BANDS={**FIRST_BANDS,**LONG_BANDS}
 CUTS=(1,5,10,25,50)
 CATEGORIES=6
 
@@ -49,15 +51,18 @@ def score(cells,h,method,info):
     a,b,c=totals(band,5*CATEGORIES)
     rate=(c+32*rate)/(b+32)
     cost=(a+32*cost)/(b+32)
-    return ((failed+strength*rate)/(length+strength*cost)).sqrt()
+    mass=failed+strength*rate
+    if method=='bandvar':
+        mass=mass*(1-mass/(count+strength))
+    return (mass/(length+strength*cost)).sqrt()
 
 
 def reference(cells,h,method,info):
     """Recompute all boundaries and proposal masses with a sorted NumPy reference."""
     out=np.empty(len(cells))
     prob=info['probabilities'].numpy().astype(np.float64)
-    value=prob[:,1]+(prob[:,2] if method=='bandtotal' else 0)
-    w=dict(bandweak=8,band=32,bandfirm=128,bandtotal=32)[method]
+    value=prob[:,1]+(prob[:,2] if method in ('bandtotal','bandlong','bandvar') else 0)
+    w=dict(bandweak=8,band=32,bandfirm=128,bandtotal=32,bandlong=32,bandvar=32)[method]
     for task in range(5):
         i=np.flatnonzero(cells%5==task)
         i=i[np.lexsort((i,-value[i]))]
@@ -72,7 +77,10 @@ def reference(cells,h,method,info):
             rate=(f+32*task_rate)/(n+32)
             cost=(t+32*task_cost)/(n+32)
             visits=h[k,1]+w
-            out[k]=np.sqrt(((h[k,2]+w*rate)/visits)/((h[k,0]+w*cost)/visits))
+            risk=(h[k,2]+w*rate)/visits
+            if method=='bandvar':
+                risk*=((h[k,1]-h[k,2])+w*(1-rate))/visits
+            out[k]=np.sqrt(risk/((h[k,0]+w*cost)/visits))
         out[i]=.1/len(i)+.1*out[i]/out[i].sum()
         assert abs(out[i].sum()-.2)<1.e-12
     return out

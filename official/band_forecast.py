@@ -8,7 +8,7 @@ import torch
 
 from memory_replay import group, estimates, metrics
 from online_starts import CAP, SPAN, HALF
-from risk_bands import BANDS, groups, checksum
+from risk_bands import FIRST_BANDS as BANDS, groups, checksum
 from search_trial import Trial, SAFETY
 from state_risk import digest, load
 

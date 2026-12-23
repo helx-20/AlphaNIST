@@ -41,6 +41,16 @@ def test():
         reject(lambda:replay(0,altered,cov,64,method=m))
     probs[-1]=torch.tensor([.1,.05,.85])
     assert groups(cells,probs,'band')[-1]==5 and groups(cells,probs,'bandtotal')[-1]==0
+    from online_starts import options
+    assert options('bandtotal')==(.5,9600)
+    assert options('bandlong')==options('bandvar')==(.5,28800)
+    g=groups(cells,probs,'bandtotal')
+    info=dict(groups=g,probabilities=probs)
+    for m in ('bandlong','bandvar'):
+        assert torch.equal(groups(cells,probs,m),g)
+    same=propose(cells,h,'bandtotal',info)
+    assert torch.equal(same,propose(cells,h,'bandlong',info))
+    assert not torch.equal(same,propose(cells,h,'bandvar',info))
     print('RISK_BANDS_OK')
 
 

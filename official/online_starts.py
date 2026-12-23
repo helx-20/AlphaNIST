@@ -2,7 +2,7 @@
 import torch
 from target_reset import TestStarts,probabilities
 from slot_prior import PRIORS,LONG_PRIORS,value
-from risk_bands import BANDS,score as stratified
+from risk_bands import BANDS,LONG_BANDS,score as stratified
 from joint_reset import JOINT,propose as across
 from cause_tilt import TILTS,mass
 from reset_strata import STRATA,ResetStrata
@@ -19,7 +19,7 @@ FIELDS=('end','lane','slot','length','result','ratio_bits','ticket')
 
 
 def options(method):
-    if method in LONG_PRIORS:
+    if method in LONG_PRIORS or method in LONG_BANDS:
         return MIX,900*32
     if method in STRATA:
         return (0. if method=='strata' else MIX),HALF

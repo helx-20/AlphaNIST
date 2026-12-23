@@ -1,6 +1,6 @@
 """Audit fixed smoothing strengths, bank identities and tie order."""
 from band_study import SLATE,CONFIG,SEEDS,BANKS,agreement,nominate
-from risk_bands import BANDS
+from risk_bands import FIRST_BANDS as BANDS
 from search_trial import Trial
 
 

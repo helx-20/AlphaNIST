@@ -4,7 +4,7 @@ from band_forecast import GRID
 import torch
 from band_forecast import METHODS,evaluate,forecast,group,summary,loss
 from online_starts import propose
-from risk_bands import BANDS,groups
+from risk_bands import FIRST_BANDS as BANDS,groups
 
 
 def test():
