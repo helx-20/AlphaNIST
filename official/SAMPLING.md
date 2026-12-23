@@ -605,3 +605,71 @@ Each transition goes from the reference to the candidate on the same trial. Earl
 </details>
 
 The [initial test and the fixed repeat](LONG_MEMORY.md) are reported separately. The repeat failed to establish an improvement under [the registered rule](FOLLOWUP.md). There is no combined test across the selected and follow-up pairs. The [breakdown by prior outcomes](DIFFICULTY.md) uses only the starting policy to define groups.
+
+## Combining delayed resets with safety splits
+
+These four settings combine adaptive initial states with per-action safety splitting. The first percentage in each row is the probability of using the adaptive reset distribution within each task. The second limits copies as a fraction of same-task lanes available at that action. Each request and its priority use risk divided by the product D of fan counts along the path. The raw loss weight on each leaf is its original reset ratio p/q multiplied by the same-task thinning correction n/(n−m) and divided by D. The history estimate receives 1/D per leaf, so each retained start contributes one observation across descendants. The first two changes to the reset distribution were tested in 128-update pilots. Selection compares the five-task success rate only with ordinary PPO. Comparisons against individual components are exploratory.
+
+We [locked 50% resets, 25% capacity](choiceWave7.json) for two independent training pairs. It gained 30 successes on the development table.
+
+![Success and paired change on the development table](blendStudy.png)
+
+[中文图](blendStudyCN.png)
+
+| Policy | Successes | Five-task mean | Safety | Timeout | Won | Lost | Δ pp [95% interval] |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Start at 53k | 20,206 | 98.662% | 214 | 60 | — | — | — |
+| Ordinary PPO | 20,254 | 98.896% | 162 | 64 | — | — | — |
+| 25% resets, 25% capacity | 20,272 | 98.984% | 147 | 61 | 177 | 159 | +0.088 [−0.107, +0.275] |
+| 50% resets, 25% capacity | 20,284 | 99.043% | 150 | 46 | 177 | 147 | +0.146 [−0.039, +0.335] |
+| 25% resets, 50% capacity | 20,264 | 98.945% | 162 | 54 | 183 | 173 | +0.049 [−0.139, +0.239] |
+| 50% resets, 50% capacity | 20,265 | 98.950% | 165 | 50 | 171 | 160 | +0.054 [−0.134, +0.244] |
+
+| Policy | Large gear | 16 mm peg | 12 mm peg | 8 mm rod | RJ45 |
+|---|---:|---:|---:|---:|---:|
+| Start at 53k | 98.560% | 99.219% | 99.219% | 99.438% | 96.875% |
+| Ordinary PPO | 98.315% | 99.219% | 99.365% | 99.561% | 98.022% |
+| 25% resets, 25% capacity | 98.706% | 99.243% | 99.512% | 99.536% | 97.925% |
+| 50% resets, 25% capacity | 98.633% | 99.341% | 99.390% | 99.438% | 98.413% |
+| 25% resets, 50% capacity | 98.682% | 99.072% | 99.316% | 99.561% | 98.096% |
+| 50% resets, 50% capacity | 98.413% | 99.121% | 99.585% | 99.414% | 98.218% |
+
+All four configurations improved on the development control by 18, 30, 10 and 11 successes. With half of each task's reset probability assigned to its history sampler and a quarter of the reset capacity available to copies, the nominated combination gained 30 successes versus ordinary PPO. This was four more than the matched split-only variant and six more than the history-only run. The [nine-policy paired comparison](BLEND_CN.md) shows why this one table does not establish a positive interaction.
+
+| Training run | Completions | Failures | Safety | Timeout | Root ESS | Mean arm SD | Model SHA prefix |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Ordinary PPO | 4,562,800 | 51,241 | 39,402 | 11,839 | 51,241 | 0.2987 | 2695df90 |
+| 25% resets, 25% capacity | 4,298,656 | 105,440 | 87,056 | 18,384 | 48,852 | 0.3021 | 03f44e09 |
+| 50% resets, 25% capacity | 4,330,070 | 132,340 | 111,434 | 20,906 | 50,889 | 0.3018 | d2f016e5 |
+| 25% resets, 50% capacity | 4,229,751 | 125,286 | 104,918 | 20,368 | 46,580 | 0.3055 | 472d38c9 |
+| 50% resets, 50% capacity | 4,222,817 | 150,657 | 128,323 | 22,334 | 45,926 | 0.3089 | fbd5ce73 |
+
+### Separate comparisons with the two components
+
+Each row compares the same 20,480 trials to two earlier runs on this host. The split-only policy uses 25% capacity and risk divided by D. The reset-only policy draws from failure history half of the time. These comparisons did not influence the choice of candidate. Net entries count additional clean successes. Intervals condition on the trained policies.
+
+| Reset mix, copy capacity | Net vs split | pp [95% interval] | Net vs reset | pp [95% interval] |
+|---|---:|---:|---:|---:|
+| 25% resets, 25% capacity | -8 | -0.039 [-0.230, 0.144] | -6 | -0.029 [-0.211, 0.150] |
+| 50% resets, 25% capacity | +4 | +0.020 [-0.168, 0.204] | +6 | +0.029 [-0.146, 0.206] |
+| 25% resets, 50% capacity | -16 | -0.078 [-0.269, 0.106] | -14 | -0.068 [-0.255, 0.107] |
+| 50% resets, 50% capacity | -15 | -0.073 [-0.264, 0.111] | -13 | -0.063 [-0.243, 0.129] |
+
+<details>
+
+<summary>How outcomes changed on paired trials</summary>
+
+| Comparison | Early to clean | Clean to early | Later to clean | Clean to later | Timeout to clean | Clean to timeout | Safety to timeout | Timeout to safety | Net clean | Actions on common successes |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 25% resets, 25% capacity | 25 | 25 | 101 | 86 | 51 | 48 | 3 | 3 | 18 | 0.30 |
+| 50% resets, 25% capacity | 26 | 22 | 98 | 90 | 53 | 35 | 3 | 3 | 30 | 0.25 |
+| 25% resets, 50% capacity | 28 | 19 | 101 | 110 | 54 | 44 | 1 | 1 | 10 | 0.16 |
+| 50% resets, 50% capacity | 20 | 21 | 102 | 100 | 49 | 39 | 1 | 5 | 11 | 0.41 |
+
+Each transition goes from the reference to the candidate on the same trial. Early and later refer to safety failures by action five and after action five. Changes between safety failure and timeout do not affect clean success. The last column gives the mean change in actions where both succeeded. A negative value means earlier completion.
+
+[All transitions by task and against the starting policy](blendStudyOutcomes.json) come from [search_outcomes.py](search_outcomes.py).
+
+</details>
+
+[Pilot checks](blendPilot.json) · [Matched development results](blendStudy.json) · [Audit code](blend_study.py)
