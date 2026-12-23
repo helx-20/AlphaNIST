@@ -9,6 +9,44 @@ def sha(p):
     return sha256(p.read_bytes()).hexdigest()
 
 
+def repeat(folder,base):
+    d=json.loads((folder/'routeRng64.json').read_bytes())
+    assert d['common_spec']==sha(folder/'route_rng_check.py')
+    assert d['seed']==base['seed']==2458000
+    assert [a['seed'] for a in d['cross']]==list(range(d['seed'],d['seed']+8))
+    print('\n## 在原卡重复执行同一规则\n')
+    print('在第一张验证表上，全旧和开局 0.05 各从原始种子重跑一次。每种规则都与自己第一次的逐局结果配对。'
+          '安全失败与纯超时互换只改变类别，不改变成败。\n')
+    print('| 规则 | 首次成功 | 重跑成功 | 失败转成功 | 成功转失败 | 净变化 | 类别不同 | 长度不同 |')
+    print('|---|---:|---:|---:|---:|---:|---:|---:|')
+    cases=[('old','全旧',base['old'][str(base['seed'])]),('initial','开局 0.05',base['checks']['start']['stats'])]
+    for i,(k,label,ref) in enumerate(cases):
+        r=d[k]
+        assert r['case']==k and r['card']==i and len(r['states'])==8
+        assert r['source']==ref['record'] and r['old_count']==ref['success']
+        assert all(r[v]==ref['spec'][v] for v in ('mode','level'))
+        c=r['comparison']
+        a=c['transition']
+        assert c['n']==20480==sum(sum(z) for z in a)
+        assert c['gains']==a[1][0]+a[2][0] and c['losses']==sum(a[0][1:])
+        assert c['category_changed']==20480-sum(a[j][j] for j in range(3))
+        assert r['repeated_count']-r['old_count']==c['net']==c['gains']-c['losses']
+        print(f"| {label} | {r['old_count']:,} | {r['repeated_count']:,} | {c['gains']:,} | {c['losses']:,} | "
+              f"{c['net']:+d} | {c['category_changed']:,} | {c['length_changed']:,} |")
+    equal=sum(v['equal'] for v in d['cross'])
+    active=sum(v['common_actions'] for v in d['cross'])
+    matched=sum(v['same_rng_active'] for v in d['cross'])
+    assert 0<=matched<=active and 8<=equal<=3000
+    other=sum(sum(d[k]['between_action_changes']) for k in ('old','initial'))
+    print(f'\n只在这两次重跑中逐步记录了 CUDA 随机数状态。两种规则之间，3,000 次整批动作采样中有 '
+          f'{equal:,} 次的采样前、后状态分别吻合。只看两边都没终止的道，{matched:,} / {active:,} 个动作'
+          f'对应相同的采样状态。两次运行合计在连续动作采样之间观测到 {other:,} 次额外状态变化。\n')
+    print('随机数状态一致时，策略、观测和动作分布仍可不同。首次运行没有逐步录制随机数，'
+          '这里不能断言同一规则两次运行的每步噪声一致，也不能把所有结局变化归因于切换。'
+          '该检查不参与阈值选择或五库计分。\n')
+    print('[重复执行记录](routeRng64.json) · [逐步核对](route_rng_check.py)')
+
+
 def render(folder):
     f=folder/'routePilot64.json'
     g=folder/'routeGrid64.json'
@@ -72,6 +110,10 @@ def render(folder):
     print('本例的两种内点共用数值 0.05，控制新策略的步数仍可能相差很大。正式逐步和首帧各选自己的阈值。每个阈值只在验证数据上确定，锁定后重跑固定五张测试表。')
     print()
     print('[方案](ROUTING_CN.md) · [阈值精确值](routeGrid64.json) · [首帧扫描自检](routeStart64-poolplain55.json) · [原始汇总](routePilot64.json) · [逐帧复算](route_pilot.py) · [五库配对](route_holdout.py)')
+
+
+    if (folder/'routeRng64.json').is_file():
+        repeat(folder,d)
 
 
 if __name__=='__main__':
