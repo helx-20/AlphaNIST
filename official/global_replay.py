@@ -6,7 +6,7 @@ from risk_coverage import FIELDS
 from tree_slots import SLOT_FIELDS
 
 
-def table(tasks,risk,d):
+def table(tasks,risk,d,series=None):
     assert tasks.shape==risk.shape==(SIZE,) and risk.dtype==np.float64
     assert (tasks>=0).all() and (tasks<5).all()
     n=np.bincount(tasks,minlength=5)
@@ -30,7 +30,12 @@ def table(tasks,risk,d):
     assert abs(cdf[-1]-1.)<1.e-10
     cdf[-1]=1.
     at,slot=resets.astype(np.int64).T
-    assert np.array_equal(slot,np.searchsorted(cdf,u,side='right'))
+    if series is None:
+        assert 'versions' not in summary
+        assert np.array_equal(slot,np.searchsorted(cdf,u,side='right'))
+    else:
+        from flow_proof import changes
+        weights=changes(tasks,p,q,at,slot,u,summary,series)
     assert len(np.unique(at))==num and at.min()==0 and at.max()<(d['ticks']+1)*WIDTH
     # Keep actual order within each batch for the CDF reconstruction.
     cut=np.searchsorted(at//WIDTH,np.arange(d['ticks']+2))
@@ -41,9 +46,11 @@ def table(tasks,risk,d):
     def totals(v):
         return np.bincount(tasks,weights=v,minlength=5)
     np.testing.assert_allclose(totals(p),.2,rtol=0,atol=2.e-12)
-    for key,x in [('p',p),('q',q),('weighted_draws',bins*(p/q)),('draws',bins),
+    for key,x in [('p',p),('q',q),('draws',bins),
                   ('slots',np.ones(SIZE)),('unique',bins>0)]:
         np.testing.assert_allclose(summary[key],totals(x),rtol=1.e-10,atol=1.e-12)
+    if series is None:
+        np.testing.assert_allclose(summary['weighted_draws'],totals(bins*(p/q)),rtol=1.e-10,atol=1.e-12)
     return at,slot,cut,weights
 
 
@@ -114,7 +121,7 @@ class Transfers:
         dst=group[:,0]
         self.cross+=np.bincount(5*task[s]+task[dst],minlength=25).reshape(5,5)
         # Conditional change in total unnormalized mass given the four distinct slots.
-        low=weight[slot[group]].astype(np.float64)
+        low=weight[group].astype(np.float64)
         outcome=(low.sum(1)[:,None]-4.*low)/3.
         self.deviation+=outcome[:,0].sum()
         self.variance+=np.square(outcome).sum()/4.
@@ -132,7 +139,7 @@ class Transfers:
                     roulette_delta=float(self.deviation),roulette_variance=float(self.variance),
                     discarded_position=np.bincount(self.moves[:,6],minlength=4).tolist())
 
-def replay(d,tape,bill,forks,risk):
+def replay(d,tape,bill,forks,risk,series=None):
     """Only reset positions, lane moves and the common risk table seed the replay."""
     steps=d['ticks']
     tree=d['mode']=='tree'
@@ -145,7 +152,15 @@ def replay(d,tape,bill,forks,risk):
     views=d['slots']['counts'].numpy()
     assert views.shape==(3,SIZE,len(SLOT_FIELDS)) and (views>=0).all()
     tasks=d['slots']['cells'].numpy()%5
-    at,labels,cut,weights=table(tasks,risk,d)
+    at,labels,cut,weights=table(tasks,risk,d,series)
+    if series is not None:
+        from flow_proof import Match
+        match=Match(series,d['seed'])
+    def mass_for(slot,root):
+        if series is None:
+            return weights[slot]
+        ix=np.searchsorted(series['ends'],root//WIDTH,side='left')
+        return weights[ix,slot]
     if tree:
         assert np.array_equal(views,forks['slot_totals']['counts'].numpy())
         transfers=Transfers(tape,forks,steps)
@@ -177,11 +192,11 @@ def replay(d,tape,bill,forks,risk):
         units[lane]=12
         age=t-root//WIDTH
         if tree and t and not t%8:
-            transfers.apply(t,age,units,slot,root,tasks,weights)
+            transfers.apply(t,age,units,slot,root,tasks,mass_for(slot,root))
             age=t-root//WIDTH
         assert age.min()>=0 and age.max()<350
         hashes[t]=slot@lanes,root@lanes,units@lanes,age@lanes
-        z=weights[slot]*(units.astype(np.float32)/12)
+        z=mass_for(slot,root)*(units.astype(np.float32)/12)
         v=z.astype(np.float64)
         mass[t]=v.sum(),v@v
         task=tasks[slot]
@@ -209,8 +224,12 @@ def replay(d,tape,bill,forks,risk):
                 np.add.at(per_slot[:,j],q[idx],1)
                 np.add.at(count[:,:,j].reshape(-1),key[idx],1)
                 totals[j]+=np.bincount(task[idx],weights=v[idx],minlength=5)
+        if series is not None:
+            match.compare(t,done,bad,sf,root,slot,units,task,z)
         if t%32==31:
             np.add.at(per_slot[:,0],work.ravel(),1)
+    if series is not None:
+        match.finish()
     np.testing.assert_array_equal(trace[:,:4],hashes)
     np.testing.assert_allclose(trace[:,4:],mass,rtol=1.e-11,atol=1.e-10)
     np.testing.assert_array_equal(per_slot,views[:,:,:4].reshape(-1,4))

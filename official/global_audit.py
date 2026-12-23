@@ -55,7 +55,7 @@ def reference(root,bank):
     return info,risk.numpy()
 
 
-def read_rank(trial,rank,folder,bank,ref,risk,lines,trace):
+def read_rank(trial,rank,folder,bank,ref,risk,lines,trace,series=None):
     seed=SEEDS[rank]
     ticks=trial.updates*32
     mode=trial.arm
@@ -88,7 +88,10 @@ def read_rank(trial,rank,folder,bank,ref,risk,lines,trace):
         for u,v in trace.items():
             prefix=rows[(rows[:,0]<32*u)&(rows[:,0]%32!=0)]
             assert len(prefix)==v[2] and int(prefix[:,7].sum())==v[3]
-    data=replay(rec,load(log),load(coverage),forks,risk)
+    data=replay(rec,load(log),load(coverage),forks,risk,None if series is None else dict(series,seed=seed))
+    if series is not None:
+        saved['versions']=series['offsets'][rank]
+        saved['stage_draws']=rec['draw_summary']['per_version'].sum(1).tolist()
     saved.update(data)
     return saved
 
@@ -147,7 +150,11 @@ def run(root,trial):
     series,points=traces(SimpleNamespace(name=('softtime' if trial.arm=='tree' else 'ordinary'),
                                         stem=trial.stem,seeds=SEEDS,entropy=.006,updates=trial.updates),lines)
     folder=trial.folder(root/'target20')
-    ranks=[read_rank(trial,j,folder,bank,ref,risk,lines,series[s]) for j,s in enumerate(SEEDS)]
+    path_check=changes=None
+    if trial.name in ('flowplain','flowtree'):
+        from flow_proof import verify
+        path_check,changes=verify(root,trial,lines,bank,ref)
+    ranks=[read_rank(trial,j,folder,bank,ref,risk,lines,series[s],path_check) for j,s in enumerate(SEEDS)]
     count=np.sum([r['by_task'] for r in ranks],axis=0)
     w=np.sum([r['weighted_by_task'] for r in ranks],axis=0)
     n,d,f,b=map(int,count.sum(0))
@@ -175,13 +182,13 @@ def run(root,trial):
                 draws=np.sum([r['draws'] for r in ranks],axis=0).tolist())
     return dict(stem=trial.stem,updates=trial.updates,start=START,arm=trial.arm,log=digest(log),
                 entropy=trial.entropy,schedule=plan,initial_lr=float(cont[0][5]),solver_faults=end[0],model=model,
-                reference=ref,total=totals,ranks=ranks,training=[series[s][points[-1]] for s in SEEDS])
+                reference=ref,total=totals,ranks=ranks,**({'refresh':changes} if changes else {}),training=[series[s][points[-1]] for s in SEEDS])
 
-def pair(root,updates):
+def pair(root,updates,flow=False):
     proof=[]
     records=[]
     parts=[]
-    for name in ('poolplain','pooltree'):
+    for name in (('flowplain','flowtree') if flow else ('poolplain','pooltree')):
         trial=Trial(name,66,updates)
         p=Path(trial.stem+'.json')
         a=json.loads(p.read_bytes())
@@ -196,6 +203,7 @@ def pair(root,updates):
     for k in ('open','closed','change_before'):
         assert left['schedule'][k]==right['schedule'][k]
     common=[]
+    early=[]
     for j,s in enumerate(SEEDS):
         a,b=left['ranks'][j],right['ranks'][j]
         for k in ('seed','material','initial','batch0','stream'):
@@ -206,19 +214,24 @@ def pair(root,updates):
         for k in ('first','p','q'):
             assert torch.equal(u[k],v[k])
         m=min(len(u['draw_summary']['uniforms']),len(v['draw_summary']['uniforms']))
-        for key in ('uniforms','resets'):
-            ux,vy=[z['draw_summary'][key][:m] for z in (u,v)]
+        matched=min(a['versions'][0],b['versions'][0]) if flow else m
+        assert 0<matched<=m
+        early.append(matched)
+        for key,k in [('uniforms',m),('resets',matched)]:
+            ux,vy=[z['draw_summary'][key][:k] for z in (u,v)]
             assert torch.equal(ux,vy) if key=='uniforms' else torch.equal(ux[:,1],vy[:,1])
         common.append(m)
     assert left['model']['sha']!=right['model']['sha']
     return dict(updates=updates,records=proof,shared_uniforms=common,reference=left['reference'],
-                steps=updates*STEPS,control=left['total'],tree=right['total'])
+                steps=updates*STEPS,control=left['total'],tree=right['total'],
+                **({'common_before_update':early} if flow else {}))
 
 
 if __name__=='__main__':
     torch.set_num_threads(4)
-    assert len(sys.argv)==4 and sys.argv[2] in ('poolplain','pooltree','pair')
+    assert len(sys.argv)==4 and sys.argv[2] in ('poolplain','pooltree','pair','flowplain','flowtree','flowpair')
     root=Path(sys.argv[1])
     n=int(sys.argv[3])
-    out=pair(root,n) if sys.argv[2]=='pair' else run(root,Trial(sys.argv[2],66,n))
+    out=(pair(root,n,sys.argv[2]=='flowpair') if sys.argv[2] in ('pair','flowpair')
+         else run(root,Trial(sys.argv[2],66,n)))
     print(json.dumps(out,allow_nan=False,indent=2))
