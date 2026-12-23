@@ -31,6 +31,7 @@ ORDERS={
     18:["bandlong","bandvar"],
     19:["bandfloor","bandlimit"],
     20:["bandfront","bandback"],
+    21:["bandlight","bandheavy"],
 }
 
 

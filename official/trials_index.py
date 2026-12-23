@@ -44,7 +44,8 @@ LABEL={
     'celllong':'长记忆，同类型先验与方差分数',
     'bandlong':'总风险分档，半衰期 900 次更新','bandvar':'总风险分档，半衰期 900 次更新并按方差抽样',
     'bandfloor':'总风险档按比例分配，保底半倍','bandlimit':'总风险档按比例分配，半倍至四倍',
-    'bandfront':'总风险档，额外抽样从 50% 降至 0','bandback':'总风险档，额外抽样从 0 升至 50%'}
+    'bandfront':'总风险档，额外抽样从 50% 降至 0','bandback':'总风险档，额外抽样从 0 升至 50%',
+    'bandlight':'总风险档，额外抽样固定 25%','bandheavy':'总风险档，额外抽样固定 75%'}
 
 
 def read(root,key):
