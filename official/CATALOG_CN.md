@@ -26,3 +26,5 @@
 每次只缓存尚未使用的均匀随机数。更新后，首次抽取就查新表。边界这一刻已经生成的开局、继续执行的开局和它们的副本仍使用各自开局时的权重。训练直接累计十二分之一为单位的整数计数，两个进程合并后各自重建分布。
 
 [更新规则](catalog_memory.py) · [分布切换](catalog_draw.py) · [训练接入](catalog_hook.py) · [隔离构建](catalog_build.py) · [分支极端值、跨界与抽样测试](test_catalog_memory.py)
+
+[逐路径计数复核](catalog_proof.py) · [四组共同随机数和初始抽样核验](catalog_pairs.py) · [检查点、抽样表与学习率核验](catalog_state.py) · [私有检查点传输](catalog_transfer.py) · [检查点反例](test_catalog_state.py)
