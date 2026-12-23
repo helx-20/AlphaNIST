@@ -1,6 +1,7 @@
 """Immutable five-bank test suite shared by screening, long runs and seed replications."""
 from hashlib import sha256
 import json
+import re
 from pathlib import Path
 import sys
 
@@ -23,10 +24,19 @@ def verify(result):
     assert len(names)==len(set(names))>=2 and set(names)==set(result['totals'])
     for r in result['records']:
         assert set(r['models'])==set(names)
+    def valid(v):
+        return isinstance(v,str) and re.fullmatch('[a-f0-9]{64}',v) is not None
+    seen=set()
+    assert len({v['sha'] for v in result['totals'].values()})==len(names)
     for name in names:
         v=result['totals'][name]
+        assert valid(v['sha'])
         parts=[r['models'][name] for r in result['records']]
         assert {p['sha'] for p in parts}=={v['sha']}
+        for p in parts:
+            sign=p.get('record')
+            assert valid(sign) and sign not in seen
+            seen.add(sign)
         for item,n in [(v,20480)]+[(p,4096) for p in parts]:
             assert all(len(item[k])==5 for k in ('by_task','safety','timeout'))
             assert sum(item['by_task'])==item['success']

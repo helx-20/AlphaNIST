@@ -6,7 +6,11 @@ from development_table import ROOT,render,checked
 def test():
     assert render()==(ROOT/'DEVELOPMENT_CN.md').read_text()
     raw=(ROOT/'develop9.json').read_bytes()
-    changes=[lambda x:x['totals']['ordinary'].update(success=101331),
+    changes=[lambda x:[r['models']['band'].pop('record') for r in x['records']],
+             lambda x:x['records'][0]['models']['band'].update(record='0123'),
+             lambda x:x['records'][1]['models']['band'].update(record='x'*64),
+             lambda x:x['records'][2]['models']['band'].update(record=x['records'][4]['models']['ordinary']['record']),
+             lambda x:x['totals']['ordinary'].update(success=101331),
              lambda x:x.update(machine='original'),
              lambda x:x['records'].reverse(),
              lambda x:x['records'][0]['initial'].reverse(),
