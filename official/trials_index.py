@@ -158,6 +158,56 @@ def followup_status(root,first):
             f'原样复现为 {delta(b)} 个百分点。**{note}**')
 
 
+def family_replication(root,used):
+    """Verify the published selection path and display the second replication separately."""
+    if not (root/'choiceWave31.json').is_file():
+        assert not (root/'confirmSecond53.json').exists()
+        return [],''
+    p,_=read(root,'choiceWave31')
+    stop=p['repeat_of']
+    assert p['wave']==31 and 8<=stop<=17
+    assert [x['wave'] for x in p['completed']]==list(range(8,stop+1))
+    orders=[(x['wave'],x['lock']) for x in p['prior']]
+    assert [k for k,_ in orders[:7]]==[3,4,2,5,6,30,7]
+    expected=[]
+    for row in p['completed']:
+        w=row['wave']
+        dev,proof=STUDIES[w]
+        z,sha=read(root,dev)
+        assert row['development_file']==dev+'.json' and row['development']==sha
+        assert z['nomination']==row['method']
+        if row['method'] is None:
+            assert not row['passed'] and w<stop
+            continue
+        a,sha=read(root,proof)
+        assert row['file']==proof+'.json' and row['sha']==sha
+        assert row['lock']==a['lock'] and row['net']==a['result']['net_success']
+        assert row['interval']==a['result']['contrasts']['pooled']['macro']['interval']
+        assert row['passed']==a['result']['passed']==(w==stop)
+        expected.append((w,a['lock']))
+    assert orders[7:]==expected and expected[-1][0]==stop
+    counts=p['counts']
+    assert counts==dict(screened=stop-7,tested=len(expected),passed=1,among_possible=10)
+    assert p['screen']==sha and p['primary_lock']==a['lock']
+    assert all(p[k]==a['plan'][k] for k in ('method','control','start','updates','entropy'))
+    assert {p['training_code']}=={t['code'] for t in a['host']['training'].values()}
+    head=['## 第 8 至 17 组的额外检验','',
+          f"第 {stop} 组是这十组里第一个通过独立复核的候选。"
+          f"当时已完成 {counts['screened']} 组筛选，{counts['tested']} 次独立复核。"
+          '按[预设顺序](FOLLOWUP.md#one-additional-replication-across-groups-8-through-17)只追加一次。']
+    if not (root/'confirmSecond53.json').is_file():
+        return head+['已[锁定复现方案](choiceWave31.json)，等待新种子结果。',''],''
+    v=dict(nomination=p['method'],evaluations=a['evaluations'])
+    table,ok=verify(root,31,'confirmSecond53',v,sha,used)
+    repeat,_=read(root,'confirmSecond53')
+    assert {p['training_code']}=={t['code'] for t in repeat['host']['training'].values()}
+    x=a['result']['contrasts']['pooled']['macro']['pp']
+    y=repeat['result']['contrasts']['pooled']['macro']['pp']
+    label='追加复现也通过' if ok else '追加复现未通过'
+    sentence=f"第 {stop} 组首次通过时为 {x:+.3f} 个百分点，另两对种子为 {y:+.3f} 个百分点，**{label}**。"
+    return head+[sentence,'',HEADER,SEP,table,''],sentence
+
+
 def run(root=ROOT):
     used=set()
     screens=[]
@@ -199,6 +249,7 @@ def run(root=ROOT):
                 '| 组号及数据 | 方法 | 普通 PPO | 方法 | 净增成功局数 | 筛选结果 |',
                 '|---|---|---:|---:|---:|---|',*paired,'']
     repeat=additional(root,first,used)
+    again,remark=family_replication(root,used)
     diagnostics=[f'[{label}]({doc})' for doc,label in (
         ('MEMORY_CELLS.md','35 种开局组合'),('DIFFICULTY.md','按起点策略表现拆分'),
         ('DECAY_CN.md','同种子半衰期对照'),('FAMILIAR_CN.md','续训初态表与其他表的差异'))
@@ -207,7 +258,7 @@ def run(root=ROOT):
         '# AlphaNIST 五任务成功率对照','',
         f'已完成 **{total} 个候选**的等预算筛选和 **{len(checks)} 个候选**的独立复核，'
         f'其中 **{passed} 个**满足[预先约定的复核条件](SEARCH.md#confirmation)。'
-        +followup_status(root,first),'',
+        +followup_status(root,first)+remark,'',
         '每组都从第 53,000 次更新的同一策略和优化器出发，使用原奖励，熵系数为零。'
         '两卡共 8,192 个环境，续训 1,000 次，共 262,144,000 个环境步。'
         '训练不限幅，测试限幅系数为 0.9，每局 15 秒。'
@@ -216,7 +267,7 @@ def run(root=ROOT):
         '每行重新训练两对策略，在四个新测试库上每个模型评 81,920 局。'
         '两对各自都须多成功至少一局，平均增益的配对 95% 区间下限也须大于零。'
         '区间按初态槽配对抽样，仅覆盖测试抽样波动。两对训练不足以精确估计换种子的波动，多次尝试也会增加偶然通过的机会。','',
-        HEADER,SEP,*checks,'',*repeat,
+        HEADER,SEP,*checks,'',*repeat,*again,
         *(['[长记忆抽样的公式、更新时点和分任务结果](LONG_MEMORY.md)',''] if repeat else []),
         *([' · '.join(diagnostics),''] if diagnostics else []),
         '## 筛选记录','',

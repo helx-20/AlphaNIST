@@ -36,7 +36,7 @@ def checked(raw):
     assert abs(delta-sum(pair)*50/n)<1e-10
     assert data['passed']==(min(pair)>0 and lo>0)
     label=source.LABEL[p['method']]
-    if p['wave']==30:
+    if p['wave'] in (30,31):
         label=f"第 {p['repeat_of']} 组原样复现"
     return Result(p['wave'],label,*pair,delta,lo,hi,data['passed'])
 
@@ -44,15 +44,16 @@ def checked(raw):
 def rows(root=source.ROOT):
     source.run(root)
     out=[]
-    extra=root/'confirmRepeat53.json'
-    repeat=source.read(root,extra.stem)[0] if extra.is_file() else None
+    extra={n:source.read(root,k)[0] for n,k in [(30,'confirmRepeat53'),(31,'confirmSecond53')]
+           if (root/(k+'.json')).is_file()}
     for w,(_,key) in source.STUDIES.items():
         if not (root/(key+'.json')).exists():
             continue
         out.append(checked(source.read(root,key)[0]))
-        if repeat and repeat['plan']['repeat_of']==w:
-            out.append(checked(repeat))
-    assert bool(repeat)==any(r.wave==30 for r in out)
+        for repeat in extra.values():
+            if repeat['plan']['repeat_of']==w:
+                out.append(checked(repeat))
+    assert set(extra)=={r.wave for r in out if r.wave in (30,31)}
     assert len({r.wave for r in out})==len(out)>0
     return out
 
@@ -98,14 +99,14 @@ def plot(lines,out):
     for i,r in enumerate(lines):
         y=top+.515*(i+.5)
         color=winner if r.passed else neutral
-        if r.wave==30 or r.passed:
+        if r.wave in (30,31) or r.passed:
             ax.axhspan(i-.48,i+.48,color='#eaf6f2' if r.passed else '#f0f4f7',zorder=-2,lw=0)
-        number=f'{r.wave:02d}' if r.wave!=30 else '◇'
+        number=f'{r.wave:02d}' if r.wave not in (30,31) else '◇'
         title(.036,y,number,10,muted)
         title(.071,y,r.label,11,fg)
         title(.352,y,fmt(r.first,0)+' / '+fmt(r.second,0),10.5,fg,ha='right')
         ax.plot([r.low,r.high],[i,i],lw=2.4,color=color,solid_capstyle='round')
-        ax.scatter(r.estimate,i,s=65,marker='D' if r.wave==30 else 'o',
+        ax.scatter(r.estimate,i,s=65,marker='D' if r.wave in (30,31) else 'o',
                    color=color,edgecolors='white',linewidths=.9,zorder=3)
         title(.857,y,fmt(r.estimate,3),11,color,ha='right')
         title(.957,y,'通过' if r.passed else '未通过',11,color if r.passed else muted,
