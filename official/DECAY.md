@@ -24,7 +24,8 @@ PPO loss, uniform tasks and uncapped training. For both history arms, half the
 within-task law is uniform. The rest uses the square root of the ratio
 of smoothed failure probability to smoothed mean length with the 32-episode
 task prior. The only intended change between these arms is the decay rate.
-The first refresh at tick 1,950 has no older information to discount.
+The first revised law applies to starts at tick 1,950. At that point
+there is no older information to discount.
 Report agreement of the initial observations and opening catalogs. Record
 any divergence before the second refresh at 3,550 as a limitation on
 interpreting the contrast. The physics engine and trainer need not retrace
