@@ -127,7 +127,8 @@ def summary(entries,order):
 # Additional evaluations of earlier models, outside the current selection.
 # Each archive key identifies one checkpoint and its original 8741 record.
 ARCHIVE={901:('long',54),902:('history',51),903:('broad',53),
-         904:('mean',51),905:('score',51)}
+         904:('mean',51),905:('score',51),
+         906:('pulse',53),907:('sparse',53),908:('narrow',53)}
 
 
 def plan(wave):

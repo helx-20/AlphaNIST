@@ -7,6 +7,8 @@ if __name__=='__main__':
     all_w=set(WAVES.values())
     full,spec=formula(all_w)
     assert 11 not in full and set(full)<=all_w
+    assert spec['pulse__broad']==dict(pulse=1,broad=-1)
+    assert spec['sparse__narrow']==dict(sparse=1,narrow=-1)
     assert len(spec)==sum(len(group) for group in SECTIONS.values())
     assert all(set(v.values())=={1,-1} and sum(v.values())==0 for v in spec.values())
     assert spec['nested__bandtotal__bytask__ordinary']==dict(nested=1,bandtotal=-1,bytask=-1,ordinary=1)

@@ -22,6 +22,9 @@ SECTIONS={
         ('retainbroad','broad'),('retainmean','mean'),
         ('protect','broad'),('protectret','retainbroad'),('protectret','protect'),
         ('protectret','protect','retainbroad','broad')],
+    '分裂间隔与每次名额':[
+        ('pulse','broad'),('sparse','narrow'),
+        ('pulse','mean'),('sparse','mean'),('broad','mean'),('narrow','mean')],
     '开局历史、先验和分档':[
         ('latehazard','hazards'),('latehazard','bandtotal'),('bandtotal','bytask'),
         ('long','history'),('weaklong','long'),('celllong','long'),
