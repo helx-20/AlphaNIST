@@ -106,7 +106,7 @@ def render(root):
           '各组使用同一个训练库，可能见过同一初态的其他执行，且仿真随机性并非完全独立。'
           '分裂标识仅表示开局表来自哪条训练，这里没有给均匀 PPO 复制分支。'
           '本诊断不读取评测成绩，不改变训练或选型。\n')
-    print('[来源与分时明细](uniformTransfer63.json) · [计算](uniform_transfer.py) · [同分与时序测试](test_uniform_transfer.py)')
+    print('[来源与分时明细](uniformTransfer63.json) · [计算](uniform_transfer.py) · [同分与时序测试](test_uniform_transfer.py) · [任务比例和任务内排序的贡献](UNIFORM_FACTOR_CN.md)')
 
 
 if __name__=='__main__':
