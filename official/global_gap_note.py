@@ -7,6 +7,26 @@ import sys
 from global_diversity import NAMES,TASKS,TITLES
 
 
+def decompose(row):
+    """Return both paths through the task-share and within-task standardization."""
+    cells=row['task']
+    n=cells['starts']
+    raw=cells['estimated_raw_by_task']
+    uniform=cells['estimated_target_by_task']
+    assert len(n)==len(raw)==len(uniform)==5 and min(n)>0
+    total=sum(n)
+    assert total==row['resets']
+    def mix(v):
+        return sum(x*y for x,y in zip(n,v,strict=True))/total
+    start=mix(raw)
+    task_first=sum(raw)/5
+    within_first=mix(uniform)
+    target=sum(uniform)/5
+    assert abs(start-row['sampled'])<1.e-10 and abs(target-row['target_macro'])<1.e-10
+    # Positive entries mean a lower failure rate after standardization.
+    return task_first,start-task_first,task_first-target,within_first-target,start-within_first
+
+
 def load(folder,n):
     assert n in (4,8)
     report=folder/('global59both.json' if n==4 else 'catalog59.json')
@@ -60,6 +80,19 @@ def render(folder,n):
     print('\n重加权只改变已有回合如何计数。它没有在均匀分布下重训策略。'
           '训练期间策略仍在更新，使用 14 秒时限且不限幅。评测另用固定的五张表、冻结模型、15 秒时限和 0.9 倍动作限幅。'
           '训练估计与五库的剩余差异可能同时来自这些因素。\n')
+    print('## 多抽难任务和多抽任务内难例各占多少\n')
+    print('先把五项任务改为各占 20%，保留各自抽到的开局，再校正任务内的初态。'
+          '前两列差值逐项记录这两个步骤带来的失败率降幅。最后两列先校正任务内初态，'
+          '再改任务占比。每种顺序下两列之和都等于训练开局失败率减去目标分布估计值。'
+          '单位为百分点，负值表示失败率上升。\n')
+    print('| 方案 | 仅改任务占比后的失败率 | 先改任务 | 再改任务内 | 先改任务内 | 再改任务 |')
+    print('|---|---:|---:|---:|---:|---:|')
+    for k,(row,_,_) in values.items():
+        equal,between,within,between_last,within_first=decompose(row)
+        print(f'| {NAMES[k]} | {equal:.3%} | '+' | '.join(f'{100*x:+.3f}' for x in
+              (between,within,within_first,between_last))+' |')
+    print('\n改动顺序会影响两项各自的数值。两种顺序都只使用同一批训练开局的记录，'
+          '不能解释更换抽样方法后重新训练的因果效果，也没有把五库成绩放进分解。\n')
     print('## 训练末段按任务还原的失败率\n')
     print('| 方案 | '+' | '.join(TITLES)+' |')
     print('|---|---:|---:|---:|---:|---:|')
