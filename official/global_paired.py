@@ -1,4 +1,4 @@
-"""Replay mixed-task outcomes on the original machine, with the same published fixed suite."""
+"""Same-age global sampling contrasts on paired slots. Screening is conditional on this seed."""
 import json
 from pathlib import Path
 import sys
@@ -6,103 +6,84 @@ import sys
 import numpy as np
 import torch
 
-from five_banks import BANKS
-from five_development import summary
-from five_replay import reconstruct
-from fixed_five import SEEDS,STAMP,TASKS,verify
-from global_suite import ARMS,training
-from long_paired import validate_rolling,recover
-from long_panel import indicators
+from development_pairs import estimate
+from five_banks import OFFICIAL
+from five_development import run as official
+from fixed_five import STAMP,TASKS,SEEDS,verify
+from global_suite import run as suite,key,ARMS
+from long_panel import read_lanes,indicators
 from refresh_endpoint import compare
-from search_scoring import expected,batch
-from slowdown import outcomes
-from state_risk import digest,load
+from state_risk import digest
 
-
-REFERENCES=('rolling54','ordinary','weaklong')
-
-
-def replay(root,folder):
-    path=folder/'globalSuite62.json'
-    data=json.loads(path.read_bytes())
-    manifest=verify(data)
-    assert data['machine']=='eight' and data['order']==list(ARMS)
-    assert data['totals']==summary(data['records'],ARMS)
-    assert data['pair']==digest(folder/'poolPair1000.json')
-    arrays={}
-    result={}
-    signatures={}
-    for k in ARMS:
-        _,sha,log=training(folder,k)
-        assert data['training'][k]==dict(sha=sha,log=log)
-        parts=[]
-        slots=[]
-        for row,seed in zip(data['records'],SEEDS,strict=True):
-            source=root/'fiveBanks'/str(seed)/'bank.pt'
-            assert digest(source)==BANKS[seed]
-            bank=load(source)
-            cells=bank['cells'].long()
-            ids=[expected(cells,seed+i) for i in range(8)]
-            tags=(cells[torch.tensor(ids)]//5).tolist()
-            slots.append(batch(ids))
-            part=row['models'][k]
-            directory=folder/'fiveBanks'/str(seed)
-            item,binary,sign=reconstruct(directory,k,bank,seed,part['record'],sha,ids,tags)
-            assert item==part and [a[0] for a in sign]==row['initial']
-            assert signatures.setdefault(seed,sign)==sign
-            for _,task,names in sign:
-                assert task==[names.index(v) for v in TASKS for _ in range(512)]
-            assert digest(directory/(k+'-summary.json'))==row['logs'][k]['summary']
-            assert digest(folder/f'five-{k}-{seed}.log')==row['logs'][k]['log']
-            a=json.loads((directory/(k+'.json')).read_bytes())['trials']
-            length=np.array([x['length'] for x in a])
-            y,_=outcomes(np.array([x['outcome'] for x in a]),length)
-            labels,t=batch(y),batch(length)
-            assert np.array_equal(labels==0,binary)
-            for limit in (100,200,350,375):
-                assert ((labels==0)&(t<=limit)).sum(1).tolist()==part['completed_by'][str(limit)]
-            parts.append(np.stack((labels,t)))
-        arrays[k]=np.stack(parts,axis=1)
-        result[k]=data['totals'][k]
-    return manifest,arrays,result,np.stack(slots)
+REFERENCES=('adaptive54','adaptive')
+FIELDS=('clean','safety','timeout','by100')
+GROUPS={'pool':ARMS[:2],'flow':ARMS[2:],'both':ARMS}
 
 
 def analysis(panel,slots,reps=5000):
-    assert set(panel)==set(ARMS+REFERENCES)
-    counts={m:{k:int(v.sum()) for k,v in indicators(*a).items()} for m,a in panel.items()}
-    primary=ARMS[1]+'_minus_'+ARMS[0]
+    selected=tuple(a for a in ARMS if a in panel)
+    assert selected in GROUPS.values() and set(panel)==set(selected+REFERENCES)
+    measures={k:indicators(*a) for k,a in panel.items()}
+    counts={m:{k:int(v.sum()) for k,v in a.items()} for m,a in measures.items()}
+    by_task={m:{k:v.sum((0,2)).tolist() for k,v in a.items()} for m,a in measures.items()}
+    for d in counts.values():
+        assert d['clean']+d['safety']+d['timeout']==slots.size
+    paths=list(zip(selected[::2],selected[1::2],strict=True))
+    if selected==ARMS:
+        paths.extend(zip(ARMS[:2],ARMS[2:],strict=True))
+    paths.extend((ref,a) for ref in REFERENCES for a in selected)
     pairs={}
-    for ref,m in [(ARMS[0],ARMS[1])]+[(r,a) for r in REFERENCES for a in ARMS]:
+    for ref,m in paths:
         row=compare(panel,slots,ref,m,reps)
-        assert all(z['net']==counts[m][k]-counts[ref][k] for k,z in row['outcomes'].items())
+        for k,v in row['outcomes'].items():
+            assert v['net']==counts[m][k]-counts[ref][k]
+            assert v['by_task']==np.subtract(by_task[m][k],by_task[ref][k]).tolist()
         pairs[m+'_minus_'+ref]=row
-    for ref in REFERENCES:
-        a,b=(pairs[m+'_minus_'+ref] for m in ARMS)
-        for k,v in pairs[primary]['outcomes'].items():
-            assert v['net']==b['outcomes'][k]['net']-a['outcomes'][k]['net']
-    return dict(primary=primary,counts=counts,pairs=pairs)
+    interaction=None
+    if selected==ARMS:
+        # (split - no split) with refresh minus the same gap under frozen scores.
+        sign=dict(flowtree=1,flowplain=-1,pooltree=-1,poolplain=1)
+        terms={k+'_'+f:measures[k][f] for k in sign for f in FIELDS}
+        formula={f:{k+'_'+f:c for k,c in sign.items()} for f in FIELDS}
+        interaction=estimate(terms,slots,formula,reps)
+        for f,row in interaction.items():
+            for p,q in [('flowtree_minus_flowplain','pooltree_minus_poolplain'),
+                        ('flowtree_minus_pooltree','flowplain_minus_poolplain')]:
+                for k in ('net','by_task','by_bank'):
+                    a,b=(pairs[u]['outcomes'][f][k] for u in (p,q))
+                    np.testing.assert_array_equal(row[k],np.subtract(a,b))
+    return dict(counts=counts,by_task=by_task,pairs=pairs,interaction=interaction)
 
 
-def run(root):
-    review=root/'transport50'/'review'
-    folder=review/'global62'
-    manifest,arrays,totals,slots=replay(root,folder)
-    p=review/'rolling61'/'rollingSuite61.json'
-    d=json.loads(p.read_bytes())
-    assert manifest==verify(d)
-    proof=validate_rolling(root,d)
-    earlier,ids=recover(root,d,'rolling')
-    assert np.array_equal(slots,ids)
-    arrays.update({k:earlier[k] for k in REFERENCES})
-    totals.update({k:d['totals'][k] for k in REFERENCES})
-    out=analysis(arrays,slots)
-    assert all(out['counts'][k]['clean']==v['success'] for k,v in totals.items())
-    return dict(tasks=list(TASKS),banks=list(SEEDS),manifest=STAMP,trials=slots.size,
-                rolling_training=proof,rolling_suite=digest(p),training=digest(folder/'poolPair1000.json'),
-                evaluation=digest(folder/'globalSuite62.json'),**out)
+def run(root,age,group):
+    report,panel,slots=suite(root,age,GROUPS[group])
+    p=Path('officialFive.json')
+    base=json.loads(p.read_bytes())
+    assert verify(report)==verify(base) and base==official(root,55)
+    assert base['totals']['official']['sha']==OFFICIAL
+    raw,ix=read_lanes(root,[base])
+    assert np.array_equal(slots,ix)
+    panel['adaptive54']=raw['official']
+    result=analysis(panel,slots)
+    assert result['counts']['adaptive54']['clean']==100823
+    for arm in (*GROUPS[group],'adaptive'):
+        counts=result['by_task'][arm]
+        rec=report['totals'][key(arm,age)]
+        assert counts['clean']==rec['by_task']
+        assert all(counts[k]==rec[k] for k in ('safety','timeout'))
+    if age==59000:
+        v=json.loads(Path('adaptiveFive59000.json').read_bytes())
+        assert verify(v)==verify(report)
+        for a,b in zip(v['records'],report['records'],strict=True):
+            for k in ('models','logs'):
+                assert a[k]['adaptive59']==b[k]['adaptive59']
+        assert result['counts']['adaptive']['clean']==100834
+    return dict(**report,group=group,start=digest(p),banks=list(SEEDS),fixed_suite=STAMP,
+                arm_names={a:key(a,age) for a in (*GROUPS[group],'adaptive')},
+                closed_endpoint=age==59000,bootstrap=5000,**result)
 
 
 if __name__=='__main__':
-    assert len(sys.argv)==2
+    assert len(sys.argv)==4
     torch.set_num_threads(2)
-    print(json.dumps(run(Path(sys.argv[1])),indent=2,allow_nan=False))
+    print(json.dumps(run(Path(sys.argv[1]),int(sys.argv[2]),sys.argv[3]),indent=2,allow_nan=False))
