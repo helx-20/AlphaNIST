@@ -17,7 +17,7 @@
 | 每次更新 criticality 后，哪些失败更容易识别？ | [近期留出](GLOBAL_REFRESH_CN.md) · [更新后才发生的开局](GLOBAL_FORWARD_CN.md) |
 | 分裂带来的失败有多少来自不同开局？ | [路径、开局与初态数](GLOBAL_DIVERSITY_CN.md) · [分支成败](GLOBAL_SPLIT_CN.md) |
 | 只重采初态与叠加分裂，成绩有何不同？ | [固定和更新分类器的五库对照](GLOBAL_EVAL_CN.md) |
-| 最后关熵的 1,000 轮有哪些变化？ | [末三次均值和终点差](MEAN_POOL_CN.md) · [完成时间与动作噪声](TIME_POOL_CN.md) · [冻结策略的噪声互换方案](NOISE_PLAN_CN.md) |
+| 最后关熵的 1,000 轮有哪些变化？ | [相对均匀组的变化](RELATIVE_CN.md) · [末三次均值和终点差](MEAN_CATALOG_CN.md) · [完成时间与动作噪声](TIME_CATALOG_CN.md) · [冻结策略的噪声互换方案](NOISE_PLAN_CN.md) |
 | 在新旧策略间切换能多成功几局？ | [验证集选阈值](ROUTING_CN.md) · [路由试接](ROUTE_PILOT_CN.md) · [更新风险、不分裂的五库实测](ROUTE_FLOWPLAIN59_CN.md) |
 | 延后关熵时间有帮助吗？ | [从 58,000 轮延训](GROW_CN.md) · [直接关熵对照](COOLDOWN_CN.md) · [同预算均匀组](FLAT_CN.md) |
 
