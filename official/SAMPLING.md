@@ -1,6 +1,6 @@
 # Testing changes to risk resampling
 
-We vary how environments are sampled during PPO continuation. We keep the original reward, zero entropy bonus, uncapped training, and the same policy and optimizer at update 53,000. Each run uses two workers, 4,096 environments per worker and 32 actions per update. The endpoint after 1,000 updates represents 262,144,000 actions. Each candidate is compared with the [same ordinary PPO run on this host](parallelStudy.json), using matched initial catalogs, reset material and initial observations. No candidate sees alternative actions when selecting a state to copy.
+We vary how environments are sampled during PPO continuation. We keep the original reward, zero entropy bonus, uncapped training, and the same policy and optimizer at update 53,000. Each run uses two workers, 4,096 environments per worker and 32 actions per update. The endpoint after 1,000 updates represents 262,144,000 actions. We compare candidates to ordinary PPO on their own host, using the [parallel host reference](parallelStudy.json) or the [original host reference](historyScreen.json) as specified in each screen, using matched initial catalogs, reset material and initial observations. No candidate sees alternative actions when selecting a state to copy.
 
 ## How to read the results
 
@@ -758,3 +758,60 @@ Each transition goes from the reference to the candidate on the same trial. Earl
 </details>
 
 A [post-hoc breakdown of training slots](blendSlots53.json) shows why raw failure counts can be misleading. Among 16,384 slots per pair, the top 164 ranked by the combined sampler's safety counts accounted for 92.05% and 85.02% of the excess safety terminations. In the first pair, the leading three slots produced 36,796 safety terminations versus 829 in ordinary PPO while occupying 0.101% of the sampler's steps. The corresponding per-epoch loss coefficients summed to 831.5 versus 829. These are sums of coefficients, not gradient measurements. The [calculation](blend_slots.py) also reverses which arm ranks the slots. It breaks ties by worker then slot and reports both extremes across tied choices. [Results by task and initial-state family](confirmBlend53Cells.json) use the four evaluation tables and do not affect the decision.
+
+## Screening different ways to estimate risk and cost
+
+These four proposals ran on the original host against its [matched ordinary model](historyScreen.json), which succeeded in 20,240 of 20,480 trials. Their adaptive fraction is 50% and the decay half-life is 300 updates. Each proposal uses smoothed estimates of failure probability f and duration L. The variants with a start type pool 32 pseudo-observations from the task into the observed start type, then add 32 from that type to the individual slot. This pooling describes the episodes actually drawn. Only the five tasks receive equal quotas. In the variance variants the score is √(f(1−f)/L), which gives less priority to near-certain failures. The other scores are √(f/L) and √f divided by the fourth root of L. We chose these as empirical alternatives. The [reference replay](priorReplay66.json) verifies the 40 original probability updates before substituting the alternatives on the same past observations. It does not model subsequent changes to those observations or the policy.
+
+We [locked Start type and variance](choiceWave8.json) for two independent training pairs. It gained 58 successes on the development table.
+
+![Success and paired change on the development table](priorStudy.png)
+
+[中文图](priorStudyCN.png)
+
+| Policy | Successes | Five-task mean | Safety | Timeout | Won | Lost | Δ pp [95% interval] |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Start at 53k | 20,209 | 98.677% | 206 | 65 | — | — | — |
+| Ordinary PPO | 20,240 | 98.828% | 182 | 58 | — | — | — |
+| Start type and variance | 20,298 | 99.111% | 135 | 47 | 198 | 140 | +0.283 [+0.110, +0.469] |
+| Start type | 20,258 | 98.916% | 167 | 55 | 205 | 187 | +0.088 [−0.116, +0.294] |
+| Variance | 20,260 | 98.926% | 174 | 46 | 191 | 171 | +0.098 [−0.093, +0.287] |
+| Start type, fourth root cost | 20,259 | 98.921% | 156 | 65 | 190 | 171 | +0.093 [−0.094, +0.283] |
+
+| Policy | Large gear | 16 mm peg | 12 mm peg | 8 mm rod | RJ45 |
+|---|---:|---:|---:|---:|---:|
+| Start at 53k | 98.779% | 99.048% | 99.390% | 99.390% | 96.777% |
+| Ordinary PPO | 97.925% | 99.170% | 99.512% | 99.561% | 97.974% |
+| Start type and variance | 98.657% | 99.121% | 99.487% | 99.658% | 98.633% |
+| Start type | 98.389% | 98.999% | 99.512% | 99.512% | 98.169% |
+| Variance | 98.169% | 99.170% | 99.512% | 99.316% | 98.462% |
+| Start type, fourth root cost | 98.535% | 99.170% | 99.414% | 99.609% | 97.876% |
+
+Pooling by start type together with the variance score was the leading development configuration. It gained 30 clean completions on the large gear and 27 on RJ45. The three other settings ranged from +18 to +20 overall. The [four-way contrast](PRIOR.md) includes a history-only reference. It cannot establish an interaction from a single training pair. The four endpoints and their development data remain separate from confirmation.
+
+| Training run | Completions | Failures | Safety | Timeout | Root ESS | Mean arm SD | Model SHA prefix |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Ordinary PPO | 4,557,733 | 49,575 | 38,426 | 11,149 | 49,575 | 0.3050 | 89e70245 |
+| Start type and variance | 4,365,312 | 64,298 | 50,861 | 13,437 | 54,693 | 0.3039 | 82b90d7c |
+| Start type | 4,334,914 | 81,442 | 65,557 | 15,885 | 55,651 | 0.3041 | 0114d461 |
+| Variance | 4,582,016 | 66,635 | 51,638 | 14,997 | 57,615 | 0.3044 | 73c67c1b |
+| Start type, fourth root cost | 4,132,020 | 76,385 | 59,004 | 17,381 | 58,871 | 0.3053 | bf670ab3 |
+
+<details>
+
+<summary>How outcomes changed on paired trials</summary>
+
+| Comparison | Early to clean | Clean to early | Later to clean | Clean to later | Timeout to clean | Clean to timeout | Safety to timeout | Timeout to safety | Net clean | Actions on common successes |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Start type and variance | 27 | 22 | 118 | 78 | 53 | 40 | 4 | 2 | 58 | −0.05 |
+| Start type | 31 | 27 | 123 | 111 | 51 | 49 | 2 | 3 | 18 | 0.07 |
+| Variance | 20 | 19 | 118 | 111 | 53 | 41 | 1 | 1 | 20 | 1.08 |
+| Start type, fourth root cost | 25 | 18 | 120 | 105 | 45 | 48 | 5 | 1 | 19 | 0.50 |
+
+Each transition goes from the reference to the candidate on the same trial. Early and later refer to safety failures by action five and after action five. Changes between safety failure and timeout do not affect clean success. The last column gives the mean change in actions where both succeeded. A negative value means earlier completion.
+
+[All transitions by task and against the starting policy](priorStudyOutcomes.json) come from [search_outcomes.py](search_outcomes.py).
+
+</details>
+
+[Pilot checks](priorPilot.json) · [Matched development results](priorStudy.json) · [Audit code](prior_study.py)
