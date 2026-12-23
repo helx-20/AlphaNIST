@@ -2,7 +2,9 @@
 import numpy as np
 import torch
 
-from global_transfer import top,counts,metrics,labels
+from global_transfer import top,counts,metrics,labels,detail
+from pool_evidence import births
+from test_seed_selection import reject
 
 
 def run():
@@ -26,6 +28,20 @@ def run():
     np.testing.assert_allclose(all_rows[0],[p[0]/q[0]]*3)
     assert abs(metrics(first,s,p)['top']['0.01']['coverage']-.125)<1.e-12
     assert abs(metrics(first,s,p)['top']['0.1']['coverage']-1)<1.e-12
+    # The global one-percent cutoff need not provide one percent in each task.
+    grid=np.repeat(np.arange(5),40)
+    base=.2/np.bincount(grid)[grid]
+    prediction=np.arange(len(grid))/len(grid)
+    all_bad=np.tile([3.,1.,0.],(len(grid),1))
+    d1=detail(all_bad,prediction,base,grid)
+    assert abs(d1['observed']-.25)<1.e-10
+    assert abs(d1['by_task']['rj45']['global_top1_target']-.01)<1.e-10
+    assert abs(d1['top']['0.01']['coverage']-.01)<1.e-10
+    assert all(abs(d['within_top10_coverage']-.1)<1.e-10 for d in d1['by_task'].values())
+    at=np.array([2,1,0,6,7])
+    slot=np.array([0,1,2,3,4])
+    births(at,slot,np.array([6,6,0]),np.array([3,3,2]))
+    reject(lambda:births(at,slot,np.array([6,6,0]),np.array([3,3,1])))
     # Dropping the final reset of lane zero would censor an allegedly complete start.
     d['draw_summary']['resets']=torch.tensor(raw[-1][:-1])
     try:

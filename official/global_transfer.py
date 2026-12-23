@@ -1,4 +1,4 @@
-"""Out-of-catalog classifier comparisons on the unsplit mixed-reset training arm."""
+"""Check initial ranking prospectively on the first thousand updates, before any refresh."""
 import json
 from pathlib import Path
 import sys
@@ -8,8 +8,11 @@ import torch
 
 from pool_catalog import SIZE,WIDTH,SEEDS,location
 from refresh_fit import signature
-from search_trial import Trial,SAFETY
-from state_risk import Risk,digest,load,predict
+from search_trial import SAFETY
+from state_risk import digest,load
+from fixed_five import TASKS
+from pool_evidence import inputs,starts,births
+from pool_publish import BANK,REFERENCE,CLASSIFIER,OFFICIAL,source,trace
 
 
 def top(score,p,cut):
@@ -83,69 +86,133 @@ def metrics(hist,score,p):
     return out
 
 
+def predictions(root,name,iteration):
+    """The old risk model is prospective. Later models reuse these slots and are descriptive."""
+    if not iteration:
+        assert name=='original'
+        path=root/'rollouts'/'StableEqual20.pt'
+        assert digest(path)==SAFETY and signature(load(path)['model'])==CLASSIFIER
+        return dict(classifier=CLASSIFIER,model=SAFETY,fit='pre-existing'),inputs(root)[1]
+    assert name in ('flowplain','flowtree') and iteration in (1,2)
+    from flow_hook import rescore
+    tag=f'Search{name.capitalize()}S66U5000'
+    logs=Path(tag+'.log').read_text().splitlines()
+    folder=root/'target20'/'search'/tag
+    tick=64000*iteration
+    path=folder/f'risk-{tick}.pt'
+    proof=load(path)
+    fit=proof['summary']
+    current=signature(proof['model'])
+    assert current==fit['current'] and fit['reference']==REFERENCE and fit['at']==tick
+    previous=CLASSIFIER if iteration==1 else signature(load(folder/'risk-64000.pt')['model'])
+    assert fit['previous']==previous
+    for k in (0,1):
+        assert sum(s.startswith(f'FLOW_READY {k} {tick} {current} {digest(path)} ') for s in logs
+                   if s.startswith('FLOW_READY '))==1
+    risk=rescore(proof['model'],location(root),REFERENCE)
+    assert torch.equal(risk,proof['scores'])
+    return dict(classifier=current,model=digest(path),fit=name,at=tick,retrospective=True),risk.numpy()
+
+
+def stream(path,seed,ticks,ref):
+    tasks,_,p,q=ref
+    part=load(path)
+    assert part['seed']==seed and part['bank']==BANK and part['ticks']==ticks
+    draws=part['draws']
+    at,slot,_=starts(draws,seed,ticks,tasks,p,q)
+    failed=part['failures']
+    assert failed.dtype==torch.float64 and failed.ndim==2 and failed.shape[1]==7
+    x=failed.numpy()
+    assert np.isfinite(x).all() and x.min()>=0 and x[:,5].min()>0
+    assert np.array_equal(x[:,:4],x[:,:4].astype(np.int64))
+    end,root,index,safe=x[:,:4].astype(np.int64).T
+    assert np.all(np.diff(end)>0) and end[-1]<ticks*WIDTH and safe.max()<=1
+    assert len(np.unique(root))==len(root) and (end>=root).all()
+    assert np.array_equal(x[:,4],(p[index]/q[index]).astype(np.float32))
+    assert np.all((end-root)[safe==0]==349*WIDTH)
+    births(at,slot,root,index)
+    # All starts close naturally in this arm. A completed path is immediately followed by a reset.
+    assert len(at)>WIDTH
+    sample=labels(dict(mode='control',ticks=ticks,draw_summary=draws),
+                  dict(n=WIDTH,ticks=ticks,rows=failed),SEEDS.index(seed))
+    order=np.lexsort((at//WIDTH,at%WIDTH))
+    keep=np.diff(at[order]%WIDTH)==0
+    finished=slot[order[:-1][keep]]
+    totals=np.stack([np.bincount(tasks[v],minlength=5) for v in (finished,index,index[safe==1])],1)
+    assert totals[:,0].sum()==len(at)-WIDTH and totals[:,1].sum()==len(root)
+    return sample,totals,dict(seed=seed,sha=digest(path),starts=len(at),completed=len(finished),
+                              failed=len(end),eligible=len(sample[0]),failed_eligible=int((sample[2]>0).sum()))
+
+
+def detail(hist,score,p,tasks):
+    overall=metrics(hist,score,p)
+    overall['ratio']=overall['predicted']/overall['observed']
+    overall['by_task']={}
+    top1=top(score,p,.01)
+    all_failed=hist[:,1:].sum()
+    for k,name in enumerate(TASKS):
+        selected=tasks==k
+        h=hist[selected]
+        base=p[selected]
+        mass=h.sum(1)
+        bad=h[:,1:].sum(1)
+        assert bad.sum()>0
+        predicted=score[selected]@mass/mass.sum()
+        observed=bad.sum()/mass.sum()
+        within=top(score[selected],base/base.sum(),.10)
+        z=top1[selected]
+        overall['by_task'][name]=dict(predicted=predicted,observed=observed,ratio=predicted/observed,
+                                      share_of_failures=bad.sum()/all_failed,
+                                      within_top10_coverage=within@bad/bad.sum(),
+                                      within_top10_rate=within@bad/(within@mass) if within@mass else None,
+                                      global_top1_target=z@base,global_top1_captured=z@bad/all_failed)
+    assert abs(sum(v['global_top1_captured'] for v in overall['by_task'].values())-overall['top']['0.01']['coverage'])<1.e-10
+    return overall
+
+
 @torch.no_grad()
-def run(root):
-    search=root/'target20'/'search'
-    pool=location(root)
-    arm=Trial('poolplain',66,1000)
-    proof=Path(arm.stem+'.json')
-    record=json.loads(proof.read_bytes())
-    assert record['arm']=='control' and record['solver_faults']==0
-    assert record['reference']['sha']==digest(pool/'reference.pt')
-    ref=load(pool/'reference.pt')
-    assert ref['model']==SAFETY and record['start']==digest(Path(Path('stable.path').read_text().strip()))
-    archive=Path('rollingAudit6000.json')
-    data=json.loads(archive.read_bytes())
-    assert data['stem']=='SearchRollingS66U6000' and len(data['fits'])==2
-    models=[]
-    for k in range(3):
-        path=(root/'rollouts'/'StableEqual20.pt' if k==0 else
-              search/data['stem']/f'risk-{k*64000}.pt')
-        assert digest(path)==(SAFETY if k==0 else data['fits'][k-1]['sha'])
-        raw=load(path)
-        state=raw['model']
-        sha=signature(state)
-        if k:
-            assert data['fits'][k-1]['fit']==raw['summary']
-            assert raw['summary']['current']==sha and raw['summary']['previous']==models[-1][0]
-        model=Risk(3)
-        model.load_state_dict(state)
-        models.append((sha,model.eval()))
-    rows=[]
-    scores=torch.zeros((3,SIZE),dtype=torch.float64)
-    for rank,s in enumerate(SEEDS):
-        path=pool/f'inputs-{s}.pt'
-        assert digest(path)==ref['parts'][rank]
-        x=load(path)
-        assert x['seed']==s and x['bank']==record['reference']['bank']
-        for j,(_,model) in enumerate(models):
-            y=predict(model,x['features']).softmax(1)
-            if j==0:
-                torch.testing.assert_close(y,ref['predictions'][rank],rtol=1.e-5,atol=1.e-6)
-                y=ref['predictions'][rank]
-            scores[j]+=y[:,1:].double().sum(1)/2.
-        del x
-        book=record['ranks'][rank]
-        path=search/arm.stem/f'control-{s}.pt'
-        bills=search/arm.stem/f'coverage-control-{s}.pt'
-        assert digest(path)==book['record'] and digest(bills)==book['coverage']
-        rec=load(path)
-        if not rank:
-            p,q=rec['p'].numpy(),rec['q'].numpy()
-        else:
-            assert np.array_equal(rec['p'].numpy(),p) and np.array_equal(rec['q'].numpy(),q)
-        rows.append(labels(rec,load(bills),rank))
-    assert torch.equal(scores[0],ref['scores'])
-    all_rows,first,info=counts(rows,p,q)
+def run(root,budget=5000,refresh=0):
+    assert budget in (36,5000) and refresh in (0,1,2)
+    age=54036 if budget==36 else 55000
+    assert not refresh or budget==5000
+    ticks=(age-54000)*32
+    raw,model=source('poolplain',age)
+    proof=trace(raw,'poolplain',age)
+    assert proof['parent']==OFFICIAL and proof['ticks']==ticks
+    folder=root/'target20'/'search'/proof['stem']
+    ref=inputs(root)
+    tasks,risk,p,q=ref
+    paths=[folder/f'first-block-{s}.pt' for s in SEEDS]
+    rows,counts_by_worker,files=zip(*(stream(f,s,ticks,ref) for f,s in zip(paths,SEEDS,strict=True)),strict=True)
+    count=np.sum(counts_by_worker,axis=0)
+    if budget==5000:
+        _,d,c,s,_=np.array(proof['training']).T
+        assert np.array_equal(count,np.stack((d,d-c,s),1))
+    else:
+        pilot=json.loads(Path(proof['stem']+'.json').read_bytes())
+        assert pilot['model']['sha']==digest(model)
+        assert np.array_equal(count,np.array(pilot['total']['by_task'])[:,1:])
+    from global_audit import reference
+    from pool_catalog import check
+    original,rebuilt=reference(root,check(root,BANK))
+    assert np.array_equal(risk,rebuilt) and original['sha']==REFERENCE
+    per_episode,first,info=counts(rows,p,q)
     assert abs(first.sum()+info['unseen_mass']-1)<1.e-10
-    report=[]
-    for (sha,_),score in zip(models,scores.numpy(),strict=True):
-        report.append(dict(model=sha,per_episode=metrics(all_rows,score,p),first_per_slot=metrics(first,score,p)))
-    return dict(control=digest(proof),rolling=digest(archive),catalog=ref['bank'],inputs=ref['parts'],
-                final_start=32000-350,totals=info,models=report)
+    assert info['complete']==sum(r['eligible'] for r in files)
+    assert info['failed']==sum(r['failed_eligible'] for r in files)
+    reports=[]
+    for name,k in [('original',0)]+[(m,i) for i in range(1,refresh+1) for m in ('flowplain','flowtree')]:
+        stamp,score=predictions(root,name,k)
+        if not k:
+            assert np.array_equal(risk,score)
+        reports.append(dict(**stamp,per_episode=detail(per_episode,score,p,tasks),
+                            first_per_slot=detail(first,score,p,tasks)))
+    return dict(arm=proof['stem'],parent=OFFICIAL,policy=digest(model),log=proof['log'],files=files,
+                catalog=BANK,inputs=original['inputs'],reference=REFERENCE,through=age,
+                final_start=ticks-350,totals=info,models=reports)
 
 
 if __name__=='__main__':
-    assert len(sys.argv)==2
+    assert len(sys.argv)==4
     torch.set_num_threads(4)
-    print(json.dumps(run(Path(sys.argv[1])),allow_nan=False,indent=2))
+    print(json.dumps(run(Path(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3])),allow_nan=False,indent=2))
