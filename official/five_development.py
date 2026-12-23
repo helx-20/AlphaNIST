@@ -69,7 +69,10 @@ def five_log(machine,name,seed,entry,model,train_log,folder):
         return [s for s in lines if s.startswith(key+' ')]
     header,=records('FIVE_DEV')
     gpu=int(header.split()[4])
-    assert gpu in range(3 if machine=='original' else 8)
+    assert gpu in range(4 if machine=='original' else 8)
+    if machine=='original':
+        card='RTX 3090' if gpu in (2,3) else 'RTX 4090'
+        assert f'NVIDIA GeForce {card},' in records('EVAL_START')[0]
     assert header==f'FIVE_DEV {machine} {name} {seed} {gpu} {entry["sha"]} {train_log} {BANKS[seed]} {EVAL}'
     begin,=records('EVAL_START')
     assert begin.split()[1]==str(gpu) and Path(begin.split()[-1])==model
