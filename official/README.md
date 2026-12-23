@@ -13,6 +13,8 @@ The [ordinary and recursive continuations](TARGET.md#matched-1000-update-results
 | Does risk resampling beat ordinary PPO at the same budget? | [Screens and independent replication](SEARCH_RESULTS.md) |
 | How do the sampling parameters affect success? | [Parameter screens and replications](SAMPLING.md) and [study design](VARIANTS.md) |
 | Can timing scores locate safety failures sooner? | [Frozen policies at matched copy counts](TIMING.md) |
+| Did the first improvement repeat on fresh data? | [Longer history and the unchanged repeat](LONG_MEMORY.md) and [breakdown by start family and task](MEMORY_CELLS.md) |
+| How are the memory comparison and catalog checks matched? | [Same-seed comparison](DECAY.md) and [cross-catalog evaluation plan](FAMILIAR.md) |
 | Is the development control unusually weak? | [Same-table replays](REVISIT.md) |
 | What happens when only failures cost one? | [Matched continuations, timeouts and action noise](FAILURE.md) |
 | What does a lower success rate say about reward? | [Completion times, discounting and terminal gradients](REWARD.md) |

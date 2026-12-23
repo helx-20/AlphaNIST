@@ -142,6 +142,22 @@ HEADER='| 方法及记录 | 普通 PPO | 方法 | 两对各净增成功局数 | 
 SEP='|---|---:|---:|---:|---:|---|'
 
 
+def followup_status(root,first):
+    if not (root/'confirmRepeat53.json').is_file():
+        return ''
+    a,_=read(root,STUDIES[first][1])
+    b,_=read(root,'confirmRepeat53')
+    assert a['result']['passed'] and b['plan']['repeat_of']==first
+    assert a['plan']['method']==b['plan']['method']
+    name=LABEL[a['plan']['method']]
+    def delta(d):
+        v=d['result']['contrasts']['pooled']['macro']
+        return f"{v['pp']:+.3f}"
+    note=('追加复现也通过。' if b['result']['passed'] else '追加复现未通过，首次增益尚未复现。')
+    return (f'第 {first} 组（{name}）首次增益为 {delta(a)} 个百分点，'
+            f'原样复现为 {delta(b)} 个百分点。**{note}**')
+
+
 def run(root=ROOT):
     used=set()
     screens=[]
@@ -183,10 +199,15 @@ def run(root=ROOT):
                 '| 组号及数据 | 方法 | 普通 PPO | 方法 | 净增成功局数 | 筛选结果 |',
                 '|---|---|---:|---:|---:|---|',*paired,'']
     repeat=additional(root,first,used)
+    diagnostics=[f'[{label}]({doc})' for doc,label in (
+        ('MEMORY_CELLS.md','35 种开局组合'),('DIFFICULTY.md','按起点策略表现拆分'),
+        ('DECAY_CN.md','同种子半衰期对照'),('FAMILIAR_CN.md','续训初态表与其他表的差异'))
+        if (root/doc).is_file()]
     return '\n'.join([
         '# AlphaNIST 五任务成功率对照','',
         f'已完成 **{total} 个候选**的等预算筛选和 **{len(checks)} 个候选**的独立复核，'
-        f'其中 **{passed} 个**满足[预先约定的复核条件](SEARCH.md#confirmation)。','',
+        f'其中 **{passed} 个**满足[预先约定的复核条件](SEARCH.md#confirmation)。'
+        +followup_status(root,first),'',
         '每组都从第 53,000 次更新的同一策略和优化器出发，使用原奖励，熵系数为零。'
         '两卡共 8,192 个环境，续训 1,000 次，共 262,144,000 个环境步。'
         '训练不限幅，测试限幅系数为 0.9，每局 15 秒。'
@@ -197,6 +218,7 @@ def run(root=ROOT):
         '区间按初态槽配对抽样，仅覆盖测试抽样波动。两对训练不足以精确估计换种子的波动，多次尝试也会增加偶然通过的机会。','',
         HEADER,SEP,*checks,'',*repeat,
         *(['[长记忆抽样的公式、更新时点和分任务结果](LONG_MEMORY.md)',''] if repeat else []),
+        *([' · '.join(diagnostics),''] if diagnostics else []),
         '## 筛选记录','',
         '第 1–12 组的每个候选使用同一批 20,480 局开发测试，与同一台机器上的普通 PPO 比较。'
         '每组仅选有正增益的第一名，平局按表中顺序决定。'

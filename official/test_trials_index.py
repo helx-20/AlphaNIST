@@ -8,12 +8,18 @@ from test_paired_development import example
 from paired_development import reference
 import shutil
 
-from trials_index import ROOT,run
+from trials_index import ROOT,run,followup_status
 
 
 def test():
+    if (ROOT/'confirmRepeat53.json').is_file():
+        head=run(ROOT).splitlines()[2]
+        assert '首次增益为 +0.125 个百分点' in head and '原样复现为 +0.041 个百分点' in head
+        assert '首次增益尚未复现' in head
+
     with TemporaryDirectory() as tmp:
         root=Path(tmp)
+        assert followup_status(root,None)==''
         for f in ['choice45','confirm45','searchScreen','choiceWave4','confirmVariants52','variantStudy']:
             shutil.copyfile(ROOT/(f+'.json'),root/(f+'.json'))
         report=run(root)
