@@ -88,3 +88,16 @@ def crosscheck(data,cohort,rows,cells,n=N):
     expected=torch.stack(((end-1)*n+lane,(end-length)*n+lane,slot,length,label,bits,cells[slot]%5,ticket),1)
     assert torch.equal(data['meta'][:,[0,1,2,3,5,6,7,8]].long(),expected)
     return len(expected)
+
+def live_rows(draw,cohort):
+    """Read the committed ledger plus its unflushed suffix without advancing the sampler."""
+    assert draw.ticks==cohort.at and not draw.sealed and 0<=draw.ticks-draw.offset<draw.block
+    chunks=[x for x in draw.chunks if len(x) and x[-1,0]>cohort.start]
+    k=draw.ticks-draw.offset
+    if k:
+        pending=draw.buf[:k]
+        i,j=torch.where(pending[:,:,2]>0)
+        chunks.append(torch.cat((torch.stack((draw.offset+i+1,j),1).int(),pending[i,j]),1).cpu())
+    rows=torch.cat(chunks)
+    born=rows[:,0]-rows[:,3]
+    return rows[(born>=cohort.start)&(born<cohort.stop)]

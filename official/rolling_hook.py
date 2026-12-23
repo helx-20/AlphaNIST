@@ -5,7 +5,7 @@ from pathlib import Path
 import torch
 import torch.distributed as dist
 from rolling_fit import train
-from rolling_samples import N,Paths,schedule
+from rolling_samples import N,Paths,schedule,live_rows,crosscheck
 from rolling_law import snapshot
 from refresh_fit import samples,signature
 from state_risk import digest,load
@@ -55,6 +55,13 @@ class Rolling:
         paths=samples(self.folder,tick)
         payload=self.samples.collect(c)
         payload.update(rank=self.rank,network=self.state)
+        ledger=live_rows(self.draw,c)
+        n=crosscheck(payload,c,ledger,self.draw.cells)
+        path=self.folder/f'ledger-{tick}-{self.rank}.pt'
+        with path.open('xb') as out:
+            torch.save(ledger,out)
+        event('ROLLING_CHECK',self.rank,tick,n,digest(path))
+        del ledger
         with paths[self.rank].open('xb') as out:
             torch.save(payload,out)
         del payload

@@ -43,6 +43,18 @@ def test_samples():
     rows=torch.cat([torch.stack((field*2,lanes,lanes,field*2,1+unsafe.long()*2,bits,lanes),1),
                     torch.stack((field*352,lanes,lanes,field*350,field*2,bits,lanes+n),1)]).int()
     assert crosscheck(data,cohort,rows,lanes,n)==10
+    from types import SimpleNamespace
+    from rolling_samples import live_rows
+    # The last terminal is still in the unflushed block. Ignore non-terminal garbage.
+    buf=torch.full((128,n,5),-1,dtype=torch.int32)
+    buf[:,:,2]=0
+    buf[51,:]=rows[5:,2:]
+    draw=SimpleNamespace(ticks=353,sealed=False,offset=300,block=128,chunks=[rows[:5]],buf=buf)
+    assert torch.equal(live_rows(draw,cohort),rows)
+    assert draw.offset==300 and len(draw.chunks)==1
+    draw.offset=353
+    draw.chunks.append(rows[5:])
+    assert torch.equal(live_rows(draw,cohort),rows)
     for col in range(rows.shape[1]):
         changed=rows.clone()
         changed[1,col]+=1
