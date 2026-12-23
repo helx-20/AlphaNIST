@@ -6,6 +6,7 @@ from online_starts import SPAN,CAP,FIELDS,MEMORY,options
 from reset_strata import STRATA,reconstruct,replay_order
 from slot_projection import score
 from slot_prior import PRIORS,LONG_PRIORS,reference
+from reset_schedule import SCHEDULE,check_fraction
 from risk_bands import BANDS,reference as band_reference
 from joint_reset import JOINT,reference as joint_reference
 from cause_tilt import TILTS,reference as cause_reference
@@ -106,7 +107,7 @@ def versions(cells,summary,first,ticks,slots,data=None,*,method=None):
             elif method in JOINT:
                 q=torch.from_numpy(joint_reference(cells.numpy(),hist[:,:3].numpy(),method))
             elif method in BANDS:
-                q=torch.from_numpy(band_reference(cells.numpy(),hist[:,:3].numpy(),method,summary['band_info']))
+                q=torch.from_numpy(band_reference(cells.numpy(),hist[:,:3].numpy(),method,summary['band_info'],refresh=j))
             elif method in (*PRIORS,*LONG_PRIORS):
                 q=torch.from_numpy(reference(cells.numpy(),hist[:,:3].numpy(),method))
             elif data is None:
@@ -133,6 +134,11 @@ def versions(cells,summary,first,ticks,slots,data=None,*,method=None):
                             safety=int((chosen&(result==3)).sum()),weight=float(w.sum()),
                             square=float(w@w),min_ratio=float((p/table[j]).min()),
                             max_ratio=float((p/table[j]).max()),draws=np.bincount(task[chosen],minlength=5).tolist()))
+        if method in SCHEDULE:
+            alpha=check_fraction(method,j)
+            tv=float(np.abs(law-p.numpy()).sum()*.5)
+            assert tv<=alpha+1.e-12
+            windows[-1].update(mix=alpha,tv=tv)
         if method in JOINT:
             t=cells.numpy().astype(np.int64)%5
             windows[-1].update(task_mass=np.bincount(t,law,minlength=5).tolist(),

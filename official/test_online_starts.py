@@ -131,7 +131,10 @@ def test(rms=False,method='history',band_info=None):
                 new=~old
                 continuous=(s[:,None]==s[None,:])&old[:,None]&new[None,:]
                 i,j=torch.where(continuous)
-                if len(i) and (method=='strata' or (acc.episode_ratio[i]!=acc.episode_ratio[j]).any()):
+                same_law=method=='strata' or (method=='bandback' and b==boundaries[0])
+                if same_law:
+                    assert torch.equal(sam.ratio,sam.previous)
+                if len(i) and (same_law or (acc.episode_ratio[i]!=acc.episode_ratio[j]).any()):
                     assert torch.equal(acc.episode_ratio[i],sam.previous[s[i]])
                     assert torch.equal(acc.episode_ratio[j],sam.ratio[s[j]])
                     snapshots[b]=True
@@ -167,7 +170,11 @@ def test(rms=False,method='history',band_info=None):
         assert all(x['min_ratio']==x['max_ratio']==1 for x in win)
     else:
         assert parts['any']['reset']['root_ess']<2*len(billed)
-        assert win[0]['min_ratio']==1 and win[1]['min_ratio']<1<win[1]['max_ratio']<sam.max_weight
+        assert win[0]['min_ratio']==1
+        k=2 if method=='bandback' else 1
+        if k==2:
+            assert win[1]['min_ratio']==win[1]['max_ratio']==1.
+        assert win[k]['min_ratio']<1<win[k]['max_ratio']<sam.max_weight
     for key in ('laws','rows','limits','uniforms','cdf'):
         x=copy.deepcopy(result)
         a=x['draw_summary'][key]

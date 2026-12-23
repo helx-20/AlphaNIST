@@ -2,6 +2,7 @@ from copy import deepcopy
 from pathlib import Path
 import sys
 import torch
+from reset_schedule import SCHEDULE
 from risk_bands import groups,prepare,verify,BANDS,reference
 from online_starts import propose
 from online_report import verify as replay
@@ -25,10 +26,11 @@ def test():
         assert g[::5].tolist()==[0]*2+[1]*4+[2]*5+[3]*15+[4]*26+[5]*51
         info=dict(groups=g,probabilities=probs)
         for past in (h,h*0):
-            q=propose(cells,past,m,info)
-            ref=reference(cells.numpy(),past.numpy(),m,info)
+            q=propose(cells,past,m,info,refresh=10)
+            ref=reference(cells.numpy(),past.numpy(),m,info,refresh=10)
             torch.testing.assert_close(q,torch.from_numpy(ref),rtol=1e-12,atol=1e-15)
-            assert (q>=.5*uniform).all()
+            floor=1-max(SCHEDULE[m]) if m in SCHEDULE else .5
+            assert (q>=floor*uniform).all()
             if not past.any():
                 torch.testing.assert_close(q,uniform,rtol=1e-13,atol=1e-15)
         t=Trial(m,102,1000)

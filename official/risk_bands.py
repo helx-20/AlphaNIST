@@ -2,6 +2,7 @@
 import hashlib
 import numpy as np
 import torch
+from reset_schedule import SCHEDULE,check_fraction
 from bounded_reset import LIMITS,from_knots
 
 
@@ -9,7 +10,7 @@ from bounded_reset import LIMITS,from_knots
 FIRST_BANDS={'bandweak':(8,'safety'),'band':(32,'safety'),
        'bandfirm':(128,'safety'),'bandtotal':(32,'any')}
 LONG_BANDS={'bandlong':(32,'any'),'bandvar':(32,'any')}
-BANDS={**FIRST_BANDS,**LONG_BANDS,**{m:(32,'any') for m in LIMITS}}
+BANDS={**FIRST_BANDS,**LONG_BANDS,**{m:(32,'any') for m in (*LIMITS,*SCHEDULE)}}
 CUTS=(1,5,10,25,50)
 CATEGORIES=6
 
@@ -58,12 +59,12 @@ def score(cells,h,method,info):
     return (mass/(length+strength*cost)).sqrt()
 
 
-def reference(cells,h,method,info):
+def reference(cells,h,method,info,*,refresh=None):
     """Recompute all boundaries and proposal masses with a sorted NumPy reference."""
     out=np.empty(len(cells))
     prob=info['probabilities'].numpy().astype(np.float64)
-    value=prob[:,1]+(prob[:,2] if method in ('bandtotal','bandlong','bandvar',*LIMITS) else 0)
-    w=dict(bandweak=8,band=32,bandfirm=128,bandtotal=32,bandlong=32,bandvar=32,bandfloor=32,bandlimit=32)[method]
+    value=prob[:,1]+(prob[:,2] if method in ('bandtotal','bandlong','bandvar',*LIMITS,*SCHEDULE) else 0)
+    w=32 if method in SCHEDULE else dict(bandweak=8,band=32,bandfirm=128,bandtotal=32,bandlong=32,bandvar=32,bandfloor=32,bandlimit=32)[method]
     for task in range(5):
         i=np.flatnonzero(cells%5==task)
         i=i[np.lexsort((i,-value[i]))]
@@ -84,6 +85,10 @@ def reference(cells,h,method,info):
             out[k]=np.sqrt(risk/((h[k,0]+w*cost)/visits))
         if method in LIMITS:
             out[i]=from_knots(out[i],LIMITS[method])
+        elif method in SCHEDULE:
+            assert refresh is not None and refresh>=1
+            alpha=check_fraction(method,refresh)
+            out[i]=.2*((1-alpha)/len(i)+alpha*out[i]/out[i].sum())
         else:
             out[i]=.1/len(i)+.1*out[i]/out[i].sum()
         assert abs(out[i].sum()-.2)<1.e-12

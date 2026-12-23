@@ -439,6 +439,7 @@ def run(root,arm,updates,*,trial=None):
     if online:
         from online_starts import MEMORY
         from slot_prior import PRIORS,LONG_PRIORS
+        from reset_schedule import SCHEDULE,record as mix_record
         from bounded_reset import LIMITS
         from risk_bands import BANDS,LONG_BANDS
         from joint_reset import JOINT
@@ -458,6 +459,8 @@ def run(root,arm,updates,*,trial=None):
             strength,label=BANDS[trial.name]
             result.update(proposal_mix=.5,half_life_updates=300,
                           stratum_prior=32,slot_prior=strength,rank_by=label)
+            if trial.name in SCHEDULE:
+                result.update(proposal_mix=max(SCHEDULE[trial.name]),schedule=mix_record(trial.name,ranks))
             if trial.name in LIMITS:
                 result.update(allocation='bounded proportional',min_q_over_p=.5,
                               max_q_over_p=LIMITS[trial.name])

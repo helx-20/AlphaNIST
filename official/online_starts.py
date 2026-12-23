@@ -2,6 +2,7 @@
 import torch
 from target_reset import TestStarts,probabilities
 from slot_prior import PRIORS,LONG_PRIORS,value
+from reset_schedule import SCHEDULE,fraction
 from bounded_reset import LIMITS,allocate
 from risk_bands import BANDS,LONG_BANDS,score as stratified
 from joint_reset import JOINT,propose as across
@@ -20,6 +21,8 @@ FIELDS=('end','lane','slot','length','result','ratio_bits','ticket')
 
 
 def options(method):
+    if method in SCHEDULE:
+        return max(SCHEDULE[method]),HALF
     if method in LONG_PRIORS or method in LONG_BANDS:
         return MIX,900*32
     if method in STRATA:
@@ -30,7 +33,7 @@ def options(method):
     return mix,updates*32
 
 
-def propose(cells,h,method='history',band_info=None):
+def propose(cells,h,method='history',band_info=None,*,refresh=None):
     """Posterior failure probability per expected action, estimated within task."""
     assert h.dtype==torch.float64 and h.shape==(len(cells),3) and (h>=0).all()
     assert (band_info is not None)==(method in BANDS)
@@ -42,6 +45,10 @@ def propose(cells,h,method='history',band_info=None):
         intensity=stratified(cells,h,method,band_info)
         if method in LIMITS:
             return allocate(cells,intensity,method)
+        if method in SCHEDULE:
+            assert refresh is not None and refresh>=1
+            part=fraction(method,refresh)
+            return probabilities(cells,intensity,mix=part,strong=part==.75)[1]
         return probabilities(cells,intensity,mix=MIX)[1]
     if method in (*PRIORS,*LONG_PRIORS):
         return probabilities(cells,value(cells,h,method),mix=MIX)[1]
@@ -145,7 +152,8 @@ class OnlineStarts(TestStarts):
         # The last start in this cohort has now had all 350 actions.
         assert torch.equal(issued.cpu(),closed[:,1]) and int(issued.sum())>0
         self.history.mul_(2.**(-SPAN/self.half)).add_(closed)
-        self._set_law(first,propose(self.cells,self.history,self.method,self.band_info))
+        law=propose(self.cells,self.history,self.method,self.band_info,refresh=c+1)
+        self._set_law(first,law)
 
     def _set_law(self,first,q):
         self.previous=self.ratio
