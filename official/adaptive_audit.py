@@ -2,6 +2,7 @@
 from ast import literal_eval
 import json
 import math
+import re
 from pathlib import Path
 import sys
 
@@ -20,6 +21,17 @@ def stem(n):
 
 
 def rows(lines,name):
+    if name=='CAP':
+        # A second rank can write its cap just after a progress bar without a newline.
+        prefix=r'reset_accumulator: +[0-9]{1,3}%\|[^|]*\| +[0-9]+/8192 \[[^\]]*(?:it/s|s/it)\]'
+        values=[]
+        for x in lines:
+            if 'CAP ' not in x:
+                continue
+            match=re.fullmatch('(?:'+prefix+r')?CAP (\S+)',x)
+            assert match is not None,'unexpected CAP record'
+            values.append(match[1])
+        return values
     return [x[len(name)+1:] for x in lines if x.startswith(name+' ')]
 
 

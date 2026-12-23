@@ -2,7 +2,7 @@ from types import SimpleNamespace
 import torch
 import json
 from adaptive_launch import describe,wrap_step,START_LR,OFFICIAL,check_parent
-from adaptive_audit import initial,partition
+from adaptive_audit import initial,partition,rows
 
 
 def reject(f,*args):
@@ -14,6 +14,11 @@ def reject(f,*args):
 
 
 def test():
+    bar='reset_accumulator:  69%|██████▉   | 5686/8192 [00:05<00:01, 1697.56it/s]'
+    assert rows([bar+'CAP 0.0','CAP 0.0'],'CAP')==['0.0','0.0']
+    assert rows([bar+'CAP 0.9'],'CAP')==['0.9']
+    reject(rows,['arbitrary text CAP 0.0'],'CAP')
+    reject(rows,['CAP 0.9CAP 0.0'],'CAP')
     log=[]
     env=SimpleNamespace()
     def guarded(x):
