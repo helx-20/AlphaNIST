@@ -1,8 +1,8 @@
 """Identify project files reachable by static imports for matched 53k trials.
 
-This covers local Python sources and the timing calibration. External packages,
-checkpoints, simulator revision, and individual trial settings have their own
-checks. The unrelated 54k extension has a guarded local import.
+This covers local Python sources, branch thresholds and timing calibration.
+External packages, checkpoints, the simulator revision and trial settings
+have separate checks. The 54k extension has a guarded local import.
 """
 import ast
 import hashlib
@@ -13,7 +13,8 @@ import subprocess
 import sys
 
 ROOTS=('train.py','search_trial.py','parallel_start.py','evaluate.py','five_report.py')
-EXTRA={'temporal_rank.py':('timingCalibration53.json',)}
+EXTRA={'score_split.py':('scoreSweep53.json',),
+       'temporal_rank.py':('timingCalibration53.json',)}
 # The full package is small. Require a fixed minimum independently of both
 # the package directory and the manifest, including the relative .common import.
 TERMS={f'five_terms/{n}.py' for n in ('__init__','common','peg12','peg16','rj45','rod8')}

@@ -11,13 +11,17 @@ def test():
         for k in ROOTS:
             (folder/k).write_text('from model import read\nimport torch\n')
         (folder/'model.py').write_text('def read():\n    import temporal_rank\n')
-        (folder/'temporal_rank.py').write_text('import model as m\n')
+        (folder/'temporal_rank.py').write_text('import model as m\nfrom score_split import State\n')
+        (folder/'score_split.py').write_text('class State: pass\n')
+        (folder/'scoreSweep53.json').write_text('{"k":0}')
         (folder/'timingCalibration53.json').write_text('{}')
         (folder/'unrelated.py').write_text('import x')
         files=dependencies([p.name for p in folder.iterdir()],lambda k:(folder/k).read_bytes())
         data=dict(commit='a'*40,roots=list(ROOTS),files=files)
-        assert verify(folder,data)==len(ROOTS)+3
-        for k in ('torch.py','train.py','model.py','timingCalibration53.json'):
+        assert verify(folder,data)==len(ROOTS)+5
+        assert 'scoreSweep53.json' in files
+        bad=dict(data,files={k:v for k,v in files.items() if k!='scoreSweep53.json'})
+        for k in ('torch.py','train.py','model.py','timingCalibration53.json','scoreSweep53.json'):
             f=folder/k
             content=f.read_bytes() if f.exists() else None
             f.write_bytes(b'{"a":1}' if k.endswith('json') else b'import model')
@@ -31,7 +35,20 @@ def test():
                 f.unlink()
             else:
                 f.write_bytes(content)
-        assert verify(folder,data)==len(ROOTS)+3
+        threshold=folder/'scoreSweep53.json'
+        content=threshold.read_bytes()
+        for record,remove in ((bad,False),(bad,True),(data,True)):
+            if remove:
+                threshold.unlink()
+            try:
+                verify(folder,record)
+            except (ValueError,AssertionError):
+                pass
+            else:
+                raise RuntimeError('missing thresholds accepted')
+            if remove:
+                threshold.write_bytes(content)
+        assert verify(folder,data)==len(ROOTS)+5
         # Only the locally gated 54k extension is outside the 53k closure.
         ext=folder/'extension_source.py'
         ext.write_text('from unrelated import x')
