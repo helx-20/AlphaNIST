@@ -215,7 +215,10 @@ def run(root=ROOT):
     passed=0
     first=None
     paired=[]
+    current=(root/'ITERATION.md').is_file()
     for w,(name,key) in STUDIES.items():
+        if current and w>=9:  # The five-bank protocol superseded single-bank selection.
+            continue
         if not (root/(name+'.json')).is_file():
             assert not (root/(key+'.json')).exists()
             continue
@@ -256,13 +259,14 @@ def run(root=ROOT):
         if (root/doc).is_file()]
     return '\n'.join([
         '# AlphaNIST 五任务成功率对照','',
-        f'已完成 **{total} 个候选**的等预算筛选和 **{len(checks)} 个候选**的独立复核，'
+        ('前八组' if current else '')+f'已完成 **{total} 个候选**的等预算筛选和 **{len(checks)} 个候选**的独立复核，'
         f'其中 **{passed} 个**满足[预先约定的复核条件](SEARCH.md#confirmation)。'
         +followup_status(root,first)+remark,'',
         '每组都从第 53,000 次更新的同一策略和优化器出发，使用原奖励，熵系数为零。'
         '两卡共 8,192 个环境，续训 1,000 次，共 262,144,000 个环境步。'
         '训练不限幅，测试限幅系数为 0.9，每局 15 秒。'
         '五项任务等权。完成装配且未发生安全失败才算成功。','',
+        *(['自第 9 组起采用[五库开发评测](DEVELOPMENT_CN.md)，按[更新后的方案](ITERATION.md)在选定方法后做独立复核。',''] if current else []),
         '## 独立复核','','![各方法独立复核的净增局数与平均成功率变化](trialsOverview.png)','',
         '每行重新训练两对策略，在四个新测试库上每个模型评 81,920 局。'
         '两对各自都须多成功至少一局，平均增益的配对 95% 区间下限也须大于零。'
@@ -271,14 +275,14 @@ def run(root=ROOT):
         *(['[长记忆抽样的公式、更新时点和分任务结果](LONG_MEMORY.md)',''] if repeat else []),
         *([' · '.join(diagnostics),''] if diagnostics else []),
         '## 筛选记录','',
-        '第 1–12 组的每个候选使用同一批 20,480 局开发测试，与同一台机器上的普通 PPO 比较。'
+        ('第 1–8 组' if current else '第 1–12 组')+'的每个候选使用同一批 20,480 局开发测试，与同一台机器上的普通 PPO 比较。'
         '每组仅选有正增益的第一名，平局按表中顺序决定。'
         '不同机器上即使种子相同也会出现差异。这里的净增局数只用于筛选。'
-        '第 1–3、8、11 组用原机，其他组用八卡机上的一对显卡。'
+        '第 1–3、8 组用原机，其他组用八卡机上的一对显卡。'
         '跨机重跑单列在[运行环境核对](parallelStudy.json)，不重复计作候选。','',
         '| 组号及数据 | 方法 | 普通 PPO | 方法 | 净增成功局数 | 筛选结果 |',
         '|---|---|---:|---:|---:|---|',*screens,'',*paired,
-        '[前期实验](SEARCH_RESULTS.md) · [后续实验](SAMPLING.md) · [首次通过后的复现与第 13 组起的筛选规则](FOLLOWUP.md) · [复算脚本](trials_index.py) · [作图脚本](trials_plot.py)',''])
+        '[前期实验](SEARCH_RESULTS.md) · [后续实验](SAMPLING.md) · [首次通过后的复现与早期方案](FOLLOWUP.md) · [复算脚本](trials_index.py) · [作图脚本](trials_plot.py)',''])
 
 
 if __name__=='__main__':

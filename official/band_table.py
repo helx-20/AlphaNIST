@@ -108,7 +108,7 @@ def report(data):
           '这里固定训练历史和后续轨迹，改变抽样会影响策略及其未来数据。'
           '预测更准能否提高最终装配成功率，仍由配对训练和测试决定。']
     if not pilot:
-        out+=['','[训练轨迹上的分项统计](bandForecast53.json) · [开发库成功率](bandStudy.json) · '
+        out+=['','[训练轨迹上的分项统计](bandForecast53.json) · [五库成功率](develop9.json) · [8741 分表](bandStudy.json) · '
               '[复算代码](band_forecast.py)']
     return '\n'.join(out)
 
