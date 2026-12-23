@@ -60,7 +60,19 @@ def read(root):
     verified={}
     for year in AGES:
         verified[year],files[str(year)]=checked(root,year,train)
-    panel={k:[] for k in (m+str(i) for i in AGES for m in ARMS)}
+    panel,sl=read_lanes(root,list(verified.values()))
+    assert len(panel)==12
+    return panel,sl,files
+
+
+def read_lanes(root,reports):
+    """Read all arms at identical lane positions. Only closed five-table reports are accepted."""
+    assert reports
+    for report in reports:
+        verify(report)
+    keys=[name for report in reports for name in report['order']]
+    assert len(set(keys))==len(keys)
+    panel={k:[] for k in keys}
     slots=[]
     hashes=set()
     for b,seed in enumerate(SEEDS):
@@ -68,26 +80,37 @@ def read(root):
         assert digest(folder/'bank.pt')==BANKS[seed]
         cells=load(folder/'bank.pt')['cells'].long()
         ix=[expected(cells,seed+i) for i in range(8)]
+        tags=(cells[torch.tensor(ix)]//5).tolist()
         slots.append(batch(ix))
         signature=None
-        for i in AGES:
-            entry=verified[i]['records'][b]
+        for report in reports:
+            wave=report.get('wave',report.get('at'))
+            assert wave in (55,55000,57000,59000)
+            entry=report['records'][b]
             assert entry['bank']==BANKS[seed] and entry['seed']==seed
-            for a in ARMS:
-                m=f'{a}{i}'
-                location,key=(existing(root,m,i*1000) if seed==8741 and a!='adaptive' else (folder,m))
+            for m in report['order']:
+                archived=seed==8741 and not m.startswith('adaptive')
+                location,key=existing(root,m,wave) if archived else (folder,m)
                 path=location/(key+'.json')
                 row=entry['models'][m]
                 assert digest(path)==row['record'] and row['record'] not in hashes
                 hashes.add(row['record'])
-                trials=json.loads(path.read_bytes())['trials']
+                data=json.loads(path.read_bytes())
+                assert data['bank']==BANKS[seed] and data['horizon_steps']==375 and data['quick_per_task']==4096
+                trials=data['trials']
                 assert len(trials)==8 and [x['slots'] for x in trials]==ix
                 assert [x['initial'] for x in trials]==entry['initial']
+                assert [x['seed'] for x in trials]==list(range(seed,seed+8))
+                assert [x['tag'] for x in trials]==tags
                 ids=[(x['seed'],x['lane'],x['task'],x['tag'],x['initial'],x['names']) for x in trials]
                 if signature is None:
                     signature=ids
                 assert ids==signature
-                assert all(x['sha']==row['sha'] and x['factor']==.9 and x['excluded']==0 for x in trials)
+                point=54000 if wave==55 else wave
+                for x in trials:
+                    assert x['model']==f'model_{point}.pt' and x['sha']==row['sha']
+                    assert x['excluded']==0 and x['factor']==.9 and x['lane']==list(range(2560))
+                    assert x['task']==[x['names'].index(name) for name in TASKS for _ in range(512)]
                 length=np.asarray([x['length'] for x in trials])
                 label,_=outcomes(np.asarray([x['outcome'] for x in trials]),length)
                 y,t=batch(label),batch(length)
@@ -95,9 +118,9 @@ def read(root):
                 assert all(((y==0)&(t<=cut)).sum(1).tolist()==row['completed_by'][str(cut)] for cut in CUTS)
                 panel[m].append(np.stack((y,t)))
     sl=np.stack(slots)
-    assert sl.shape==(5,5,4096) and len(hashes)==60
+    assert sl.shape==(5,5,4096) and len(hashes)==5*len(keys)
     assert sum(len(np.unique(t)) for bank in sl for t in bank)==37530
-    return {m:np.stack(rows,axis=1) for m,rows in panel.items()},sl,files
+    return {m:np.stack(rows,axis=1) for m,rows in panel.items()},sl
 
 
 def indicators(y,t):
