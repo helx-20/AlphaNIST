@@ -48,7 +48,10 @@ LABEL={
     'bandlight':'总风险档，额外抽样固定 25%','bandheavy':'总风险档，额外抽样固定 75%',
     'nested':'任务间开方＋任务内总风险分档','halftask':'任务倾斜减半＋任务内总风险分档',
     'tasklight':'仅改任务配额，混合 25%','taskheavy':'仅改任务配额，混合 75%',
-    'bandstrata':'总风险分档，同步重置分层','taskstrata':'任务配额，同步重置分层'}
+    'bandstrata':'总风险分档，同步重置分层','taskstrata':'任务配额，同步重置分层',
+    'latelight':'第 5 步后安全失败，混合 25%','lateheavy':'第 5 步后安全失败，混合 75%',
+    'afterone':'第 1 步后安全失败','aftersixteen':'第 16 步后安全失败',
+    'laterecent':'第 5 步后安全失败，半衰期 100 轮','latelong':'第 5 步后安全失败，半衰期 900 轮'}
 
 
 def read(root,key):

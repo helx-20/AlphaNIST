@@ -35,6 +35,9 @@ ORDERS={
     22:["nested","halftask"],
     23:["tasklight","taskheavy"],
     24:["bandstrata","taskstrata"],
+    25:["latelight","lateheavy"],
+    26:["afterone","aftersixteen"],
+    27:["laterecent","latelong"],
 }
 
 
