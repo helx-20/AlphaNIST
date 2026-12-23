@@ -118,7 +118,15 @@ def summary(entries,order):
     return result
 
 
+# Additional evaluations of earlier models, outside the current selection.
+# Each archive key identifies one checkpoint and its original 8741 record.
+ARCHIVE={901:('long',54),902:('history',51),903:('broad',53),
+         904:('mean',51),905:('score',51)}
+
+
 def plan(wave):
+    if wave in ARCHIVE:
+        return 'eight',['ordinary',ARCHIVE[wave][0]]
     if wave==55:
         return 'original',['ordinary','official']
     if wave in (55000,57000,59000):
@@ -132,6 +140,9 @@ def existing(root,m,wave):
         return root/'revisit53',stem
     if wave in (55,11) or it>54000 and not m.startswith('fresh'):
         return root/'validation8741',stem+'-'+str(it)
+    if wave in ARCHIVE:
+        assert m==ARCHIVE[wave][0]
+        return root/f'study{ARCHIVE[wave][1]}',stem
     if wave in (9,10,12):
         return root/('study'+str(48+wave)),stem
     return root/'fiveBanks'/'8741',m

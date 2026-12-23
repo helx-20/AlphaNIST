@@ -12,7 +12,7 @@ import numpy as np
 import torch
 
 from five_banks import BANKS,BASE,EIGHT,source
-from five_development import plan,summary,combine,BANK_MANIFEST,CONTROL_RECORD
+from five_development import ARCHIVE,plan,summary,combine,BANK_MANIFEST,CONTROL_RECORD
 from five_report import summarize
 from five import TASKS
 from actor_audit import exceed
@@ -25,6 +25,9 @@ def record(root,wave,seed,m):
     if seed==8741:
         if m=='ordinary':
             return root/'revisit53',stem
+        if wave in ARCHIVE:
+            assert m==ARCHIVE[wave][0]
+            return root/f'study{ARCHIVE[wave][1]}',stem
         if wave in (9,10,12):
             return root/f'study{wave+48}',stem
     directory=root/f'develop{9 if m=="ordinary" else wave}'
