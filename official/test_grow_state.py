@@ -67,6 +67,14 @@ def test():
         for a,b in errors:
             assert a in raw
             require_failure(lambda:trace(raw.replace(a,b,1).encode(),k,58060))
+        event,=[v for v in raw.splitlines(True) if v.startswith('GROW_BEFORE_UPDATE 68 ')]
+        tail=raw.replace(event,'')
+        require_failure(lambda:trace((event+tail).encode(),k,58060))
+        late=tail.replace('AUDIT 64 ',event+'AUDIT 64 ')
+        require_failure(lambda:trace(late.encode(),k,58060))
+        # Moving only the other rank's event across this rank's records remains valid.
+        normal=tail.replace('AUDIT 32 ',event+'AUDIT 32 ')
+        assert trace(normal.encode(),k,58060)['actions']==r['actions']
         require_failure(lambda:trace(raw.encode(),k,59000))
         require_failure(lambda:ident(k,58000))
         temp=[f"FLOW_START {i} {entry['model']} 64000 128000 192000" for i in range(2)]

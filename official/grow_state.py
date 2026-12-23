@@ -54,6 +54,10 @@ def rollout(lines,seeds):
         assert all(len(v)==6 and all(valid_sha(t) for t in v[3:]) and v[3]!=v[4] for v in part)
         stop,=[v for v in end if int(v[1])==s]
         assert len(stop)==3 and valid_sha(stop[2])
+        # Interleaving of the two processes is arbitrary. Only their local order matters.
+        key=(f'GROW_ACTION {s} ',f'GROW_BEFORE_UPDATE {s} ',f'POOL_UPDATE {s} 1 ')
+        order=[v.split()[0] for v in lines if v.startswith(key)]
+        assert order==['GROW_ACTION']*32+['GROW_BEFORE_UPDATE','POOL_UPDATE']
         out.append(dict(seed=s,before=[v[3] for v in part],after=[v[4] for v in part],
                         actions=[v[5] for v in part],update=stop[2]))
     return out
