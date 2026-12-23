@@ -17,7 +17,24 @@ if __name__=='__main__':
     a=effects(d,ids,reps=100)
     assert a['passed'] and a['contrasts']['pooled']==a['contrasts']['first']==a['contrasts']['second']
     assert a['net']==2*(int(y.sum())-int(x.sum()))
-    check_result(dict(a,bootstrap=5000),a['counts'])
+    full=effects(d,ids)
+    check_result(full,a['counts'],d,ids)
+    from copy import deepcopy
+    y0=np.zeros_like(x)
+    y1=y0.copy()
+    y1[0,0,0]=1
+    rare=dict(c1=y0,m1=y1,c2=y0,m2=y1)
+    near=effects(rare,ids)
+    assert not near['passed'] and near['contrasts']['pooled']['macro']['interval'][0]==0.
+    forged=deepcopy(near)
+    forged['passed']=True
+    forged['contrasts']['pooled']['macro']['interval'][0]=.00001
+    try:
+        check_result(forged,near['counts'],rare,ids)
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError('unverified lower bound')
     d.update(c2=y.copy())
     assert not effects(d,ids,reps=100)['passed']
     print('SEED_SCORE_OK')

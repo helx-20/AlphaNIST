@@ -49,7 +49,9 @@ def effects(ys,slots,*,reps=5000):
                 passed=bool(decide(net,estimate['interval'][0])))
 
 
-def check_result(r,totals):
+def check_result(r,totals,ys,slots):
+    """Rebuild every paired estimate from observations before releasing a repeat."""
+    assert r==effects(ys,slots)
     assert r['bootstrap']==5000 and r['seeds']==list(SEEDS) and r['tasks']==list(TASKS)
     assert set(r['counts'])==set(totals)=={'c1','m1','c2','m2'}
     for m,t in totals.items():
