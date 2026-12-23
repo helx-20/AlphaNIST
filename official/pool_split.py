@@ -6,7 +6,7 @@ from light_split import Plan
 
 def plan(task,age,weight,score,generator,*,origin=None,quota=50):
     """Use task IDs only for reporting. Weights here describe branch ancestry."""
-    assert quota==50 and origin is None
+    assert quota in (50,100,200) and origin is None
     assert age.shape==weight.shape==score.shape==task.shape and age.ndim==1
     torch._assert_async(((score>=0)&(score<=1)&(task>=0)&(task<5)).all(),'invalid rank input')
     eligible=torch.where((age>0)&((weight==1)|(weight==.5)))[0]
