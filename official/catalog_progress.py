@@ -81,6 +81,43 @@ def table(p):
     return values,delta
 
 
+def task_gains(d):
+    age=d['at']//1000
+    assert age in AGES and d['at']==age*1000
+    verify(d)
+    baseline=d['totals'][CONTROL+str(age)]
+    result={}
+    for m in ORDER:
+        a=d['totals'][m+str(age)]
+        rows=d['pairs'][m+'_minus_'+CONTROL]['outcomes']
+        for key,col in [('clean','by_task'),('safety','safety'),('timeout','timeout')]:
+            diff=[x-y for x,y in zip(a[col],baseline[col],strict=True)]
+            assert rows[key]['by_task']==diff and sum(diff)==rows[key]['net']
+        result[m]=rows['clean']['by_task']
+    return baseline['by_task'],result
+
+
+def task_tables(panel):
+    print('\n## 各任务的变化\n')
+    print('每项任务 20,480 局。先列同一轮均匀组的成功局数作为分母相同的参照，'
+          '再列七种方法在终点各自多成功的局数。各行共用同一个对照，差值之间有关联。\n')
+    data={t:task_gains(v) for t,v in panel.items()}
+    print('| 均匀 PPO | 大齿轮 | 16 mm 插销 | 12 mm 插销 | 8 mm 插杆 | RJ45 |')
+    print('|---|---:|---:|---:|---:|---:|')
+    for t,(ref,_) in data.items():
+        print(f'| {t},000 | '+' | '.join(f'{x:,}' for x in ref)+' |')
+    print('\n| 59,000 轮净增 | 大齿轮 | 16 mm 插销 | 12 mm 插销 | 8 mm 插杆 | RJ45 | 合计 |')
+    print('|---|---:|---:|---:|---:|---:|---:|')
+    for m,v in data[59][1].items():
+        print(f'| {NAMES[m]} | '+' | '.join(signed(x) for x in (*v,sum(v)))+' |')
+    print('\n在 57,000 轮观察到 16 mm 插销七项差值全部为负，下面单列这项任务的时间变化。'
+          '这是看过中间成绩后追加的描述，不参与方法选择。\n')
+    print('| 16 mm 插销净增 | 55,000 | 56,000 | 57,000 | 58,000 | 59,000 |')
+    print('|---|---:|---:|---:|---:|---:|')
+    for m in ORDER:
+        print(f'| {NAMES[m]} | '+' | '.join(signed(v[m][1]) for _,v in data.values())+' |')
+
+
 def render(folder):
     panel,selected=timeline(folder)
     scores,delta=table(panel)
@@ -109,6 +146,7 @@ def render(folder):
     print('|---|---:|---:|---:|---:|---:|')
     for k in ORDER:
         print(f'| {NAMES[k]} | '+' | '.join(effect(d['pairs'][k+'_minus_'+CONTROL]['outcomes']['clean']) for d in panel.values())+' |')
+    task_tables(panel)
     print('\n## 最后 1,000 轮的成败变化\n')
     print('按第 59,000 轮减第 58,000 轮，失败栏负数代表减少。百步内完成只计成功局。'
           '每行的成功、安全失败和纯超时之和为零。更新风险的两组还在这一段开始前更新了分类器。\n')
