@@ -18,7 +18,8 @@ GRIDS={"9":["bandweak","band","bandfirm","bandtotal"],
        "18":["bandlong","bandvar"],
        "19":["bandfloor","bandlimit"],
        "20":["bandfront","bandback"],
-       "21":["bandlight","bandheavy"]}
+       "21":["bandlight","bandheavy"],
+       "22":["nested","halftask"]}
 REFS={'original':('89e70245',101290,'原机'),'eight':('2695df90',101330,'八卡机')}
 TASKS=['gear_mesh_large','peg_insert_16mm','peg_insert_12mm','rod_insert_8mm','rj45']
 SEEDS=[8741,2454000,2454100,2454200,2454300]
