@@ -3,9 +3,6 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from flow_fit import train
-from flow_hook import rescore
-from flow_paths import schedule,validate
 from pool_catalog import SEEDS,WIDTH,SIZE,location,score_table
 from refresh_fit import signature,samples
 from search_trial import SAFETY
@@ -72,6 +69,9 @@ class Match:
 
 
 def verify(root,trial,lines,bank,reference,limit=2):
+    from flow_fit import train
+    from flow_hook import rescore
+    from flow_paths import schedule,validate
     assert limit in (1,2)
     ref=reference['sha']
     folder=trial.folder(root/'target20')

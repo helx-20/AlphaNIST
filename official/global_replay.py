@@ -54,16 +54,17 @@ def table(tasks,risk,d,series=None):
     return at,slot,cut,weights
 
 
-def reconstruct(score,age,units,draw):
+def reconstruct(score,age,units,draw,quota=50):
     """No task argument. Rank ties by lane and rotate each low quartet by the recorded draw."""
     eligible=np.flatnonzero((age>0)&((units==12)|(units==6)))
     n=len(eligible)
     order=eligible[np.argsort(-score[eligible],kind='stable')]
-    low=order[n//50:][::-1]
+    assert quota in (50,100,200)
+    low=order[n//quota:][::-1]
     pool=low[units[low]==12]
     capacity=len(pool)//4
-    src=order[:min(capacity,n//50)]
-    preferred=(np.arange(len(src))<n//200)&(units[src]==12)
+    src=order[:min(capacity,n//quota)]
+    preferred=(np.arange(len(src))<n//(4*quota))&(units[src]==12)
     fan=np.where(preferred&(preferred.cumsum()<=(capacity-len(src))//2),4,2)
     sources=np.repeat(src,fan-1)
     assert draw.shape==sources.shape and ((0<=draw)&(draw<4)).all()
@@ -73,7 +74,8 @@ def reconstruct(score,age,units,draw):
     return eligible,src,fan,sources,rotated
 
 class Transfers:
-    def __init__(self,tape,forks,ticks):
+    def __init__(self,tape,forks,ticks,quota=50):
+        self.quota=quota
         self.score=tape['scores'].numpy()
         self.moves=tape['moves'].numpy().astype(np.int64)
         assert self.score.shape==((ticks-1)//8,WIDTH) and self.moves.shape[1]==7
@@ -86,7 +88,7 @@ class Transfers:
         self.sizes=forks['per_check'].numpy()
         self.summary=forks['counts'].numpy()
         assert self.sizes.shape==(len(self.score),5) and self.rows.shape[1]==8
-        assert (forks['period'],forks['quota'])==(8,50)
+        assert (forks['period'],forks['quota'])==(8,quota)
         assert np.array_equal(forks['dropped'].numpy(),np.bincount(self.moves[:,6],minlength=4))
         self.counts=np.zeros((5,6),dtype=np.int64)
         self.low=forks['temporal']['low'].numpy()[:,:,2]
@@ -100,7 +102,7 @@ class Transfers:
         scores=self.score[j]
         start,end=self.end[t:t+2]
         events=self.moves[start:end]
-        eligible,src,fan,s,group=reconstruct(scores,age,units,events[:,6])
+        eligible,src,fan,s,group=reconstruct(scores,age,units,events[:,6],self.quota)
         assert np.array_equal(events[:,1],s) and np.array_equal(events[:,2:6],group)
         assert np.array_equal(self.low[start:end],scores[group].astype(np.float32))
         task=tasks[slot]
@@ -154,7 +156,10 @@ def replay(d,tape,bill,forks,risk,series=None):
     tasks=d['slots']['cells'].numpy()%5
     at,labels,cut,weights=table(tasks,risk,d,series)
     if series is not None:
-        from flow_proof import Match
+        if 'history' in series:
+            from catalog_proof import Check as Match
+        else:
+            from flow_proof import Match
         match=Match(series,d['seed'])
     def mass_for(slot,root):
         if series is None:
@@ -163,7 +168,7 @@ def replay(d,tape,bill,forks,risk,series=None):
         return weights[ix,slot]
     if tree:
         assert np.array_equal(views,forks['slot_totals']['counts'].numpy())
-        transfers=Transfers(tape,forks,steps)
+        transfers=Transfers(tape,forks,steps,50 if series is None else series.get('quota',50))
     trace=tape['trace'].numpy()
     assert trace.shape==(steps,6) and np.isfinite(trace).all()
     failed=bill['rows'].numpy()

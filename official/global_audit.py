@@ -66,7 +66,12 @@ def read_rank(trial,rank,folder,bank,ref,risk,lines,trace,series=None):
     assert rec['seed']==seed and rec['ticks']==ticks and rec['mode']==mode
     assert rec['material']==bank['materials'][rank]['material'] and rec['bank']==BANK
     assert rec['max_score_change']<=1.e-4 and rec['support_changes']==0
-    assert rec['proposal']==dict(reference=ref['sha'],model=SAFETY,global_mass=.5)
+    expected=dict(reference=ref['sha'],model=SAFETY,global_mass=.5)
+    if series is not None and 'history' in series:
+        expected.update(method=trial.name,split_divisor=series['quota'])
+        if trial.name=='flatplain':
+            expected['global_mass']=0.
+    assert rec['proposal']==expected
     assert torch.equal(rec['slots']['cells'],bank['cells'])
     assert list(rec['slots']['tags'])==list(bank['info']['tags'])
     assert lines.count(f"POOL_START {seed} {ref['sha']} {rec['material']} {ref['table']}")==1
@@ -154,6 +159,19 @@ def run(root,trial):
     if trial.name in ('flowplain','flowtree'):
         from flow_proof import verify
         path_check,changes=verify(root,trial,lines,bank,ref)
+    history=None
+    if trial.name in ('histplain','histtree','histlight','flatplain'):
+        from catalog_proof import verify as prove
+        if trial.name=='flatplain':
+            risk=np.ones_like(risk)
+        p,q=score_table(bank['cells'],torch.from_numpy(risk))
+        tasks=bank['cells'].numpy()%5
+        if trial.name=='flatplain':
+            assert (q==1./SIZE).all()
+            ref.update(table=fingerprint([p,q]),q=np.bincount(tasks,weights=q.numpy()).tolist(),
+                       min_ratio=float((p/q).min()),max_ratio=float((p/q).max()),
+                       expected_reset_ess=float(1/(p*p/q).sum()))
+        path_check,history=prove(trial,lines,folder,risk,tasks,q.numpy())
     ranks=[read_rank(trial,j,folder,bank,ref,risk,lines,series[s],path_check) for j,s in enumerate(SEEDS)]
     count=np.sum([r['by_task'] for r in ranks],axis=0)
     w=np.sum([r['weighted_by_task'] for r in ranks],axis=0)
@@ -182,7 +200,8 @@ def run(root,trial):
                 draws=np.sum([r['draws'] for r in ranks],axis=0).tolist())
     return dict(stem=trial.stem,updates=trial.updates,start=START,arm=trial.arm,log=digest(log),
                 entropy=trial.entropy,schedule=plan,initial_lr=float(cont[0][5]),solver_faults=end[0],model=model,
-                reference=ref,total=totals,ranks=ranks,**({'refresh':changes} if changes else {}),training=[series[s][points[-1]] for s in SEEDS])
+                reference=ref,total=totals,ranks=ranks,**({'refresh':changes} if changes else {}),
+                **({'history':history} if history else {}),training=[series[s][points[-1]] for s in SEEDS])
 
 def pair(root,updates,flow=False):
     proof=[]
@@ -229,7 +248,8 @@ def pair(root,updates,flow=False):
 
 if __name__=='__main__':
     torch.set_num_threads(4)
-    assert len(sys.argv)==4 and sys.argv[2] in ('poolplain','pooltree','pair','flowplain','flowtree','flowpair')
+    assert len(sys.argv)==4 and sys.argv[2] in ('poolplain','pooltree','pair','flowplain','flowtree','flowpair',
+                                                   'histplain','histtree','histlight','flatplain')
     root=Path(sys.argv[1])
     n=int(sys.argv[3])
     out=(pair(root,n,sys.argv[2]=='flowpair') if sys.argv[2] in ('pair','flowpair')
