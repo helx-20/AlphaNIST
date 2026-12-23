@@ -22,7 +22,7 @@ def weights(t,slot,p,tables,edges):
     return p[slot]/tables[version,slot]
 
 
-def accumulate(row,task,p,tables,edges,first,last,split):
+def accumulate(row,task,p,tables,edges,first,last,split,*,uniform=False):
     # A birth at t can first terminate on step t and last terminate on t+349.
     assert 0<=first<=last
     lo,hi=np.searchsorted(row['when'],[first,last+1])
@@ -46,6 +46,16 @@ def accumulate(row,task,p,tables,edges,first,last,split):
     safety=row['safety'][keep]
     def tot(a,v=None):
         return np.bincount(a,weights=v,minlength=5)
+    if uniform:
+        # Within a task the ratio is exactly constant here. Summing millions of
+        # copies in order otherwise loses precision in (sum w)^2 <= n * sum w^2.
+        assert not split and not len(edges) and (tables==1./len(p)).all()
+        assert np.array_equal(np.unique(task),np.arange(5))
+        unit=p[np.unique(task,return_index=True)[1]]*len(p)
+        assert np.array_equal(w,unit[group])
+        n=tot(group)
+        return np.stack([n,n*unit,n*(unit*unit),tot(k),tot(k,coeff),
+                         tot(k,coeff*safety)*unit,tot(k,coeff*(1-safety))*unit])
     return np.stack([tot(group),tot(group,w),tot(group,w*w),tot(k),tot(k,coeff),
                      tot(k,coeff*w[idx]*safety),tot(k,coeff*w[idx]*(1-safety))])
 
@@ -98,7 +108,7 @@ def run(folder,m,n):
         if m=='flatplain':
             assert len(tables)==1 and np.all(tables==1./SIZE)
         for k,(lo,hi) in windows.items():
-            matched[k].append(accumulate(r,tasks,p,tables,edges,lo,hi,arm=='tree'))
+            matched[k].append(accumulate(r,tasks,p,tables,edges,lo,hi,arm=='tree',uniform=m=='flatplain'))
     out={}
     for k,(lo,hi) in windows.items():
         result=summarize(np.sum(matched[k],axis=0))

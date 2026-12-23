@@ -30,4 +30,26 @@ if __name__=='__main__':
     reject(lambda:accumulate(row,np.arange(5),p,q,[49],50,51,True))
     reject(lambda:accumulate(row,np.arange(5),p,q,[50],50,51,False))
     reject(lambda:accumulate(dict(row,birth=np.ones_like(who)),np.arange(5),p,q,[50],50,51,True))
+    # Non-power-of-two per-task counts in the 262144-slot catalog produce
+    # five distinct, non-binary ratios even with equal proposal probabilities.
+    sizes=np.array([51798,50026,52096,54388,53836])
+    tasks=np.repeat(np.arange(5),sizes)
+    slots=np.tile(np.arange(len(tasks)),5)
+    probabilities=.2/sizes[tasks]
+    flat=np.full((1,len(tasks)),1/len(tasks))
+    unit=.2/sizes*len(tasks)
+    pos=np.cumsum(sizes)-1
+    stamp=np.arange(len(slots))
+    r=dict(when=stamp,slots=slots,where=pos,birth=pos,slot=slots[pos],safety=np.ones(5),
+           weight=unit.astype(np.float32).astype(float),terminal=pos+20)
+    args=(r,tasks,probabilities,flat,[],0,len(slots)-1,False)
+    fixed=accumulate(*args,uniform=True)
+    np.testing.assert_array_equal(fixed[1],(5*sizes)*unit)
+    np.testing.assert_array_equal(fixed[2],(5*sizes)*(unit*unit))
+    z=summarize(fixed)
+    np.testing.assert_allclose(z['task']['estimated_target_by_task'],1/(5*sizes),atol=0,rtol=1.e-14)
+    bad=fixed.copy()
+    bad[2,1]-=.01
+    reject(lambda:summarize(bad))
+    reject(lambda:accumulate(*args[:-1],True,uniform=True))
     print('Reset selection, split weights and change boundaries passed.')
