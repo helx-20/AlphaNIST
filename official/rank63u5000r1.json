@@ -1,0 +1,530 @@
+{
+  "arm": "SearchPoolplainS66U5000",
+  "parent": "fb34561c5fd136cfea94c099ce41580b67157316d94f562fd9d3fbcdd55984cc",
+  "policy": "9dc503bbc2848e3d61ae4f8734c65e88186df3d3182dc4e496cd286e63920f0f",
+  "log": "7f79272290e140dc54af8a88e43ee28a4619516a61a60a7cffd0d3e593a8a12a",
+  "files": [
+    {
+      "seed": 66,
+      "sha": "367eec9f3058a2deb061b73b16ae7c54f981ec4437d9b0cdd2afe95f37fd4454",
+      "starts": 1775219,
+      "completed": 1771123,
+      "failed": 73145,
+      "eligible": 1755508,
+      "failed_eligible": 72467
+    },
+    {
+      "seed": 67,
+      "sha": "f7ba4c9593ca412f389edda8b10215f8b328a7256db7386cb2d97181e4e33da0",
+      "starts": 1776145,
+      "completed": 1772049,
+      "failed": 73499,
+      "eligible": 1756419,
+      "failed_eligible": 72785
+    }
+  ],
+  "catalog": "7b956cb0825e03b34334a2fb22e755da6a4b03bc908b2db01a630fb32d00f1b4",
+  "inputs": [
+    "5c57dd5520e03c79f4b5de48445c47fe56c35d9f54de597583fb4661098165f9",
+    "67c48a8329f09e61787081cc05d5d10df04fafa39e5341fef799ae283de72c72"
+  ],
+  "reference": "242054cd0010fae58c48d80e89ff604fa877b1950a543c9a50cad11d20882d1a",
+  "through": 55000,
+  "final_start": 31650,
+  "totals": {
+    "complete": 3511927,
+    "failed": 145252,
+    "first": 262020,
+    "first_failed": 5493,
+    "unseen_mass": 0.0004740943525838315
+  },
+  "models": [
+    {
+      "classifier": "16be69ce759c105ba87aa40eccfe4216f6055f5b00eb3b724a393230d132a2e1",
+      "model": "426e2dbb4927af0f1f3024757a50d9baf0def03afa06d49e68872fe370099ea2",
+      "fit": "pre-existing",
+      "per_episode": {
+        "brier": 0.028159677337660595,
+        "predicted": 0.0350272129824194,
+        "observed": 0.02377764217537409,
+        "top": {
+          "0.01": {
+            "nonzero": 2652,
+            "target": 0.009999999999999872,
+            "mass_share": 0.009993338779027684,
+            "coverage": 0.04012051454998872,
+            "safety": 3083.088411509592,
+            "timeout": 264.95747414437795,
+            "rate": 0.09546071237608335
+          },
+          "0.1": {
+            "nonzero": 26418,
+            "target": 0.10000000000000714,
+            "mass_share": 0.10016866655049862,
+            "coverage": 0.2519629487185508,
+            "safety": 18371.109153603054,
+            "timeout": 2655.129499027116,
+            "rate": 0.059809968949337176
+          }
+        },
+        "ratio": 1.4731154890831106,
+        "by_task": {
+          "gear_mesh_large": {
+            "predicted": 0.03390537865664687,
+            "observed": 0.01820354292479417,
+            "ratio": 1.8625703137418366,
+            "share_of_failures": 0.15272491180951892,
+            "within_top10_coverage": 0.32608365012514157,
+            "within_top10_rate": 0.05910163206010607,
+            "global_top1_target": 0.0006679794586663577,
+            "global_top1_captured": 0.0045750726960048635
+          },
+          "peg_insert_16mm": {
+            "predicted": 0.0235745313287378,
+            "observed": 0.01695422329198808,
+            "ratio": 1.390481352211412,
+            "share_of_failures": 0.14261958619293946,
+            "within_top10_coverage": 0.19864267273021327,
+            "within_top10_rate": 0.03345594574649272,
+            "global_top1_target": 0.0015911725902530685,
+            "global_top1_captured": 0.00337982397969801
+          },
+          "peg_insert_12mm": {
+            "predicted": 0.01812656238281634,
+            "observed": 0.017309223322537686,
+            "ratio": 1.0472198575897065,
+            "share_of_failures": 0.1455145597527163,
+            "within_top10_coverage": 0.1898051479230301,
+            "within_top10_rate": 0.03280855679610596,
+            "global_top1_target": 0.0006411240786240787,
+            "global_top1_captured": 0.0014489190663630033
+          },
+          "rod_insert_8mm": {
+            "predicted": 0.020812431684792077,
+            "observed": 0.015542840411396234,
+            "ratio": 1.3390365682151701,
+            "share_of_failures": 0.13102568681835694,
+            "within_top10_coverage": 0.22453257295082052,
+            "within_top10_rate": 0.034865356823393465,
+            "global_top1_target": 0.0008972567478120175,
+            "global_top1_captured": 0.0028702477628534356
+          },
+          "rj45": {
+            "predicted": 0.07870453481591902,
+            "observed": 0.05085896229094656,
+            "ratio": 1.5475057152302392,
+            "share_of_failures": 0.4281152554264679,
+            "within_top10_coverage": 0.17141864267848764,
+            "within_top10_rate": 0.0870536716746056,
+            "global_top1_target": 0.006202467124644359,
+            "global_top1_captured": 0.027846451045069387
+          }
+        }
+      },
+      "first_per_slot": {
+        "brier": 0.025589189410289804,
+        "predicted": 0.03499697820740351,
+        "observed": 0.020807772920207582,
+        "top": {
+          "0.01": {
+            "nonzero": 2652,
+            "target": 0.009999999999999872,
+            "mass_share": 0.010004743192246368,
+            "coverage": 0.04468760969648043,
+            "safety": 0.00082889664375365,
+            "timeout": 0.00010051215469691435,
+            "rate": 0.09294087984505794
+          },
+          "0.1": {
+            "nonzero": 26418,
+            "target": 0.10000000000000714,
+            "mass_share": 0.1000474319224721,
+            "coverage": 0.2598861146607839,
+            "safety": 0.004576477086439762,
+            "timeout": 0.0008286104356142771,
+            "rate": 0.05405087522053611
+          }
+        },
+        "ratio": 1.6819184994765106,
+        "by_task": {
+          "gear_mesh_large": {
+            "predicted": 0.033812038974510426,
+            "observed": 0.016418141080120532,
+            "ratio": 2.0594316256333567,
+            "share_of_failures": 0.1578033707897444,
+            "within_top10_coverage": 0.32352941176470584,
+            "within_top10_rate": 0.053090852928687565,
+            "global_top1_target": 0.0006679794586663577,
+            "global_top1_captured": 0.004826926635921594
+          },
+          "peg_insert_16mm": {
+            "predicted": 0.023510330687605913,
+            "observed": 0.014278857691384693,
+            "ratio": 1.6465134113488036,
+            "share_of_failures": 0.1372501331335792,
+            "within_top10_coverage": 0.18207282913165262,
+            "within_top10_rate": 0.025986487026749393,
+            "global_top1_target": 0.0015911725902530685,
+            "global_top1_captured": 0.0023067249266147762
+          },
+          "peg_insert_12mm": {
+            "predicted": 0.018142623231880647,
+            "observed": 0.014137533615059554,
+            "ratio": 1.2832947900159049,
+            "share_of_failures": 0.13585754950415171,
+            "within_top10_coverage": 0.20380434782608692,
+            "within_top10_rate": 0.028792997542999993,
+            "global_top1_target": 0.0006411240786240787,
+            "global_top1_captured": 0.00239965780374181
+          },
+          "rod_insert_8mm": {
+            "predicted": 0.02085793131717447,
+            "observed": 0.012729948491537895,
+            "ratio": 1.638492986129486,
+            "share_of_failures": 0.12235264068016061,
+            "within_top10_coverage": 0.22543352601156072,
+            "within_top10_rate": 0.028682797675959385,
+            "global_top1_target": 0.0008972567478120175,
+            "global_top1_captured": 0.0033593933134726177
+          },
+          "rj45": {
+            "predicted": 0.07864712417523174,
+            "observed": 0.04646626040428062,
+            "ratio": 1.692564099003468,
+            "share_of_failures": 0.44673630589236407,
+            "within_top10_coverage": 0.171531387445022,
+            "within_top10_rate": 0.07968645516012521,
+            "global_top1_target": 0.006202467124644359,
+            "global_top1_captured": 0.03179490701672963
+          }
+        }
+      }
+    },
+    {
+      "classifier": "dbcf0c0ce2fe230fc87c4f8c983bd64cd094b7c8307576a84186421efeee6bf4",
+      "model": "8a37e2a6e68f3118bd7c9593a2bcdd2caea9070b2a2e5c09e21f0ec9d994dc6b",
+      "fit": "flowplain",
+      "at": 64000,
+      "retrospective": true,
+      "per_episode": {
+        "brier": 0.0228550325418598,
+        "predicted": 0.02976349364166344,
+        "observed": 0.02377764217537409,
+        "top": {
+          "0.01": {
+            "nonzero": 2664,
+            "target": 0.009999999999999908,
+            "mass_share": 0.010002634205512314,
+            "coverage": 0.050367932509835595,
+            "safety": 3568.2943272765,
+            "timeout": 634.8957638759846,
+            "rate": 0.1197315278881502
+          },
+          "0.1": {
+            "nonzero": 26699,
+            "target": 0.09999999999998664,
+            "mass_share": 0.10014038698456851,
+            "coverage": 0.2959102208244435,
+            "safety": 20448.4594595037,
+            "timeout": 4245.166942516414,
+            "rate": 0.07026183499654134
+          }
+        },
+        "ratio": 1.2517428524720904,
+        "by_task": {
+          "gear_mesh_large": {
+            "predicted": 0.023602727583899776,
+            "observed": 0.01820354292479417,
+            "ratio": 1.2966007596110114,
+            "share_of_failures": 0.15272491180951892,
+            "within_top10_coverage": 0.35865056955219676,
+            "within_top10_rate": 0.0652847330982707,
+            "global_top1_target": 0.0019305764701339817,
+            "global_top1_captured": 0.014253816023081008
+          },
+          "peg_insert_16mm": {
+            "predicted": 0.02350237614330585,
+            "observed": 0.01695422329198808,
+            "ratio": 1.386225469521342,
+            "share_of_failures": 0.14261958619293946,
+            "within_top10_coverage": 0.20932782502941558,
+            "within_top10_rate": 0.0355426059721233,
+            "global_top1_target": 0.0003238316075640667,
+            "global_top1_captured": 0.001257355046458263
+          },
+          "peg_insert_12mm": {
+            "predicted": 0.02094126348596559,
+            "observed": 0.017309223322537686,
+            "ratio": 1.2098326479327792,
+            "share_of_failures": 0.1455145597527163,
+            "within_top10_coverage": 0.19530696834559966,
+            "within_top10_rate": 0.03371708744098679,
+            "global_top1_target": 0.00036855036855036854,
+            "global_top1_captured": 0.001294267553268864
+          },
+          "rod_insert_8mm": {
+            "predicted": 0.02035150943637041,
+            "observed": 0.015542840411396234,
+            "ratio": 1.3093816122211737,
+            "share_of_failures": 0.13102568681835694,
+            "within_top10_coverage": 0.23442026256943901,
+            "within_top10_rate": 0.03646520765130228,
+            "global_top1_target": 0.00031992351253953084,
+            "global_top1_captured": 0.0014158115952027678
+          },
+          "rj45": {
+            "predicted": 0.060397269758396044,
+            "observed": 0.05085896229094656,
+            "ratio": 1.187544280059906,
+            "share_of_failures": 0.4281152554264679,
+            "within_top10_coverage": 0.17774556581159695,
+            "within_top10_rate": 0.09023229164462007,
+            "global_top1_target": 0.007057118041211969,
+            "global_top1_captured": 0.03214668229182465
+          }
+        }
+      },
+      "first_per_slot": {
+        "brier": 0.02015024908604887,
+        "predicted": 0.029740406760098242,
+        "observed": 0.020807772920207582,
+        "top": {
+          "0.01": {
+            "nonzero": 2664,
+            "target": 0.009999999999999908,
+            "mass_share": 0.010004743192246405,
+            "coverage": 0.05245887422950049,
+            "safety": 0.000885119995326797,
+            "timeout": 0.00020591484848919052,
+            "rate": 0.10910348438160011
+          },
+          "0.1": {
+            "nonzero": 26699,
+            "target": 0.09999999999998664,
+            "mass_share": 0.10004371517410765,
+            "coverage": 0.3063814485030385,
+            "safety": 0.0049872704328222965,
+            "timeout": 0.001384822768286734,
+            "rate": 0.06372329932290884
+          }
+        },
+        "ratio": 1.429293123975593,
+        "by_task": {
+          "gear_mesh_large": {
+            "predicted": 0.023582755410312555,
+            "observed": 0.016418141080120532,
+            "ratio": 1.4363840154149428,
+            "share_of_failures": 0.1578033707897444,
+            "within_top10_coverage": 0.3635294117647058,
+            "within_top10_rate": 0.05965481292714348,
+            "global_top1_target": 0.0019305764701339817,
+            "global_top1_captured": 0.014852081956681825
+          },
+          "peg_insert_16mm": {
+            "predicted": 0.023466019056333675,
+            "observed": 0.014278857691384693,
+            "ratio": 1.6434101076931495,
+            "share_of_failures": 0.1372501331335792,
+            "within_top10_coverage": 0.21008403361344533,
+            "within_top10_rate": 0.029984408107787762,
+            "global_top1_target": 0.0003238316075640667,
+            "global_top1_captured": 0.000768908308871592
+          },
+          "peg_insert_12mm": {
+            "predicted": 0.020928203944667722,
+            "observed": 0.014137533615059554,
+            "ratio": 1.4803292083687514,
+            "share_of_failures": 0.13585754950415171,
+            "within_top10_coverage": 0.22554347826086954,
+            "within_top10_rate": 0.03186425061425333,
+            "global_top1_target": 0.00036855036855036854,
+            "global_top1_captured": 0.0018458906182629309
+          },
+          "rod_insert_8mm": {
+            "predicted": 0.02036563397297342,
+            "observed": 0.012729948491537895,
+            "ratio": 1.5998206109405133,
+            "share_of_failures": 0.12235264068016061,
+            "within_top10_coverage": 0.2398843930635838,
+            "within_top10_rate": 0.030527051381074765,
+            "global_top1_target": 0.00031992351253953084,
+            "global_top1_captured": 0.001768101743932957
+          },
+          "rj45": {
+            "predicted": 0.06034947819591311,
+            "observed": 0.04646626040428062,
+            "ratio": 1.2987806135213225,
+            "share_of_failures": 0.44673630589236407,
+            "within_top10_coverage": 0.18472610955617752,
+            "within_top10_rate": 0.08581618248013485,
+            "global_top1_target": 0.007057118041211969,
+            "global_top1_captured": 0.03322389160175119
+          }
+        }
+      }
+    },
+    {
+      "classifier": "07ed16e4909be92b5ecf493ea365d56358b595a3d024ab9daace9a3e0df16aa8",
+      "model": "a060c76064ab79a55467fa2565309d3bffe691b33e3d786bf2ed3a65e8e4d5f9",
+      "fit": "flowtree",
+      "at": 64000,
+      "retrospective": true,
+      "per_episode": {
+        "brier": 0.02287161542219408,
+        "predicted": 0.02883114107482155,
+        "observed": 0.02377764217537409,
+        "top": {
+          "0.01": {
+            "nonzero": 2668,
+            "target": 0.0099999999999999,
+            "mass_share": 0.010015299982082143,
+            "coverage": 0.04744989670314535,
+            "safety": 3401.2128641710196,
+            "timeout": 558.4679428568236,
+            "rate": 0.11265230867615955
+          },
+          "0.1": {
+            "nonzero": 26716,
+            "target": 0.09999999999998536,
+            "mass_share": 0.10005714082663286,
+            "coverage": 0.28943661507537727,
+            "safety": 19944.21330204265,
+            "timeout": 4209.192483751205,
+            "rate": 0.06878190011084094
+          }
+        },
+        "ratio": 1.212531539593999,
+        "by_task": {
+          "gear_mesh_large": {
+            "predicted": 0.021375691800570973,
+            "observed": 0.01820354292479417,
+            "ratio": 1.1742599717473772,
+            "share_of_failures": 0.15272491180951892,
+            "within_top10_coverage": 0.3413291264196909,
+            "within_top10_rate": 0.061973396344589975,
+            "global_top1_target": 0.0013822927526159308,
+            "global_top1_captured": 0.01121050350851822
+          },
+          "peg_insert_16mm": {
+            "predicted": 0.021088473170684092,
+            "observed": 0.01695422329198808,
+            "ratio": 1.2438477898689526,
+            "share_of_failures": 0.14261958619293946,
+            "within_top10_coverage": 0.20418573196920253,
+            "within_top10_rate": 0.0346786971600147,
+            "global_top1_target": 0.00031583576540199096,
+            "global_top1_captured": 0.001045010573548819
+          },
+          "peg_insert_12mm": {
+            "predicted": 0.023160114963353098,
+            "observed": 0.017309223322537686,
+            "ratio": 1.3380216160939575,
+            "share_of_failures": 0.1455145597527163,
+            "within_top10_coverage": 0.19672557211035072,
+            "within_top10_rate": 0.033831862488803585,
+            "global_top1_target": 0.0006142506142506142,
+            "global_top1_captured": 0.0018689443642956828
+          },
+          "rod_insert_8mm": {
+            "predicted": 0.01851881974271022,
+            "observed": 0.015542840411396234,
+            "ratio": 1.1914694645601556,
+            "share_of_failures": 0.13102568681835694,
+            "within_top10_coverage": 0.22047412128294241,
+            "within_top10_rate": 0.03432139901494048,
+            "global_top1_target": 0.00028315069500625136,
+            "global_top1_captured": 0.0011591226953656115
+          },
+          "rj45": {
+            "predicted": 0.05999040991866096,
+            "observed": 0.05085896229094656,
+            "ratio": 1.179544513226136,
+            "share_of_failures": 0.4281152554264679,
+            "within_top10_coverage": 0.17275915102149283,
+            "within_top10_rate": 0.08753218170689893,
+            "global_top1_target": 0.0074044701727251205,
+            "global_top1_captured": 0.032166315561417004
+          }
+        }
+      },
+      "first_per_slot": {
+        "brier": 0.020155431170733408,
+        "predicted": 0.02880847800533749,
+        "observed": 0.020807772920207582,
+        "top": {
+          "0.01": {
+            "nonzero": 2668,
+            "target": 0.0099999999999999,
+            "mass_share": 0.010004743192246396,
+            "coverage": 0.050775601850957856,
+            "safety": 0.0008695162794776476,
+            "timeout": 0.00018651002014830368,
+            "rate": 0.10560262996259652
+          },
+          "0.1": {
+            "nonzero": 26716,
+            "target": 0.09999999999998536,
+            "mass_share": 0.10004371517410637,
+            "coverage": 0.29852348276233853,
+            "safety": 0.004798194873102931,
+            "timeout": 0.0014104690788935511,
+            "rate": 0.0620889461157871
+          }
+        },
+        "ratio": 1.3845055939340811,
+        "by_task": {
+          "gear_mesh_large": {
+            "predicted": 0.021357894052314863,
+            "observed": 0.016418141080120532,
+            "ratio": 1.3008716363252293,
+            "share_of_failures": 0.1578033707897444,
+            "within_top10_coverage": 0.3470588235294117,
+            "within_top10_rate": 0.05695200586895575,
+            "global_top1_target": 0.0013822927526159308,
+            "global_top1_captured": 0.01243861863872103
+          },
+          "peg_insert_16mm": {
+            "predicted": 0.021061826058802222,
+            "observed": 0.014278857691384693,
+            "ratio": 1.4750357846559468,
+            "share_of_failures": 0.1372501331335792,
+            "within_top10_coverage": 0.20308123249299717,
+            "within_top10_rate": 0.028984927837528176,
+            "global_top1_target": 0.00031583576540199096,
+            "global_top1_captured": 0.0005766812316536941
+          },
+          "peg_insert_12mm": {
+            "predicted": 0.023134120131205194,
+            "observed": 0.014137533615059554,
+            "ratio": 1.636361812541497,
+            "share_of_failures": 0.13585754950415171,
+            "within_top10_coverage": 0.22690217391304346,
+            "within_top10_rate": 0.032056203931206666,
+            "global_top1_target": 0.0006142506142506142,
+            "global_top1_captured": 0.0025842468655681034
+          },
+          "rod_insert_8mm": {
+            "predicted": 0.018527681039882466,
+            "observed": 0.012729948491537895,
+            "ratio": 1.4554403776416343,
+            "share_of_failures": 0.12235264068016061,
+            "within_top10_coverage": 0.2239884393063584,
+            "within_top10_rate": 0.028498933588292974,
+            "global_top1_target": 0.00028315069500625136,
+            "global_top1_captured": 0.0012376712207530698
+          },
+          "rj45": {
+            "predicted": 0.05995144999544476,
+            "observed": 0.04646626040428062,
+            "ratio": 1.290214651961143,
+            "share_of_failures": 0.44673630589236407,
+            "within_top10_coverage": 0.17672930827668934,
+            "within_top10_rate": 0.08210119622558355,
+            "global_top1_target": 0.0074044701727251205,
+            "global_top1_captured": 0.033938383894261966
+          }
+        }
+      }
+    }
+  ]
+}
