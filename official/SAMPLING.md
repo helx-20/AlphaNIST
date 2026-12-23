@@ -815,3 +815,88 @@ Each transition goes from the reference to the candidate on the same trial. Earl
 </details>
 
 [Pilot checks](priorPilot.json) · [Matched development results](priorStudy.json) · [Audit code](prior_study.py)
+
+## Independent replication of the initial-state risk estimate (Start type and variance)
+
+Did not meet both predeclared criteria. Both training pairs gained a few clean completions. The paired interval for the pooled difference includes zero.
+
+The [locked plan](choiceWave8.json) used new training seeds and four new evaluation tables. The 32,768 training and 32,768 test slots were mutually disjoint and had no exact task-state matches in the 112 reference tables. The [replication report](confirmPrior53.json) records each table, both paired launches, the model hashes and all 20 evaluation logs by digest.
+
+![New pairs and pooled change](confirmPrior53.png)
+
+[中文图](confirmPrior53CN.png)
+
+| Policy | Successes | Rate | Safety | Timeout | By 4 s | By 14 s |
+|---|---:|---:|---:|---:|---:|---:|
+| 53,000 | 80,820 | 98.657% | 881 | 219 | 67,411 | 80,789 |
+| 98/99 Ordinary, entropy zero | 81,041 | 98.927% | 649 | 230 | 71,589 | 81,025 |
+| 98/99 Start type and variance | 81,047 | 98.934% | 617 | 256 | 71,831 | 81,029 |
+| 100/101 Ordinary, entropy zero | 81,145 | 99.054% | 567 | 208 | 71,634 | 81,119 |
+| 100/101 Start type and variance | 81,149 | 99.059% | 543 | 228 | 71,715 | 81,131 |
+
+Each row covers 81,920 trials. The early columns count clean completions by actions 100 and 350. The decision uses all 375 actions.
+
+| Contrast | Change in pp [95% interval] | Large gear | Peg 16 | Peg 12 | Rod 8 | RJ45 |
+|---|---:|---:|---:|---:|---:|---:|
+| Pair 1 | +0.007 [-0.083, +0.097] | +0.098 | +0.018 | -0.031 | +0.073 | -0.122 |
+| Pair 2 | +0.005 [-0.088, +0.098] | +0.232 | +0.177 | -0.024 | -0.079 | -0.281 |
+| Equal average | +0.006 [-0.060, +0.072] | +0.165 | +0.098 | -0.027 | -0.003 | -0.201 |
+| Method vs 53,000 | +0.339 [+0.252, +0.430] | +0.162 | +0.204 | -0.027 | +0.247 | +1.111 |
+| Ordinary vs 53,000 | +0.333 [+0.246, +0.422] | -0.003 | +0.107 | 0.000 | +0.250 | +1.312 |
+
+| Contrast | RJ45, pp [95% interval] | Other four, pp [95% interval] |
+|---|---:|---:|
+| Pair 1 | -0.122 [-0.372, +0.132] | +0.040 [-0.055, +0.134] |
+| Pair 2 | -0.281 [-0.556, +0.005] | +0.076 [-0.015, +0.169] |
+| Equal average | -0.201 [-0.394, -0.006] | +0.058 [-0.008, +0.124] |
+| Method vs 53,000 | +1.111 [+0.818, +1.416] | +0.146 [+0.065, +0.229] |
+| Ordinary vs 53,000 | +1.312 [+1.027, +1.596] | +0.089 [+0.003, +0.175] |
+
+| Table | Pair 1 won | Lost | Net | Pair 2 won | Lost | Net | Mean pp omitting table |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2458000 | 152 | 152 | 0 | 152 | 141 | 11 | -0.001 |
+| 2458100 | 159 | 156 | 3 | 174 | 164 | 10 | -0.002 |
+| 2458200 | 183 | 173 | 10 | 143 | 150 | -7 | +0.006 |
+| 2458300 | 167 | 174 | -7 | 143 | 153 | -10 | +0.022 |
+
+Changes in percentage points use the paired evaluations with equal weight for both pairs. Omitting a table is a sensitivity check only. The intervals describe variation in evaluation slots for these specific trained policies.
+
+| Run | Failures | Safety | Timeout | Failure roots | Root ESS | Arm SD | Above 0.9 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 98/99 Ordinary, entropy zero | 51,535 | 41,139 | 10,396 | 51,535 | 51,535 | 0.3004 | 14.068% |
+| 98/99 Start type and variance | 64,503 | 51,982 | 12,521 | 64,503 | 55,038 | 0.2968 | 14.094% |
+| 100/101 Ordinary, entropy zero | 51,059 | 41,216 | 9,843 | 51,059 | 51,059 | 0.3006 | 13.743% |
+| 100/101 Start type and variance | 69,498 | 56,767 | 12,731 | 69,498 | 58,784 | 0.2976 | 14.052% |
+
+### How much did the two training runs differ?
+
+Each column of success counts uses the same 81,920 trials. The two runs per arm differ in both training random streams and initial-state catalogs. The separately selected run on workers 66/67 uses a different evaluation bank and is excluded here.
+
+| Arm | 98/99 clean | 100/101 clean | Only second | Only first | Both fail | Second minus first, pp [95% interval] |
+|---|---:|---:|---:|---:|---:|---:|
+| Ordinary | 81,041 | 81,145 | 709 | 605 | 170 | +0.127 [+0.030, +0.224] |
+| Method | 81,047 | 81,149 | 693 | 591 | 180 | +0.125 [+0.032, +0.215] |
+
+The change in the method advantage between these two runs is −0.002 [−0.135, +0.127] percentage points. We computed both paired differences on each trial before drawing slots jointly. These intervals capture uncertainty in evaluation slots, conditional on the trained policies. Two training runs do not establish a general range for variation between seeds.
+
+[Run comparison](confirmPrior53Pairs.json) from [training_pairs.py](training_pairs.py). Reproduce after scoring all trials.
+
+    ./pyfast "$a/training_pairs.py" "$root" "$a/confirmPrior53.json" > confirmPrior53Pairs.json
+
+
+<details>
+
+<summary>Changes in individual outcomes</summary>
+
+| Comparison | Early to clean | Clean to early | Later to clean | Clean to later | Timeout to clean | Clean to timeout | Safety to timeout | Timeout to safety | Net clean | Actions on common successes |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Pair 1 | 76 | 68 | 420 | 399 | 165 | 188 | 4 | 1 | 6 | −0.10 |
+| Pair 2 | 73 | 59 | 379 | 373 | 160 | 176 | 7 | 3 | 4 | −0.03 |
+
+Each transition goes from the reference to the candidate on the same trial. Early and later refer to safety failures by action five and after action five. Changes between safety failure and timeout do not affect clean success. The last column gives the mean change in actions where both succeeded. A negative value means earlier completion.
+
+[All transitions by task and against the starting policy](confirmPrior53Outcomes.json) come from [search_outcomes.py](search_outcomes.py).
+
+</details>
+
+The near-grasp starts gained 33 completions overall, with 23 lost across the other six start types. See the [breakdown by start](PRIOR.md). The development lead did not carry through at its original size. Subsequent experiments use the [revised development plan](ITERATION.md).
