@@ -9,6 +9,7 @@ from development_pairs import estimate,panels
 from fixed_five import STAMP,TASKS,SEEDS
 from five_development import ARCHIVE,ORDERS
 from state_risk import digest
+from historical_split import actual,table
 
 ROOT=Path(__file__).parent
 WAVES={m:w for w,arms in ORDERS.items() if w!=11 for m in arms}
@@ -81,6 +82,12 @@ def build(root):
     waves,spec=formula(available)
     data,slots,hashes=panels(root,waves)
     assert {w:digest(report(w)) for w in waves}==hashes
+    split=actual(root)
+    for m,v in split.items():
+        p=report(WAVES[m])
+        if p.exists():
+            t=json.loads(p.read_bytes())['training'][m]
+            assert t==dict(sha=v['model'],log=v['log'],training=v['record'])
     effects=estimate(data,slots,spec)
     for label,terms in spec.items():
         v=effects[label]
@@ -89,7 +96,7 @@ def build(root):
         if len(terms)==2:
             assert v['net']==v['won']-v['lost']
     return dict(manifest=STAMP,tasks=list(TASKS),seeds=list(SEEDS),trials=slots.size,
-                reports=hashes,descriptive_only=True,comparisons=effects)
+                reports=hashes,descriptive_only=True,comparisons=effects,split_counts=split)
 
 
 def render(d):
@@ -108,7 +115,10 @@ def render(d):
         selected=[v for v in group if '__'.join(v) in d['comparisons']]
         if not selected:
             continue
-        out+=['## '+title,'','| 方法之差 | 净增成功局数 | 差值和 95% 区间（百分点） | 五项任务的净增局数 |',
+        out+=['## '+title,'']
+        if title=='分裂间隔与每次名额':
+            out+=table(d['split_counts'])
+        out+=['| 方法之差 | 净增成功局数 | 差值和 95% 区间（百分点） | 五项任务的净增局数 |',
               '|---|---:|---:|---|']
         for terms in selected:
             key='__'.join(terms)
