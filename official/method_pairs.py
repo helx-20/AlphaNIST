@@ -29,6 +29,8 @@ SECTIONS={
     '开局历史、先验和分档':[
         ('latehazard','hazards'),('latehazard','bandtotal'),('bandtotal','bytask'),
         ('long','history'),('weaklong','long'),('celllong','long'),
+        ('weaklong','celllong'),('weaklong','bandlong'),
+        ('weaklong','softtime'),('bandlong','softtime'),
         ('bandlong','bandtotal'),('bandlong','long'),('bandvar','bandlong'),
         ('bandlong','bandtotal','long','history')],
     '改变抽样强度和时机':[

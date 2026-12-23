@@ -7,6 +7,8 @@ if __name__=='__main__':
     all_w=set(WAVES.values())
     full,spec=formula(all_w)
     assert 11 not in full and set(full)<=all_w
+    assert spec['weaklong__bandlong']==dict(weaklong=1,bandlong=-1)
+    assert spec['weaklong__softtime']==dict(weaklong=1,softtime=-1)
     assert spec['pulse__broad']==dict(pulse=1,broad=-1)
     assert spec['sparse__narrow']==dict(sparse=1,narrow=-1)
     assert len(spec)==sum(len(group) for group in SECTIONS.values())
