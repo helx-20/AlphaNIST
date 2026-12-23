@@ -1234,6 +1234,92 @@
       "relative_failures": 1.409066958099959
     },
     {
+      "wave": 21,
+      "name": "bandlight",
+      "machine": "eight",
+      "archive": false,
+      "report": "9187253e45e88143c31a0a89597ff1eab7bb481e3aaf15c4b4d3421c9453df95",
+      "file": "develop21.json",
+      "total": {
+        "steps": 262144000,
+        "done": 4567728,
+        "failed": 67934,
+        "safety": 55196,
+        "timeout": 12738,
+        "failed_per_10k": 2.5914764404296875,
+        "safety_per_10k": 2.105560302734375,
+        "steps_per_completion": 57.39045757540729
+      },
+      "coefficients": {
+        "events": 67934,
+        "roots": 67934,
+        "slots": 8943,
+        "mass": 48354.84821044654,
+        "leaf_sq": 41279.404269681334,
+        "root_sq": 41279.40426968133,
+        "slot_sq": 1941552.1363355096,
+        "leaf_ess": 56643.04964722241,
+        "root_ess": 56643.049647222426,
+        "slot_ess": 1204.2897544170166
+      },
+      "arm": "control",
+      "log": "7face25bf6f7c391bcd837bbb23333435262cc8dbfb7928559cf27e9f192168c",
+      "model": "ad1de139f592e637ca899d6992fa37b3664f3f381fd4f70d9ed312e88146f8f4",
+      "net": 53,
+      "macro": {
+        "pp": 0.0517578125,
+        "interval": [
+          -0.033192938459929926,
+          0.13631787892065253
+        ]
+      },
+      "success": 101383,
+      "relative_failures": 1.3257742823129917
+    },
+    {
+      "wave": 21,
+      "name": "bandheavy",
+      "machine": "eight",
+      "archive": false,
+      "report": "9187253e45e88143c31a0a89597ff1eab7bb481e3aaf15c4b4d3421c9453df95",
+      "file": "develop21.json",
+      "total": {
+        "steps": 262144000,
+        "done": 4589905,
+        "failed": 102199,
+        "safety": 86208,
+        "timeout": 15991,
+        "failed_per_10k": 3.8985824584960938,
+        "safety_per_10k": 3.28857421875,
+        "steps_per_completion": 57.11316465155597
+      },
+      "coefficients": {
+        "events": 102199,
+        "roots": 102199,
+        "slots": 8252,
+        "mass": 44516.48105174489,
+        "leaf_sq": 35598.08983444829,
+        "root_sq": 35598.08983444831,
+        "slot_sq": 1749829.8858840507,
+        "leaf_ess": 55669.197264417635,
+        "root_ess": 55669.19726441761,
+        "slot_ess": 1132.5198530536911
+      },
+      "arm": "control",
+      "log": "bc5dc40371f1d9f733b3263a0c63b7aba69c0a3b32eaa1bff6effc13459963f7",
+      "model": "74c5b86d832c2de8fe415dc5368abfe3e17128a64e61a8f5977ed35f9e3580b8",
+      "net": 92,
+      "macro": {
+        "pp": 0.08984375,
+        "interval": [
+          0.003803307549591663,
+          0.17293855795780017
+        ]
+      },
+      "success": 101422,
+      "relative_failures": 1.9944770789016608
+    },
+    {
       "wave": 901,
       "name": "long",
       "machine": "eight",
