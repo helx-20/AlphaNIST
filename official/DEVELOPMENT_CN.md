@@ -52,4 +52,4 @@
 | 14 | retainbroad | 818 | 870 | -61、-18、-5、+18、+14 | -19、-17、+23、-18、-21 |
 | 14 | retainmean | 853 | 853 | -32、+20、-8、+29、-9 | +12、-1、+6、-2、-15 |
 
-[调参方案](ITERATION.md) · [前八组](RESULTS_CN.md) · [开局抽样](RESET_STUDIES.md) · [第 9 组预测诊断](BAND_CN.md) · [第 12 组失败类型](LATE_CN.md) · [失败采样与历史补测](YIELD_CN.md) · [评测汇总](five_development.py) · [独立重算](five_replay.py)
+[调参方案](ITERATION.md) · [前八组](RESULTS_CN.md) · [开局抽样](RESET_STUDIES.md) · [第 9 组预测诊断](BAND_CN.md) · [第 12 组失败类型](LATE_CN.md) · [失败采样与历史补测](YIELD_CN.md) · [方法间直接比较](METHODS_CN.md) · [评测汇总](five_development.py) · [独立重算](five_replay.py)
