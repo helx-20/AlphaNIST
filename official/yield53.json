@@ -1,0 +1,764 @@
+{
+  "controls": {
+    "eight": {
+      "total": {
+        "steps": 262144000,
+        "done": 4562800,
+        "failed": 51241,
+        "safety": 39402,
+        "timeout": 11839,
+        "failed_per_10k": 1.9546890258789062,
+        "safety_per_10k": 1.5030670166015625,
+        "steps_per_completion": 57.45244148329973
+      },
+      "coefficients": {
+        "events": 51241,
+        "roots": 51241,
+        "slots": 9397,
+        "mass": 51241.0,
+        "leaf_sq": 51241.0,
+        "root_sq": 51241.0,
+        "slot_sq": 2153841.0,
+        "leaf_ess": 51241.0,
+        "root_ess": 51241.0,
+        "slot_ess": 1219.0500974770189
+      },
+      "arm": "control",
+      "log": "e75a655f5f53cf592de04f020eb49936930ecf7a9cab918739cf882b3c03f140",
+      "model": "2695df909066eaa6bfb70f432696e16c3e544c77d1d8897debabe62e65b7695b"
+    }
+  },
+  "rows": [
+    {
+      "wave": 9,
+      "name": "bandweak",
+      "machine": "eight",
+      "archive": false,
+      "report": "50089e921afbf281c44ae54b8bc7fe41c1a5fbcba268a4d33128ae48be10722b",
+      "file": "develop9.json",
+      "total": {
+        "steps": 262144000,
+        "done": 4607685,
+        "failed": 101685,
+        "safety": 85300,
+        "timeout": 16385,
+        "failed_per_10k": 3.8789749145507812,
+        "safety_per_10k": 3.253936767578125,
+        "steps_per_completion": 56.89277804363797
+      },
+      "coefficients": {
+        "events": 101685,
+        "roots": 101685,
+        "slots": 8387,
+        "mass": 46142.32882570848,
+        "leaf_sq": 37243.53671629359,
+        "root_sq": 37243.53671629358,
+        "slot_sq": 1793288.1072142546,
+        "leaf_ess": 57167.35565901147,
+        "root_ess": 57167.35565901148,
+        "slot_ess": 1187.2685158032054
+      },
+      "arm": "control",
+      "log": "55deff40a29511aa7452928215b40976f374e36b585cf1045f356c1a6b9ee68b",
+      "model": "1143c4af0daad999967e77751d7b6d6d789cd794b4a51d65c1e49143604f6b0d",
+      "net": 33,
+      "macro": {
+        "pp": 0.0322265625,
+        "interval": [
+          -0.04817755555775204,
+          0.11413757823931377
+        ]
+      },
+      "success": 101363,
+      "relative_failures": 1.9844460490622744
+    },
+    {
+      "wave": 9,
+      "name": "band",
+      "machine": "eight",
+      "archive": false,
+      "report": "50089e921afbf281c44ae54b8bc7fe41c1a5fbcba268a4d33128ae48be10722b",
+      "file": "develop9.json",
+      "total": {
+        "steps": 262144000,
+        "done": 4592485,
+        "failed": 84735,
+        "safety": 70317,
+        "timeout": 14418,
+        "failed_per_10k": 3.2323837280273438,
+        "safety_per_10k": 2.6823806762695312,
+        "steps_per_completion": 57.08107919786347
+      },
+      "coefficients": {
+        "events": 84735,
+        "roots": 84735,
+        "slots": 8821,
+        "mass": 46806.33272415772,
+        "leaf_sq": 38617.915201181495,
+        "root_sq": 38617.91520118151,
+        "slot_sq": 1748557.1420372184,
+        "leaf_ess": 56730.995748251335,
+        "root_ess": 56730.99574825131,
+        "slot_ess": 1252.9374822329517
+      },
+      "arm": "control",
+      "log": "79b5af75fd90c16f588ad4ab85d490531120d0e9175e9c647ce367d148ba064a",
+      "model": "85e2abbfad81bb1fd3a6dadc7b8dcee7c3514236706bcbd01be4f310428766b2",
+      "net": 63,
+      "macro": {
+        "pp": 0.0615234375,
+        "interval": [
+          -0.023151874742516027,
+          0.14444223983747373
+        ]
+      },
+      "success": 101393,
+      "relative_failures": 1.6536562518295896
+    },
+    {
+      "wave": 9,
+      "name": "bandfirm",
+      "machine": "eight",
+      "archive": false,
+      "report": "50089e921afbf281c44ae54b8bc7fe41c1a5fbcba268a4d33128ae48be10722b",
+      "file": "develop9.json",
+      "total": {
+        "steps": 262144000,
+        "done": 4510897,
+        "failed": 72941,
+        "safety": 58942,
+        "timeout": 13999,
+        "failed_per_10k": 2.7824783325195312,
+        "safety_per_10k": 2.2484588623046875,
+        "steps_per_completion": 58.11349716032088
+      },
+      "coefficients": {
+        "events": 72941,
+        "roots": 72941,
+        "slots": 9168,
+        "mass": 49397.04076256603,
+        "leaf_sq": 41612.97259282348,
+        "root_sq": 41612.97259282348,
+        "slot_sq": 1971882.963467313,
+        "leaf_ess": 58637.18653253387,
+        "root_ess": 58637.18653253387,
+        "slot_ess": 1237.4302538767574
+      },
+      "arm": "control",
+      "log": "626c10fda09d4dde388a0962e7c16592d2fa44b49e5c0c7f99ffacb85640ff1b",
+      "model": "d9f3cdb6f9aa435e7efbee8eb6f51ceecb9785b9207a5e0aa3d54e05982f717a",
+      "net": 63,
+      "macro": {
+        "pp": 0.061523437500000014,
+        "interval": [
+          -0.02315997910878357,
+          0.14541401174842722
+        ]
+      },
+      "success": 101393,
+      "relative_failures": 1.423489002946859
+    },
+    {
+      "wave": 9,
+      "name": "bandtotal",
+      "machine": "eight",
+      "archive": false,
+      "report": "50089e921afbf281c44ae54b8bc7fe41c1a5fbcba268a4d33128ae48be10722b",
+      "file": "develop9.json",
+      "total": {
+        "steps": 262144000,
+        "done": 4535712,
+        "failed": 85298,
+        "safety": 69862,
+        "timeout": 15436,
+        "failed_per_10k": 3.2538604736328125,
+        "safety_per_10k": 2.6650238037109375,
+        "steps_per_completion": 57.79555668437502
+      },
+      "coefficients": {
+        "events": 85298,
+        "roots": 85298,
+        "slots": 8950,
+        "mass": 48378.21929572523,
+        "leaf_sq": 39819.963177964695,
+        "root_sq": 39819.963177964695,
+        "slot_sq": 1798631.1644184566,
+        "leaf_ess": 58775.847977690355,
+        "root_ess": 58775.847977690355,
+        "slot_ess": 1301.24071489777
+      },
+      "arm": "control",
+      "log": "b11f3cb9c19ac54edb821277b431673aa630c0c9a3d963c27087223c09bb93b4",
+      "model": "09f3be76f2221cbf63c29c7e4db2aa0b78d04b6829f8c68542e2c4974461a339",
+      "net": 79,
+      "macro": {
+        "pp": 0.0771484375,
+        "interval": [
+          -0.006496190786099358,
+          0.1587054585735607
+        ]
+      },
+      "success": 101409,
+      "relative_failures": 1.6646435471595011
+    },
+    {
+      "wave": 10,
+      "name": "jointcost",
+      "machine": "eight",
+      "archive": false,
+      "report": "042dd26a98f500544761af751062a65f2d232656500b7996920055a2f017f45a",
+      "file": "develop10.json",
+      "total": {
+        "steps": 262144000,
+        "done": 4750645,
+        "failed": 97538,
+        "safety": 82542,
+        "timeout": 14996,
+        "failed_per_10k": 3.7207794189453125,
+        "safety_per_10k": 3.1487274169921875,
+        "steps_per_completion": 55.18071756572002
+      },
+      "coefficients": {
+        "events": 97538,
+        "roots": 97538,
+        "slots": 8953,
+        "mass": 48444.653083791956,
+        "leaf_sq": 38753.918061564975,
+        "root_sq": 38753.918061564975,
+        "slot_sq": 1900044.8394244686,
+        "leaf_ess": 60558.6358695568,
+        "root_ess": 60558.6358695568,
+        "slot_ess": 1235.1731726077762
+      },
+      "arm": "control",
+      "log": "350597ce059141a45451966702108ffe14d6b5c2444fce9ff1f714acc01b1722",
+      "model": "af88e44282db6440e2a3762799738f557ebf34118f95b1a0ef42df440015ff96",
+      "net": 51,
+      "macro": {
+        "pp": 0.04980468749999999,
+        "interval": [
+          -0.03425721208821257,
+          0.13436375627343805
+        ]
+      },
+      "success": 101381,
+      "relative_failures": 1.9035147635682363
+    },
+    {
+      "wave": 10,
+      "name": "jointsoft",
+      "machine": "eight",
+      "archive": false,
+      "report": "042dd26a98f500544761af751062a65f2d232656500b7996920055a2f017f45a",
+      "file": "develop10.json",
+      "total": {
+        "steps": 262144000,
+        "done": 4446767,
+        "failed": 84997,
+        "safety": 67084,
+        "timeout": 17913,
+        "failed_per_10k": 3.2423782348632812,
+        "safety_per_10k": 2.559051513671875,
+        "steps_per_completion": 58.9515933710941
+      },
+      "coefficients": {
+        "events": 84997,
+        "roots": 84997,
+        "slots": 8723,
+        "mass": 48050.6545201242,
+        "leaf_sq": 37855.90548509805,
+        "root_sq": 37855.90548509804,
+        "slot_sq": 1995857.0051831757,
+        "leaf_ess": 60990.89085905541,
+        "root_ess": 60990.89085905543,
+        "slot_ess": 1156.8290683231735
+      },
+      "arm": "control",
+      "log": "99ebe6dd5707e5a9ab5ab11ccd614402c5048b5bb68c0922ffb7b53c3abe1246",
+      "model": "ba9f02d83eb997a50f4e0f06cfa45c3df824f1b6c4f68eb3bf806d0f27e190cd",
+      "net": 52,
+      "macro": {
+        "pp": 0.05078125,
+        "interval": [
+          -0.03354140451327346,
+          0.13351356034780035
+        ]
+      },
+      "success": 101382,
+      "relative_failures": 1.658769344860561
+    },
+    {
+      "wave": 10,
+      "name": "jointfail",
+      "machine": "eight",
+      "archive": false,
+      "report": "042dd26a98f500544761af751062a65f2d232656500b7996920055a2f017f45a",
+      "file": "develop10.json",
+      "total": {
+        "steps": 262144000,
+        "done": 4251314,
+        "failed": 77152,
+        "safety": 56655,
+        "timeout": 20497,
+        "failed_per_10k": 2.943115234375,
+        "safety_per_10k": 2.1612167358398438,
+        "steps_per_completion": 61.66187677503944
+      },
+      "coefficients": {
+        "events": 77152,
+        "roots": 77152,
+        "slots": 8745,
+        "mass": 47447.18976230919,
+        "leaf_sq": 37859.045764452196,
+        "root_sq": 37859.045764452196,
+        "slot_sq": 1879324.5197886107,
+        "leaf_ess": 59463.617502329646,
+        "root_ess": 59463.617502329646,
+        "slot_ess": 1197.8962614683498
+      },
+      "arm": "control",
+      "log": "2d17ff655e86b2e400a7abde2493918ac73512c7b87dd77ff515d75840a39a84",
+      "model": "cfd0c94e98df00da2bd7f9d390dbf6f6366b39cbd585642576d886500cc34bc6",
+      "net": 21,
+      "macro": {
+        "pp": 0.0205078125,
+        "interval": [
+          -0.06513058447942956,
+          0.10442815934721454
+        ]
+      },
+      "success": 101351,
+      "relative_failures": 1.5056692882652563
+    },
+    {
+      "wave": 10,
+      "name": "bytask",
+      "machine": "eight",
+      "archive": false,
+      "report": "042dd26a98f500544761af751062a65f2d232656500b7996920055a2f017f45a",
+      "file": "develop10.json",
+      "total": {
+        "steps": 262144000,
+        "done": 4477073,
+        "failed": 51264,
+        "safety": 39696,
+        "timeout": 11568,
+        "failed_per_10k": 1.95556640625,
+        "safety_per_10k": 1.5142822265625,
+        "steps_per_completion": 58.55254091233268
+      },
+      "coefficients": {
+        "events": 51264,
+        "roots": 51264,
+        "slots": 9309,
+        "mass": 49724.498158454895,
+        "leaf_sq": 49112.113833881835,
+        "root_sq": 49112.11383388183,
+        "slot_sq": 2112614.343895768,
+        "leaf_ess": 50344.51837021968,
+        "root_ess": 50344.51837021969,
+        "slot_ess": 1170.3630263868802
+      },
+      "arm": "control",
+      "log": "085ad7af3c22e2736d4ab635f0c3b8903f4af60c587a80e296aa24ad293d489d",
+      "model": "40984b5ea2b7a214a67f0adedb9d54a386b79b5feb561363e5ebe2788c3a07a4",
+      "net": 67,
+      "macro": {
+        "pp": 0.0654296875,
+        "interval": [
+          -0.018095538394999344,
+          0.147533481534143
+        ]
+      },
+      "success": 101397,
+      "relative_failures": 1.0004488593118792
+    },
+    {
+      "wave": 12,
+      "name": "hazards",
+      "machine": "eight",
+      "archive": false,
+      "report": "06f3449f9fa92c1e6be7e29d9724fb69e7dffbebebbf6b5be41564a1a48a6ef4",
+      "file": "develop12.json",
+      "total": {
+        "steps": 262144000,
+        "done": 4731694,
+        "failed": 87819,
+        "safety": 76790,
+        "timeout": 11029,
+        "failed_per_10k": 3.3500289916992188,
+        "safety_per_10k": 2.9293060302734375,
+        "steps_per_completion": 55.40172293474599
+      },
+      "coefficients": {
+        "events": 87819,
+        "roots": 87819,
+        "slots": 8931,
+        "mass": 50340.0114390403,
+        "leaf_sq": 43335.099891924154,
+        "root_sq": 43335.09989192415,
+        "slot_sq": 1982494.3337424765,
+        "leaf_ess": 58477.23342054559,
+        "root_ess": 58477.2334205456,
+        "slot_ess": 1278.2466555144704
+      },
+      "arm": "control",
+      "log": "b3c53f7d7be04504227516ae0084a991ee6a0afef8e078712a3e4e259a66f6e7",
+      "model": "ceab07502fad9be505322eeb36a0ec797e42c01975c1d4587c5a5f98d3aa7330",
+      "net": 56,
+      "macro": {
+        "pp": 0.0546875,
+        "interval": [
+          -0.02788473767960849,
+          0.13596996065675937
+        ]
+      },
+      "success": 101386,
+      "relative_failures": 1.7138424308659082
+    },
+    {
+      "wave": 12,
+      "name": "delays",
+      "machine": "eight",
+      "archive": false,
+      "report": "06f3449f9fa92c1e6be7e29d9724fb69e7dffbebebbf6b5be41564a1a48a6ef4",
+      "file": "develop12.json",
+      "total": {
+        "steps": 262144000,
+        "done": 4645400,
+        "failed": 61118,
+        "safety": 40156,
+        "timeout": 20962,
+        "failed_per_10k": 2.3314666748046875,
+        "safety_per_10k": 1.531829833984375,
+        "steps_per_completion": 56.43087785766565
+      },
+      "coefficients": {
+        "events": 61118,
+        "roots": 61118,
+        "slots": 9096,
+        "mass": 49525.61517687142,
+        "leaf_sq": 46627.66554534504,
+        "root_sq": 46627.665545345015,
+        "slot_sq": 2026870.8561646177,
+        "leaf_ess": 52603.6748775733,
+        "root_ess": 52603.67487757332,
+        "slot_ess": 1210.134602896647
+      },
+      "arm": "control",
+      "log": "23a592f04dacda218aae35ab0334eb938cb22005cde12135b81fe3b5227207bf",
+      "model": "0f64ce1d05872de56ad61e794fb4e0c726b1543d022e9248fc8b42a7782291a3",
+      "net": -33,
+      "macro": {
+        "pp": -0.0322265625,
+        "interval": [
+          -0.11736877543411943,
+          0.05212158016602659
+        ]
+      },
+      "success": 101297,
+      "relative_failures": 1.1927558010187156
+    },
+    {
+      "wave": 12,
+      "name": "afterfive",
+      "machine": "eight",
+      "archive": false,
+      "report": "06f3449f9fa92c1e6be7e29d9724fb69e7dffbebebbf6b5be41564a1a48a6ef4",
+      "file": "develop12.json",
+      "total": {
+        "steps": 262144000,
+        "done": 4609391,
+        "failed": 68743,
+        "safety": 53562,
+        "timeout": 15181,
+        "failed_per_10k": 2.6223373413085938,
+        "safety_per_10k": 2.0432281494140625,
+        "steps_per_completion": 56.8717212317202
+      },
+      "coefficients": {
+        "events": 68743,
+        "roots": 68743,
+        "slots": 8840,
+        "mass": 48411.59096734971,
+        "leaf_sq": 41706.91711384567,
+        "root_sq": 41706.917113845666,
+        "slot_sq": 1947595.7993576627,
+        "leaf_ess": 56194.087268366595,
+        "root_ess": 56194.0872683666,
+        "slot_ess": 1203.3719423521793
+      },
+      "arm": "control",
+      "log": "27239b2cdd1ef345de4095a7e65109db077929f099f6127fcf1c5e841110e6ca",
+      "model": "219f03bee4c8b8f84726ab8dc4ae3f6077016129f6dbfa38cbef2d29fbda4d3b",
+      "net": -48,
+      "macro": {
+        "pp": -0.046875,
+        "interval": [
+          -0.13286197241779651,
+          0.03941250546972795
+        ]
+      },
+      "success": 101282,
+      "relative_failures": 1.3415624207177845
+    },
+    {
+      "wave": 12,
+      "name": "latehazard",
+      "machine": "eight",
+      "archive": false,
+      "report": "06f3449f9fa92c1e6be7e29d9724fb69e7dffbebebbf6b5be41564a1a48a6ef4",
+      "file": "develop12.json",
+      "total": {
+        "steps": 262144000,
+        "done": 4652797,
+        "failed": 67396,
+        "safety": 55749,
+        "timeout": 11647,
+        "failed_per_10k": 2.570953369140625,
+        "safety_per_10k": 2.1266555786132812,
+        "steps_per_completion": 56.34116425023486
+      },
+      "coefficients": {
+        "events": 67396,
+        "roots": 67396,
+        "slots": 8907,
+        "mass": 49354.422415688634,
+        "leaf_sq": 45121.789592878675,
+        "root_sq": 45121.78959287868,
+        "slot_sq": 1969032.0529063554,
+        "leaf_ess": 53984.09579859986,
+        "root_ess": 53984.09579859985,
+        "slot_ess": 1237.0844895037749
+      },
+      "arm": "control",
+      "log": "c45beaca712880817d95323af627431f553edcd243d1fc3021bf5a3953f38367",
+      "model": "934c61e420d2eba1f5f7a45048daac2c0f4dee850b3565e221408f203074652d",
+      "net": 85,
+      "macro": {
+        "pp": 0.0830078125,
+        "interval": [
+          0.00307992736365646,
+          0.16340230405085143
+        ]
+      },
+      "success": 101415,
+      "relative_failures": 1.3152748775394703
+    },
+    {
+      "wave": 13,
+      "name": "softtime",
+      "machine": "eight",
+      "archive": false,
+      "report": "90b6d414df9712a3747845c1e33f347cf552fe6b5f3645220c13f8b9cafdb07c",
+      "file": "develop13.json",
+      "total": {
+        "steps": 262144000,
+        "done": 4162117,
+        "failed": 68492,
+        "safety": 53408,
+        "timeout": 15084,
+        "failed_per_10k": 2.612762451171875,
+        "safety_per_10k": 2.037353515625,
+        "steps_per_completion": 62.98333276070807
+      },
+      "coefficients": {
+        "events": 68492,
+        "roots": 56909,
+        "slots": 9156,
+        "mass": 51543.8490074873,
+        "leaf_sq": 52859.98132346467,
+        "root_sq": 56232.42400196804,
+        "slot_sq": 2146176.333221758,
+        "leaf_ess": 50260.486363950025,
+        "root_ess": 47246.20034899557,
+        "slot_ess": 1237.907775508087
+      },
+      "arm": "tree",
+      "log": "b433b3b674db06b2d929f74714a51bbb5db61f81bcdfcbb2646fedb1202673a0",
+      "model": "7d5e7ccced75613e0ad92f31f68540719d4fd1f9517ef1840ed2ef46d9dfa452",
+      "net": 103,
+      "macro": {
+        "pp": 0.1005859375,
+        "interval": [
+          0.01758493118092552,
+          0.18025534437298593
+        ]
+      },
+      "success": 101433,
+      "relative_failures": 1.336663999531625
+    },
+    {
+      "wave": 13,
+      "name": "producttime",
+      "machine": "eight",
+      "archive": false,
+      "report": "90b6d414df9712a3747845c1e33f347cf552fe6b5f3645220c13f8b9cafdb07c",
+      "file": "develop13.json",
+      "total": {
+        "steps": 262144000,
+        "done": 4347025,
+        "failed": 66864,
+        "safety": 52737,
+        "timeout": 14127,
+        "failed_per_10k": 2.5506591796875,
+        "safety_per_10k": 2.0117568969726562,
+        "steps_per_completion": 60.30423105457181
+      },
+      "coefficients": {
+        "events": 66864,
+        "roots": 57180,
+        "slots": 9150,
+        "mass": 51592.595571011305,
+        "leaf_sq": 52678.32440755722,
+        "root_sq": 55384.60356371711,
+        "slot_sq": 2017135.9169922364,
+        "leaf_ess": 50529.244194640225,
+        "root_ess": 48060.21432818739,
+        "slot_ess": 1319.5917515181404
+      },
+      "arm": "tree",
+      "log": "c7569246fabe8e63a1566699f5d47d6aee33d348914d7c729fdc34ec7330364f",
+      "model": "dc8a0b9f53b57d0550bd58dc915ec82824a111e1873ee1ddd6deaaecbf5f0ee5",
+      "net": -83,
+      "macro": {
+        "pp": -0.0810546875,
+        "interval": [
+          -0.16717200355990733,
+          0.002405195645724782
+        ]
+      },
+      "success": 101247,
+      "relative_failures": 1.3048925664994828
+    },
+    {
+      "wave": 14,
+      "name": "retainbroad",
+      "machine": "eight",
+      "archive": false,
+      "report": "0780e83c0d5fb5f5612e64780a56e8c690a6a446b3b1d99ebbcb701e05f09e6b",
+      "file": "develop14.json",
+      "total": {
+        "steps": 262144000,
+        "done": 4046543,
+        "failed": 67000,
+        "safety": 50540,
+        "timeout": 16460,
+        "failed_per_10k": 2.55584716796875,
+        "safety_per_10k": 1.927947998046875,
+        "steps_per_completion": 64.78221039539181
+      },
+      "coefficients": {
+        "events": 67000,
+        "roots": 54982,
+        "slots": 9008,
+        "mass": 49659.81319248676,
+        "leaf_sq": 50923.92852175788,
+        "root_sq": 54571.01450070846,
+        "slot_sq": 1880049.1798640508,
+        "leaf_ess": 48427.07775891665,
+        "root_ess": 45190.60290295073,
+        "slot_ess": 1311.7194341112977
+      },
+      "arm": "tree",
+      "log": "aed411d40d505c05f3cbc48e2225cdba5b3df3346b96db67793ad9c4840103cd",
+      "model": "4bd85bf0e43630e65942969c4b6e38b4795e48d70590f1e123da3127bf9f1dab",
+      "net": -52,
+      "macro": {
+        "pp": -0.05078125,
+        "interval": [
+          -0.13347803169342032,
+          0.03402379594327305
+        ]
+      },
+      "success": 101278,
+      "relative_failures": 1.3075466911262466
+    },
+    {
+      "wave": 14,
+      "name": "retainmean",
+      "machine": "eight",
+      "archive": false,
+      "report": "0780e83c0d5fb5f5612e64780a56e8c690a6a446b3b1d99ebbcb701e05f09e6b",
+      "file": "develop14.json",
+      "total": {
+        "steps": 262144000,
+        "done": 4120270,
+        "failed": 64994,
+        "safety": 49188,
+        "timeout": 15806,
+        "failed_per_10k": 2.4793243408203125,
+        "safety_per_10k": 1.876373291015625,
+        "steps_per_completion": 63.62301499659003
+      },
+      "coefficients": {
+        "events": 64994,
+        "roots": 54992,
+        "slots": 9246,
+        "mass": 50677.555969655514,
+        "leaf_sq": 49657.12120898248,
+        "root_sq": 52715.92376126941,
+        "slot_sq": 1973597.5842568083,
+        "leaf_ess": 51718.960272570184,
+        "root_ess": 48718.00579058512,
+        "slot_ess": 1301.2858849970025
+      },
+      "arm": "tree",
+      "log": "0a0eb58de94ee5b0fe5a244507f35e61e958c363aeda63158832dffb037e59c2",
+      "model": "949cfd9c5e5ab0b479e1f373cb45a996f973dbcaa6560b4ec6aa6004cf6bd0dc",
+      "net": 0,
+      "macro": {
+        "pp": 0.0,
+        "interval": [
+          -0.08796246644888531,
+          0.08463678827825323
+        ]
+      },
+      "success": 101330,
+      "relative_failures": 1.2683983528814817
+    },
+    {
+      "wave": 901,
+      "name": "long",
+      "machine": "eight",
+      "archive": true,
+      "report": "b8bbf473e9ded4cd642ba57978774a667965293e4ce4903336779805de33ae0b",
+      "file": "retrospective901.json",
+      "total": {
+        "steps": 262144000,
+        "done": 4658634,
+        "failed": 85540,
+        "safety": 70736,
+        "timeout": 14804,
+        "failed_per_10k": 3.263092041015625,
+        "safety_per_10k": 2.6983642578125,
+        "steps_per_completion": 56.27057201746263
+      },
+      "coefficients": {
+        "events": 85540,
+        "roots": 85540,
+        "slots": 8871,
+        "mass": 47307.37005936727,
+        "leaf_sq": 39004.98451271813,
+        "root_sq": 39004.98451271813,
+        "slot_sq": 1878345.0149841877,
+        "leaf_ess": 57376.95553254716,
+        "root_ess": 57376.95553254716,
+        "slot_ess": 1191.467618611461
+      },
+      "arm": "control",
+      "log": "79c6ae20d068d4af6d947030bac2f4415f87abdb2cb9b54746cc9e8547c7eb85",
+      "model": "d3bcf7bd6e5ff5707434cf712f1da250ec6e5d9d5542af5becfe35538d2cd80f",
+      "net": 95,
+      "macro": {
+        "pp": 0.0927734375,
+        "interval": [
+          0.009178818793533385,
+          0.17708989056270238
+        ]
+      },
+      "success": 101425,
+      "relative_failures": 1.66936632774536
+    }
+  ]
+}
