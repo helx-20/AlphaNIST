@@ -125,6 +125,49 @@ def timing_table(routing):
           '切回过旧的局数按回合去重，不能将这部分回合与未切换的直接比较来推断切换效果。')
 
 
+def combined(lock):
+    """Check pooled validation counts and both endpoint decisions without reading test outcomes."""
+    pooled=lock['pooled']
+    selected={}
+    for k in MODES:
+        v=pooled[k]
+        a,b=[lock[t][k] for t in ('early','confirm')]
+        assert a['level']==b['level']==v['level']
+        for what in ('actions','new','success','total','excluded','switched'):
+            assert v[what]==a[what]+b[what]
+        totals=[[x+y for x,y in zip(ia,ib,strict=True)] for ia,ib in zip(a['by_task'],b['by_task'],strict=True)]
+        assert len(totals)==5 and v['by_task']==totals and all(len(t)==3 and sum(t)>0 for t in totals)
+        assert sum(t[0] for t in totals)==v['success'] and sum(map(sum,totals))==v['total']
+        assert abs(sum(t[0]/sum(t) for t in totals)/5-v['macro'])<1.e-12
+        assert v['total']+v['excluded']==81920
+    for k in ('step','start'):
+        keys=('old','new',k)
+        best=choose([pooled[key] for key in keys])
+        assert lock['decision'][k]==best and lock['interior'][k]==pooled[k]
+        selected[k],=[key for key in keys if pooled[key]==best]
+    return selected
+
+
+def decision_table(lock):
+    selected=combined(lock)
+    print('\n## 四张验证表合并后的选择\n')
+    print(f'逐步方案与两端一起比较选中**{MODES[selected["step"]]}**，'
+          f'首帧方案与两端一起比较选中**{MODES[selected["start"]]}**。'
+          '两种混合方案的阈值都在前两张表确定。这里使用四张表的实际仿真成绩，'
+          '不计首帧扫描时由两端成绩拼接的预计值。\n')
+    print('| 方案 | 阈值 | 新动作 | 成功局 / 有效局 | 成功率 | 相对全新，百分点 |')
+    print('|---|---:|---:|---:|---:|---:|')
+    for k,title in MODES.items():
+        x=lock['pooled'][k]
+        lev=f"{x['level']:.9g}" if k in ('step','start') else '—'
+        pp=signed(100*(x['macro']-lock['pooled']['new']['macro'])) if k!='new' else '—'
+        print(f"| {title} | {lev} | {x['new']/x['actions']:.2%} | {x['success']:,} / {x['total']:,} | "
+              f"{x['macro']:.3%} | {pp} |")
+    print('\n合并成绩包含用来挑阈值的两张表。另两张复核表的独立比较见上表。'
+          '即使某个端点入选，仍按原计划测试已锁定的两个混合方案。')
+    return selected
+
+
 def report(folder,name,final):
     val,_=source(folder,'Validation',name)
     decision,proof=source(folder,'Lock',name)
@@ -180,6 +223,7 @@ def report(folder,name,final):
         else:
             print('\n复核没有重选阈值。两段都按表、任务、初态槽配对重抽 5,000 次，同一槽上的各次评测一起取样。'
                   '复核表和全旧、全新、首帧对照列的是逐项区间。')
+    selected=decision_table(decision)
     benefit,_=source(folder,'Benefit',name)
     assert benefit['name']==name and benefit['proof']==proof and benefit['tasks']==list(TASKS)
     assert [v['seed'] for v in benefit['records']]==val['confirm']['seeds']
@@ -190,6 +234,7 @@ def report(folder,name,final):
     if final:
         result,_=source(folder,'Test',name)
         assert result['validation_lock']==proof and result['manifest']==STAMP
+        assert result['selected']==selected
         assert result['models']==decision['proof'] and result['tasks']==list(TASKS)
         print(f'![逐步路由六档筛选和两种路由的复核及五库结果](routeCurve64{name}.png)\n')
         print('同一批 102,400 局，按 37,530 个初态槽重抽。此处保留两种路由实际运行的结果，包含验证时全旧或全新更好的情况。\n')
