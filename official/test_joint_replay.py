@@ -35,6 +35,11 @@ def test():
     z=prefix(x,y,'release')
     assert z['commands'].tolist()==[1,0,1,2,3] and z['error'].tolist()[2]<.021
     assert merge([z,z])['different']==2 and merge([z,z])['over_point1']==0
+    altered=deepcopy(x)
+    altered['raw'][1:,1,4]=.2
+    assert merge([prefix(x,altered,'repeat')])['different']==0
+    repeat=merge([prefix(x,altered,'repeat',full_repeat=True)])
+    assert repeat['commands']==int(length.sum()) and repeat['over_point1']==1
     r=unpack(dict(lane=[0,1,2],length=[1,2,3],excluded=0,
                   flags=['abnormal','assembly_contact_force','oob','success','time_out'],
                   outcome=[[1,0,0,1,0],[0,0,0,1,1],[0,0,0,0,1]]),h=3,n=3)

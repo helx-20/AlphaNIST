@@ -73,14 +73,16 @@ def tape(root,key,case,r):
     return d
 
 
-def prefix(a,b,case):
+def prefix(a,b,case,full_repeat=False):
     """Compare executed actions strictly before either path could have changed."""
     assert torch.equal(a['bound'],b['bound'])
     torch.testing.assert_close(a['noise'],b['noise'],atol=2.e-5,rtol=1.e-5)
     left=apply(a['raw'],a['bound'],'full')
     right=apply(b['raw'],b['bound'],case)
     end=torch.minimum(a['length'],b['length'])
-    for r in (a,b):
+    if full_repeat:
+        assert case=='repeat'
+    for r in (() if full_repeat else (a,b)):
         end=torch.where(r['first']>0,torch.minimum(end,r['first']-1),end)
     pre=torch.arange(len(left))[:,None]<end
     diff=(left-right).abs().amax(-1).masked_fill_(~pre,0.).amax(0)

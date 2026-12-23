@@ -118,6 +118,7 @@ def run(root):
         for case in CASES:
             proof[m][case],cases[m][case]=read_case(root,m,case)
     panel=cases[MODELS[0]]['full']
+    repeated={m:[] for m in MODELS}
     maximum=0.
     for j,base in enumerate(panel):
         common=None
@@ -135,6 +136,8 @@ def run(root):
                     a=d
                 else:
                     refs[m][case].append(prefix(a,d,case))
+                    if case=='repeat':
+                        repeated[m].append(prefix(a,d,case,full_repeat=True))
                 v[m][case].append({k:d[k].numpy() for k in ('category','flags','length','first')})
     slots=np.stack([q['slots'] for q in panel]).reshape(8,5,512).swapaxes(0,1).reshape(5,4096)
     data={m:{case:assemble(batch) for case,batch in group.items()} for m,group in v.items()}
@@ -144,7 +147,7 @@ def run(root):
     delay={arm:{case:timed_out(data[arm+'55']['full'],data[arm+'59']['full'],data[arm+'59'][case])
                 for case in CASES[1:]} for arm in ('plain','fixed')}
     return dict(proof=proof,counts=counts,prefix_check=comparison,noise=maximum,slots=len(np.unique(slots)),
-                timeout59=delay,effects=effects(data,slots))
+                full_repeat={m:merge(v) for m,v in repeated.items()},timeout59=delay,effects=effects(data,slots))
 
 
 if __name__=='__main__':
