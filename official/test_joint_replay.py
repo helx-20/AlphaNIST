@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import torch
 from guard import execute,limits
-from joint_replay import apply,first,seed_for,build,MODELS,CASES
+from wrist_replay import apply,first,seed_for,build,MODELS,CASES
 from joint_tape import prefix,merge,unpack
 from joint_effect import effects,assemble,concordance,timed_out,report
 

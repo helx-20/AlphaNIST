@@ -7,7 +7,7 @@ import numpy as np
 import torch
 
 from five import TASKS
-from joint_replay import MODELS,CASES
+from wrist_replay import MODELS,CASES
 from joint_tape import read_case,tape,prefix,merge
 from search_scoring import contrasts
 

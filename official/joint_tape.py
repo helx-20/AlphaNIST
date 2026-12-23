@@ -5,7 +5,7 @@ import sys
 
 import torch
 from guard import limits
-from joint_replay import apply,first,MODELS,CASES,SOURCE,BANK,digest
+from wrist_replay import apply,first,MODELS,CASES,SOURCE,BANK,digest
 from five_banks import locate,source
 from five_report import summarize
 from search_scoring import expected
