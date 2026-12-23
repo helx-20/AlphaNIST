@@ -209,7 +209,7 @@ $$
     else:
         parts+=['## 追加复现','',
                 '已在开跑前[登记原样重复试验](choiceWave30.json)，训练种子 186/187、188/189，结果待出。','']
-    return '\n'.join(parts+['[从仓库汇总文件生成此页](long_memory.py) · [按初态槽重抽](tag_contribution.py)',''])
+    return '\n'.join(parts+['[35 种开局组合的训练份额与成功率贡献](MEMORY_CELLS.md) · [从仓库汇总文件生成此页](long_memory.py) · [按初态槽重抽](tag_contribution.py)',''])
 
 
 if __name__=='__main__':

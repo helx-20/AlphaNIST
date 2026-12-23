@@ -11,16 +11,20 @@ from start_groups import TAGS,TASKS
 from state_risk import digest,load
 
 
-def resample(difference,slots,tags,reps=5000):
+def resample(difference,slots,tags,reps=5000,*,by_cell=False):
     """Targets are additive percentage points of the full macro, keeping each denominator."""
     assert difference.shape==(*slots.shape,2) and slots.shape==tags.shape
     assert slots.ndim==3 and slots.dtype.kind in 'iu' and slots.min()>=0
     assert tags.dtype.kind in 'iu' and (tags>=0).all() and (tags<len(TAGS)).all()
     assert np.isin(difference,[-1,0,1]).all() and reps%100==0 and reps>=100
+    if by_cell:
+        assert slots.shape[1]==len(TASKS)
+        tags=tags.astype(int)*len(TASKS)+np.arange(len(TASKS))[None,:,None]
+    groups=len(TAGS)*(len(TASKS) if by_cell else 1)
     rng=np.random.default_rng(7341)
     weights=difference.mean(-1)
-    est=np.bincount(tags.ravel(),weights.ravel(),minlength=len(TAGS))*100./slots.size
-    at=np.zeros((reps,len(TAGS)))
+    est=np.bincount(tags.ravel(),weights.ravel(),minlength=groups)*100./slots.size
+    at=np.zeros((reps,groups))
     for rows,bank,labels in zip(weights,slots,tags,strict=True):
         for y,index,label in zip(rows,bank,labels,strict=True):
             distinct,inv=np.unique(index,return_inverse=True)
@@ -32,8 +36,8 @@ def resample(difference,slots,tags,reps=5000):
             for i in range(0,reps,100):
                 pick=rng.integers(0,len(distinct),size=(100,len(distinct)))
                 scale=n[pick].sum(1)
-                key=kind[pick]+len(TAGS)*np.arange(100)[:,None]
-                add=np.bincount(key.ravel(),sums[pick].ravel(),minlength=100*len(TAGS))
+                key=kind[pick]+groups*np.arange(100)[:,None]
+                add=np.bincount(key.ravel(),sums[pick].ravel(),minlength=100*groups)
                 at[i:i+100]+=add.reshape(100,-1)/scale[:,None]
     at*=100./(slots.shape[0]*slots.shape[1])
     deviations=abs(at-est).max(1)
@@ -41,6 +45,18 @@ def resample(difference,slots,tags,reps=5000):
     joint99=float(np.percentile(deviations,99))
     def describe(point,samples):
         return dict(pp=float(point),interval=np.percentile(samples,[2.5,97.5]).tolist())
+    if by_cell:
+        # Profile every cell, including the categories with no net changes.
+        both=float(np.percentile(deviations,97.5))
+        rows=[]
+        for i,point in enumerate(est):
+            j,k=divmod(i,len(TASKS))
+            hit=tags==i
+            rows.append(dict(key=i,tag=TAGS[j],task=TASKS[k],
+                             trials=int(2*hit.sum()),net=difference[hit].sum(0).tolist(),
+                             contribution=describe(point,at[:,i]),
+                             band=[point-joint,point+joint],band975=[point-both,point+both]))
+        return dict(full=describe(est.sum(),at.sum(1)),radius=joint,radius975=both,rows=rows)
     out=[]
     for i,point in enumerate(est):
         other=est.sum()-point
@@ -52,7 +68,7 @@ def resample(difference,slots,tags,reps=5000):
     return dict(full=describe(est.sum(),at.sum(1)),radius=joint,radius99=joint99,by_type=out)
 
 
-def run(root,key):
+def run(root,key,*,by_cell=False):
     source=Path(key+'.json')
     raw=Path(key+'Cells.json')
     d=json.loads(source.read_text())
@@ -74,9 +90,9 @@ def run(root,key):
         blocks.append((delta,ids,labels[ids]//5))
     diff,slots,tags=(np.stack(rows,axis=0) for rows in zip(*blocks,strict=True))
     assert slots.shape==(4,len(TASKS),4096)
-    tab=resample(diff,slots,tags)
-    for j,item in enumerate(tab['by_type']):
-        cells=checks['cells'][5*j:5*j+5]
+    tab=resample(diff,slots,tags,by_cell=by_cell)
+    for j,item in enumerate(tab['rows' if by_cell else 'by_type']):
+        cells=[checks['cells'][j]] if by_cell else checks['cells'][5*j:5*j+5]
         assert sum(c['trials']*2 for c in cells)==item['trials']
         np.testing.assert_array_equal(item['net'],np.sum([c['net'] for c in cells],axis=0))
     for k,v in tab['full'].items():

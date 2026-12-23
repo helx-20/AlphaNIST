@@ -54,3 +54,14 @@ These banks and seeds have informed method design. This diagnostic cannot
 nominate a method, substitute for the separate replication or alter any
 [confirmation decision](FOLLOWUP.md). Publish all nine entries regardless
 of sign.
+
+## Secondary check registered before filling the five runs
+
+In the [post-hoc inspection](MEMORY_CELLS.md), starting near a grasp of the
+large gear was the only one of 35 cells with a positive difference in all
+four training pairs using the 900-update law. Report this cell separately
+in the matched comparison. Give its trial count, the three per-pair changes
+in successes, and the contribution of the cell and its complement to the
+overall difference. Use the same samples and denominators as for the primary
+contrast. Show all 35 cells in the supporting data. This diagnostic uses
+previously observed data. It does not affect the primary decision.

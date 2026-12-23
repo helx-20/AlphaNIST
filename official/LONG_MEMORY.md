@@ -142,4 +142,4 @@ $$
 
 **追加复现未通过。首次增益尚未复现。**
 
-[从仓库汇总文件生成此页](long_memory.py) · [按初态槽重抽](tag_contribution.py)
+[35 种开局组合的训练份额与成功率贡献](MEMORY_CELLS.md) · [从仓库汇总文件生成此页](long_memory.py) · [按初态槽重抽](tag_contribution.py)
