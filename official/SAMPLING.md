@@ -673,3 +673,88 @@ Each transition goes from the reference to the candidate on the same trial. Earl
 </details>
 
 [Pilot checks](blendPilot.json) · [Matched development results](blendStudy.json) · [Audit code](blend_study.py)
+
+## Independent replication of the selected combined sampler (50% resets, 25% capacity)
+
+Did not meet both predeclared criteria. The two training pairs changed by −58 and +66 clean successes. Across 163,840 trials per arm, the combined sampler gained eight successes. There were 46 fewer safety failures and 38 more timeouts. The average change of +0.005 percentage points has a paired 95% interval of [−0.061, +0.072].
+
+The [locked plan](choiceWave7.json) used new training seeds and four new evaluation tables. The 32,768 training and 32,768 test slots were mutually disjoint and had no exact task-state matches in the 104 reference tables. The [replication report](confirmBlend53.json) records each table, both paired launches, the model hashes and all 20 evaluation logs by digest.
+
+![New pairs and pooled change](confirmBlend53.png)
+
+[中文图](confirmBlend53CN.png)
+
+| Policy | Successes | Rate | Safety | Timeout | By 4 s | By 14 s |
+|---|---:|---:|---:|---:|---:|---:|
+| 53,000 | 80,891 | 98.744% | 819 | 210 | 67,816 | 80,861 |
+| 94/95 Ordinary, entropy zero | 81,133 | 99.039% | 558 | 229 | 71,925 | 81,110 |
+| 94/95 50% resets, 25% capacity | 81,075 | 98.969% | 591 | 254 | 71,280 | 81,055 |
+| 96/97 Ordinary, entropy zero | 81,044 | 98.931% | 669 | 207 | 71,767 | 81,028 |
+| 96/97 50% resets, 25% capacity | 81,110 | 99.011% | 590 | 220 | 71,823 | 81,088 |
+
+Each row covers 81,920 trials. The early columns count clean completions by actions 100 and 350. The decision uses all 375 actions.
+
+| Contrast | Change in pp [95% interval] | Large gear | Peg 16 | Peg 12 | Rod 8 | RJ45 |
+|---|---:|---:|---:|---:|---:|---:|
+| Pair 1 | -0.071 [-0.164, +0.027] | -0.043 | -0.055 | -0.092 | -0.067 | -0.098 |
+| Pair 2 | +0.081 [-0.012, +0.171] | +0.348 | -0.006 | +0.012 | +0.067 | -0.018 |
+| Equal average | +0.005 [-0.061, +0.072] | +0.153 | -0.031 | -0.040 | 0.000 | -0.058 |
+| Method vs 53,000 | +0.246 [+0.158, +0.338] | -0.064 | -0.204 | +0.119 | +0.122 | +1.257 |
+| Ordinary vs 53,000 | +0.241 [+0.156, +0.330] | -0.217 | -0.174 | +0.159 | +0.122 | +1.315 |
+
+| Contrast | RJ45, pp [95% interval] | Other four, pp [95% interval] |
+|---|---:|---:|
+| Pair 1 | -0.098 [-0.364, +0.171] | -0.064 [-0.161, +0.035] |
+| Pair 2 | -0.018 [-0.297, +0.260] | +0.105 [+0.010, +0.199] |
+| Equal average | -0.058 [-0.250, +0.130] | +0.021 [-0.047, +0.090] |
+| Method vs 53,000 | +1.257 [+0.960, +1.548] | -0.007 [-0.089, +0.081] |
+| Ordinary vs 53,000 | +1.315 [+1.018, +1.614] | -0.027 [-0.108, +0.058] |
+
+| Table | Pair 1 won | Lost | Net | Pair 2 won | Lost | Net | Mean pp omitting table |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2457000 | 148 | 183 | -35 | 177 | 177 | 0 | +0.035 |
+| 2457100 | 148 | 172 | -24 | 178 | 121 | 57 | -0.020 |
+| 2457200 | 162 | 169 | -7 | 148 | 163 | -15 | +0.024 |
+| 2457300 | 161 | 153 | 8 | 188 | 164 | 24 | -0.020 |
+
+Changes in percentage points use the paired evaluations with equal weight for both pairs. Omitting a table is a sensitivity check only. The intervals describe variation in evaluation slots for these specific trained policies.
+
+| Run | Failures | Safety | Timeout | Failure roots | Root ESS | Arm SD | Above 0.9 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 94/95 Ordinary, entropy zero | 49,788 | 39,168 | 10,620 | 49,788 | 49,788 | 0.3005 | 14.078% |
+| 94/95 50% resets, 25% capacity | 135,564 | 114,451 | 21,113 | 77,983 | 50,246 | 0.3033 | 12.750% |
+| 96/97 Ordinary, entropy zero | 47,775 | 37,175 | 10,600 | 47,775 | 47,775 | 0.3017 | 14.144% |
+| 96/97 50% resets, 25% capacity | 99,418 | 78,884 | 20,534 | 74,747 | 49,188 | 0.3036 | 12.788% |
+
+### How much did the two training runs differ?
+
+Each column of success counts uses the same 81,920 trials. The two runs per arm differ in both training random streams and initial-state catalogs. The separately selected run on workers 66/67 uses a different evaluation bank and is excluded here.
+
+| Arm | 94/95 clean | 96/97 clean | Only second | Only first | Both fail | Second minus first, pp [95% interval] |
+|---|---:|---:|---:|---:|---:|---:|
+| Ordinary | 81,133 | 81,044 | 612 | 701 | 175 | −0.109 [−0.205, −0.013] |
+| Method | 81,075 | 81,110 | 677 | 642 | 168 | +0.043 [−0.051, +0.138] |
+
+The change in the method advantage between these two runs is +0.151 [+0.019, +0.283] percentage points. We computed both paired differences on each trial before drawing slots jointly. These intervals capture uncertainty in evaluation slots, conditional on the trained policies. Two training runs do not establish a general range for variation between seeds.
+
+[Run comparison](confirmBlend53Pairs.json) from [training_pairs.py](training_pairs.py). Reproduce after scoring all trials.
+
+    ./pyfast "$a/training_pairs.py" "$root" "$a/confirmBlend53.json" > confirmBlend53Pairs.json
+
+
+<details>
+
+<summary>Changes in individual outcomes</summary>
+
+| Comparison | Early to clean | Clean to early | Later to clean | Clean to later | Timeout to clean | Clean to timeout | Safety to timeout | Timeout to safety | Net clean | Actions on common successes |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Pair 1 | 117 | 104 | 325 | 376 | 177 | 197 | 6 | 1 | -58 | 0.76 |
+| Pair 2 | 133 | 70 | 399 | 377 | 159 | 178 | 3 | 9 | 66 | 0.25 |
+
+Each transition goes from the reference to the candidate on the same trial. Early and later refer to safety failures by action five and after action five. Changes between safety failure and timeout do not affect clean success. The last column gives the mean change in actions where both succeeded. A negative value means earlier completion.
+
+[All transitions by task and against the starting policy](confirmBlend53Outcomes.json) come from [search_outcomes.py](search_outcomes.py).
+
+</details>
+
+A [post-hoc breakdown of training slots](blendSlots53.json) shows why raw failure counts can be misleading. Among 16,384 slots per pair, the top 164 ranked by the combined sampler's safety counts accounted for 92.05% and 85.02% of the excess safety terminations. In the first pair, the leading three slots produced 36,796 safety terminations versus 829 in ordinary PPO while occupying 0.101% of the sampler's steps. The corresponding per-epoch loss coefficients summed to 831.5 versus 829. These are sums of coefficients, not gradient measurements. The [calculation](blend_slots.py) also reverses which arm ranks the slots. It breaks ties by worker then slot and reports both extremes across tied choices. [Results by task and initial-state family](confirmBlend53Cells.json) use the four evaluation tables and do not affect the decision.

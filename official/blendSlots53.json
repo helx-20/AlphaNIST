@@ -1,0 +1,1000 @@
+{
+  "proof": "fbad0535334925e3f94fc60ac9acbf37b108a7e19cecbb0f3c631945c797e81a",
+  "ranking": "raw safety terminations descending, worker then slot ascending",
+  "post_hoc": true,
+  "training_only": true,
+  "pairs": [
+    {
+      "workers": [
+        94,
+        95
+      ],
+      "all_slots": {
+        "control": {
+          "safety": 39168,
+          "roots": 39168,
+          "mass": 39168.0,
+          "steps": 262144000,
+          "done": 4594361,
+          "timeout": 10620
+        },
+        "method": {
+          "safety": 114451,
+          "roots": 62814,
+          "mass": 37521.15200910345,
+          "steps": 262144000,
+          "done": 4326742,
+          "timeout": 21113
+        },
+        "change": {
+          "safety": 75283,
+          "roots": 23646,
+          "mass": -1646.8479908965528,
+          "steps": 0,
+          "done": -267619,
+          "timeout": 10493
+        }
+      },
+      "method": {
+        "top": [
+          {
+            "n": 3,
+            "control": {
+              "safety": 829,
+              "roots": 829,
+              "mass": 829.0,
+              "steps": 8332,
+              "done": 829,
+              "timeout": 0
+            },
+            "method": {
+              "safety": 36796,
+              "roots": 4148,
+              "mass": 831.5154763422906,
+              "steps": 264666,
+              "done": 36798,
+              "timeout": 0
+            },
+            "change": {
+              "safety": 35967,
+              "roots": 3319,
+              "mass": 2.51547634229064,
+              "steps": 256334,
+              "done": 35969,
+              "timeout": 0
+            },
+            "cutoff": 10467,
+            "ties": 1,
+            "take": 1,
+            "net_safety_tie_bounds": [
+              35967,
+              35967
+            ]
+          },
+          {
+            "n": 16,
+            "control": {
+              "safety": 2179,
+              "roots": 2179,
+              "mass": 2179.0,
+              "steps": 237402,
+              "done": 4512,
+              "timeout": 34
+            },
+            "method": {
+              "safety": 53407,
+              "roots": 13402,
+              "mass": 2551.1769180595875,
+              "steps": 2742653,
+              "done": 75695,
+              "timeout": 408
+            },
+            "change": {
+              "safety": 51228,
+              "roots": 11223,
+              "mass": 372.1769180595875,
+              "steps": 2505251,
+              "done": 71183,
+              "timeout": 374
+            },
+            "cutoff": 553,
+            "ties": 1,
+            "take": 1,
+            "net_safety_tie_bounds": [
+              51228,
+              51228
+            ]
+          },
+          {
+            "n": 164,
+            "control": {
+              "safety": 7726,
+              "roots": 7726,
+              "mass": 7726.0,
+              "steps": 3687232,
+              "done": 46241,
+              "timeout": 721
+            },
+            "method": {
+              "safety": 77021,
+              "roots": 28690,
+              "mass": 7643.3597179465,
+              "steps": 19148301,
+              "done": 273202,
+              "timeout": 4766
+            },
+            "change": {
+              "safety": 69295,
+              "roots": 20964,
+              "mass": -82.64028205350041,
+              "steps": 15461069,
+              "done": 226961,
+              "timeout": 4045
+            },
+            "cutoff": 70,
+            "ties": 4,
+            "take": 4,
+            "net_safety_tie_bounds": [
+              69295,
+              69295
+            ]
+          },
+          {
+            "n": 1638,
+            "control": {
+              "safety": 20167,
+              "roots": 20167,
+              "mass": 20167.0,
+              "steps": 37904827,
+              "done": 459768,
+              "timeout": 3391
+            },
+            "method": {
+              "safety": 100479,
+              "roots": 49061,
+              "mass": 20832.4044973962,
+              "steps": 79677850,
+              "done": 1014889,
+              "timeout": 11270
+            },
+            "change": {
+              "safety": 80312,
+              "roots": 28894,
+              "mass": 665.4044973962009,
+              "steps": 41773023,
+              "done": 555121,
+              "timeout": 7879
+            },
+            "cutoff": 6,
+            "ties": 231,
+            "take": 219,
+            "net_safety_tie_bounds": [
+              80263,
+              80434
+            ]
+          }
+        ],
+        "leading": [
+          {
+            "control": {
+              "safety": 275,
+              "roots": 275,
+              "mass": 275.0,
+              "steps": 2475,
+              "done": 275,
+              "timeout": 0
+            },
+            "method": {
+              "safety": 13377,
+              "roots": 1284,
+              "mass": 270.9218801157549,
+              "steps": 81035,
+              "done": 13377,
+              "timeout": 0
+            },
+            "change": {
+              "safety": 13102,
+              "roots": 1009,
+              "mass": -4.078119884245098,
+              "steps": 78560,
+              "done": 13102,
+              "timeout": 0
+            },
+            "seed": 95,
+            "slot": 295,
+            "task": "gear_mesh_large",
+            "start": "start_random"
+          },
+          {
+            "control": {
+              "safety": 274,
+              "roots": 274,
+              "mass": 274.0,
+              "steps": 2466,
+              "done": 274,
+              "timeout": 0
+            },
+            "method": {
+              "safety": 12952,
+              "roots": 1609,
+              "mass": 286.3323061829433,
+              "steps": 83036,
+              "done": 12952,
+              "timeout": 0
+            },
+            "change": {
+              "safety": 12678,
+              "roots": 1335,
+              "mass": 12.332306182943285,
+              "steps": 80570,
+              "done": 12678,
+              "timeout": 0
+            },
+            "seed": 94,
+            "slot": 56,
+            "task": "gear_mesh_large",
+            "start": "start_random"
+          },
+          {
+            "control": {
+              "safety": 280,
+              "roots": 280,
+              "mass": 280.0,
+              "steps": 3391,
+              "done": 280,
+              "timeout": 0
+            },
+            "method": {
+              "safety": 10467,
+              "roots": 1255,
+              "mass": 274.26129004359245,
+              "steps": 100595,
+              "done": 10469,
+              "timeout": 0
+            },
+            "change": {
+              "safety": 10187,
+              "roots": 975,
+              "mass": -5.738709956407547,
+              "steps": 97204,
+              "done": 10189,
+              "timeout": 0
+            },
+            "seed": 95,
+            "slot": 7820,
+            "task": "rj45",
+            "start": "start_near_grasped"
+          }
+        ]
+      },
+      "control": {
+        "top": [
+          {
+            "n": 3,
+            "control": {
+              "safety": 857,
+              "roots": 857,
+              "mass": 857.0,
+              "steps": 6168,
+              "done": 857,
+              "timeout": 0
+            },
+            "method": {
+              "safety": 26511,
+              "roots": 5206,
+              "mass": 832.0889939302579,
+              "steps": 184297,
+              "done": 26513,
+              "timeout": 0
+            },
+            "change": {
+              "safety": 25654,
+              "roots": 4349,
+              "mass": -24.911006069742143,
+              "steps": 178129,
+              "done": 25656,
+              "timeout": 0
+            },
+            "cutoff": 275,
+            "ties": 1,
+            "take": 1,
+            "net_safety_tie_bounds": [
+              25654,
+              25654
+            ]
+          },
+          {
+            "n": 16,
+            "control": {
+              "safety": 2967,
+              "roots": 2967,
+              "mass": 2967.0,
+              "steps": 173368,
+              "done": 4573,
+              "timeout": 24
+            },
+            "method": {
+              "safety": 47652,
+              "roots": 11297,
+              "mass": 2441.4754295796156,
+              "steps": 1403109,
+              "done": 59664,
+              "timeout": 153
+            },
+            "change": {
+              "safety": 44685,
+              "roots": 8330,
+              "mass": -525.5245704203844,
+              "steps": 1229741,
+              "done": 55091,
+              "timeout": 129
+            },
+            "cutoff": 100,
+            "ties": 1,
+            "take": 1,
+            "net_safety_tie_bounds": [
+              44685,
+              44685
+            ]
+          },
+          {
+            "n": 164,
+            "control": {
+              "safety": 9404,
+              "roots": 9404,
+              "mass": 9404.0,
+              "steps": 3259925,
+              "done": 46793,
+              "timeout": 375
+            },
+            "method": {
+              "safety": 67853,
+              "roots": 24165,
+              "mass": 7010.848699605092,
+              "steps": 14266408,
+              "done": 215439,
+              "timeout": 3198
+            },
+            "change": {
+              "safety": 58449,
+              "roots": 14761,
+              "mass": -2393.1513003949076,
+              "steps": 11006483,
+              "done": 168646,
+              "timeout": 2823
+            },
+            "cutoff": 27,
+            "ties": 13,
+            "take": 11,
+            "net_safety_tie_bounds": [
+              58298,
+              58532
+            ]
+          },
+          {
+            "n": 1638,
+            "control": {
+              "safety": 23604,
+              "roots": 23604,
+              "mass": 23604.0,
+              "steps": 38740557,
+              "done": 460206,
+              "timeout": 3006
+            },
+            "method": {
+              "safety": 93349,
+              "roots": 43522,
+              "mass": 17994.633451370522,
+              "steps": 66245040,
+              "done": 841739,
+              "timeout": 9448
+            },
+            "change": {
+              "safety": 69745,
+              "roots": 19918,
+              "mass": -5609.366548629478,
+              "steps": 27504483,
+              "done": 381533,
+              "timeout": 6442
+            },
+            "cutoff": 5,
+            "ties": 509,
+            "take": 165,
+            "net_safety_tie_bounds": [
+              68884,
+              70733
+            ]
+          }
+        ],
+        "leading": [
+          {
+            "control": {
+              "safety": 302,
+              "roots": 302,
+              "mass": 302.0,
+              "steps": 302,
+              "done": 302,
+              "timeout": 0
+            },
+            "method": {
+              "safety": 2667,
+              "roots": 2667,
+              "mass": 286.9058237709105,
+              "steps": 2667,
+              "done": 2667,
+              "timeout": 0
+            },
+            "change": {
+              "safety": 2365,
+              "roots": 2365,
+              "mass": -15.094176229089499,
+              "steps": 2365,
+              "done": 2365,
+              "timeout": 0
+            },
+            "seed": 95,
+            "slot": 6303,
+            "task": "gear_mesh_large",
+            "start": "start_near_grasped"
+          },
+          {
+            "control": {
+              "safety": 280,
+              "roots": 280,
+              "mass": 280.0,
+              "steps": 3391,
+              "done": 280,
+              "timeout": 0
+            },
+            "method": {
+              "safety": 10467,
+              "roots": 1255,
+              "mass": 274.26129004359245,
+              "steps": 100595,
+              "done": 10469,
+              "timeout": 0
+            },
+            "change": {
+              "safety": 10187,
+              "roots": 975,
+              "mass": -5.738709956407547,
+              "steps": 97204,
+              "done": 10189,
+              "timeout": 0
+            },
+            "seed": 95,
+            "slot": 7820,
+            "task": "rj45",
+            "start": "start_near_grasped"
+          },
+          {
+            "control": {
+              "safety": 275,
+              "roots": 275,
+              "mass": 275.0,
+              "steps": 2475,
+              "done": 275,
+              "timeout": 0
+            },
+            "method": {
+              "safety": 13377,
+              "roots": 1284,
+              "mass": 270.9218801157549,
+              "steps": 81035,
+              "done": 13377,
+              "timeout": 0
+            },
+            "change": {
+              "safety": 13102,
+              "roots": 1009,
+              "mass": -4.078119884245098,
+              "steps": 78560,
+              "done": 13102,
+              "timeout": 0
+            },
+            "seed": 95,
+            "slot": 295,
+            "task": "gear_mesh_large",
+            "start": "start_random"
+          }
+        ]
+      }
+    },
+    {
+      "workers": [
+        96,
+        97
+      ],
+      "all_slots": {
+        "control": {
+          "safety": 37175,
+          "roots": 37175,
+          "mass": 37175.0,
+          "steps": 262144000,
+          "done": 4576134,
+          "timeout": 10600
+        },
+        "method": {
+          "safety": 78884,
+          "roots": 60299,
+          "mass": 36645.03471466247,
+          "steps": 262144000,
+          "done": 4323469,
+          "timeout": 20534
+        },
+        "change": {
+          "safety": 41709,
+          "roots": 23124,
+          "mass": -529.9652853375301,
+          "steps": 0,
+          "done": -252665,
+          "timeout": 9934
+        }
+      },
+      "method": {
+        "top": [
+          {
+            "n": 3,
+            "control": {
+              "safety": 695,
+              "roots": 695,
+              "mass": 695.0,
+              "steps": 8698,
+              "done": 822,
+              "timeout": 1
+            },
+            "method": {
+              "safety": 6042,
+              "roots": 5042,
+              "mass": 779.850514584221,
+              "steps": 147161,
+              "done": 7394,
+              "timeout": 30
+            },
+            "change": {
+              "safety": 5347,
+              "roots": 4347,
+              "mass": 84.85051458422095,
+              "steps": 138463,
+              "done": 6572,
+              "timeout": 29
+            },
+            "cutoff": 1573,
+            "ties": 1,
+            "take": 1,
+            "net_safety_tie_bounds": [
+              5347,
+              5347
+            ]
+          },
+          {
+            "n": 16,
+            "control": {
+              "safety": 1815,
+              "roots": 1815,
+              "mass": 1815.0,
+              "steps": 290803,
+              "done": 4485,
+              "timeout": 169
+            },
+            "method": {
+              "safety": 17963,
+              "roots": 10992,
+              "mass": 2233.6072538355365,
+              "steps": 2216271,
+              "done": 39724,
+              "timeout": 802
+            },
+            "change": {
+              "safety": 16148,
+              "roots": 9177,
+              "mass": 418.60725383553654,
+              "steps": 1925468,
+              "done": 35239,
+              "timeout": 633
+            },
+            "cutoff": 578,
+            "ties": 1,
+            "take": 1,
+            "net_safety_tie_bounds": [
+              16148,
+              16148
+            ]
+          },
+          {
+            "n": 164,
+            "control": {
+              "safety": 6565,
+              "roots": 6565,
+              "mass": 6565.0,
+              "steps": 3453638,
+              "done": 45689,
+              "timeout": 649
+            },
+            "method": {
+              "safety": 42024,
+              "roots": 26532,
+              "mass": 7372.782710389234,
+              "steps": 17429826,
+              "done": 247667,
+              "timeout": 4088
+            },
+            "change": {
+              "safety": 35459,
+              "roots": 19967,
+              "mass": 807.7827103892341,
+              "steps": 13976188,
+              "done": 201978,
+              "timeout": 3439
+            },
+            "cutoff": 65,
+            "ties": 6,
+            "take": 2,
+            "net_safety_tie_bounds": [
+              35431,
+              35473
+            ]
+          },
+          {
+            "n": 1638,
+            "control": {
+              "safety": 18493,
+              "roots": 18493,
+              "mass": 18493.0,
+              "steps": 38362044,
+              "done": 457461,
+              "timeout": 3995
+            },
+            "method": {
+              "safety": 65246,
+              "roots": 46888,
+              "mass": 20522.196883049794,
+              "steps": 79582444,
+              "done": 993314,
+              "timeout": 11407
+            },
+            "change": {
+              "safety": 46753,
+              "roots": 28395,
+              "mass": 2029.1968830497935,
+              "steps": 41220400,
+              "done": 535853,
+              "timeout": 7412
+            },
+            "cutoff": 6,
+            "ties": 241,
+            "take": 208,
+            "net_safety_tie_bounds": [
+              46640,
+              46974
+            ]
+          }
+        ],
+        "leading": [
+          {
+            "control": {
+              "safety": 231,
+              "roots": 231,
+              "mass": 231.0,
+              "steps": 5312,
+              "done": 277,
+              "timeout": 1
+            },
+            "method": {
+              "safety": 2319,
+              "roots": 1319,
+              "mass": 213.74798038695008,
+              "steps": 126391,
+              "done": 3671,
+              "timeout": 30
+            },
+            "change": {
+              "safety": 2088,
+              "roots": 1088,
+              "mass": -17.252019613049924,
+              "steps": 121079,
+              "done": 3394,
+              "timeout": 29
+            },
+            "seed": 96,
+            "slot": 7801,
+            "task": "rod_insert_8mm",
+            "start": "start_near_grasped"
+          },
+          {
+            "control": {
+              "safety": 173,
+              "roots": 173,
+              "mass": 173.0,
+              "steps": 767,
+              "done": 254,
+              "timeout": 0
+            },
+            "method": {
+              "safety": 2150,
+              "roots": 2150,
+              "mass": 295.3011908829212,
+              "steps": 6613,
+              "done": 2150,
+              "timeout": 0
+            },
+            "change": {
+              "safety": 1977,
+              "roots": 1977,
+              "mass": 122.30119088292122,
+              "steps": 5846,
+              "done": 1896,
+              "timeout": 0
+            },
+            "seed": 96,
+            "slot": 1839,
+            "task": "gear_mesh_large",
+            "start": "start_assembled"
+          },
+          {
+            "control": {
+              "safety": 291,
+              "roots": 291,
+              "mass": 291.0,
+              "steps": 2619,
+              "done": 291,
+              "timeout": 0
+            },
+            "method": {
+              "safety": 1573,
+              "roots": 1573,
+              "mass": 270.80134331434965,
+              "steps": 14157,
+              "done": 1573,
+              "timeout": 0
+            },
+            "change": {
+              "safety": 1282,
+              "roots": 1282,
+              "mass": -20.19865668565035,
+              "steps": 11538,
+              "done": 1282,
+              "timeout": 0
+            },
+            "seed": 97,
+            "slot": 300,
+            "task": "gear_mesh_large",
+            "start": "start_random"
+          }
+        ]
+      },
+      "control": {
+        "top": [
+          {
+            "n": 3,
+            "control": {
+              "safety": 792,
+              "roots": 792,
+              "mass": 792.0,
+              "steps": 11483,
+              "done": 865,
+              "timeout": 1
+            },
+            "method": {
+              "safety": 5192,
+              "roots": 4192,
+              "mass": 749.593289415352,
+              "steps": 179321,
+              "done": 6891,
+              "timeout": 30
+            },
+            "change": {
+              "safety": 4400,
+              "roots": 3400,
+              "mass": -42.40671058464795,
+              "steps": 167838,
+              "done": 6026,
+              "timeout": 29
+            },
+            "cutoff": 231,
+            "ties": 1,
+            "take": 1,
+            "net_safety_tie_bounds": [
+              4400,
+              4400
+            ]
+          },
+          {
+            "n": 16,
+            "control": {
+              "safety": 2389,
+              "roots": 2389,
+              "mass": 2389.0,
+              "steps": 263500,
+              "done": 4549,
+              "timeout": 113
+            },
+            "method": {
+              "safety": 13582,
+              "roots": 9398,
+              "mass": 2086.5441586887464,
+              "steps": 1750109,
+              "done": 28590,
+              "timeout": 731
+            },
+            "change": {
+              "safety": 11193,
+              "roots": 7009,
+              "mass": -302.4558413112536,
+              "steps": 1486609,
+              "done": 24041,
+              "timeout": 618
+            },
+            "cutoff": 89,
+            "ties": 1,
+            "take": 1,
+            "net_safety_tie_bounds": [
+              11193,
+              11193
+            ]
+          },
+          {
+            "n": 164,
+            "control": {
+              "safety": 8104,
+              "roots": 8104,
+              "mass": 8104.0,
+              "steps": 3256386,
+              "done": 45904,
+              "timeout": 614
+            },
+            "method": {
+              "safety": 34753,
+              "roots": 22644,
+              "mass": 6757.7043962152675,
+              "steps": 13002533,
+              "done": 188408,
+              "timeout": 2663
+            },
+            "change": {
+              "safety": 26649,
+              "roots": 14540,
+              "mass": -1346.2956037847325,
+              "steps": 9746147,
+              "done": 142504,
+              "timeout": 2049
+            },
+            "cutoff": 24,
+            "ties": 12,
+            "take": 2,
+            "net_safety_tie_bounds": [
+              26414,
+              26713
+            ]
+          },
+          {
+            "n": 1638,
+            "control": {
+              "safety": 21723,
+              "roots": 21723,
+              "mass": 21723.0,
+              "steps": 38152001,
+              "done": 459696,
+              "timeout": 3303
+            },
+            "method": {
+              "safety": 58972,
+              "roots": 41824,
+              "mass": 17901.076878060587,
+              "steps": 65307811,
+              "done": 824896,
+              "timeout": 9196
+            },
+            "change": {
+              "safety": 37249,
+              "roots": 20101,
+              "mass": -3821.9231219394132,
+              "steps": 27155810,
+              "done": 365200,
+              "timeout": 5893
+            },
+            "cutoff": 5,
+            "ties": 511,
+            "take": 188,
+            "net_safety_tie_bounds": [
+              36507,
+              38236
+            ]
+          }
+        ],
+        "leading": [
+          {
+            "control": {
+              "safety": 291,
+              "roots": 291,
+              "mass": 291.0,
+              "steps": 2619,
+              "done": 291,
+              "timeout": 0
+            },
+            "method": {
+              "safety": 1573,
+              "roots": 1573,
+              "mass": 270.80134331434965,
+              "steps": 14157,
+              "done": 1573,
+              "timeout": 0
+            },
+            "change": {
+              "safety": 1282,
+              "roots": 1282,
+              "mass": -20.19865668565035,
+              "steps": 11538,
+              "done": 1282,
+              "timeout": 0
+            },
+            "seed": 97,
+            "slot": 300,
+            "task": "gear_mesh_large",
+            "start": "start_random"
+          },
+          {
+            "control": {
+              "safety": 270,
+              "roots": 270,
+              "mass": 270.0,
+              "steps": 3552,
+              "done": 297,
+              "timeout": 0
+            },
+            "method": {
+              "safety": 1300,
+              "roots": 1300,
+              "mass": 265.0439657140523,
+              "steps": 38773,
+              "done": 1647,
+              "timeout": 0
+            },
+            "change": {
+              "safety": 1030,
+              "roots": 1030,
+              "mass": -4.9560342859476805,
+              "steps": 35221,
+              "done": 1350,
+              "timeout": 0
+            },
+            "seed": 97,
+            "slot": 4203,
+            "task": "rj45",
+            "start": "start_near_assembled"
+          },
+          {
+            "control": {
+              "safety": 231,
+              "roots": 231,
+              "mass": 231.0,
+              "steps": 5312,
+              "done": 277,
+              "timeout": 1
+            },
+            "method": {
+              "safety": 2319,
+              "roots": 1319,
+              "mass": 213.74798038695008,
+              "steps": 126391,
+              "done": 3671,
+              "timeout": 30
+            },
+            "change": {
+              "safety": 2088,
+              "roots": 1088,
+              "mass": -17.252019613049924,
+              "steps": 121079,
+              "done": 3394,
+              "timeout": 29
+            },
+            "seed": 96,
+            "slot": 7801,
+            "task": "rod_insert_8mm",
+            "start": "start_near_grasped"
+          }
+        ]
+      }
+    }
+  ]
+}
