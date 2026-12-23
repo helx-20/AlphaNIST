@@ -477,6 +477,11 @@ def run(root,arm,updates,*,trial=None):
                               max_q_over_p=LIMITS[trial.name])
             if trial.name in LONG_BANDS:
                 result.update(half_life_updates=900,variance_factor=trial.name=='bandvar')
+        if trial.name in ('latetask','lateband'):
+            result.update(cause_multipliers=[0.,1.,0.],exclude_through=5)
+            if trial.name=='latetask':
+                result.update(proposal_mix=.75,half_life_updates=300,min_q_over_p=.25,
+                              task_mix=.5,within_task_mix=.5,task_rule='bytask')
         if trial.name in PRIORS:
             group,temper,cost=PRIORS[trial.name]
             result.update(proposal_mix=.5,half_life_updates=300,

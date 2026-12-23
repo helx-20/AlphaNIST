@@ -24,7 +24,7 @@ from task_capacity import CAPS
 START='95cc37b7206a80ddf1cd6890c95b71652fabf048fad1bb41a540fafec4fad0fd'
 SAFETY='426e2dbb4927af0f1f3024757a50d9baf0def03afa06d49e68872fe370099ea2'
 SCORED=('score','quarter','mass','thin',*BLENDS,*CAPS)
-ONLINE=('history','rms',*MEMORY,*PRIORS,*BANDS,*JOINT,*TILTS,*LATE,*STRATA,*LONG_PRIORS)
+ONLINE=('history','rms',*MEMORY,*PRIORS,*BANDS,*JOINT,*TILTS,*LATE,*STRATA,*LONG_PRIORS,'latetask')
 METHODS=('ordinary','split','mean','reference','repeat',*ONLINE,*SCORED,*TUNED)
 
 

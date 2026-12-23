@@ -23,6 +23,9 @@ FIELDS=('end','lane','slot','length','result','ratio_bits','ticket')
 
 
 def options(method):
+    if method=='latetask':
+        # Two half mixtures, so the joint density ratio is at least one quarter.
+        return .75,HALF
     if method in LATE:
         _,mix,half=LATE[method]
         return mix,half*32
@@ -44,6 +47,19 @@ def options(method):
 
 def propose(cells,h,method='history',band_info=None,*,refresh=None):
     """Posterior failure probability per expected action, estimated within task."""
+    if method=='latetask':
+        # The within-task signal is late safety. Task shares use all failures,
+        # exactly as in bytask on the same history.
+        assert band_info is None and h.shape==(len(cells),4)
+        assert (h[:,2]<=h[:,3]+1e-8).all()
+        conditional=propose(cells,h[:,:3],'latehazard')
+        task_only=across(cells,h[:,[0,1,3]],'bytask')
+        p=probabilities(cells)[0]
+        q=conditional*(task_only/p)
+        task=cells.long()%5
+        assert (q>=p*.25).all()
+        torch.testing.assert_close(torch.bincount(task,q),torch.bincount(task,task_only),rtol=0.,atol=1e-12)
+        return q
     assert h.dtype==torch.float64 and h.shape==(len(cells),3) and (h>=0).all()
     assert (band_info is not None)==(method in BANDS)
     if method=='strata':
@@ -91,7 +107,8 @@ class OnlineStarts(TestStarts):
         self.buffer=self.q[:0]
         self.uniforms=[]
         self.cells=cells.cpu().clone()
-        self.history=torch.zeros((len(cells),3),dtype=torch.float64)
+        width=4 if method=='latetask' else 3
+        self.history=torch.zeros((len(cells),width),dtype=torch.float64)
         self.strata=ResetStrata(self.cells,self.p,method,seed) if method in STRATA else None
         self.tables=[self.q.cpu().clone()]
         self.cdfs=[self.cdf.cpu().clone()]
@@ -148,11 +165,16 @@ class OnlineStarts(TestStarts):
         if len(row):
             t,_,slot,length,result,_,_=row.long().T
             cohort=(t-length)//SPAN
-            if self.method in LATE:
+            if self.method in ('latetask','lateband'):
+                bad=(result==3)&(length>5)
+            elif self.method in LATE:
                 bad=retained(length,result,self.method)
             else:
                 bad=mass(length,result,self.method) if self.method in TILTS else result>1
-            count=torch.stack((length,torch.ones_like(t),bad),1).double()
+            fields=(length,torch.ones_like(t),bad)
+            if self.method=='latetask':
+                fields=(*fields,result>1)
+            count=torch.stack(fields,1).double()
             for c in cohort.unique().tolist():
                 mask=cohort==c
                 self.pending[c][1].index_add_(0,slot[mask],count[mask])
@@ -228,6 +250,6 @@ class OnlineStarts(TestStarts):
             out['band_info']=self.band_info
         if self.strata is not None:
             out.update(self.strata.data())
-        if self.method in (*MEMORY,*PRIORS,*BANDS,*JOINT,*TILTS,*LATE,*STRATA,*LONG_PRIORS):
+        if self.method in (*MEMORY,*PRIORS,*BANDS,*JOINT,*TILTS,*LATE,*STRATA,*LONG_PRIORS,'latetask'):
             out.update(proposal=self.method,mix=self.mix,half=self.half)
         return out

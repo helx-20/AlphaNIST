@@ -8,7 +8,7 @@ from slot_projection import score
 from slot_prior import PRIORS,LONG_PRIORS,reference
 from reset_schedule import SCHEDULE,check_fraction
 from risk_bands import BANDS,reference as band_reference
-from nested_reset import TASK_MIX
+from nested_reset import TASK_MIX,reference as across_law
 from joint_reset import ACROSS as JOINT,reference as joint_reference
 from cause_tilt import TILTS,reference as cause_reference
 from late_reset import LATE,cutoff,reference as late_reference
@@ -33,7 +33,7 @@ def versions(cells,summary,first,ticks,slots,data=None,*,method=None):
         energy=episode_sums(data,ledger)[:,0]
         starts,expected_laws,_,_=replay(cells,ledger,energy,ticks)
         np.testing.assert_allclose(summary['laws'].numpy(),expected_laws,atol=1e-15,rtol=1e-12)
-    elif method in (*MEMORY,*PRIORS,*BANDS,*JOINT,*TILTS,*LATE,*STRATA,*LONG_PRIORS):
+    elif method in (*MEMORY,*PRIORS,*BANDS,*JOINT,*TILTS,*LATE,*STRATA,*LONG_PRIORS,'latetask'):
         assert (summary['proposal'],summary['mix'],summary['half'])==(method,mix,half)
     else:
         assert 'proposal' not in summary
@@ -101,7 +101,19 @@ def versions(cells,summary,first,ticks,slots,data=None,*,method=None):
             hist.mul_(2.**(-SPAN/half))
             for col,v in enumerate((length,done,result>=2,result==3)):
                 hist[:,col]+=torch.from_numpy(np.bincount(slot[kept],v[kept],minlength=k))
-            if method in LATE:
+            if method in ('latetask','lateband'):
+                early*=2.**(-SPAN/half)
+                mask=kept&(length<=5)&(result==3)
+                early+=np.bincount(slot[mask],minlength=k)
+                arr=hist[:,:4].numpy()
+                if method=='latetask':
+                    within=cause_reference(cells.numpy(),arr,early,'latehazard')
+                    q=torch.from_numpy(across_law(cells.numpy(),arr[:,:3],'nested',within))
+                else:
+                    late=arr[:,:3].copy()
+                    late[:,2]=np.maximum(arr[:,3]-early,0.)
+                    q=torch.from_numpy(band_reference(cells.numpy(),late,'bandtotal',summary['band_info']))
+            elif method in LATE:
                 early*=2.**(-SPAN/half)
                 mask=kept&(length<=cutoff(method))&(result==3)
                 early+=np.bincount(slot[mask],minlength=k)
@@ -150,7 +162,7 @@ def versions(cells,summary,first,ticks,slots,data=None,*,method=None):
             tv=float(np.abs(law-p.numpy()).sum()*.5)
             assert tv<=alpha+1.e-12
             windows[-1].update(mix=alpha,tv=tv)
-        if method in (*JOINT,*TASK_MIX):
+        if method in (*JOINT,*TASK_MIX,'latetask'):
             t=cells.numpy().astype(np.int64)%5
             windows[-1].update(task_mass=np.bincount(t,law,minlength=5).tolist(),
                                weighted_draws=np.bincount(task[chosen],weights[chosen],minlength=5).tolist(),
