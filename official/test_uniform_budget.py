@@ -36,6 +36,7 @@ def test():
     z=match(target,420)
     a=rates(z)
     np.testing.assert_allclose(a['per_10k'],np.array([2.,1.6,.4,1.6])*10000/192)
+    np.testing.assert_allclose(a['per_10k_draws'],[5000,4000,1000,4000])
     np.testing.assert_allclose([a['step_ess'],a['length']],[344**2/(658*192),48])
     # Allocating the same number of steps to each period differs from pooling births.
     assert rates(z+flat)['per_10k'][0]>rates(target+flat)['per_10k'][0]

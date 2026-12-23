@@ -65,8 +65,9 @@ def rates(a):
     ess=w*w/w2 if w2 else 0.
     frac=t*t/(cost*t2)
     assert ess<=raw+1.e-6 and frac<=1+1.e-9 and (w>0)==(w2>0)==(raw>0)
-    return dict(totals=a.tolist(),length=cost/n,
-                per_10k=(np.array([raw,safe,late,ess])*10000/cost).tolist(),step_ess=frac)
+    counts=np.array([raw,safe,late,ess])*10000
+    return dict(totals=a.tolist(),length=cost/n,per_10k_draws=(counts/n).tolist(),
+                per_10k=(counts/cost).tolist(),step_ess=frac)
 
 
 def check(win,out):
@@ -76,6 +77,7 @@ def check(win,out):
             assert name in ('equal_steps','pooled')
             a=np.array(r['totals'])
             assert rates(a)==r
+            np.testing.assert_allclose(np.array(r['per_10k'])*r['length'],r['per_10k_draws'],rtol=1.e-12)
             if name=='pooled':
                 z=win['methods'][m]['details']
                 np.testing.assert_allclose(a[:3],z[3],rtol=1.e-10,atol=1.e-8)
@@ -168,13 +170,16 @@ def render(folder):
         seq=[z['methods'][m]['equal_steps']['per_10k'][0] for z in d['windows'].values()]
         print(f'| {labels[m]} | '+' | '.join(f'{x:.3f}' for x in [*seq,*v['equal_steps']['per_10k'][1:3]])+' |')
     print('\n## 最后一千轮的时长和权重\n')
-    print('| 开局表来源 | 平均步数 | 每万步失败 | 每万步失败权重有效样本数 | 步权重有效比例 | 合并各时段的每万步失败 |')
-    print('|---|---:|---:|---:|---:|---:|')
+    print('| 开局表来源 | 平均步数 | 每万开局失败 | 每万开局有效失败 | 每万步失败 | 每万步有效失败 | 步权重有效比例 | 合并各时段的每万步失败 |')
+    print('|---|---:|---:|---:|---:|---:|---:|---:|')
     for m,v in last.items():
         x=v['equal_steps']
-        print(f'| {labels[m]} | {x["length"]:.2f} | {x["per_10k"][0]:.3f} | {x["per_10k"][3]:.3f} | '
+        print(f'| {labels[m]} | {x["length"]:.2f} | {x["per_10k_draws"][0]:.2f} | {x["per_10k_draws"][3]:.2f} | '
+              f'{x["per_10k"][0]:.3f} | {x["per_10k"][3]:.3f} | '
               f'{x["step_ess"]:.2%} | {v["pooled"]["per_10k"][0]:.3f} |')
-    print('\n每次有任一开局表更新，就划出一段。设均匀概率为 $u$，开局概率为 $q$，'
+    print('\n有效失败指按失败权重计算的有效样本数。对齐每段步数后，把每万开局的有效失败数除以平均步数，'
+          '就得到每万步的有效失败数。后者同时受抽样权重和局长影响。两列取自同一份分段估计。\n')
+    print('每次有任一开局表更新，就划出一段。设均匀概率为 $u$，开局概率为 $q$，'
           '局长为 $T$，失败标记为 $F$。每段预算 $B$ 取保留的均匀开局实际消耗的总步数。'
           '用 $c=B/\\sum (q/u)T$ 对齐，令 $a=cq/u$。把各段的 $\\sum aF$ 相加后除以总预算，再乘一万。'
           '末列先合并各段，直接用 $10^4\\sum(q/u)F/\\sum(q/u)T$ 检查口径影响。\n')
