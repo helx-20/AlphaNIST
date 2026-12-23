@@ -1,0 +1,78 @@
+{
+  "matched": "a5f66cb88df1d270e1be1813abe2e620007d7f6e6b927b2d0a9502f73db88a41",
+  "diagnostic_only": true,
+  "stems": {
+    "ordinary66": "SearchOrdinaryS66U1000",
+    "history66": "SearchHistoryS66U1000",
+    "long66": "SearchLongS66U1000",
+    "ordinary70": "SearchOrdinaryS70U1000",
+    "history70": "SearchHistoryS70U1000",
+    "long70": "SearchLongS70U1000",
+    "ordinary72": "SearchOrdinaryS72U1000",
+    "history72": "SearchHistoryS72U1000",
+    "long72": "SearchLongS72U1000"
+  },
+  "catalogs": [
+    {
+      "worker": 66,
+      "pair": 66,
+      "seed": 3650000,
+      "gpu": 0,
+      "bank": "f71431c86e67b85494a4e03852c1a6a7abc890c7b24868b9a2eda59fd85834e4",
+      "source": "670d4cdd6d984b2dd6b9b3d7f90653fb32277d2bb965ca404cfd21c22b0cfe63"
+    },
+    {
+      "worker": 67,
+      "pair": 66,
+      "seed": 3650100,
+      "gpu": 1,
+      "bank": "35d1852347f63c097606b92bb940f480b56d937bcb0c1c81f9949c26d6c07fa4",
+      "source": "90d9ddd8c4ade718432ce57e7e9ff4ec86f948b6929ec5ae6652b23cbabdd572"
+    },
+    {
+      "worker": 70,
+      "pair": 70,
+      "seed": 3650200,
+      "gpu": 0,
+      "bank": "2cf3210d16f454eb3494a00e52f6d9e6927db0670a0f011ad3a4cdb79770803f",
+      "source": "fd3e516d0ce2022a870adb67f102fbf70d846582242995c1f60de26c9b50d9af"
+    },
+    {
+      "worker": 71,
+      "pair": 70,
+      "seed": 3650300,
+      "gpu": 1,
+      "bank": "c1cdb991f249e6b82fa04777c970731c5d9d7401f968c5870514cc13ddab5ac4",
+      "source": "444af48c861c871c2ca5aed55aceba837f4989b0d8ce624c34f500651be0930a"
+    },
+    {
+      "worker": 72,
+      "pair": 72,
+      "seed": 3650400,
+      "gpu": 0,
+      "bank": "f7a10889f40e39e5afed2be7bde8c25ff2668d3d13e77aadc5a4dfd535c187dc",
+      "source": "93512ea4ee52099ac762d1bd3a2576cf8d40f874c6cea68475caec9f99812f42"
+    },
+    {
+      "worker": 73,
+      "pair": 72,
+      "seed": 3650500,
+      "gpu": 1,
+      "bank": "960ca087fc30dfcedb23f27ed1bd1c939972f28880e708e7553cd50c5b423faa",
+      "source": "24c2db1b5c9de50be6dd3029954a0cba355ef05851570a551a8829d6414424aa"
+    }
+  ],
+  "states": 49152,
+  "updates": 1000,
+  "steps": 262144000,
+  "policy_order": [
+    "ordinary",
+    "history",
+    "long"
+  ],
+  "estimands": [
+    "long-ordinary",
+    "history-ordinary",
+    "long-history"
+  ]
+}
