@@ -1,5 +1,8 @@
 # Follow-up decisions for the five-task experiments
 
+**Schedule change on 23 December 2026.** The owner requested [single-run development on larger evaluation sets](ITERATION.md) at 02:48 UTC, during the group 8 test. Complete group 8 under its existing rule. Pause the individual confirmations for later screens and the proposed run 31. Keep the registration below for the record. The next multi-seed tests are reserved for final validation.
+
+
 The first four methods to complete independent tests did not meet the
 [confirmation rule](SEARCH.md#confirmation). The [results table](RESULTS_CN.md)
 retains each outcome. The two decisions below were made during the fifth
