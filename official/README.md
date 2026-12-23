@@ -4,13 +4,16 @@
 
 五项任务共用一条策略。七种环境重采样方法和均匀 PPO 从同一份官方检查点出发，前 4,000 轮开熵，最后 1,000 轮关熵。按第 59,000 轮固定五库 102,400 局的五任务等权成功率筛选。延长到 65,000 轮的实验另列。原始轨迹、权重和本地启动脚本留在实验机器上。
 
+第 59,000 轮，全库抽取初态、更新两次 criticality 且不分裂的策略成功率最高，为 **99.198%**。同预算均匀 PPO 为 **99.115%**。两组相差 85 局，七项比较的同时 95% 区间为 −0.025 至 +0.191 个百分点。下面的筛选结果只用了一组训练随机数，尚待换种子复核。
+
 | 问题 | 结果和方法 |
 |---|---|
+| 哪种方法入选？ | [七种方法的成功率、分任务和同时区间](CATALOG_RANK_CN.md) · [锁定记录](replicaChoice63.json) |
 | 从哪里开始，和谁比？ | [起点与历史经验](BASELINE_CN.md) · [官方配置续训](OFFICIAL_CN.md) · [同预算均匀 PPO 和换种子规则](REPLICATION_CN.md) |
 | 五个任务怎样一起抽样？ | [全库初态与跨任务分裂](GLOBAL_CN.md) · [逐槽历史和轻量分裂](CATALOG_CN.md) · [各任务实际份额](CATALOG_TRAFFIC_CN.md) |
 | 怎样区分训练记录和评测成绩？ | [统计口径](TRAIN_GAP_CN.md) · [按开局概率还原后的差距](GLOBAL_GAP_CN.md) |
 | 对同一条均匀策略，哪些表更能找出失败？ | [全库风险排序](UNIFORM_TRANSFER_CN.md) · [任务比例和任务内选槽](UNIFORM_FACTOR_CN.md) · [按局长折算至相同步数](UNIFORM_BUDGET_CN.md) · [七档风险占比](UNIFORM_STRENGTH_CN.md) |
-| 每万步的失败量受什么影响？ | [局长和权重的前向估计](DURATION_CN.md) · [按来源统计的真实失败](GLOBAL_DIVERSITY_CN.md) |
+| 每万步的失败量受什么影响？ | [局长和权重的前向估计](DURATION_CN.md) · [按来源统计的真实失败](GLOBAL_DIVERSITY_CN.md) · [与终点成绩的关系](CATALOG_YIELD_CN.md) |
 | 每次更新 criticality 后，哪些失败更容易识别？ | [近期留出](GLOBAL_REFRESH_CN.md) · [更新后才发生的开局](GLOBAL_FORWARD_CN.md) |
 | 分裂带来的失败有多少来自不同开局？ | [路径、开局与初态数](GLOBAL_DIVERSITY_CN.md) · [分支成败](GLOBAL_SPLIT_CN.md) |
 | 只重采初态与叠加分裂，成绩有何不同？ | [固定和更新分类器的五库对照](GLOBAL_EVAL_CN.md) |
