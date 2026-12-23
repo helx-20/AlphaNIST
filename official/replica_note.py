@@ -152,6 +152,53 @@ def show(d,st):
     print(' · '.join(links)+'\n')
 
 
+def omit(reports):
+    """Remove one whole training pair, test table or task at a time. No re-selection."""
+    assert len(reports) in (1,2)
+    seeds=[s for row in reports for s in row['seeds']]
+    assert seeds==[s for p in SEED_PAIRS[:len(reports)] for s in p]
+    rows=[p for d in reports for p in d['effect']['pairs']]
+    k=len(rows)
+    assert len(seeds)==k and len({d['selected'] for d in reports})==1
+    total=sum(p['net'] for p in rows)
+    size=k*N
+    def series(net):
+        assert sum(net)==total and len(net)>1 and size%len(net)==0
+        kept=size-size//len(net)
+        values=[100*(total-x)/kept for x in net]
+        assert isclose(sum(values)/len(values),100*total/size,abs_tol=1.e-10)
+        return values
+    out=dict(pp=100*total/size,seeds=seeds,without_seed=series([p['net'] for p in rows]))
+    for key in ('task','bank'):
+        matrix=[p['by_'+key] for p in rows]
+        assert all(len(v)==5 and sum(v)==p['net'] for v,p in zip(matrix,rows,strict=True))
+        out['without_'+key]=series([sum(x) for x in zip(*matrix,strict=True)])
+    return out
+
+
+def sensitivity(reports):
+    from fixed_five import SEEDS
+    z=omit(reports)
+    def fmt(x):
+        return f'{x:+.4f}'.replace('-','−')
+    print('## 逐一去掉一对训练、一张表或一个任务\n')
+    print(f'本次完成的 {len(z["seeds"])} 对复核训练等权平均，终点差为 {fmt(z["pp"])} 个百分点。'
+          '下表在其余数据上重新计算五库成功率差，去掉任务时其余四项各占四分之一。'
+          '去掉测试表时，各任务保留相同的局数。所有比较都排除筛选训练。\n')
+    print('| 去掉的单位 | 最小差，百分点 | 去掉哪一项时最小 | 最大差，百分点 | 去掉哪一项时最大 |')
+    print('|---|---:|---|---:|---|')
+    labels=[('训练种子对','seed',[f'{s}/{s+1}' for s in z['seeds']]),
+            ('固定测试表','bank',list(map(str,SEEDS))),('任务','task',TITLES)]
+    for title,key,items in labels:
+        values=z['without_'+key]
+        def name(v):
+            return '、'.join(x for x,y in zip(items,values,strict=True) if y==v)
+        a,b=min(values),max(values)
+        print(f'| {title} | {fmt(a)} | {name(a)} | {fmt(b)} | {name(b)} |')
+    print('\n这些范围只说明平均差值是否依赖某一项，并非置信区间。'
+          '第二轮能否启动由第一轮决定。合并已完成的训练只作描述，不能替代两轮各自的判定。\n')
+
+
 def render(folder,rounds,complete):
     assert 1<=rounds<=2 and 0<=complete<=rounds
     file=folder/'replicaChoice63.json'
@@ -181,6 +228,7 @@ def render(folder,rounds,complete):
           '每次只用单个策略，路由成绩单列。\n')
     for d,st in tables:
         show(d,st)
+    sensitivity([d for d,_ in tables])
     print('每个模型在同一套固定五库上随机执行，五个任务各 20,480 局。'
           '同一轮内按表和任务分层，对 37,530 个初态槽共同配对重抽 5,000 次。'
           '区间覆盖这些检查点在固定评测条件下的波动，未包含重新训练的波动。'
