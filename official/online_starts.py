@@ -8,6 +8,7 @@ from nested_reset import TASK_MIX,propose as nested,floor
 from risk_bands import BANDS,LONG_BANDS,score as stratified
 from joint_reset import ACROSS as JOINT,TASK_STRENGTH,propose as across
 from cause_tilt import TILTS,mass
+from late_reset import LATE,retained
 from reset_strata import STRATIFIED as STRATA,ResetStrata
 
 SPAN=50*32
@@ -22,6 +23,9 @@ FIELDS=('end','lane','slot','length','result','ratio_bits','ticket')
 
 
 def options(method):
+    if method in LATE:
+        _,mix,half=LATE[method]
+        return mix,half*32
     if method in TASK_STRENGTH:
         return TASK_STRENGTH[method],HALF
     if method in TASK_MIX:
@@ -69,7 +73,7 @@ def propose(cells,h,method='history',band_info=None,*,refresh=None):
     # Both smoothed means have denominator n + PSEUDO, which cancels.
     score=((bad+PSEUDO*prior)/(cost+PSEUDO*avg)).sqrt()
     mix,_=options(method)
-    return probabilities(cells,score,mix=mix,strong=method=='strong')[1]
+    return probabilities(cells,score,mix=mix,strong=mix==.75)[1]
 
 
 class OnlineStarts(TestStarts):
@@ -144,7 +148,10 @@ class OnlineStarts(TestStarts):
         if len(row):
             t,_,slot,length,result,_,_=row.long().T
             cohort=(t-length)//SPAN
-            bad=mass(length,result,self.method) if self.method in TILTS else result>1
+            if self.method in LATE:
+                bad=retained(length,result,self.method)
+            else:
+                bad=mass(length,result,self.method) if self.method in TILTS else result>1
             count=torch.stack((length,torch.ones_like(t),bad),1).double()
             for c in cohort.unique().tolist():
                 mask=cohort==c
@@ -221,6 +228,6 @@ class OnlineStarts(TestStarts):
             out['band_info']=self.band_info
         if self.strata is not None:
             out.update(self.strata.data())
-        if self.method in (*MEMORY,*PRIORS,*BANDS,*JOINT,*TILTS,*STRATA,*LONG_PRIORS):
+        if self.method in (*MEMORY,*PRIORS,*BANDS,*JOINT,*TILTS,*LATE,*STRATA,*LONG_PRIORS):
             out.update(proposal=self.method,mix=self.mix,half=self.half)
         return out

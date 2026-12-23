@@ -11,6 +11,7 @@ from risk_bands import BANDS,reference as band_reference
 from nested_reset import TASK_MIX
 from joint_reset import ACROSS as JOINT,reference as joint_reference
 from cause_tilt import TILTS,reference as cause_reference
+from late_reset import LATE,cutoff,reference as late_reference
 from target_reset import probabilities
 from tree_slots import SLOT_FIELDS
 from risk_coverage import FIELDS as COVERAGE
@@ -32,7 +33,7 @@ def versions(cells,summary,first,ticks,slots,data=None,*,method=None):
         energy=episode_sums(data,ledger)[:,0]
         starts,expected_laws,_,_=replay(cells,ledger,energy,ticks)
         np.testing.assert_allclose(summary['laws'].numpy(),expected_laws,atol=1e-15,rtol=1e-12)
-    elif method in (*MEMORY,*PRIORS,*BANDS,*JOINT,*TILTS,*STRATA,*LONG_PRIORS):
+    elif method in (*MEMORY,*PRIORS,*BANDS,*JOINT,*TILTS,*LATE,*STRATA,*LONG_PRIORS):
         assert (summary['proposal'],summary['mix'],summary['half'])==(method,mix,half)
     else:
         assert 'proposal' not in summary
@@ -100,7 +101,12 @@ def versions(cells,summary,first,ticks,slots,data=None,*,method=None):
             hist.mul_(2.**(-SPAN/half))
             for col,v in enumerate((length,done,result>=2,result==3)):
                 hist[:,col]+=torch.from_numpy(np.bincount(slot[kept],v[kept],minlength=k))
-            if method in TILTS:
+            if method in LATE:
+                early*=2.**(-SPAN/half)
+                mask=kept&(length<=cutoff(method))&(result==3)
+                early+=np.bincount(slot[mask],minlength=k)
+                q=torch.from_numpy(late_reference(cells.numpy(),hist[:,:4].numpy(),early,method))
+            elif method in TILTS:
                 early*=2.**(-SPAN/half)
                 mask=kept&(length<=5)&(result==3)
                 early+=np.bincount(slot[mask],minlength=k)
