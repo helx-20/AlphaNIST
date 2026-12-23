@@ -5,6 +5,7 @@ from pathlib import Path
 import sys
 
 from fixed_five import STAMP, TASKS
+from route_selection import choose
 
 NAMES={
     'poolplain59':'固定风险重采初态',
@@ -50,14 +51,21 @@ def report(folder,name,final):
     repeat=val['confirm']['rows']
     best,=[r for r in early if r['level']==threshold and r['mode']=='step']
     assert len(early)==9 and len(repeat)==4
-    assert max(r['macro'] for r in early[2:8])==best['macro']
+    assert choose(early[2:8])==best
+    second=choose([a for a in early[2:8] if a is not best])
+    assert second['level']!=threshold
+    def margin(r):
+        diff=100*(best['macro']-r['macro'])
+        if best['total']==r['total']==val['early']['trials']:
+            return f"{best['success']-r['success']:+,d} 局（{diff:+.3f} 个百分点）"
+        return f"{diff:+.3f} 个百分点（有效局数见表）"
     assert [r['level'] for r in repeat]==[1.,-1.,threshold,first]
     print(f'# 路由验证 · {NAMES[name]}\n')
     print(f'逐步路由在前两张验证表选出的阈值为 **{threshold:.9g}**。'
           f'另两张复核表比全旧策略 {gain(repeat[2]["vs_old"])} 个百分点，'
           f'比全新策略 {gain(repeat[2]["vs_new"])} 个百分点。括号内为按初态配对的 95% 区间。\n')
     print('旧模型为官方 54,000 轮，候选新模型为同起点训练到 59,000 轮的单个检查点。'
-          '每步用旧模型对应的风险分类器对当前状态打分，五项任务共用一个阈值，严格高于时切换为新策略，否则回到旧策略。'
+          '每步用第 53,000 轮轨迹训练的固定分类器对当前状态打分，五项任务共用一个阈值，严格高于时切换为新策略，否则回到旧策略。'
           '只在开局选择的对照另外定阈值，锁定阈值后都在仿真中实际执行。')
     for key,title in [('early','筛选'),('confirm','复核')]:
         data=val[key]
@@ -77,6 +85,8 @@ def report(folder,name,final):
                   f"{a['macro']:.3%} | {gain(a['vs_old'],band) if j!=0 else '—'} | "
                   f"{gain(a['vs_new'],band) if j!=1 else '—'} |")
         if key=='early':
+            print(f"\n入选档比第二名（阈值 {second['level']:.9g}）{margin(second)}，"
+                  f"比全旧 {margin(early[0])}。名次按这两张表确定，小幅领先可能受仿真波动影响。")
             print('\n六档由旧策略的动作前风险分位数给出，目标触发步数占比分别为 0.5%、2%、10%、35%、70%、95%。'
                   '按逐步路由成功率择优，平手时优先用较少的新动作，再选较高阈值。六档差值区间使用同批重抽中六档最大绝对偏差的 95% 分位数，两个参照分别计算。'
                   '首帧方案只用两端成败扫描产生候选，再实际仿真。筛选成绩可能偏高。')
