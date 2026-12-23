@@ -49,6 +49,17 @@ def test():
         for key,s,n in [('flatplain',66,5000),('flowtree',142,36),('histtree',142,5000),
                         ('adaptive',144,5000),('flowtree',148,1000)]:
             reject(lambda:authorize(path,proof,key,s,n))
+        first=path.with_name('replicaRound1.json')
+        for s in (146,148):
+            reject(lambda:authorize(path,proof,'flowtree',s,5000))
+            reject(lambda:authorize(path,proof,'flatplain',s,5000,h('absent')))
+            for passed,who,token in [(False,'flowtree',proof),(True,'histtree',proof),
+                                     (True,'flowtree',h('stale')),(True,'flowtree',proof)]:
+                first.write_text(json.dumps(dict(round=1,choice=token,selected=who,control=CONTROL,
+                                                 passed=passed,proof=h('missing lane evidence'))))
+                receipt=sha256(first.read_bytes()).hexdigest()
+                reject(lambda:authorize(path,proof,'flowtree',s,5000,receipt))
+                reject(lambda:authorize(path,proof,'flatplain',s,5000,h('stale report')))
         path.write_text(json.dumps(data)+'\n')
         reject(lambda:authorize(path,proof,'flatplain',142,5000))
 

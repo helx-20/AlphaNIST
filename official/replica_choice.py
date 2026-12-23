@@ -70,12 +70,18 @@ def check(data):
     return winner
 
 
-def authorize(path,digest,method,seed,budget):
+def authorize(path,digest,method,seed,budget,gate=None):
     raw=path.read_bytes()
     assert sha256(raw).hexdigest()==digest
     winner=check(json.loads(raw))
     assert method in (winner,CONTROL)
     assert (seed,budget)==(SMOKE,36) or (budget==5000 and seed in sum(SEED_PAIRS,()))
+    if seed in SEED_PAIRS[1]:
+        assert gate
+        from replica_metric import first_pass
+        assert first_pass(path.with_name('replicaRound1.json'),gate,digest,winner,SEED_PAIRS[0])
+    else:
+        assert gate in (None,'first')
     return family(method)
 
 
@@ -92,10 +98,10 @@ def lock(root):
 
 
 if __name__=='__main__':
-    if len(sys.argv)==7:
-        _,mode,path,proof,name,s,n=sys.argv
+    if len(sys.argv) in (7,8):
+        _,mode,path,proof,name,s,n,*after=sys.argv
         assert mode=='authorize'
-        print(authorize(Path(path),proof,name,int(s),int(n)))
+        print(authorize(Path(path),proof,name,int(s),int(n),*after))
     else:
         assert len(sys.argv)==2
         print(json.dumps(lock(Path(sys.argv[1])),indent=2,allow_nan=False))
