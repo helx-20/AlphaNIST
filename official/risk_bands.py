@@ -2,13 +2,14 @@
 import hashlib
 import numpy as np
 import torch
+from bounded_reset import LIMITS,from_knots
 
 
 # Weight of the stratum when smoothing the individual slot, and ranking variable.
 FIRST_BANDS={'bandweak':(8,'safety'),'band':(32,'safety'),
        'bandfirm':(128,'safety'),'bandtotal':(32,'any')}
 LONG_BANDS={'bandlong':(32,'any'),'bandvar':(32,'any')}
-BANDS={**FIRST_BANDS,**LONG_BANDS}
+BANDS={**FIRST_BANDS,**LONG_BANDS,**{m:(32,'any') for m in LIMITS}}
 CUTS=(1,5,10,25,50)
 CATEGORIES=6
 
@@ -61,8 +62,8 @@ def reference(cells,h,method,info):
     """Recompute all boundaries and proposal masses with a sorted NumPy reference."""
     out=np.empty(len(cells))
     prob=info['probabilities'].numpy().astype(np.float64)
-    value=prob[:,1]+(prob[:,2] if method in ('bandtotal','bandlong','bandvar') else 0)
-    w=dict(bandweak=8,band=32,bandfirm=128,bandtotal=32,bandlong=32,bandvar=32)[method]
+    value=prob[:,1]+(prob[:,2] if method in ('bandtotal','bandlong','bandvar',*LIMITS) else 0)
+    w=dict(bandweak=8,band=32,bandfirm=128,bandtotal=32,bandlong=32,bandvar=32,bandfloor=32,bandlimit=32)[method]
     for task in range(5):
         i=np.flatnonzero(cells%5==task)
         i=i[np.lexsort((i,-value[i]))]
@@ -81,7 +82,10 @@ def reference(cells,h,method,info):
             if method=='bandvar':
                 risk*=((h[k,1]-h[k,2])+w*(1-rate))/visits
             out[k]=np.sqrt(risk/((h[k,0]+w*cost)/visits))
-        out[i]=.1/len(i)+.1*out[i]/out[i].sum()
+        if method in LIMITS:
+            out[i]=from_knots(out[i],LIMITS[method])
+        else:
+            out[i]=.1/len(i)+.1*out[i]/out[i].sum()
         assert abs(out[i].sum()-.2)<1.e-12
     return out
 

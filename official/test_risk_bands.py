@@ -46,11 +46,17 @@ def test():
     assert options('bandlong')==options('bandvar')==(.5,28800)
     g=groups(cells,probs,'bandtotal')
     info=dict(groups=g,probabilities=probs)
-    for m in ('bandlong','bandvar'):
+    for m in ('bandlong','bandvar','bandfloor','bandlimit'):
         assert torch.equal(groups(cells,probs,m),g)
     same=propose(cells,h,'bandtotal',info)
     assert torch.equal(same,propose(cells,h,'bandlong',info))
     assert not torch.equal(same,propose(cells,h,'bandvar',info))
+    for m in ('bandfloor','bandlimit'):
+        assert options(m)==(.5,9600)
+        updated=propose(cells,h,m,info)
+        assert not torch.equal(same,updated)
+        if m=='bandlimit':
+            assert (updated<=4*uniform).all()
     print('RISK_BANDS_OK')
 
 

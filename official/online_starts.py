@@ -2,6 +2,7 @@
 import torch
 from target_reset import TestStarts,probabilities
 from slot_prior import PRIORS,LONG_PRIORS,value
+from bounded_reset import LIMITS,allocate
 from risk_bands import BANDS,LONG_BANDS,score as stratified
 from joint_reset import JOINT,propose as across
 from cause_tilt import TILTS,mass
@@ -38,7 +39,10 @@ def propose(cells,h,method='history',band_info=None):
     if method in JOINT:
         return across(cells,h,method)
     if method in BANDS:
-        return probabilities(cells,stratified(cells,h,method,band_info),mix=MIX)[1]
+        intensity=stratified(cells,h,method,band_info)
+        if method in LIMITS:
+            return allocate(cells,intensity,method)
+        return probabilities(cells,intensity,mix=MIX)[1]
     if method in (*PRIORS,*LONG_PRIORS):
         return probabilities(cells,value(cells,h,method),mix=MIX)[1]
     cost,n,bad=h.T
