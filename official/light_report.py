@@ -443,6 +443,7 @@ def run(root,arm,updates,*,trial=None):
         from bounded_reset import LIMITS
         from risk_bands import BANDS,LONG_BANDS
         from joint_reset import JOINT
+        from nested_reset import TASK_MIX,floor
         from cause_tilt import TILTS
         from reset_strata import STRATA,SHUFFLE
         if trial.name in STRATA:
@@ -461,6 +462,9 @@ def run(root,arm,updates,*,trial=None):
                           stratum_prior=32,slot_prior=strength,rank_by=label)
             if trial.name in SCHEDULE:
                 result.update(proposal_mix=max(SCHEDULE[trial.name]),schedule=mix_record(trial.name,ranks))
+            if trial.name in TASK_MIX:
+                result.update(proposal_mix=1.-floor(trial.name),min_q_over_p=floor(trial.name),
+                              task_mix=TASK_MIX[trial.name],within_task_mix=.5,task_rule='bytask')
             if trial.name in LIMITS:
                 result.update(allocation='bounded proportional',min_q_over_p=.5,
                               max_q_over_p=LIMITS[trial.name])

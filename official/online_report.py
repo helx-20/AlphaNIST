@@ -8,6 +8,7 @@ from slot_projection import score
 from slot_prior import PRIORS,LONG_PRIORS,reference
 from reset_schedule import SCHEDULE,check_fraction
 from risk_bands import BANDS,reference as band_reference
+from nested_reset import TASK_MIX
 from joint_reset import JOINT,reference as joint_reference
 from cause_tilt import TILTS,reference as cause_reference
 from target_reset import probabilities
@@ -139,7 +140,7 @@ def versions(cells,summary,first,ticks,slots,data=None,*,method=None):
             tv=float(np.abs(law-p.numpy()).sum()*.5)
             assert tv<=alpha+1.e-12
             windows[-1].update(mix=alpha,tv=tv)
-        if method in JOINT:
+        if method in (*JOINT,*TASK_MIX):
             t=cells.numpy().astype(np.int64)%5
             windows[-1].update(task_mass=np.bincount(t,law,minlength=5).tolist(),
                                weighted_draws=np.bincount(task[chosen],weights[chosen],minlength=5).tolist(),

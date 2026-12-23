@@ -4,6 +4,7 @@ from target_reset import TestStarts,probabilities
 from slot_prior import PRIORS,LONG_PRIORS,value
 from reset_schedule import SCHEDULE,fraction
 from bounded_reset import LIMITS,allocate
+from nested_reset import TASK_MIX,propose as nested,floor
 from risk_bands import BANDS,LONG_BANDS,score as stratified
 from joint_reset import JOINT,propose as across
 from cause_tilt import TILTS,mass
@@ -21,6 +22,8 @@ FIELDS=('end','lane','slot','length','result','ratio_bits','ticket')
 
 
 def options(method):
+    if method in TASK_MIX:
+        return 1.-floor(method),HALF
     if method in SCHEDULE:
         return max(SCHEDULE[method]),HALF
     if method in LONG_PRIORS or method in LONG_BANDS:
@@ -43,6 +46,8 @@ def propose(cells,h,method='history',band_info=None,*,refresh=None):
         return across(cells,h,method)
     if method in BANDS:
         intensity=stratified(cells,h,method,band_info)
+        if method in TASK_MIX:
+            return nested(cells,h,method,intensity)
         if method in LIMITS:
             return allocate(cells,intensity,method)
         if method in SCHEDULE:
