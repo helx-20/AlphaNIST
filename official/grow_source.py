@@ -85,11 +85,26 @@ def first_batch(target,slots,lineage,weight,age):
     u=d.tape[0][:4096].cpu()
     ids=torch.searchsorted(d.cdf.cpu(),u,right=True)
     assert torch.equal(target.first,ids) and torch.equal(slots.cpu(),ids)
-    assert torch.equal(d.requests[0][:,0].cpu(),torch.arange(4096))
+    assert torch.equal(d.requests[0][:,0].cpu(),torch.arange(4096,device='cpu'))
     assert torch.equal(d.requests[0][:,1].cpu(),ids)
     check_law(target.origin,d.p,d.q,d.ratio)
     assert torch.equal(weight.cpu(),d.ratio.cpu()[ids])
     event('GROW_FIRST',target.seed,fingerprint([u]),fingerprint([ids]),fingerprint([weight]))
+
+
+def random_stamp(device):
+    state=torch.cuda.get_rng_state(device) if device.type=='cuda' else torch.random.get_rng_state()
+    return fingerprint([state])
+
+
+def first_draw(call,obs,seed,tick,device):
+    # No additional random sample is consumed, even on the first batch.
+    before=random_stamp(device)
+    actions=call(obs)
+    after=random_stamp(device)
+    assert actions.shape==(4096,8) and actions.device.type==device.type and before!=after
+    event('GROW_ACTION',seed,tick,before,after,fingerprint([actions]))
+    return actions
 
 
 def first_score(feedback,net,tick,output):

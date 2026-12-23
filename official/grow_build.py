@@ -62,6 +62,14 @@ def guard(src):
     # remains with the archived reference classifiers, outside the job directory.
     src=replace(src,"Path(os.environ['NIST_BRANCH_CAUSE']).with_name('StableAhead8.pt')",
                 "Path(os.environ['NIST_RISK_PREFIX']).with_name('StableAhead8.pt')")
+    src=replace(src,'        return unwrapped_act(obs)',"""        if ticks<32:
+            from grow_source import first_draw
+            return first_draw(unwrapped_act,obs,int(raw.cfg.seed),ticks,torch.device(env.device))
+        return unwrapped_act(obs)""")
+    src=replace(src,'        before_update(alg,diagnostics.trial,ticks)',"""        if ticks==32:
+            from grow_source import random_stamp
+            event('GROW_BEFORE_UPDATE',int(raw.cfg.seed),random_stamp(torch.device(env.device)))
+        before_update(alg,diagnostics.trial,ticks)""")
     return replace(src,'probabilities=reset_info.split_net(features).softmax(1)',
                    """probabilities=reset_info.split_net(features).softmax(1)
                 from grow_source import first_score

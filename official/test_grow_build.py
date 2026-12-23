@@ -82,6 +82,14 @@ for i,c in enumerate(cohorts):
             v=(a.p/a.tables[j+dt]).float()[ids]
             assert torch.equal(v,a.mass(ids,torch.full_like(ids,(b.at+dt)*4096)))
 assert feedback.observed==3
+device=torch.device('cpu')
+draw=lambda obs:torch.randn((4096,8),device=device)
+state=torch.get_rng_state()
+expected=draw(None)
+end=torch.get_rng_state()
+torch.set_rng_state(state)
+got=proof.first_draw(draw,None,68,0,device)
+assert torch.equal(got,expected) and torch.equal(end,torch.get_rng_state())
 """
 
 
