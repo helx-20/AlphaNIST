@@ -1,0 +1,4234 @@
+{
+  "manifest": "ccf820e9f61ee0e5c85583419b44aa92da5c54739a576b0141b22a5306c252d4",
+  "tasks": [
+    "gear_mesh_large",
+    "peg_insert_16mm",
+    "peg_insert_12mm",
+    "rod_insert_8mm",
+    "rj45"
+  ],
+  "seeds": [
+    8741,
+    2454000,
+    2454100,
+    2454200,
+    2454300
+  ],
+  "trials": 102400,
+  "slots": 37530,
+  "validation_lock": "40fa39773a8f02606782bbdffa2f675a3262c2081679d3e9c0e567dc2318eeab",
+  "selected": {
+    "start": "new",
+    "step": "new"
+  },
+  "models": {
+    "old": "fb34561c5fd136cfea94c099ce41580b67157316d94f562fd9d3fbcdd55984cc",
+    "old_log": "34e6e805a45041662bec0a00a4fdbca82fcbd1321b8fd6e7a41e7bf5cd3a5cec",
+    "new": "5eebb04facfa089135758903b7d1b3c538874d81309139dc60cf1d542c38b84c",
+    "new_log": "7cbfc258fe3085a64f8f0bd592855341301fa6ea0334155e1e27f7b94eb4a5c1",
+    "key": "flowplain59"
+  },
+  "bootstrap": 5000,
+  "routing": {
+    "start": {
+      "level": 0.0024778577499091625,
+      "records": [
+        {
+          "seed": 8741,
+          "threshold": 0.0024778577499091625,
+          "trials": "6e9748f3812a30536a4ed3584c1f455f25725a2757484932a7c9e0f8fb4a8498",
+          "stats": {
+            "episodes": 20480,
+            "actions": 1119154,
+            "new": 994664,
+            "fraction": 0.8887641915232398,
+            "new_at_start": 14736,
+            "never_new": 5744,
+            "always_new": 14736,
+            "switches": 0,
+            "to_old": 0,
+            "to_new": 0,
+            "changed": 0,
+            "multiple": 0,
+            "first_new": {
+              "episodes": 14736,
+              "median": 1.0
+            },
+            "first_return": {
+              "episodes": 0,
+              "median": null
+            }
+          }
+        },
+        {
+          "seed": 2454000,
+          "threshold": 0.0024778577499091625,
+          "trials": "4ead6d99d7cf923d9540dabfbac2a972e5047e67fbbad8bdf25163bd064c7feb",
+          "stats": {
+            "episodes": 20480,
+            "actions": 1122611,
+            "new": 989688,
+            "fraction": 0.8815947821640799,
+            "new_at_start": 14773,
+            "never_new": 5707,
+            "always_new": 14773,
+            "switches": 0,
+            "to_old": 0,
+            "to_new": 0,
+            "changed": 0,
+            "multiple": 0,
+            "first_new": {
+              "episodes": 14773,
+              "median": 1.0
+            },
+            "first_return": {
+              "episodes": 0,
+              "median": null
+            }
+          }
+        },
+        {
+          "seed": 2454100,
+          "threshold": 0.0024778577499091625,
+          "trials": "dde2f244737c91e96f59879a5acadcac2db0253fb465462c1e30d19b5682e789",
+          "stats": {
+            "episodes": 20480,
+            "actions": 1106369,
+            "new": 965548,
+            "fraction": 0.8727178726085059,
+            "new_at_start": 14626,
+            "never_new": 5854,
+            "always_new": 14626,
+            "switches": 0,
+            "to_old": 0,
+            "to_new": 0,
+            "changed": 0,
+            "multiple": 0,
+            "first_new": {
+              "episodes": 14626,
+              "median": 1.0
+            },
+            "first_return": {
+              "episodes": 0,
+              "median": null
+            }
+          }
+        },
+        {
+          "seed": 2454200,
+          "threshold": 0.0024778577499091625,
+          "trials": "eda1a468ab284c2e8c5955b71880b9ac43f3970e6981f08053ef4d73b253b676",
+          "stats": {
+            "episodes": 20480,
+            "actions": 1096729,
+            "new": 973549,
+            "fraction": 0.8876841954575834,
+            "new_at_start": 14738,
+            "never_new": 5742,
+            "always_new": 14738,
+            "switches": 0,
+            "to_old": 0,
+            "to_new": 0,
+            "changed": 0,
+            "multiple": 0,
+            "first_new": {
+              "episodes": 14738,
+              "median": 1.0
+            },
+            "first_return": {
+              "episodes": 0,
+              "median": null
+            }
+          }
+        },
+        {
+          "seed": 2454300,
+          "threshold": 0.0024778577499091625,
+          "trials": "aee468cf0947f2dbd01a122d1dd274e1203cbeb4bf5c041e7fdebb5f41b85230",
+          "stats": {
+            "episodes": 20480,
+            "actions": 1106234,
+            "new": 967928,
+            "fraction": 0.874975818859301,
+            "new_at_start": 14550,
+            "never_new": 5930,
+            "always_new": 14550,
+            "switches": 0,
+            "to_old": 0,
+            "to_new": 0,
+            "changed": 0,
+            "multiple": 0,
+            "first_new": {
+              "episodes": 14550,
+              "median": 1.0
+            },
+            "first_return": {
+              "episodes": 0,
+              "median": null
+            }
+          }
+        }
+      ],
+      "pooled": {
+        "episodes": 102400,
+        "actions": 5551097,
+        "new": 4891377,
+        "fraction": 0.8811550221514775,
+        "new_at_start": 73423,
+        "never_new": 28977,
+        "always_new": 73423,
+        "switches": 0,
+        "to_old": 0,
+        "to_new": 0,
+        "changed": 0,
+        "multiple": 0,
+        "first_new": {
+          "episodes": 73423,
+          "median": 1.0
+        },
+        "first_return": {
+          "episodes": 0,
+          "median": null
+        }
+      },
+      "by_task": [
+        {
+          "episodes": 20480,
+          "actions": 624865,
+          "new": 511781,
+          "fraction": 0.8190265097261008,
+          "new_at_start": 14672,
+          "never_new": 5808,
+          "always_new": 14672,
+          "switches": 0,
+          "to_old": 0,
+          "to_new": 0,
+          "changed": 0,
+          "multiple": 0,
+          "first_new": {
+            "episodes": 14672,
+            "median": 1.0
+          },
+          "first_return": {
+            "episodes": 0,
+            "median": null
+          }
+        },
+        {
+          "episodes": 20480,
+          "actions": 1129564,
+          "new": 998696,
+          "fraction": 0.8841429082371606,
+          "new_at_start": 14591,
+          "never_new": 5889,
+          "always_new": 14591,
+          "switches": 0,
+          "to_old": 0,
+          "to_new": 0,
+          "changed": 0,
+          "multiple": 0,
+          "first_new": {
+            "episodes": 14591,
+            "median": 1.0
+          },
+          "first_return": {
+            "episodes": 0,
+            "median": null
+          }
+        },
+        {
+          "episodes": 20480,
+          "actions": 1185019,
+          "new": 989779,
+          "fraction": 0.8352431480001586,
+          "new_at_start": 13527,
+          "never_new": 6953,
+          "always_new": 13527,
+          "switches": 0,
+          "to_old": 0,
+          "to_new": 0,
+          "changed": 0,
+          "multiple": 0,
+          "first_new": {
+            "episodes": 13527,
+            "median": 1.0
+          },
+          "first_return": {
+            "episodes": 0,
+            "median": null
+          }
+        },
+        {
+          "episodes": 20480,
+          "actions": 1010000,
+          "new": 822123,
+          "fraction": 0.8139831683168317,
+          "new_at_start": 13716,
+          "never_new": 6764,
+          "always_new": 13716,
+          "switches": 0,
+          "to_old": 0,
+          "to_new": 0,
+          "changed": 0,
+          "multiple": 0,
+          "first_new": {
+            "episodes": 13716,
+            "median": 1.0
+          },
+          "first_return": {
+            "episodes": 0,
+            "median": null
+          }
+        },
+        {
+          "episodes": 20480,
+          "actions": 1601649,
+          "new": 1568998,
+          "fraction": 0.9796141351819281,
+          "new_at_start": 16917,
+          "never_new": 3563,
+          "always_new": 16917,
+          "switches": 0,
+          "to_old": 0,
+          "to_new": 0,
+          "changed": 0,
+          "multiple": 0,
+          "first_new": {
+            "episodes": 16917,
+            "median": 1.0
+          },
+          "first_return": {
+            "episodes": 0,
+            "median": null
+          }
+        }
+      ]
+    },
+    "step": {
+      "level": 0.00023095741926226765,
+      "records": [
+        {
+          "seed": 8741,
+          "threshold": 0.00023095741926226765,
+          "trials": "ea1485b2e8586ecf704a677b707f554ef7a5226f8e5992fe4abdbd23985bdaed",
+          "stats": {
+            "episodes": 20480,
+            "actions": 1106014,
+            "new": 1044679,
+            "fraction": 0.9445441016117336,
+            "new_at_start": 16992,
+            "never_new": 3207,
+            "always_new": 8795,
+            "switches": 11404,
+            "to_old": 9021,
+            "to_new": 2383,
+            "changed": 8478,
+            "multiple": 1877,
+            "first_new": {
+              "episodes": 17273,
+              "median": 1.0
+            },
+            "first_return": {
+              "episodes": 8306,
+              "median": 55.0
+            }
+          }
+        },
+        {
+          "seed": 2454000,
+          "threshold": 0.00023095741926226765,
+          "trials": "6b85dab9bc60a4472192654f94f4d33bb6b113b3c4e5d199bbbea495169928e9",
+          "stats": {
+            "episodes": 20480,
+            "actions": 1103335,
+            "new": 1043233,
+            "fraction": 0.9455269705030657,
+            "new_at_start": 17039,
+            "never_new": 3202,
+            "always_new": 8702,
+            "switches": 11452,
+            "to_old": 9102,
+            "to_new": 2350,
+            "changed": 8576,
+            "multiple": 1852,
+            "first_new": {
+              "episodes": 17278,
+              "median": 1.0
+            },
+            "first_return": {
+              "episodes": 8416,
+              "median": 55.0
+            }
+          }
+        },
+        {
+          "seed": 2454100,
+          "threshold": 0.00023095741926226765,
+          "trials": "5d49e0187fc8382635300db74087579ba0e046c4867a1fdc1d1637eba76dd059",
+          "stats": {
+            "episodes": 20480,
+            "actions": 1092469,
+            "new": 1030996,
+            "fraction": 0.9437302111089652,
+            "new_at_start": 16976,
+            "never_new": 3261,
+            "always_new": 8599,
+            "switches": 11723,
+            "to_old": 9230,
+            "to_new": 2493,
+            "changed": 8620,
+            "multiple": 1924,
+            "first_new": {
+              "episodes": 17219,
+              "median": 1.0
+            },
+            "first_return": {
+              "episodes": 8463,
+              "median": 56.0
+            }
+          }
+        },
+        {
+          "seed": 2454200,
+          "threshold": 0.00023095741926226765,
+          "trials": "627af6e56ac69729af3f42527df0756a1d70ea37f2943c69252e46074682bb20",
+          "stats": {
+            "episodes": 20480,
+            "actions": 1087641,
+            "new": 1026538,
+            "fraction": 0.9438206172808858,
+            "new_at_start": 16988,
+            "never_new": 3287,
+            "always_new": 8720,
+            "switches": 11404,
+            "to_old": 9068,
+            "to_new": 2336,
+            "changed": 8473,
+            "multiple": 1810,
+            "first_new": {
+              "episodes": 17193,
+              "median": 1.0
+            },
+            "first_return": {
+              "episodes": 8334,
+              "median": 55.0
+            }
+          }
+        },
+        {
+          "seed": 2454300,
+          "threshold": 0.00023095741926226765,
+          "trials": "965f14edd3e3f66fd8e77866af3e106ca14ac34d7fd417203f7560444702a666",
+          "stats": {
+            "episodes": 20480,
+            "actions": 1091330,
+            "new": 1030453,
+            "fraction": 0.9442176060403361,
+            "new_at_start": 16921,
+            "never_new": 3303,
+            "always_new": 8732,
+            "switches": 11371,
+            "to_old": 8972,
+            "to_new": 2399,
+            "changed": 8445,
+            "multiple": 1870,
+            "first_new": {
+              "episodes": 17177,
+              "median": 1.0
+            },
+            "first_return": {
+              "episodes": 8267,
+              "median": 55.0
+            }
+          }
+        }
+      ],
+      "pooled": {
+        "episodes": 102400,
+        "actions": 5480789,
+        "new": 5175899,
+        "fraction": 0.9443711480226661,
+        "new_at_start": 84916,
+        "never_new": 16260,
+        "always_new": 43548,
+        "switches": 57354,
+        "to_old": 45393,
+        "to_new": 11961,
+        "changed": 42592,
+        "multiple": 9333,
+        "first_new": {
+          "episodes": 86140,
+          "median": 1.0
+        },
+        "first_return": {
+          "episodes": 41786,
+          "median": 55.0
+        }
+      },
+      "by_task": [
+        {
+          "episodes": 20480,
+          "actions": 622972,
+          "new": 504662,
+          "fraction": 0.8100877728051983,
+          "new_at_start": 17846,
+          "never_new": 2248,
+          "always_new": 4076,
+          "switches": 25181,
+          "to_old": 16050,
+          "to_new": 9131,
+          "changed": 14156,
+          "multiple": 7314,
+          "first_new": {
+            "episodes": 18232,
+            "median": 1.0
+          },
+          "first_return": {
+            "episodes": 13913,
+            "median": 26.0
+          }
+        },
+        {
+          "episodes": 20480,
+          "actions": 1113013,
+          "new": 1103672,
+          "fraction": 0.9916074655013014,
+          "new_at_start": 16725,
+          "never_new": 3612,
+          "always_new": 13818,
+          "switches": 3244,
+          "to_old": 2960,
+          "to_new": 284,
+          "changed": 3050,
+          "multiple": 133,
+          "first_new": {
+            "episodes": 16868,
+            "median": 1.0
+          },
+          "first_return": {
+            "episodes": 2922,
+            "median": 58.0
+          }
+        },
+        {
+          "episodes": 20480,
+          "actions": 1158861,
+          "new": 1141540,
+          "fraction": 0.9850534274602389,
+          "new_at_start": 16176,
+          "never_new": 4220,
+          "always_new": 10414,
+          "switches": 6126,
+          "to_old": 5869,
+          "to_new": 257,
+          "changed": 5846,
+          "multiple": 175,
+          "first_new": {
+            "episodes": 16260,
+            "median": 1.0
+          },
+          "first_return": {
+            "episodes": 5781,
+            "median": 60.0
+          }
+        },
+        {
+          "episodes": 20480,
+          "actions": 981233,
+          "new": 971408,
+          "fraction": 0.9899870876743851,
+          "new_at_start": 16407,
+          "never_new": 3845,
+          "always_new": 14309,
+          "switches": 2534,
+          "to_old": 2141,
+          "to_new": 393,
+          "changed": 2326,
+          "multiple": 167,
+          "first_new": {
+            "episodes": 16635,
+            "median": 1.0
+          },
+          "first_return": {
+            "episodes": 2114,
+            "median": 48.0
+          }
+        },
+        {
+          "episodes": 20480,
+          "actions": 1604710,
+          "new": 1454617,
+          "fraction": 0.9064672121442504,
+          "new_at_start": 17762,
+          "never_new": 2335,
+          "always_new": 931,
+          "switches": 20269,
+          "to_old": 18373,
+          "to_new": 1896,
+          "changed": 17214,
+          "multiple": 1544,
+          "first_new": {
+            "episodes": 18145,
+            "median": 1.0
+          },
+          "first_return": {
+            "episodes": 17056,
+            "median": 76.0
+          }
+        }
+      ]
+    }
+  },
+  "diagnostics": {
+    "start": {
+      "vs_old": {
+        "always_old": {
+          "n": 28977,
+          "transition": [
+            [
+              28851,
+              45,
+              4
+            ],
+            [
+              39,
+              23,
+              0
+            ],
+            [
+              14,
+              0,
+              1
+            ]
+          ],
+          "net": 4,
+          "gains": 53,
+          "losses": 49
+        },
+        "always_new": {
+          "n": 73423,
+          "transition": [
+            [
+              71319,
+              479,
+              125
+            ],
+            [
+              1045,
+              111,
+              5
+            ],
+            [
+              299,
+              7,
+              33
+            ]
+          ],
+          "net": 740,
+          "gains": 1344,
+          "losses": 604
+        },
+        "one_old_to_new": {
+          "n": 0,
+          "transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "net": 0,
+          "gains": 0,
+          "losses": 0
+        },
+        "one_new_to_old": {
+          "n": 0,
+          "transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "net": 0,
+          "gains": 0,
+          "losses": 0
+        },
+        "multiple": {
+          "n": 0,
+          "transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "net": 0,
+          "gains": 0,
+          "losses": 0
+        }
+      },
+      "vs_new": {
+        "always_old": {
+          "n": 28977,
+          "transition": [
+            [
+              28858,
+              52,
+              5
+            ],
+            [
+              39,
+              16,
+              0
+            ],
+            [
+              7,
+              0,
+              0
+            ]
+          ],
+          "net": -11,
+          "gains": 46,
+          "losses": 57
+        },
+        "always_new": {
+          "n": 73423,
+          "transition": [
+            [
+              72192,
+              367,
+              105
+            ],
+            [
+              369,
+              229,
+              4
+            ],
+            [
+              102,
+              1,
+              54
+            ]
+          ],
+          "net": -1,
+          "gains": 471,
+          "losses": 472
+        },
+        "one_old_to_new": {
+          "n": 0,
+          "transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "net": 0,
+          "gains": 0,
+          "losses": 0
+        },
+        "one_new_to_old": {
+          "n": 0,
+          "transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "net": 0,
+          "gains": 0,
+          "losses": 0
+        },
+        "multiple": {
+          "n": 0,
+          "transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "net": 0,
+          "gains": 0,
+          "losses": 0
+        }
+      },
+      "vs_counterfactual": {
+        "n": 102400,
+        "transition": [
+          [
+            101043,
+            412,
+            109
+          ],
+          [
+            408,
+            252,
+            4
+          ],
+          [
+            116,
+            1,
+            55
+          ]
+        ],
+        "net": 3,
+        "gains": 524,
+        "losses": 521
+      },
+      "mismatched_length": 73947
+    },
+    "step": {
+      "vs_old": {
+        "always_old": {
+          "n": 16260,
+          "transition": [
+            [
+              16255,
+              0,
+              0
+            ],
+            [
+              0,
+              5,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "net": 0,
+          "gains": 0,
+          "losses": 0
+        },
+        "always_new": {
+          "n": 43548,
+          "transition": [
+            [
+              42343,
+              511,
+              146
+            ],
+            [
+              302,
+              112,
+              9
+            ],
+            [
+              94,
+              6,
+              25
+            ]
+          ],
+          "net": -261,
+          "gains": 396,
+          "losses": 657
+        },
+        "one_old_to_new": {
+          "n": 806,
+          "transition": [
+            [
+              797,
+              3,
+              1
+            ],
+            [
+              2,
+              2,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ]
+          ],
+          "net": -1,
+          "gains": 3,
+          "losses": 4
+        },
+        "one_new_to_old": {
+          "n": 32453,
+          "transition": [
+            [
+              31601,
+              6,
+              4
+            ],
+            [
+              649,
+              0,
+              0
+            ],
+            [
+              193,
+              0,
+              0
+            ]
+          ],
+          "net": 832,
+          "gains": 842,
+          "losses": 10
+        },
+        "multiple": {
+          "n": 9333,
+          "transition": [
+            [
+              9150,
+              4,
+              2
+            ],
+            [
+              141,
+              1,
+              0
+            ],
+            [
+              34,
+              0,
+              1
+            ]
+          ],
+          "net": 169,
+          "gains": 175,
+          "losses": 6
+        }
+      },
+      "vs_new": {
+        "always_old": {
+          "n": 16260,
+          "transition": [
+            [
+              16254,
+              0,
+              0
+            ],
+            [
+              1,
+              5,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "net": 1,
+          "gains": 1,
+          "losses": 0
+        },
+        "always_new": {
+          "n": 43548,
+          "transition": [
+            [
+              42550,
+              374,
+              130
+            ],
+            [
+              149,
+              251,
+              3
+            ],
+            [
+              40,
+              4,
+              47
+            ]
+          ],
+          "net": -315,
+          "gains": 189,
+          "losses": 504
+        },
+        "one_old_to_new": {
+          "n": 806,
+          "transition": [
+            [
+              799,
+              3,
+              1
+            ],
+            [
+              1,
+              2,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "net": -3,
+          "gains": 1,
+          "losses": 4
+        },
+        "one_new_to_old": {
+          "n": 32453,
+          "transition": [
+            [
+              32204,
+              6,
+              4
+            ],
+            [
+              178,
+              0,
+              0
+            ],
+            [
+              61,
+              0,
+              0
+            ]
+          ],
+          "net": 229,
+          "gains": 239,
+          "losses": 10
+        },
+        "multiple": {
+          "n": 9333,
+          "transition": [
+            [
+              9247,
+              5,
+              2
+            ],
+            [
+              67,
+              0,
+              0
+            ],
+            [
+              11,
+              0,
+              1
+            ]
+          ],
+          "net": 71,
+          "gains": 78,
+          "losses": 7
+        }
+      }
+    }
+  },
+  "counts": {
+    "old": {
+      "success": 100823,
+      "macro": 0.984599609375,
+      "by_task": {
+        "by100": [
+          19980,
+          17383,
+          17133,
+          18801,
+          10461
+        ],
+        "by200": [
+          20211,
+          20073,
+          20116,
+          20249,
+          18419
+        ],
+        "by350": [
+          20220,
+          20282,
+          20330,
+          20338,
+          19596
+        ],
+        "clean": [
+          20220,
+          20287,
+          20335,
+          20338,
+          19643
+        ],
+        "safety": [
+          251,
+          130,
+          108,
+          110,
+          624
+        ],
+        "timeout": [
+          9,
+          63,
+          37,
+          32,
+          213
+        ]
+      }
+    },
+    "new": {
+      "success": 101579,
+      "macro": 0.991982421875,
+      "by_task": {
+        "by100": [
+          20131,
+          18897,
+          18745,
+          19598,
+          14933
+        ],
+        "by200": [
+          20240,
+          20321,
+          20268,
+          20318,
+          19901
+        ],
+        "by350": [
+          20248,
+          20373,
+          20354,
+          20358,
+          20233
+        ],
+        "clean": [
+          20249,
+          20374,
+          20357,
+          20358,
+          20241
+        ],
+        "safety": [
+          220,
+          84,
+          89,
+          99,
+          165
+        ],
+        "timeout": [
+          11,
+          22,
+          34,
+          23,
+          74
+        ]
+      }
+    },
+    "start": {
+      "success": 101567,
+      "macro": 0.991865234375,
+      "by_task": {
+        "by100": [
+          20110,
+          18731,
+          18639,
+          19475,
+          14892
+        ],
+        "by200": [
+          20238,
+          20297,
+          20279,
+          20307,
+          19913
+        ],
+        "by350": [
+          20249,
+          20378,
+          20365,
+          20359,
+          20201
+        ],
+        "clean": [
+          20250,
+          20380,
+          20369,
+          20360,
+          20208
+        ],
+        "safety": [
+          222,
+          77,
+          76,
+          95,
+          195
+        ],
+        "timeout": [
+          8,
+          23,
+          35,
+          25,
+          77
+        ]
+      }
+    },
+    "step": {
+      "success": 101562,
+      "macro": 0.99181640625,
+      "by_task": {
+        "by100": [
+          20124,
+          18824,
+          18852,
+          19629,
+          14935
+        ],
+        "by200": [
+          20233,
+          20288,
+          20293,
+          20328,
+          19906
+        ],
+        "by350": [
+          20244,
+          20356,
+          20373,
+          20359,
+          20205
+        ],
+        "clean": [
+          20246,
+          20359,
+          20378,
+          20362,
+          20217
+        ],
+        "safety": [
+          228,
+          90,
+          70,
+          86,
+          176
+        ],
+        "timeout": [
+          6,
+          31,
+          32,
+          32,
+          87
+        ]
+      }
+    }
+  },
+  "pairs": {
+    "new_minus_old": {
+      "reference": "old",
+      "candidate": "new",
+      "outcomes": {
+        "clean": {
+          "gear_mesh_large": {
+            "pp": 0.1416015625,
+            "interval": [
+              -0.056651440265267076,
+              0.346846993472774
+            ]
+          },
+          "peg_insert_16mm": {
+            "pp": 0.42480468749999994,
+            "interval": [
+              0.26503413502548623,
+              0.5920215064085184
+            ]
+          },
+          "peg_insert_12mm": {
+            "pp": 0.10742187500000001,
+            "interval": [
+              -0.05077275743129426,
+              0.25961766199062464
+            ]
+          },
+          "rod_insert_8mm": {
+            "pp": 0.09765625,
+            "interval": [
+              -0.05289255898107603,
+              0.2485062013228262
+            ]
+          },
+          "rj45": {
+            "pp": 2.919921875,
+            "interval": [
+              2.607618972994016,
+              3.226593857431708
+            ]
+          },
+          "macro": {
+            "pp": 0.73828125,
+            "interval": [
+              0.6464196868738553,
+              0.8309530550370309
+            ]
+          },
+          "other_four": {
+            "pp": 0.19287109375,
+            "interval": [
+              0.10734754474091374,
+              0.27841576250463157
+            ]
+          },
+          "coefficients": {
+            "new_clean": 1,
+            "old_clean": -1
+          },
+          "by_bank": [
+            117,
+            137,
+            155,
+            155,
+            192
+          ],
+          "by_task": [
+            29,
+            87,
+            22,
+            20,
+            598
+          ],
+          "net": 756,
+          "won": 1426,
+          "lost": 670
+        },
+        "safety": {
+          "gear_mesh_large": {
+            "pp": -0.1513671875,
+            "interval": [
+              -0.35312913387030603,
+              0.040317030669727
+            ]
+          },
+          "peg_insert_16mm": {
+            "pp": -0.22460937499999997,
+            "interval": [
+              -0.36150757922254584,
+              -0.08653969179539595
+            ]
+          },
+          "peg_insert_12mm": {
+            "pp": -0.0927734375,
+            "interval": [
+              -0.22702397355736575,
+              0.039283398623560076
+            ]
+          },
+          "rod_insert_8mm": {
+            "pp": -0.05371093750000001,
+            "interval": [
+              -0.18854408498126174,
+              0.0781365636861896
+            ]
+          },
+          "rj45": {
+            "pp": -2.2412109375,
+            "interval": [
+              -2.5052524125831126,
+              -1.9760262810639126
+            ]
+          },
+          "macro": {
+            "pp": -0.552734375,
+            "interval": [
+              -0.6338927611107733,
+              -0.4720693521040476
+            ]
+          },
+          "other_four": {
+            "pp": -0.130615234375,
+            "interval": [
+              -0.2075314196610787,
+              -0.05247976946405549
+            ]
+          },
+          "coefficients": {
+            "new_safety": 1,
+            "old_safety": -1
+          },
+          "by_bank": [
+            -95,
+            -102,
+            -126,
+            -105,
+            -138
+          ],
+          "by_task": [
+            -31,
+            -46,
+            -19,
+            -11,
+            -459
+          ],
+          "net": -566,
+          "won": 544,
+          "lost": 1110
+        },
+        "timeout": {
+          "gear_mesh_large": {
+            "pp": 0.009765625,
+            "interval": [
+              -0.033961490081098104,
+              0.053504218273247556
+            ]
+          },
+          "peg_insert_16mm": {
+            "pp": -0.20019531249999997,
+            "interval": [
+              -0.30384759351344,
+              -0.1067969075528582
+            ]
+          },
+          "peg_insert_12mm": {
+            "pp": -0.0146484375,
+            "interval": [
+              -0.10150354696413626,
+              0.07342231870919731
+            ]
+          },
+          "rod_insert_8mm": {
+            "pp": -0.0439453125,
+            "interval": [
+              -0.11753836877850699,
+              0.025060943620917903
+            ]
+          },
+          "rj45": {
+            "pp": -0.6787109375,
+            "interval": [
+              -0.8571706548518044,
+              -0.503938452904231
+            ]
+          },
+          "macro": {
+            "pp": -0.185546875,
+            "interval": [
+              -0.23304280494671062,
+              -0.14004428780946068
+            ]
+          },
+          "other_four": {
+            "pp": -0.06225585937499999,
+            "interval": [
+              -0.10018924587135776,
+              -0.0245019183609514
+            ]
+          },
+          "coefficients": {
+            "new_timeout": 1,
+            "old_timeout": -1
+          },
+          "by_bank": [
+            -22,
+            -35,
+            -29,
+            -50,
+            -54
+          ],
+          "by_task": [
+            2,
+            -41,
+            -3,
+            -9,
+            -139
+          ],
+          "net": -190,
+          "won": 137,
+          "lost": 327
+        },
+        "by100": {
+          "gear_mesh_large": {
+            "pp": 0.7373046875,
+            "interval": [
+              0.45924057971483134,
+              1.016865019263127
+            ]
+          },
+          "peg_insert_16mm": {
+            "pp": 7.392578125,
+            "interval": [
+              6.792752436158956,
+              7.973456731956843
+            ]
+          },
+          "peg_insert_12mm": {
+            "pp": 7.871093749999999,
+            "interval": [
+              7.248119598863005,
+              8.48478027328026
+            ]
+          },
+          "rod_insert_8mm": {
+            "pp": 3.8916015625,
+            "interval": [
+              3.4099259661014596,
+              4.359282717908779
+            ]
+          },
+          "rj45": {
+            "pp": 21.8359375,
+            "interval": [
+              20.977207189417168,
+              22.682995125833603
+            ]
+          },
+          "macro": {
+            "pp": 8.345703125,
+            "interval": [
+              8.073998080811599,
+              8.61068865365059
+            ]
+          },
+          "other_four": {
+            "pp": 4.97314453125,
+            "interval": [
+              4.7147864417567495,
+              5.230059318286951
+            ]
+          },
+          "coefficients": {
+            "new_by100": 1,
+            "old_by100": -1
+          },
+          "by_bank": [
+            1658,
+            1679,
+            1764,
+            1623,
+            1822
+          ],
+          "by_task": [
+            151,
+            1514,
+            1612,
+            797,
+            4472
+          ],
+          "net": 8546,
+          "won": 12069,
+          "lost": 3523
+        }
+      },
+      "transition": [
+        [
+          100153,
+          538,
+          132
+        ],
+        [
+          1105,
+          113,
+          5
+        ],
+        [
+          321,
+          6,
+          27
+        ]
+      ],
+      "by_task": [
+        [
+          [
+            20038,
+            171,
+            11
+          ],
+          [
+            202,
+            49,
+            0
+          ],
+          [
+            9,
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            20201,
+            68,
+            18
+          ],
+          [
+            116,
+            13,
+            1
+          ],
+          [
+            57,
+            3,
+            3
+          ]
+        ],
+        [
+          [
+            20230,
+            76,
+            29
+          ],
+          [
+            96,
+            12,
+            0
+          ],
+          [
+            31,
+            1,
+            5
+          ]
+        ],
+        [
+          [
+            20241,
+            84,
+            13
+          ],
+          [
+            96,
+            14,
+            0
+          ],
+          [
+            21,
+            1,
+            10
+          ]
+        ],
+        [
+          [
+            19443,
+            139,
+            61
+          ],
+          [
+            595,
+            25,
+            4
+          ],
+          [
+            203,
+            1,
+            9
+          ]
+        ]
+      ],
+      "by_bank": [
+        [
+          [
+            20032,
+            118,
+            33
+          ],
+          [
+            213,
+            26,
+            1
+          ],
+          [
+            55,
+            1,
+            1
+          ]
+        ],
+        [
+          [
+            20019,
+            111,
+            34
+          ],
+          [
+            216,
+            23,
+            0
+          ],
+          [
+            66,
+            3,
+            8
+          ]
+        ],
+        [
+          [
+            20031,
+            104,
+            26
+          ],
+          [
+            231,
+            28,
+            0
+          ],
+          [
+            54,
+            1,
+            5
+          ]
+        ],
+        [
+          [
+            20021,
+            117,
+            21
+          ],
+          [
+            222,
+            20,
+            1
+          ],
+          [
+            71,
+            1,
+            6
+          ]
+        ],
+        [
+          [
+            20050,
+            88,
+            18
+          ],
+          [
+            223,
+            16,
+            3
+          ],
+          [
+            75,
+            0,
+            7
+          ]
+        ]
+      ],
+      "slots": {
+        "total": 37530,
+        "improved": 1211,
+        "worse": 539,
+        "equal": 35780,
+        "both_directions": 73,
+        "net": 756
+      }
+    },
+    "start_minus_old": {
+      "reference": "old",
+      "candidate": "start",
+      "outcomes": {
+        "clean": {
+          "gear_mesh_large": {
+            "pp": 0.146484375,
+            "interval": [
+              -0.04471649539317453,
+              0.3470122299761747
+            ]
+          },
+          "peg_insert_16mm": {
+            "pp": 0.45410156250000006,
+            "interval": [
+              0.2990073443982997,
+              0.6203312895644358
+            ]
+          },
+          "peg_insert_12mm": {
+            "pp": 0.166015625,
+            "interval": [
+              0.013987778130836643,
+              0.3207966659604362
+            ]
+          },
+          "rod_insert_8mm": {
+            "pp": 0.10742187500000001,
+            "interval": [
+              -0.048991462950357875,
+              0.25860455296965024
+            ]
+          },
+          "rj45": {
+            "pp": 2.7587890625,
+            "interval": [
+              2.446350088877586,
+              3.075475142689826
+            ]
+          },
+          "macro": {
+            "pp": 0.7265625,
+            "interval": [
+              0.6360755033635263,
+              0.8214382117755249
+            ]
+          },
+          "other_four": {
+            "pp": 0.218505859375,
+            "interval": [
+              0.13711521181445976,
+              0.3044302791404171
+            ]
+          },
+          "coefficients": {
+            "start_clean": 1,
+            "old_clean": -1
+          },
+          "by_bank": [
+            130,
+            159,
+            141,
+            137,
+            177
+          ],
+          "by_task": [
+            30,
+            93,
+            34,
+            22,
+            565
+          ],
+          "net": 744,
+          "won": 1397,
+          "lost": 653
+        },
+        "safety": {
+          "gear_mesh_large": {
+            "pp": -0.1416015625,
+            "interval": [
+              -0.33602898806558257,
+              0.04790932403487043
+            ]
+          },
+          "peg_insert_16mm": {
+            "pp": -0.2587890625,
+            "interval": [
+              -0.39287944934561564,
+              -0.1274160521183931
+            ]
+          },
+          "peg_insert_12mm": {
+            "pp": -0.15625,
+            "interval": [
+              -0.2849593432570307,
+              -0.033509215408522856
+            ]
+          },
+          "rod_insert_8mm": {
+            "pp": -0.0732421875,
+            "interval": [
+              -0.21391429717247978,
+              0.0680813539260516
+            ]
+          },
+          "rj45": {
+            "pp": -2.0947265625,
+            "interval": [
+              -2.366061419924676,
+              -1.833471602603396
+            ]
+          },
+          "macro": {
+            "pp": -0.544921875,
+            "interval": [
+              -0.6288774315312182,
+              -0.4655636955097346
+            ]
+          },
+          "other_four": {
+            "pp": -0.157470703125,
+            "interval": [
+              -0.23417993326686856,
+              -0.08266031284711564
+            ]
+          },
+          "coefficients": {
+            "start_safety": 1,
+            "old_safety": -1
+          },
+          "by_bank": [
+            -104,
+            -119,
+            -115,
+            -91,
+            -129
+          ],
+          "by_task": [
+            -29,
+            -53,
+            -32,
+            -15,
+            -429
+          ],
+          "net": -558,
+          "won": 531,
+          "lost": 1089
+        },
+        "timeout": {
+          "gear_mesh_large": {
+            "pp": -0.0048828125,
+            "interval": [
+              -0.04814110342793125,
+              0.038853345751775396
+            ]
+          },
+          "peg_insert_16mm": {
+            "pp": -0.1953125,
+            "interval": [
+              -0.29139960252296787,
+              -0.1060571118132399
+            ]
+          },
+          "peg_insert_12mm": {
+            "pp": -0.009765625,
+            "interval": [
+              -0.10048710080623179,
+              0.07945457814573564
+            ]
+          },
+          "rod_insert_8mm": {
+            "pp": -0.0341796875,
+            "interval": [
+              -0.10847713972106061,
+              0.034379288919303364
+            ]
+          },
+          "rj45": {
+            "pp": -0.6640625,
+            "interval": [
+              -0.8316467537933878,
+              -0.4957082936556415
+            ]
+          },
+          "macro": {
+            "pp": -0.181640625,
+            "interval": [
+              -0.2271193793660856,
+              -0.13666673692039238
+            ]
+          },
+          "other_four": {
+            "pp": -0.06103515625,
+            "interval": [
+              -0.10013752047470684,
+              -0.02348164854781037
+            ]
+          },
+          "coefficients": {
+            "start_timeout": 1,
+            "old_timeout": -1
+          },
+          "by_bank": [
+            -26,
+            -40,
+            -26,
+            -46,
+            -48
+          ],
+          "by_task": [
+            -1,
+            -40,
+            -2,
+            -7,
+            -136
+          ],
+          "net": -186,
+          "won": 134,
+          "lost": 320
+        },
+        "by100": {
+          "gear_mesh_large": {
+            "pp": 0.634765625,
+            "interval": [
+              0.3603625308872691,
+              0.9157130369297165
+            ]
+          },
+          "peg_insert_16mm": {
+            "pp": 6.582031250000001,
+            "interval": [
+              5.981273118178535,
+              7.1872721982309775
+            ]
+          },
+          "peg_insert_12mm": {
+            "pp": 7.353515625,
+            "interval": [
+              6.742610516219292,
+              7.9785304182526
+            ]
+          },
+          "rod_insert_8mm": {
+            "pp": 3.2910156250000004,
+            "interval": [
+              2.837130369380925,
+              3.7446353333855287
+            ]
+          },
+          "rj45": {
+            "pp": 21.6357421875,
+            "interval": [
+              20.772879188393574,
+              22.495150492079386
+            ]
+          },
+          "macro": {
+            "pp": 7.8994140625,
+            "interval": [
+              7.631514390959743,
+              8.164965833756817
+            ]
+          },
+          "other_four": {
+            "pp": 4.46533203125,
+            "interval": [
+              4.221659048043848,
+              4.726758192412083
+            ]
+          },
+          "coefficients": {
+            "start_by100": 1,
+            "old_by100": -1
+          },
+          "by_bank": [
+            1556,
+            1671,
+            1628,
+            1573,
+            1661
+          ],
+          "by_task": [
+            130,
+            1348,
+            1506,
+            674,
+            4431
+          ],
+          "net": 8089,
+          "won": 11767,
+          "lost": 3678
+        }
+      },
+      "transition": [
+        [
+          100170,
+          524,
+          129
+        ],
+        [
+          1084,
+          134,
+          5
+        ],
+        [
+          313,
+          7,
+          34
+        ]
+      ],
+      "by_task": [
+        [
+          [
+            20051,
+            161,
+            8
+          ],
+          [
+            190,
+            61,
+            0
+          ],
+          [
+            9,
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            20210,
+            62,
+            15
+          ],
+          [
+            116,
+            13,
+            1
+          ],
+          [
+            54,
+            2,
+            7
+          ]
+        ],
+        [
+          [
+            20240,
+            64,
+            31
+          ],
+          [
+            96,
+            12,
+            0
+          ],
+          [
+            33,
+            0,
+            4
+          ]
+        ],
+        [
+          [
+            20242,
+            82,
+            14
+          ],
+          [
+            96,
+            13,
+            1
+          ],
+          [
+            22,
+            0,
+            10
+          ]
+        ],
+        [
+          [
+            19427,
+            155,
+            61
+          ],
+          [
+            586,
+            35,
+            3
+          ],
+          [
+            195,
+            5,
+            13
+          ]
+        ]
+      ],
+      "by_bank": [
+        [
+          [
+            20054,
+            103,
+            26
+          ],
+          [
+            207,
+            31,
+            2
+          ],
+          [
+            52,
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            20046,
+            94,
+            24
+          ],
+          [
+            214,
+            24,
+            1
+          ],
+          [
+            63,
+            2,
+            12
+          ]
+        ],
+        [
+          [
+            20028,
+            106,
+            27
+          ],
+          [
+            221,
+            37,
+            1
+          ],
+          [
+            53,
+            1,
+            6
+          ]
+        ],
+        [
+          [
+            20011,
+            124,
+            24
+          ],
+          [
+            215,
+            27,
+            1
+          ],
+          [
+            70,
+            1,
+            7
+          ]
+        ],
+        [
+          [
+            20031,
+            97,
+            28
+          ],
+          [
+            227,
+            15,
+            0
+          ],
+          [
+            75,
+            1,
+            6
+          ]
+        ]
+      ],
+      "slots": {
+        "total": 37530,
+        "improved": 1198,
+        "worse": 529,
+        "equal": 35803,
+        "both_directions": 64,
+        "net": 744
+      }
+    },
+    "start_minus_new": {
+      "reference": "new",
+      "candidate": "start",
+      "outcomes": {
+        "clean": {
+          "gear_mesh_large": {
+            "pp": 0.0048828125,
+            "interval": [
+              -0.1493178996231761,
+              0.1572841532667774
+            ]
+          },
+          "peg_insert_16mm": {
+            "pp": 0.029296875,
+            "interval": [
+              -0.08392814229958634,
+              0.146502977787038
+            ]
+          },
+          "peg_insert_12mm": {
+            "pp": 0.05859375,
+            "interval": [
+              -0.06451512587114676,
+              0.181726696925619
+            ]
+          },
+          "rod_insert_8mm": {
+            "pp": 0.009765625,
+            "interval": [
+              -0.11113529815952342,
+              0.12718180944655114
+            ]
+          },
+          "rj45": {
+            "pp": -0.1611328125,
+            "interval": [
+              -0.33875668760463246,
+              0.02371373182254077
+            ]
+          },
+          "macro": {
+            "pp": -0.01171875,
+            "interval": [
+              -0.07441334177832067,
+              0.05390067517301335
+            ]
+          },
+          "other_four": {
+            "pp": 0.025634765625,
+            "interval": [
+              -0.03988756880556559,
+              0.09083491663979405
+            ]
+          },
+          "coefficients": {
+            "start_clean": 1,
+            "new_clean": -1
+          },
+          "by_bank": [
+            13,
+            22,
+            -14,
+            -18,
+            -15
+          ],
+          "by_task": [
+            1,
+            6,
+            12,
+            2,
+            -33
+          ],
+          "net": -12,
+          "won": 517,
+          "lost": 529
+        },
+        "safety": {
+          "gear_mesh_large": {
+            "pp": 0.009765625,
+            "interval": [
+              -0.13414897855884383,
+              0.1589848560756643
+            ]
+          },
+          "peg_insert_16mm": {
+            "pp": -0.0341796875,
+            "interval": [
+              -0.13911013087637605,
+              0.07280609329999883
+            ]
+          },
+          "peg_insert_12mm": {
+            "pp": -0.0634765625,
+            "interval": [
+              -0.16623226933697868,
+              0.0372516209859996
+            ]
+          },
+          "rod_insert_8mm": {
+            "pp": -0.01953125,
+            "interval": [
+              -0.12771841275721113,
+              0.09236946063472365
+            ]
+          },
+          "rj45": {
+            "pp": 0.146484375,
+            "interval": [
+              -0.008376722837685462,
+              0.2945776717779564
+            ]
+          },
+          "macro": {
+            "pp": 0.0078125,
+            "interval": [
+              -0.04902169769761004,
+              0.06263345830969817
+            ]
+          },
+          "other_four": {
+            "pp": -0.02685546875,
+            "interval": [
+              -0.08516607230056918,
+              0.03176081560806353
+            ]
+          },
+          "coefficients": {
+            "start_safety": 1,
+            "new_safety": -1
+          },
+          "by_bank": [
+            -9,
+            -17,
+            11,
+            14,
+            9
+          ],
+          "by_task": [
+            2,
+            -7,
+            -13,
+            -4,
+            30
+          ],
+          "net": 8,
+          "won": 420,
+          "lost": 412
+        },
+        "timeout": {
+          "gear_mesh_large": {
+            "pp": -0.0146484375,
+            "interval": [
+              -0.05444677421592295,
+              0.02573192163760582
+            ]
+          },
+          "peg_insert_16mm": {
+            "pp": 0.0048828125,
+            "interval": [
+              -0.04431296640390213,
+              0.05788998382278462
+            ]
+          },
+          "peg_insert_12mm": {
+            "pp": 0.0048828125,
+            "interval": [
+              -0.06310045759574887,
+              0.0683203256558778
+            ]
+          },
+          "rod_insert_8mm": {
+            "pp": 0.009765625,
+            "interval": [
+              -0.04440984354215869,
+              0.0636687394533432
+            ]
+          },
+          "rj45": {
+            "pp": 0.0146484375,
+            "interval": [
+              -0.08825564589932541,
+              0.11764138409446974
+            ]
+          },
+          "macro": {
+            "pp": 0.00390625,
+            "interval": [
+              -0.025616399603249695,
+              0.03358732644979057
+            ]
+          },
+          "other_four": {
+            "pp": 0.001220703125,
+            "interval": [
+              -0.026828851988362205,
+              0.027783817097992842
+            ]
+          },
+          "coefficients": {
+            "start_timeout": 1,
+            "new_timeout": -1
+          },
+          "by_bank": [
+            -4,
+            -5,
+            3,
+            4,
+            6
+          ],
+          "by_task": [
+            -3,
+            1,
+            1,
+            2,
+            3
+          ],
+          "net": 4,
+          "won": 114,
+          "lost": 110
+        },
+        "by100": {
+          "gear_mesh_large": {
+            "pp": -0.1025390625,
+            "interval": [
+              -0.3051507361292133,
+              0.09932175875509769
+            ]
+          },
+          "peg_insert_16mm": {
+            "pp": -0.8105468750000001,
+            "interval": [
+              -1.249164985167269,
+              -0.38190051032546385
+            ]
+          },
+          "peg_insert_12mm": {
+            "pp": -0.517578125,
+            "interval": [
+              -0.9722882822530148,
+              -0.059548794738018246
+            ]
+          },
+          "rod_insert_8mm": {
+            "pp": -0.6005859375,
+            "interval": [
+              -0.9636900810352333,
+              -0.24124470396181172
+            ]
+          },
+          "rj45": {
+            "pp": -0.20019531249999997,
+            "interval": [
+              -0.7751410345794753,
+              0.3680443375298408
+            ]
+          },
+          "macro": {
+            "pp": -0.4462890625,
+            "interval": [
+              -0.6358941928443739,
+              -0.26073093887229515
+            ]
+          },
+          "other_four": {
+            "pp": -0.5078125,
+            "interval": [
+              -0.6929446358225986,
+              -0.32106747615433584
+            ]
+          },
+          "coefficients": {
+            "start_by100": 1,
+            "new_by100": -1
+          },
+          "by_bank": [
+            -102,
+            -8,
+            -136,
+            -50,
+            -161
+          ],
+          "by_task": [
+            -21,
+            -166,
+            -106,
+            -123,
+            -41
+          ],
+          "net": -457,
+          "won": 4330,
+          "lost": 4787
+        }
+      },
+      "transition": [
+        [
+          101050,
+          419,
+          110
+        ],
+        [
+          408,
+          245,
+          4
+        ],
+        [
+          109,
+          1,
+          54
+        ]
+      ],
+      "by_task": [
+        [
+          [
+            20133,
+            110,
+            6
+          ],
+          [
+            108,
+            111,
+            1
+          ],
+          [
+            9,
+            1,
+            1
+          ]
+        ],
+        [
+          [
+            20305,
+            54,
+            15
+          ],
+          [
+            61,
+            23,
+            0
+          ],
+          [
+            14,
+            0,
+            8
+          ]
+        ],
+        [
+          [
+            20285,
+            51,
+            21
+          ],
+          [
+            64,
+            25,
+            0
+          ],
+          [
+            20,
+            0,
+            14
+          ]
+        ],
+        [
+          [
+            20286,
+            62,
+            10
+          ],
+          [
+            64,
+            33,
+            2
+          ],
+          [
+            10,
+            0,
+            13
+          ]
+        ],
+        [
+          [
+            20041,
+            142,
+            58
+          ],
+          [
+            111,
+            53,
+            1
+          ],
+          [
+            56,
+            0,
+            18
+          ]
+        ]
+      ],
+      "by_bank": [
+        [
+          [
+            20197,
+            82,
+            21
+          ],
+          [
+            89,
+            54,
+            2
+          ],
+          [
+            27,
+            0,
+            8
+          ]
+        ],
+        [
+          [
+            20211,
+            72,
+            18
+          ],
+          [
+            89,
+            48,
+            0
+          ],
+          [
+            23,
+            0,
+            19
+          ]
+        ],
+        [
+          [
+            20202,
+            89,
+            25
+          ],
+          [
+            79,
+            54,
+            0
+          ],
+          [
+            21,
+            1,
+            9
+          ]
+        ],
+        [
+          [
+            20188,
+            103,
+            23
+          ],
+          [
+            87,
+            49,
+            2
+          ],
+          [
+            21,
+            0,
+            7
+          ]
+        ],
+        [
+          [
+            20252,
+            73,
+            23
+          ],
+          [
+            64,
+            40,
+            0
+          ],
+          [
+            17,
+            0,
+            11
+          ]
+        ]
+      ],
+      "slots": {
+        "total": 37530,
+        "improved": 455,
+        "worse": 464,
+        "equal": 36611,
+        "both_directions": 39,
+        "net": -12
+      }
+    },
+    "step_minus_old": {
+      "reference": "old",
+      "candidate": "step",
+      "outcomes": {
+        "clean": {
+          "gear_mesh_large": {
+            "pp": 0.126953125,
+            "interval": [
+              -0.07066544318396654,
+              0.3392173011795259
+            ]
+          },
+          "peg_insert_16mm": {
+            "pp": 0.3515625,
+            "interval": [
+              0.19113541121575017,
+              0.5199421078713181
+            ]
+          },
+          "peg_insert_12mm": {
+            "pp": 0.2099609375,
+            "interval": [
+              0.05873063984635698,
+              0.35686515856382167
+            ]
+          },
+          "rod_insert_8mm": {
+            "pp": 0.1171875,
+            "interval": [
+              -0.0337923644982536,
+              0.27217999919909736
+            ]
+          },
+          "rj45": {
+            "pp": 2.802734375,
+            "interval": [
+              2.483943079875544,
+              3.1131163782951705
+            ]
+          },
+          "macro": {
+            "pp": 0.7216796875,
+            "interval": [
+              0.6320848846667669,
+              0.8179785245818919
+            ]
+          },
+          "other_four": {
+            "pp": 0.201416015625,
+            "interval": [
+              0.12037409891722867,
+              0.2888718121061789
+            ]
+          },
+          "coefficients": {
+            "step_clean": 1,
+            "old_clean": -1
+          },
+          "by_bank": [
+            131,
+            140,
+            148,
+            151,
+            169
+          ],
+          "by_task": [
+            26,
+            72,
+            43,
+            24,
+            574
+          ],
+          "net": 739,
+          "won": 1416,
+          "lost": 677
+        },
+        "safety": {
+          "gear_mesh_large": {
+            "pp": -0.11230468749999999,
+            "interval": [
+              -0.32287767395826544,
+              0.08338513423428466
+            ]
+          },
+          "peg_insert_16mm": {
+            "pp": -0.1953125,
+            "interval": [
+              -0.3341610845990057,
+              -0.06450273343952796
+            ]
+          },
+          "peg_insert_12mm": {
+            "pp": -0.185546875,
+            "interval": [
+              -0.3142098140408357,
+              -0.05807084307132984
+            ]
+          },
+          "rod_insert_8mm": {
+            "pp": -0.1171875,
+            "interval": [
+              -0.2552844692101667,
+              0.017419111345154795
+            ]
+          },
+          "rj45": {
+            "pp": -2.1875,
+            "interval": [
+              -2.4473354220858106,
+              -1.9122661112411405
+            ]
+          },
+          "macro": {
+            "pp": -0.5595703125,
+            "interval": [
+              -0.6436161069486629,
+              -0.4780434433577225
+            ]
+          },
+          "other_four": {
+            "pp": -0.152587890625,
+            "interval": [
+              -0.23077688727140283,
+              -0.07726849000650152
+            ]
+          },
+          "coefficients": {
+            "step_safety": 1,
+            "old_safety": -1
+          },
+          "by_bank": [
+            -112,
+            -98,
+            -126,
+            -113,
+            -124
+          ],
+          "by_task": [
+            -23,
+            -40,
+            -38,
+            -24,
+            -448
+          ],
+          "net": -573,
+          "won": 530,
+          "lost": 1103
+        },
+        "timeout": {
+          "gear_mesh_large": {
+            "pp": -0.0146484375,
+            "interval": [
+              -0.052426850166844396,
+              0.019714149202338948
+            ]
+          },
+          "peg_insert_16mm": {
+            "pp": -0.15625,
+            "interval": [
+              -0.2600081021520895,
+              -0.05846757594730706
+            ]
+          },
+          "peg_insert_12mm": {
+            "pp": -0.0244140625,
+            "interval": [
+              -0.10738903819186199,
+              0.058896596327730096
+            ]
+          },
+          "rod_insert_8mm": {
+            "pp": 0.0,
+            "interval": [
+              -0.0825982180896196,
+              0.07804453069233246
+            ]
+          },
+          "rj45": {
+            "pp": -0.615234375,
+            "interval": [
+              -0.7834293391343917,
+              -0.444205835365987
+            ]
+          },
+          "macro": {
+            "pp": -0.162109375,
+            "interval": [
+              -0.20838313147542586,
+              -0.11627910657445681
+            ]
+          },
+          "other_four": {
+            "pp": -0.048828125,
+            "interval": [
+              -0.08840839257014989,
+              -0.010947544378310685
+            ]
+          },
+          "coefficients": {
+            "step_timeout": 1,
+            "old_timeout": -1
+          },
+          "by_bank": [
+            -19,
+            -42,
+            -22,
+            -38,
+            -45
+          ],
+          "by_task": [
+            -3,
+            -32,
+            -5,
+            0,
+            -126
+          ],
+          "net": -166,
+          "won": 162,
+          "lost": 328
+        },
+        "by100": {
+          "gear_mesh_large": {
+            "pp": 0.703125,
+            "interval": [
+              0.4238095355477652,
+              0.9913921464471481
+            ]
+          },
+          "peg_insert_16mm": {
+            "pp": 7.0361328125,
+            "interval": [
+              6.424267880333722,
+              7.629221965138615
+            ]
+          },
+          "peg_insert_12mm": {
+            "pp": 8.3935546875,
+            "interval": [
+              7.79185061433988,
+              9.007044551450896
+            ]
+          },
+          "rod_insert_8mm": {
+            "pp": 4.04296875,
+            "interval": [
+              3.577056060646231,
+              4.510765770133513
+            ]
+          },
+          "rj45": {
+            "pp": 21.845703125,
+            "interval": [
+              20.955781649646834,
+              22.689766748125034
+            ]
+          },
+          "macro": {
+            "pp": 8.404296875,
+            "interval": [
+              8.135783779039901,
+              8.676317730734599
+            ]
+          },
+          "other_four": {
+            "pp": 5.0439453125,
+            "interval": [
+              4.788675193759663,
+              5.299643283895045
+            ]
+          },
+          "coefficients": {
+            "step_by100": 1,
+            "old_by100": -1
+          },
+          "by_bank": [
+            1656,
+            1775,
+            1770,
+            1645,
+            1760
+          ],
+          "by_task": [
+            144,
+            1441,
+            1719,
+            828,
+            4474
+          ],
+          "net": 8606,
+          "won": 12075,
+          "lost": 3469
+        }
+      },
+      "transition": [
+        [
+          100146,
+          524,
+          153
+        ],
+        [
+          1094,
+          120,
+          9
+        ],
+        [
+          322,
+          6,
+          26
+        ]
+      ],
+      "by_task": [
+        [
+          [
+            20041,
+            173,
+            6
+          ],
+          [
+            196,
+            55,
+            0
+          ],
+          [
+            9,
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            20187,
+            71,
+            29
+          ],
+          [
+            114,
+            16,
+            0
+          ],
+          [
+            58,
+            3,
+            2
+          ]
+        ],
+        [
+          [
+            20248,
+            60,
+            27
+          ],
+          [
+            98,
+            10,
+            0
+          ],
+          [
+            32,
+            0,
+            5
+          ]
+        ],
+        [
+          [
+            20242,
+            74,
+            22
+          ],
+          [
+            98,
+            10,
+            2
+          ],
+          [
+            22,
+            2,
+            8
+          ]
+        ],
+        [
+          [
+            19428,
+            146,
+            69
+          ],
+          [
+            588,
+            29,
+            7
+          ],
+          [
+            201,
+            1,
+            11
+          ]
+        ]
+      ],
+      "by_bank": [
+        [
+          [
+            20049,
+            97,
+            37
+          ],
+          [
+            210,
+            30,
+            0
+          ],
+          [
+            55,
+            1,
+            1
+          ]
+        ],
+        [
+          [
+            20021,
+            116,
+            27
+          ],
+          [
+            215,
+            23,
+            1
+          ],
+          [
+            68,
+            2,
+            7
+          ]
+        ],
+        [
+          [
+            20028,
+            103,
+            30
+          ],
+          [
+            227,
+            29,
+            3
+          ],
+          [
+            54,
+            1,
+            5
+          ]
+        ],
+        [
+          [
+            20023,
+            105,
+            31
+          ],
+          [
+            217,
+            23,
+            3
+          ],
+          [
+            70,
+            2,
+            6
+          ]
+        ],
+        [
+          [
+            20025,
+            103,
+            28
+          ],
+          [
+            225,
+            15,
+            2
+          ],
+          [
+            75,
+            0,
+            7
+          ]
+        ]
+      ],
+      "slots": {
+        "total": 37530,
+        "improved": 1208,
+        "worse": 545,
+        "equal": 35777,
+        "both_directions": 68,
+        "net": 739
+      }
+    },
+    "step_minus_new": {
+      "reference": "new",
+      "candidate": "step",
+      "outcomes": {
+        "clean": {
+          "gear_mesh_large": {
+            "pp": -0.0146484375,
+            "interval": [
+              -0.16558243317701515,
+              0.1322214754162147
+            ]
+          },
+          "peg_insert_16mm": {
+            "pp": -0.0732421875,
+            "interval": [
+              -0.19444821943034923,
+              0.04783606079143448
+            ]
+          },
+          "peg_insert_12mm": {
+            "pp": 0.1025390625,
+            "interval": [
+              -0.009806036962752954,
+              0.21835895701618924
+            ]
+          },
+          "rod_insert_8mm": {
+            "pp": 0.01953125,
+            "interval": [
+              -0.0921397119502401,
+              0.13079940505965304
+            ]
+          },
+          "rj45": {
+            "pp": -0.1171875,
+            "interval": [
+              -0.2991310091228566,
+              0.06462081882720591
+            ]
+          },
+          "macro": {
+            "pp": -0.0166015625,
+            "interval": [
+              -0.07688952650259501,
+              0.04589861184405402
+            ]
+          },
+          "other_four": {
+            "pp": 0.008544921875,
+            "interval": [
+              -0.05357624838916487,
+              0.07134717718143581
+            ]
+          },
+          "coefficients": {
+            "step_clean": 1,
+            "new_clean": -1
+          },
+          "by_bank": [
+            14,
+            3,
+            -7,
+            -4,
+            -23
+          ],
+          "by_task": [
+            -3,
+            -15,
+            21,
+            4,
+            -24
+          ],
+          "net": -17,
+          "won": 508,
+          "lost": 525
+        },
+        "safety": {
+          "gear_mesh_large": {
+            "pp": 0.0390625,
+            "interval": [
+              -0.10067798006406875,
+              0.18297821153127686
+            ]
+          },
+          "peg_insert_16mm": {
+            "pp": 0.029296875,
+            "interval": [
+              -0.0776109349600339,
+              0.1369735285381444
+            ]
+          },
+          "peg_insert_12mm": {
+            "pp": -0.0927734375,
+            "interval": [
+              -0.19387772570381134,
+              0.004683151118494739
+            ]
+          },
+          "rod_insert_8mm": {
+            "pp": -0.0634765625,
+            "interval": [
+              -0.16003315948881455,
+              0.03385057062724616
+            ]
+          },
+          "rj45": {
+            "pp": 0.05371093750000001,
+            "interval": [
+              -0.0898543852937492,
+              0.1972979083459164
+            ]
+          },
+          "macro": {
+            "pp": -0.006835937499999998,
+            "interval": [
+              -0.0610293369975949,
+              0.04740109844991052
+            ]
+          },
+          "other_four": {
+            "pp": -0.02197265625,
+            "interval": [
+              -0.07845869512336026,
+              0.035401507866417714
+            ]
+          },
+          "coefficients": {
+            "step_safety": 1,
+            "new_safety": -1
+          },
+          "by_bank": [
+            -17,
+            4,
+            0,
+            -8,
+            14
+          ],
+          "by_task": [
+            8,
+            6,
+            -19,
+            -13,
+            11
+          ],
+          "net": -7,
+          "won": 392,
+          "lost": 399
+        },
+        "timeout": {
+          "gear_mesh_large": {
+            "pp": -0.0244140625,
+            "interval": [
+              -0.05904286749938701,
+              0.009689962483187702
+            ]
+          },
+          "peg_insert_16mm": {
+            "pp": 0.0439453125,
+            "interval": [
+              -0.014426521918307343,
+              0.10229120860140824
+            ]
+          },
+          "peg_insert_12mm": {
+            "pp": -0.009765625,
+            "interval": [
+              -0.06856169908417176,
+              0.04872179395936008
+            ]
+          },
+          "rod_insert_8mm": {
+            "pp": 0.0439453125,
+            "interval": [
+              -0.0097448189793975,
+              0.09848054084882993
+            ]
+          },
+          "rj45": {
+            "pp": 0.0634765625,
+            "interval": [
+              -0.049600538699182184,
+              0.17427377316058942
+            ]
+          },
+          "macro": {
+            "pp": 0.0234375,
+            "interval": [
+              -0.008693909361071304,
+              0.05285528154228252
+            ]
+          },
+          "other_four": {
+            "pp": 0.013427734375,
+            "interval": [
+              -0.013511950133845462,
+              0.039411776238274035
+            ]
+          },
+          "coefficients": {
+            "step_timeout": 1,
+            "new_timeout": -1
+          },
+          "by_bank": [
+            3,
+            -7,
+            7,
+            12,
+            9
+          ],
+          "by_task": [
+            -5,
+            9,
+            -2,
+            9,
+            13
+          ],
+          "net": 24,
+          "won": 140,
+          "lost": 116
+        },
+        "by100": {
+          "gear_mesh_large": {
+            "pp": -0.0341796875,
+            "interval": [
+              -0.22689166139661052,
+              0.1580514178181093
+            ]
+          },
+          "peg_insert_16mm": {
+            "pp": -0.3564453125,
+            "interval": [
+              -0.7615881449166733,
+              0.051211680619968794
+            ]
+          },
+          "peg_insert_12mm": {
+            "pp": 0.5224609375,
+            "interval": [
+              0.1120965092658806,
+              0.9403372404332903
+            ]
+          },
+          "rod_insert_8mm": {
+            "pp": 0.1513671875,
+            "interval": [
+              -0.1507092644899241,
+              0.4717449305736098
+            ]
+          },
+          "rj45": {
+            "pp": 0.009765625,
+            "interval": [
+              -0.5395853340870952,
+              0.5624115890437175
+            ]
+          },
+          "macro": {
+            "pp": 0.05859375,
+            "interval": [
+              -0.11151293083782252,
+              0.23250509470054043
+            ]
+          },
+          "other_four": {
+            "pp": 0.07080078125,
+            "interval": [
+              -0.1003758196450695,
+              0.24286276148665023
+            ]
+          },
+          "coefficients": {
+            "step_by100": 1,
+            "new_by100": -1
+          },
+          "by_bank": [
+            -2,
+            96,
+            6,
+            22,
+            -62
+          ],
+          "by_task": [
+            -7,
+            -73,
+            107,
+            31,
+            2
+          ],
+          "net": 60,
+          "won": 4342,
+          "lost": 4282
+        }
+      },
+      "transition": [
+        [
+          101054,
+          388,
+          137
+        ],
+        [
+          396,
+          258,
+          3
+        ],
+        [
+          112,
+          4,
+          48
+        ]
+      ],
+      "by_task": [
+        [
+          [
+            20135,
+            109,
+            5
+          ],
+          [
+            102,
+            118,
+            0
+          ],
+          [
+            9,
+            1,
+            1
+          ]
+        ],
+        [
+          [
+            20285,
+            63,
+            26
+          ],
+          [
+            58,
+            26,
+            0
+          ],
+          [
+            16,
+            1,
+            5
+          ]
+        ],
+        [
+          [
+            20295,
+            43,
+            19
+          ],
+          [
+            62,
+            27,
+            0
+          ],
+          [
+            21,
+            0,
+            13
+          ]
+        ],
+        [
+          [
+            20291,
+            50,
+            17
+          ],
+          [
+            62,
+            35,
+            2
+          ],
+          [
+            9,
+            1,
+            13
+          ]
+        ],
+        [
+          [
+            20048,
+            123,
+            70
+          ],
+          [
+            112,
+            52,
+            1
+          ],
+          [
+            57,
+            1,
+            16
+          ]
+        ]
+      ],
+      "by_bank": [
+        [
+          [
+            20197,
+            71,
+            32
+          ],
+          [
+            90,
+            55,
+            0
+          ],
+          [
+            27,
+            2,
+            6
+          ]
+        ],
+        [
+          [
+            20187,
+            94,
+            20
+          ],
+          [
+            90,
+            47,
+            0
+          ],
+          [
+            27,
+            0,
+            15
+          ]
+        ],
+        [
+          [
+            20214,
+            77,
+            25
+          ],
+          [
+            76,
+            55,
+            2
+          ],
+          [
+            19,
+            1,
+            11
+          ]
+        ],
+        [
+          [
+            20211,
+            70,
+            33
+          ],
+          [
+            78,
+            59,
+            1
+          ],
+          [
+            21,
+            1,
+            6
+          ]
+        ],
+        [
+          [
+            20245,
+            76,
+            27
+          ],
+          [
+            62,
+            42,
+            0
+          ],
+          [
+            18,
+            0,
+            10
+          ]
+        ]
+      ],
+      "slots": {
+        "total": 37530,
+        "improved": 447,
+        "worse": 462,
+        "equal": 36621,
+        "both_directions": 40,
+        "net": -17
+      }
+    },
+    "step_minus_start": {
+      "reference": "start",
+      "candidate": "step",
+      "outcomes": {
+        "clean": {
+          "gear_mesh_large": {
+            "pp": -0.01953125,
+            "interval": [
+              -0.16900889997224722,
+              0.13032228958828496
+            ]
+          },
+          "peg_insert_16mm": {
+            "pp": -0.1025390625,
+            "interval": [
+              -0.21894165931447357,
+              0.01954682939389377
+            ]
+          },
+          "peg_insert_12mm": {
+            "pp": 0.0439453125,
+            "interval": [
+              -0.06610576696094655,
+              0.15392068455978847
+            ]
+          },
+          "rod_insert_8mm": {
+            "pp": 0.009765625,
+            "interval": [
+              -0.09862664194488337,
+              0.12278585028477583
+            ]
+          },
+          "rj45": {
+            "pp": 0.0439453125,
+            "interval": [
+              -0.14915716604525936,
+              0.2353230031300863
+            ]
+          },
+          "macro": {
+            "pp": -0.0048828125,
+            "interval": [
+              -0.06745141367700107,
+              0.059048436800103264
+            ]
+          },
+          "other_four": {
+            "pp": -0.01708984375,
+            "interval": [
+              -0.07751294530058749,
+              0.04489848059428849
+            ]
+          },
+          "coefficients": {
+            "step_clean": 1,
+            "start_clean": -1
+          },
+          "by_bank": [
+            1,
+            -19,
+            7,
+            14,
+            -8
+          ],
+          "by_task": [
+            -4,
+            -21,
+            9,
+            2,
+            9
+          ],
+          "net": -5,
+          "won": 522,
+          "lost": 527
+        },
+        "safety": {
+          "gear_mesh_large": {
+            "pp": 0.029296875,
+            "interval": [
+              -0.11780053429148339,
+              0.17768724590279336
+            ]
+          },
+          "peg_insert_16mm": {
+            "pp": 0.0634765625,
+            "interval": [
+              -0.04466078427703573,
+              0.16788395645938808
+            ]
+          },
+          "peg_insert_12mm": {
+            "pp": -0.029296875,
+            "interval": [
+              -0.12051787106810063,
+              0.05914172930600899
+            ]
+          },
+          "rod_insert_8mm": {
+            "pp": -0.0439453125,
+            "interval": [
+              -0.14609642264097789,
+              0.057068520107855195
+            ]
+          },
+          "rj45": {
+            "pp": -0.0927734375,
+            "interval": [
+              -0.24447003879330287,
+              0.06316586061768274
+            ]
+          },
+          "macro": {
+            "pp": -0.0146484375,
+            "interval": [
+              -0.0687642112747769,
+              0.04103759270578836
+            ]
+          },
+          "other_four": {
+            "pp": 0.0048828125,
+            "interval": [
+              -0.051622390609739784,
+              0.06097619862734906
+            ]
+          },
+          "coefficients": {
+            "step_safety": 1,
+            "start_safety": -1
+          },
+          "by_bank": [
+            -8,
+            21,
+            -11,
+            -22,
+            5
+          ],
+          "by_task": [
+            6,
+            13,
+            -6,
+            -9,
+            -19
+          ],
+          "net": -15,
+          "won": 400,
+          "lost": 415
+        },
+        "timeout": {
+          "gear_mesh_large": {
+            "pp": -0.009765625,
+            "interval": [
+              -0.04828852628680932,
+              0.024344342136809992
+            ]
+          },
+          "peg_insert_16mm": {
+            "pp": 0.0390625,
+            "interval": [
+              -0.01964795449148261,
+              0.09828761553438363
+            ]
+          },
+          "peg_insert_12mm": {
+            "pp": -0.0146484375,
+            "interval": [
+              -0.07339856485521473,
+              0.04406348110830878
+            ]
+          },
+          "rod_insert_8mm": {
+            "pp": 0.0341796875,
+            "interval": [
+              -0.019644797735499556,
+              0.088314288432565
+            ]
+          },
+          "rj45": {
+            "pp": 0.048828125,
+            "interval": [
+              -0.06325975504020839,
+              0.1630885806802975
+            ]
+          },
+          "macro": {
+            "pp": 0.01953125,
+            "interval": [
+              -0.01199375061551617,
+              0.05082928051559155
+            ]
+          },
+          "other_four": {
+            "pp": 0.01220703125,
+            "interval": [
+              -0.014531406361761057,
+              0.038938957622333126
+            ]
+          },
+          "coefficients": {
+            "step_timeout": 1,
+            "start_timeout": -1
+          },
+          "by_bank": [
+            7,
+            -2,
+            4,
+            8,
+            3
+          ],
+          "by_task": [
+            -2,
+            8,
+            -3,
+            7,
+            10
+          ],
+          "net": 20,
+          "won": 134,
+          "lost": 114
+        },
+        "by100": {
+          "gear_mesh_large": {
+            "pp": 0.068359375,
+            "interval": [
+              -0.12746292424101416,
+              0.2764392932426081
+            ]
+          },
+          "peg_insert_16mm": {
+            "pp": 0.45410156250000006,
+            "interval": [
+              0.028158829766186725,
+              0.8862941486382429
+            ]
+          },
+          "peg_insert_12mm": {
+            "pp": 1.0400390625,
+            "interval": [
+              0.5745778859670719,
+              1.490864965871307
+            ]
+          },
+          "rod_insert_8mm": {
+            "pp": 0.751953125,
+            "interval": [
+              0.41356487043060575,
+              1.0926408592878896
+            ]
+          },
+          "rj45": {
+            "pp": 0.2099609375,
+            "interval": [
+              -0.34273130531860035,
+              0.7663832852950524
+            ]
+          },
+          "macro": {
+            "pp": 0.5048828125,
+            "interval": [
+              0.3218347336730063,
+              0.690553013684434
+            ]
+          },
+          "other_four": {
+            "pp": 0.57861328125,
+            "interval": [
+              0.3910768206576267,
+              0.7632992603572609
+            ]
+          },
+          "coefficients": {
+            "step_by100": 1,
+            "start_by100": -1
+          },
+          "by_bank": [
+            100,
+            104,
+            142,
+            72,
+            99
+          ],
+          "by_task": [
+            14,
+            93,
+            213,
+            154,
+            43
+          ],
+          "net": 517,
+          "won": 4776,
+          "lost": 4259
+        }
+      },
+      "transition": [
+        [
+          101040,
+          396,
+          131
+        ],
+        [
+          412,
+          250,
+          3
+        ],
+        [
+          110,
+          4,
+          54
+        ]
+      ],
+      "by_task": [
+        [
+          [
+            20127,
+            118,
+            5
+          ],
+          [
+            112,
+            110,
+            0
+          ],
+          [
+            7,
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            20288,
+            67,
+            25
+          ],
+          [
+            55,
+            22,
+            0
+          ],
+          [
+            16,
+            1,
+            6
+          ]
+        ],
+        [
+          [
+            20307,
+            44,
+            18
+          ],
+          [
+            50,
+            26,
+            0
+          ],
+          [
+            21,
+            0,
+            14
+          ]
+        ],
+        [
+          [
+            20293,
+            50,
+            17
+          ],
+          [
+            60,
+            34,
+            1
+          ],
+          [
+            9,
+            2,
+            14
+          ]
+        ],
+        [
+          [
+            20025,
+            117,
+            66
+          ],
+          [
+            135,
+            58,
+            2
+          ],
+          [
+            57,
+            1,
+            19
+          ]
+        ]
+      ],
+      "by_bank": [
+        [
+          [
+            20210,
+            71,
+            32
+          ],
+          [
+            80,
+            56,
+            0
+          ],
+          [
+            24,
+            1,
+            6
+          ]
+        ],
+        [
+          [
+            20213,
+            91,
+            19
+          ],
+          [
+            69,
+            50,
+            1
+          ],
+          [
+            22,
+            0,
+            15
+          ]
+        ],
+        [
+          [
+            20197,
+            80,
+            25
+          ],
+          [
+            91,
+            52,
+            1
+          ],
+          [
+            21,
+            1,
+            12
+          ]
+        ],
+        [
+          [
+            20190,
+            77,
+            29
+          ],
+          [
+            100,
+            51,
+            1
+          ],
+          [
+            20,
+            2,
+            10
+          ]
+        ],
+        [
+          [
+            20230,
+            77,
+            26
+          ],
+          [
+            72,
+            41,
+            0
+          ],
+          [
+            23,
+            0,
+            11
+          ]
+        ]
+      ],
+      "slots": {
+        "total": 37530,
+        "improved": 456,
+        "worse": 465,
+        "equal": 36609,
+        "both_directions": 40,
+        "net": -5
+      }
+    }
+  }
+}
