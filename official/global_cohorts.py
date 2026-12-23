@@ -61,7 +61,7 @@ def inspect(root,tag,arm,seed,source,p,q,ticks,flat):
     # Multiplicity in column 6 describes a shadow draw. Full-loss PPO used all rows, with column 5.
     return dict(slots=ix,where=pos,slot=slot,safety=safe,weight=rows[:,4],
                 normalized=rows[:,5].astype(np.float32).astype(np.float64),
-                birth=who//WIDTH,terminal=end//WIDTH,when=at//WIDTH)
+                birth=who//WIDTH,terminal=end//WIDTH,when=at//WIDTH,at=at,finish=end)
 
 
 def complete(rows,tasks,begin,end):
