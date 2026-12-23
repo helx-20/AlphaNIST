@@ -48,10 +48,17 @@ def initial(first,seed):
     assert first['seed']==seed and first['lr']==START_LR and first['model']==OFFICIAL
     assert first['observations']==8650883072 and first['adam']==1080020
     assert first['completed']==first['missing']==0 and first['rates']==[0.,0.]
-    assert len(first['first'])==len(first['catalog'])==5
+    for k in ('min_age','max_age','nonzero','distinct','completed','missing','seed','observations','adam'):
+        assert type(first[k]) is int
+    for k in ('first','catalog'):
+        assert len(first[k])==5 and all(type(v) is int and v>=0 for v in first[k])
+    assert min(first['catalog'])>0
     assert sum(first['first'])==4096 and sum(first['catalog'])==8192
     assert 0<=first['min_age']<first['max_age']<350 and 0<first['nonzero']<=4096
+    assert (first['min_age']>0)==(first['nonzero']==4096)
     assert 0<first['distinct']<=4096
+    assert sum(min(a,b) for a,b in zip(first['first'],first['catalog']))>=first['distinct']
+    assert sum(v>0 for v in first['first'])<=first['distinct']
     assert all(len(bytes.fromhex(first[k]))==32 for k in ('bank','slots','age'))
 
 

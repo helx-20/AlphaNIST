@@ -33,6 +33,11 @@ def test():
     initial(json.loads(json.dumps(rec)),68)
     for k in ('nonzero','missing','completed','adam','observations','max_age','lr','model'):
         reject(initial,{**rec,k:0 if rec[k] else 1},68)
+    for wrong in (dict(min_age=0,nonzero=4096),dict(min_age=12,nonzero=1),
+                  dict(first=[-1,4097,0,0,0]),dict(nonzero=1.0),dict(catalog=[1,1,1,1,8188]),
+                  dict(first=[1.,1,1,1,4092]),dict(distinct=2),dict(missing=False)):
+        reject(initial,{**rec,**wrong},68)
+    initial({**rec,'min_age':1,'nonzero':4096},68)
     reject(describe,slots,c,c[slots]+1,age,size,rates)
     reject(describe,slots,c,c[slots],age,size+1,rates)
     reject(describe,slots,c,c[slots],age+1,size,rates)
