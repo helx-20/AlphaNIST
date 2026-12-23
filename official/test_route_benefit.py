@@ -73,6 +73,10 @@ def pilot(root):
         d=summarize(x,m,v)
         assert d['whole']['n']==20480 and d['high']['n']==3407
         assert d['whole']['actual_old']['net']==(-18 if m=='start' else 1)
+    extra=summarize(x,'start',.05)
+    a=extra['splice']['actual_minus_splice']
+    assert (a['gains'],a['losses'],a['net'])==(218,221,-3)
+    assert extra['high']['actual_new']['gains']==107 and extra['low']['actual_old']['losses']==110
     x['score'][0]=np.float32(-.0001)
     try:
         summarize(x,'step',.05)

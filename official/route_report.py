@@ -61,10 +61,19 @@ def benefit_table(benefit):
     def diff(z):
         return f'{z["net"]:+,} 局（{z["pp"]:+.3f} 个百分点）'
     s=benefit['modes']['start']['splice']
+    hi=benefit['modes']['start']['high']['actual_new']
+    lo=benefit['modes']['start']['low']['actual_old']
+    residual=s['actual_minus_splice']
+    for f in ('gains','losses','net','n'):
+        assert hi[f]+lo[f]==residual[f]
+    flips=residual['gains']+residual['losses']
     print('\n仅开局方案若直接用高分组的全新结局、低分组的全旧结局拼接，'
           f'比全旧 {diff(s["vs_old"])}，比全新 {diff(s["vs_new"])}。'
           f'实际重跑比拼接 {diff(s["actual_minus_splice"])}。'
           '拼接用于分解两组的贡献，正式比较采用实际重跑。逐步路由会在后续重新判断，不适用这个等式。')
+    print(f'\n实际重跑与拼接之间，{flips:,} 局的成败不同。'
+          f'高分组赢 {hi["gains"]:,} 局、输 {hi["losses"]:,} 局，'
+          f'低分组赢 {lo["gains"]:,} 局、输 {lo["losses"]:,} 局。相反方向的变化会在净差中抵消。')
     print('\n各组的任务比例可能不同。表中局数仅作描述，段落中的百分点按五任务等权计算。'
           '以上统计不改变任何阈值或路由决定。')
 
