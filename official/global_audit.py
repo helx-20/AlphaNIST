@@ -14,7 +14,9 @@ from light_report import checkpoint,progress,STEPS
 from pool_catalog import check,location,score_table,SEEDS,SIZE,WIDTH,REFERENCE
 from pool_runtime import BANK,average,predictions
 from search_training import traces
-from search_trial import Trial,START,SAFETY
+from search_trial import Trial,SAFETY
+from five_banks import OFFICIAL as START
+from pool_schedule import OPEN,PARENT_LR
 from state_risk import digest,load
 from target_training import fingerprint
 from temporal_rank import metadata,validate
@@ -91,6 +93,30 @@ def read_rank(trial,rank,folder,bank,ref,risk,lines,trace):
     return saved
 
 
+def schedule(lines,n):
+    expected={36:24,5000:4000}[n]
+    assert expected==OPEN[n]
+    rates=[]
+    for seed in SEEDS:
+        parent=f'POOL_PARENT {seed} {START} 54000 1080020 8650883072 {PARENT_LR}'
+        assert lines.count(parent)==1
+        rows=[v.split() for v in lines if v.startswith(f'POOL_UPDATE {seed} ')]
+        assert [int(x[2]) for x in rows]==list(range(1,n+1))
+        assert [float(x[3]) for x in rows]==[.006]*expected+[0.]*(n-expected)
+        rates.append(np.array([float(x[4]) for x in rows]))
+    assert np.array_equal(*rates)
+    a=rates[0]
+    assert np.all(np.isfinite(a)) and a.min()>=9.9999997e-6 and a.max()<=.010001
+    start=[float(x.rsplit(' lr ',1)[-1]) for x in lines if x.startswith('AUDIT ')]
+    assert start==[PARENT_LR]+a[:-1].tolist()
+    periods=[]
+    for offset in range(0,n,1000):
+        r=a[offset:offset+1000]
+        periods.append(dict(at=54000+offset+len(r),median=float(np.median(r)),
+                            floor=int((r<=1.0000000656873453e-5).sum()),last=float(r[-1])))
+    return dict(open=expected,closed=n-expected,change_before=54001+expected,lr=periods)
+
+
 def run(root,trial):
     bank=check(root,BANK)
     ref,risk=reference(root,bank)
@@ -99,16 +125,19 @@ def run(root,trial):
     ticks=trial.updates*32
     assert not any('SOLVER_FAULT' in s or s.startswith(('Traceback','RuntimeError','FIVE_FAILURE ')) for s in lines)
     assert sum(s.startswith('FIVE_OFFICIAL ') for s in lines)==2
-    start=Path(Path('stable.path').read_text().strip())
+    start=Path(Path('base63.path').read_text().strip())
     assert digest(start)==START
     cont=[s.split() for s in lines if s.startswith('CONTINUE ')]
-    assert len(cont)==2 and all(Path(v[1])==start and v[2:4]==['next','53001'] for v in cont)
-    assert cont[0][5]==cont[1][5]
+    assert len(cont)==2 and all(Path(v[1])==start and v[2:4]==['next','54001'] for v in cont)
+    assert cont[0][5]==cont[1][5] and float(cont[0][5])==PARENT_LR
+    plan=schedule(lines,trial.updates)
     for s in SEEDS:
         for tag in (f'POOL_TABLE {s} {BANK} {SIZE}',f'PPO_REDUCTION {s} loss rollout',
-                    f'LIGHT_START {trial.arm} {s} 53001 0.995 0.9 0.006 0.01'):
+                    f'LIGHT_START {trial.arm} {s} 54001 0.995 0.9 0.006 0.01'):
             assert lines.count(tag)==1,tag
-    model=checkpoint(verified(log,53000+trial.updates),trial.updates,.006)
+    last=verified(log,54000+trial.updates,offset=1000)
+    model=checkpoint(last,trial.updates+1000,.006)
+    assert load(last)['optimizer_state_dict']['param_groups'][0]['lr']==plan['lr'][-1]['last']
     audits=[s.split(' lr ')[0].split(' ',2) for s in lines if s.startswith('AUDIT ')]
     assert [int(x[1]) for x in audits]==list(range(32,ticks+1,32))
     assert all(literal_eval(x[2])[0]==0 for x in audits)
@@ -134,7 +163,7 @@ def run(root,trial):
     else:
         assert not any(s.startswith(('SPLIT_FINAL ','TEMPORAL ','LIGHT_TREE ')) for s in lines)
     groups=progress(lines,'control',trial.updates)
-    if trial.updates==1000:
+    if trial.updates==5000:
         a=np.sum(groups['FIVE_WINDOW'],axis=0)
         assert np.array_equal(count,np.column_stack((a[:,0],a[:,1],a[:,1]-a[:,2],a[:,3])))
         for key,k in [('weighted_steps',0),('weighted_failed',2)]:
@@ -145,7 +174,7 @@ def run(root,trial):
                 by_task=count.tolist(),weighted_by_task=w.tolist(),
                 draws=np.sum([r['draws'] for r in ranks],axis=0).tolist())
     return dict(stem=trial.stem,updates=trial.updates,start=START,arm=trial.arm,log=digest(log),
-                entropy=trial.entropy,initial_lr=float(cont[0][5]),solver_faults=end[0],model=model,
+                entropy=trial.entropy,schedule=plan,initial_lr=float(cont[0][5]),solver_faults=end[0],model=model,
                 reference=ref,total=totals,ranks=ranks,training=[series[s][points[-1]] for s in SEEDS])
 
 def pair(root,updates):
@@ -157,13 +186,15 @@ def pair(root,updates):
         p=Path(trial.stem+'.json')
         a=json.loads(p.read_bytes())
         assert a['stem']==trial.stem and a['log']==digest(Path(trial.stem+'.log'))
-        assert a['model']==checkpoint(verified(Path(trial.stem+'.log'),53000+updates),updates,.006)
+        assert a['model']==checkpoint(verified(Path(trial.stem+'.log'),54000+updates,offset=1000),updates+1000,.006)
         proof.append(digest(p))
         records.append(a)
         parts.append(trial.folder(root/'target20'))
     left,right=records
     for k in ('updates','reference','start','entropy','solver_faults','initial_lr'):
         assert left[k]==right[k]
+    for k in ('open','closed','change_before'):
+        assert left['schedule'][k]==right['schedule'][k]
     common=[]
     for j,s in enumerate(SEEDS):
         a,b=left['ranks'][j],right['ranks'][j]
