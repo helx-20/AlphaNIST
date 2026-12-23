@@ -51,7 +51,8 @@ LABEL={
     'bandstrata':'总风险分档，同步重置分层','taskstrata':'任务配额，同步重置分层',
     'latelight':'第 5 步后安全失败，混合 25%','lateheavy':'第 5 步后安全失败，混合 75%',
     'afterone':'第 1 步后安全失败','aftersixteen':'第 16 步后安全失败',
-    'laterecent':'第 5 步后安全失败，半衰期 100 轮','latelong':'第 5 步后安全失败，半衰期 900 轮'}
+    'laterecent':'第 5 步后安全失败，半衰期 100 轮','latelong':'第 5 步后安全失败，半衰期 900 轮',
+    'latetask':'任务配额＋任务内第 5 步后安全失败','lateband':'总风险分档＋第 5 步后安全失败'}
 
 
 def read(root,key):

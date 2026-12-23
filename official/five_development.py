@@ -38,6 +38,7 @@ ORDERS={
     25:["latelight","lateheavy"],
     26:["afterone","aftersixteen"],
     27:["laterecent","latelong"],
+    28:["latetask","lateband"],
 }
 
 
