@@ -136,6 +136,24 @@ def estimate(cells,reps=5000):
                 drift_old=diff([-1,0,1,0]),drift_step=diff([0,-1,0,1]))
 
 
+def verify_early(row,idx,trace):
+    n=len(row['keep'])
+    x,y=row['frames']
+    for frame in (x,y):
+        assert frame['pick'].dtype==torch.bool and frame['pick'].shape==(n,)
+        assert frame['action'].shape==(n,8)
+        for k in ('policy','perception'):
+            assert frame[k].shape==(n,32) and frame[k].dtype==torch.uint8
+    assert np.array_equal(np.flatnonzero(row['keep'].numpy()),idx)
+    length=row['length'][idx].numpy()
+    assert np.array_equal(length,trace['actions'])
+    initial=trace['initial_new'].astype(bool)
+    assert np.array_equal(x['pick'][idx].numpy(),initial)
+    active=length>=2
+    second=np.where(initial,trace['first_old_return']!=2,trace['first_new']==2)
+    assert np.array_equal(y['pick'][idx[active]].numpy(),second[active])
+
+
 def record(root,name,stamp,params,card):
     key,mode,level,seed=params
     folder=directory(root,name)
@@ -157,7 +175,7 @@ def record(root,name,stamp,params,card):
         idx=x['lane'][mask]%2560
         assert np.array_equal(idx,np.flatnonzero(valid))
         assert np.array_equal(row['length'][idx].numpy(),x['length'][mask])
-        assert np.array_equal(row['frames'][0]['pick'][idx].numpy(),x['trace']['initial_new'][mask])
+        verify_early(row,idx,{k:v[mask] for k,v in x['trace'].items()})
         bits.append((digest(p),row))
     return item,bits
 
