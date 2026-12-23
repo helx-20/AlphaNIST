@@ -1,6 +1,21 @@
 # Five-task NIST experiments
 
-[官方 54,000 轮基线与历史结论](BASELINE_CN.md) · [全库抽样和跨任务分裂](GLOBAL_CN.md)
+## 当前实验 · 从官方 54,000 轮续训
+
+五项任务共用一条策略。每种方案从同一份检查点出发，前 4,000 轮开熵，最后 1,000 轮关熵。主结果按固定五库 102,400 局的五任务等权成功率比较。原始轨迹、权重和本地启动脚本留在实验机器上。
+
+| 问题 | 结果和方法 |
+|---|---|
+| 从哪里开始，和谁比？ | [起点与历史经验](BASELINE_CN.md) · [官方配置续训](OFFICIAL_CN.md) · [同预算均匀 PPO 和换种子规则](REPLICATION_CN.md) |
+| 五个任务怎样一起抽样？ | [全库初态与跨任务分裂](GLOBAL_CN.md) · [逐槽历史和轻量分裂](CATALOG_CN.md) |
+| 每次更新 criticality 后，哪些失败更容易识别？ | [近期留出](GLOBAL_REFRESH_CN.md) · [更新后才发生的开局](GLOBAL_FORWARD_CN.md) |
+| 分裂带来的失败有多少来自不同开局？ | [路径、开局与初态数](GLOBAL_DIVERSITY_CN.md) · [分支成败](GLOBAL_SPLIT_CN.md) |
+| 只重采初态与叠加分裂，成绩有何不同？ | [固定和更新分类器的五库对照](GLOBAL_EVAL_CN.md) |
+| 何时在新旧策略间切换？ | [验证集选阈值](ROUTING_CN.md) · [路由试接](ROUTE_PILOT_CN.md) |
+
+训练只改变环境抽样与相应的概率校正。推理路由单独评估，单策略筛选按 59,000 轮成绩锁定。五张测试表已多次用于开发，按初态槽配对的区间只反映给定模型的评测波动。
+
+## 此前的实验 · 从 53,000 轮续训
 
 [五任务成功率对照 · 筛选与独立复核](RESULTS_CN.md) · [Decision rules](SEARCH.md#confirmation) · [Allocation by start type](COPY_ALLOCATION.md) · [Reset sampling studies](RESET_STUDIES.md)
 
