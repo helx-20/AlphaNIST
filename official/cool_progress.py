@@ -16,8 +16,10 @@ def check(root,kind):
     d=here(root,f'cool65{kind}.json')
     paired(d)
     assert d['kind']==kind and d['at']==1000*(k+1)
-    assert d['candidate']==n and tuple(d['order'])==(*refs,n) and d['reference']==refs[0]
-    assert set(d['pairs'])==set(refs)
+    # cool_suite.run registers the original models before the new extension.
+    order=refs if kind=='direct' else (*refs[1:],refs[0])
+    assert d['candidate']==n and tuple(d['order'])==(*order,n) and d['reference']==refs[0]
+    assert tuple(d['pairs'])==refs
     for m,v in d['pairs'].items():
         assert v['candidate']==n and v['reference']==m
     t=d['training'][n]
