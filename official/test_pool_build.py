@@ -38,11 +38,22 @@ from light_split import LightAudit,transfer
 
 
 torch.set_num_threads(1)
-for n in [36,1000]:
+from pool_schedule import before_update,coefficient,OPEN,equal_state
+from five_banks import OFFICIAL
+from search_trial import START
+assert START==OFFICIAL
+for n in [36,5000]:
     a=Trial('pooltree',66,n)
     b=Trial('poolplain',66,n)
+    fake=NS(pool_update=0,entropy_coef=.006)
+    coefs=[]
+    for i in range(1,n+1):
+        before_update(fake,b,i*32)
+        coefs.append(fake.entropy_coef)
+    c=24 if n==36 else 4000
+    assert coefs==[.006]*c+[0.]*(n-c)
     assert a.control==b and a.arm=='tree' and b.arm=='control' and a.entropy==b.entropy==.006
-for args in [('pooltree',68,1000),('poolplain',66,6000),('pooltree',66,1000,1000)]:
+for args in [('poolplain',66,1000),('pooltree',68,5000),('poolplain',66,6000),('pooltree',66,1000,1000)]:
     try:
         Trial(*args)
     except AssertionError:

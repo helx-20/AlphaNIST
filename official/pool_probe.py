@@ -9,7 +9,7 @@ wp.config.enable_backward=False
 from rsl_rl.runners import OnPolicyRunner
 
 from pool_clone import MixedClone
-from search_trial import START
+from five_banks import OFFICIAL as START
 from state_risk import digest
 
 
@@ -25,7 +25,7 @@ def error(x,s,d):
 @torch.inference_mode()
 def probe(self,**kwargs):
     from isaaclab_tasks.contrib.nist.utils.reset_state import get_reset_state
-    assert not self.is_distributed and self.current_learning_iteration==53001
+    assert not self.is_distributed and self.current_learning_iteration==54001
     assert digest(Path(os.environ['NIST_CONTINUE']))==START and not os.getenv('NIST_SEARCH')
     assert not os.getenv('NIST_RISK_PREFIX') and os.getenv('NIST_REWARD')=='five-official'
     env=self.env

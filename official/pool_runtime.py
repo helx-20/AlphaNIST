@@ -161,7 +161,9 @@ def enable(env,prefix,checkpoint,mode,*,catalog_seed=None):
     cause=prefix.with_name('StableEqual20.pt')
     assert digest(ref)==REFERENCE and digest(cause)==SAFETY
     summary=load(ref)['summary']
-    assert summary['sha']==START==digest(Path(checkpoint))
+    # The score calibration belongs to the old classifier. PPO restores the official 54k state.
+    assert summary['sha']=='95cc37b7206a80ddf1cd6890c95b71652fabf048fad1bb41a540fafec4fad0fd'
+    assert digest(Path(checkpoint))==START
     target=PoolTarget(env,root,trial)
     a=target.acc
     sampler=a._sampler

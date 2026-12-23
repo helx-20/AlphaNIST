@@ -9,16 +9,20 @@ import sys
 from rolling_build import BASE,insert,replace
 
 EXTRA=('pool_catalog.py','pool_check.py','pool_clone.py','pool_draw.py','pool_probe.py',
-       'pool_runtime.py','pool_split.py')
+       'pool_runtime.py','pool_split.py','pool_schedule.py')
 PATCH=('commit_guard.py','five.py','light_split.py','search_trial.py','train.py')
 
 
 def adapt(name,src):
     if name=='search_trial.py':
+        src=replace(src,"START='95cc37b7206a80ddf1cd6890c95b71652fabf048fad1bb41a540fafec4fad0fd'",
+                    "from five_banks import OFFICIAL as START")
+        src=replace(src,'runner.current_learning_iteration==53001+t.offset',
+                    'runner.current_learning_iteration==54001 and t.offset==0')
         src=replace(src,"METHODS=('ordinary'", "METHODS=('poolplain','pooltree','ordinary'")
         src=insert(src,'        assert self.name in METHODS',
                    """        if self.name in ('poolplain','pooltree'):
-            assert not self.offset and self.first==66 and self.updates in (36,1000)
+            assert not self.offset and self.first==66 and self.updates in (36,5000)
             return""")
         src=replace(src,"if self.name in ('reference','repeat') else 0.",
                     "if self.name in ('reference','repeat','poolplain','pooltree') else 0.")
@@ -47,11 +51,20 @@ def adapt(name,src):
                 from pool_runtime import install_bank
                 install_bank(self,env)""")
     if name=='train.py':
+        src=insert(src,'        restore(self, checkpoint, factor)',
+                   """        if light:
+            from pool_schedule import initialize
+            initialize(self,checkpoint,trial)""")
         src=replace(src,'from risk_start import enable','from pool_runtime import enable')
     if name=='light_split.py':
         src=replace(src,'(task[s,None]==task[group])&(score[s,None]>=score[group])',
                     '(score[s,None]>=score[group])')
     if name=='commit_guard.py':
+        src=replace(src,'        result = update()',
+                    """        from pool_schedule import before_update,after_update
+        before_update(alg,diagnostics.trial,ticks)
+        result = update()
+        after_update(alg,diagnostics.trial,ticks,diagnostics.seed,target,cover)""")
         src=replace(src,'            assert torch.equal(target.draw.ratio,torch.ones_like(target.draw.ratio))',
                     """            from pool_runtime import PoolTarget
             assert isinstance(target,PoolTarget) and not joint and not scored
