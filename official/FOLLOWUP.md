@@ -230,3 +230,35 @@ Selection and any subsequent confirmation use the rules above. Neither
 training failure counts nor effective sample sizes decide the outcome.
 
 [Score implementation](slot_prior.py) · [Delayed updates](online_starts.py) · [Checks](test_long_prior.py)
+
+## One additional replication across groups 8 through 17
+
+This rule was set after group 7 finished, while the four endpoint models
+for group 8 were still training. Groups 8 through 17 offer up to ten more
+chances to pass the two-pair comparison. Each may nominate at most one
+candidate. In **group number order**, take the **first** one that passes
+its independent comparison. If none passes, there is no additional test.
+For each earlier group, require either its original non-nominating development
+report or both its nomination and its completed, unsuccessful confirmation.
+A missing result cannot count as a rejection. Report how many groups were
+screened, how many reached confirmation and which one triggered the test.
+
+Reserve run 31 for that single replication. Keep the same training code,
+configuration, host, starting policy and optimizer at update 53,000.
+Use the same 1,000 updates of 262,144 environment steps per update and
+match ordinary PPO to the selected method on workers 190/191 and 192/193.
+Use four fresh evaluation banks with seeds 2,481,000, 2,481,100, 2,481,200
+and 2,481,300, 20,480 trials per model on each. Keep the uncapped training
+actions and stochastic evaluation with factor 0.9 and a 15-second limit.
+Preserve the actual order of all prior admissions for disjointness checks,
+including the eight tables of run 30, even if the nomination order skips
+a group.
+
+The endpoint is the five-task mean of clean successes at update 54,000.
+Both pairs must gain successes and the lower endpoint of the paired 95%
+interval over initial-state slots must exceed zero. Report both rounds
+separately. No replacements, no pooling with the result that triggered the
+test and no second choice from this family. The [earlier additional test](confirmRepeat53.json)
+of group 6 remains a failed replication. The intervals describe test sampling
+with fixed trained policies. They do not cover retraining variability or
+adjust for the number of methods explored.
