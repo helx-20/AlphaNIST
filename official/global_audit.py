@@ -70,7 +70,19 @@ def read_rank(trial,rank,folder,bank,ref,risk,lines,trace,series=None,*,resume=N
     cause=SAFETY
     if resume is not None:
         assert series is not None
-        if trial.name in ('matchclose','matchopen'):
+        if trial.name.startswith('finish'):
+            from finish_lock import spec,source
+            assert spec(trial.name,trial.updates)==(trial.stem,mode)
+            assert resume['source']==source(trial.name) and resume['mode']==mode
+            assert not series['ends'] and resume['table']==ref['table'] and resume['age']==64000
+            assert resume['uniform']==trial.name.endswith('a')
+            if resume['uniform']:
+                assert mode=='control' and resume['donor_table']==ref['donor_table']!=ref['table']
+                assert ref['global_mass']==0.
+                expected['global_mass']=0.
+            else:
+                assert resume['donor_table']==ref['table'] and ref['global_mass']==.5
+        elif trial.name in ('matchclose','matchopen'):
             assert mode=='control' and not series['ends'] and resume['table']==ref['table']
             assert resume['donor_table']==ref['donor_table']!=ref['table'] and ref['global_mass']==0.
             expected['global_mass']=0.
