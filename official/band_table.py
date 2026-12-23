@@ -57,6 +57,19 @@ def report(data):
         out.append('|'+desc+'|'+'|'.join([show(name,'history',subset=k)
                                           for k in ('totals','no_bad','prior_bad')]+[
                                               show(name,'history','log_loss')])+'|')
+    out+=['','## 安全风险档和起始类型相比，差异来自哪些开局','',
+          '两种估计都借用 32 局。以下是安全风险档减去同起始类型的平方误差，单位为百万分之一。'
+          '每类的总体贡献等于类内差乘以该类的加权份额，四舍五入前两项之和等于总差。','',
+          '|实际开局抽样|尚无失败份额|已有失败份额|尚无失败贡献|已有失败贡献|总差|',
+          '|---|---:|---:|---:|---:|---:|']
+    for m,x in data['arms'].items():
+        r=x['all']
+        share=r['no_bad']['cell']['weighted_starts']/r['totals']['cell']['weighted_starts']
+        a=share*delta(r['no_bad'],'band','cell')
+        b=(1-share)*delta(r['prior_bad'],'band','cell')
+        c=delta(r['totals'],'band','cell')
+        assert abs(a+b-c)<1e-7
+        out.append(f'|{NAMES[m]}|{share:.2%}|{1-share:.2%}|{a:+.1f}|{b:+.1f}|{c:+.1f}|')
     out+=['','## 保持参照组，改变借用量','',
           '每行以同一参照组的 32 局为基准。对数损失对自信却预测错误的开局更敏感。'
           '两项的差值都乘以一百万。','',
