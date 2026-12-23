@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 from trials_index import LABEL
+from fixed_five import verify
 
 ROOT=Path(__file__).parent
 GRIDS={"9":["bandweak","band","bandfirm","bandtotal"],
@@ -21,6 +22,7 @@ SEEDS=[8741,2454000,2454100,2454200,2454300]
 
 
 def checked(z,w):
+    verify(z)
     assert z['wave']==w and z['reference']=='ordinary' and z['tasks']==TASKS
     assert z['order']==['ordinary',*GRIDS[str(w)]] and z['trials']==102400
     assert z['machine']==('original' if w==11 else 'eight')
@@ -73,7 +75,7 @@ def render(root=ROOT):
          '下表按机器分列，各自按平均成功率排序。','',
          '**开发排名不能证明增益可以复现。** 同一组种子和五个库被反复用于调参。'
          '95% 区间按任务和库在同一初态槽上配对重抽，只反映评测样本的波动，未校正多次尝试。'
-         '最终检验另用新训练种子和未参与筛选的评测库。','']
+         '最终复核更换训练种子，始终沿用[这五张表](ITERATION.md)。因此可检验在固定库上能否复现，无法排除反复筛选带来的偏高。','']
     for host in ('eight','original'):
         group=sorted((q for q in rows if q[0]==host),key=lambda q:(-q[4]['success'],q[1],q[2]))
         if not group:
