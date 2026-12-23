@@ -38,6 +38,37 @@ def source(folder,kind,name):
     return json.loads(p.read_bytes()),sha256(p.read_bytes()).hexdigest()
 
 
+def benefit_table(benefit):
+    common=sum(a['common'] for a in benefit['records'])
+    removed=sum(a['excluded_union'] for a in benefit['records'])
+    assert common+removed==40960
+    print('\n## 首帧分数高时，新策略是否更有优势\n')
+    print(f'只看后两张复核表。四种运行共有 {common:,} 个可配对的回合，排除 {removed:,} 个。'
+          '每种路由按自己的内点阈值分组，首帧严格高于阈值的用新策略起步。'
+          '“赢”指全新成功但全旧失败，“输”反之。最后两列为实际路由相对两端多成功的局数。\n')
+    print('| 方案 | 首帧 | 局数 | 全旧失败率 | 全新赢 | 全新输 | 赢减输 | 后续切换过 | 路由比全旧 | 路由比全新 |')
+    print('|---|---|---:|---:|---:|---:|---:|---:|---:|---:|')
+    for k in ('step','start'):
+        a=benefit['modes'][k]
+        assert a['whole']['n']==common
+        for g,title in [('high','高'),('low','低')]:
+            r=a[g]
+            n=r['n']
+            v=r['new_old']
+            rate=f'{sum(r["old"][1:])/n:.2%}' if n else '—'
+            print(f'| {MODES[k]} | {title} | {n:,} | {rate} | {v["gains"]:,} | {v["losses"]:,} | '
+                  f'{v["net"]:+,} | {r["changed"]:,} | {r["actual_old"]["net"]:+,} | {r["actual_new"]["net"]:+,} |')
+    def diff(z):
+        return f'{z["net"]:+,} 局（{z["pp"]:+.3f} 个百分点）'
+    s=benefit['modes']['start']['splice']
+    print('\n仅开局方案若直接用高分组的全新结局、低分组的全旧结局拼接，'
+          f'比全旧 {diff(s["vs_old"])}，比全新 {diff(s["vs_new"])}。'
+          f'实际重跑比拼接 {diff(s["actual_minus_splice"])}。'
+          '拼接用于分解两组的贡献，正式比较采用实际重跑。逐步路由会在后续重新判断，不适用这个等式。')
+    print('\n各组的任务比例可能不同。表中局数仅作描述，段落中的百分点按五任务等权计算。'
+          '以上统计不改变任何阈值或路由决定。')
+
+
 def report(folder,name,final):
     val,_=source(folder,'Validation',name)
     decision,proof=source(folder,'Lock',name)
@@ -93,6 +124,12 @@ def report(folder,name,final):
         else:
             print('\n复核没有重选阈值。两段都按表、任务、初态槽配对重抽 5,000 次，同一槽上的各次评测一起取样。'
                   '复核表和全旧、全新、首帧对照列的是逐项区间。')
+    benefit,_=source(folder,'Benefit',name)
+    assert benefit['name']==name and benefit['proof']==proof and benefit['tasks']==list(TASKS)
+    assert [v['seed'] for v in benefit['records']]==val['confirm']['seeds']
+    for m in ('start','step'):
+        assert benefit['modes'][m]['level']==decision['interior'][m]['level']
+    benefit_table(benefit)
     print('\n## 固定五张测试表\n')
     if final:
         result,_=source(folder,'Test',name)
@@ -128,7 +165,7 @@ def report(folder,name,final):
               '这些路由阈值只从验证表确定。')
     else:
         print('阈值已锁定，测试成绩待五张表完成。')
-    links=['Validation','Lock','Screen','Start']+(['Test'] if final else [])
+    links=['Validation','Benefit','Lock','Screen','Start']+(['Test'] if final else [])
     print('\n'+' · '.join(f'[{k}](route{k}64-{name}.json)' for k in links))
 
 
