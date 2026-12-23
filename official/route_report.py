@@ -78,6 +78,53 @@ def benefit_table(benefit):
           '以上统计不改变任何阈值或路由决定。')
 
 
+def traffic(routing):
+    """Check whether changes in per-episode use reflect more switches or more full episodes."""
+    targets=[]
+    for mode in ('step','start'):
+        data=routing[mode]
+        p=data['pooled']
+        assert len(data['by_task'])==5
+        for k in ('episodes','actions','new','switches','changed','multiple','new_at_start',
+                  'to_new','to_old','always_new','never_new'):
+            assert sum(v[k] for v in data['by_task'])==p[k]
+        for k in ('first_new','first_return'):
+            assert sum(v[k]['episodes'] for v in data['by_task'])==p[k]['episodes']
+        for v in [p,*data['by_task']]:
+            size=v['episodes']
+            assert 0<size<=v['actions'] and 0<=v['new']<=v['actions']
+            assert abs(v['new']/v['actions']-v['fraction'])<1.e-12
+            assert v['always_new']+v['never_new']+v['changed']==size
+            assert v['first_new']['episodes']==size-v['never_new']
+            assert v['multiple']<=v['first_return']['episodes']<=v['changed']
+            assert v['always_new']<=v['new_at_start']<=v['first_new']['episodes']
+            assert v['to_old']+v['to_new']==v['switches']>=v['changed']+v['multiple']
+            if mode=='start':
+                assert v['switches']==0
+        targets.append(data['by_task'])
+    out=[]
+    for title,s,a in zip(TASK_NAMES,*targets,strict=True):
+        assert s['episodes']==a['episodes']
+        t=s['first_new']
+        out.append((title,s['episodes'],s['new_at_start'],t['episodes'],t['median'],
+                    s['first_return']['episodes'],s['fraction'],a['new_at_start']))
+    return out
+
+
+def timing_table(routing):
+    print('\n### 五个任务分别何时用到新策略\n')
+    print('每项 20,480 局。前五个指标来自逐步路由。首次使用的步数从 1 算起，只在用过新策略的回合内取中位数。'
+          '最后一列是仅开局方案按自己的阈值选择新策略的局数。\n')
+    print('| 任务 | 开局用新 | 至少一步用新 | 首次用新（步） | 切回过旧 | 新动作占比 | 仅开局方案选新 |')
+    print('|---|---:|---:|---:|---:|---:|---:|')
+    for title,n,first,ever,at,back,ratio,single in traffic(routing):
+        assert n==20480
+        when='—' if at is None else f'{at:g}'
+        print(f'| {title} | {first:,} | {ever:,} | {when} | {back:,} | {ratio:.2%} | {single:,} |')
+    print('\n“至少一步用新”指至少有一步由新策略控制，包含开局就使用的回合。'
+          '切回过旧的局数按回合去重，不能将这部分回合与未切换的直接比较来推断切换效果。')
+
+
 def report(folder,name,final):
     val,_=source(folder,'Validation',name)
     decision,proof=source(folder,'Lock',name)
@@ -171,6 +218,7 @@ def report(folder,name,final):
         for i,t in enumerate(TASK_NAMES):
             old,new,step,start=[result['counts'][k]['by_task']['clean'][i] for k in ('old','new','step','start')]
             print(f'| {t} | {old:,} | {new:,} | {step:,} | {start:,} | {step-old:+d} |')
+        timing_table(result['routing'])
         print('\n区间反映给定两版模型的评测波动，不包含训练随机性的影响。五张表此前用于方法筛选，'
               '这些路由阈值只从验证表确定。')
     else:
