@@ -47,7 +47,8 @@ LABEL={
     'bandfront':'总风险档，额外抽样从 50% 降至 0','bandback':'总风险档，额外抽样从 0 升至 50%',
     'bandlight':'总风险档，额外抽样固定 25%','bandheavy':'总风险档，额外抽样固定 75%',
     'nested':'任务间开方＋任务内总风险分档','halftask':'任务倾斜减半＋任务内总风险分档',
-    'tasklight':'仅改任务配额，混合 25%','taskheavy':'仅改任务配额，混合 75%'}
+    'tasklight':'仅改任务配额，混合 25%','taskheavy':'仅改任务配额，混合 75%',
+    'bandstrata':'总风险分档，同步重置分层','taskstrata':'任务配额，同步重置分层'}
 
 
 def read(root,key):

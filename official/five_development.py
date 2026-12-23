@@ -34,6 +34,7 @@ ORDERS={
     21:["bandlight","bandheavy"],
     22:["nested","halftask"],
     23:["tasklight","taskheavy"],
+    24:["bandstrata","taskstrata"],
 }
 
 
