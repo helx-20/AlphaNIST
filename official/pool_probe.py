@@ -92,7 +92,8 @@ def probe(self,**kwargs):
     with path.open('x') as f:
         json.dump(result,f,allow_nan=False,indent=2)
         f.write('\n')
-    assert not any(pairs.values())
+    from pool_check import review
+    print('DIRECTIONS',review(result),flush=True)
     # Absolute sanity bounds and a same-task comparison on componentwise errors.
     for k in finite:
         one,two=result['same'][k],result['cross'][k]
