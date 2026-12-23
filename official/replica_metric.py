@@ -34,6 +34,12 @@ def outcome(y,slots,reps=5000):
                 passed=all(d['net']>0 for d in results) and ci['mean']['macro']['interval'][0]>0)
 
 
+def check_slots(slots):
+    assert slots.shape==(5,5,4096) and slots.dtype==np.int64
+    assert sha256(slots.astype('<i8').tobytes()).hexdigest()==(
+        '371bec61278c10f06517d35c38370923373863fb37fdcc6d03f62bcca7b38fa3')
+
+
 def evidence(file,report,s,names):
     """Rebuild a comparison from the private successful-lane masks before accepting an aggregate."""
     assert file.is_file() and sha256(file.read_bytes()).hexdigest()==report['proof']
@@ -45,8 +51,8 @@ def evidence(file,report,s,names):
         assert set(data.files)=={'slots','clean','binding'}
         slots=data['slots']
         clean=data['clean']
-        assert slots.shape==(5,5,4096) and clean.shape==(2,2,5,5,4096)
-        assert slots.dtype==np.int64 and clean.dtype==np.bool_
+        check_slots(slots)
+        assert clean.shape==(2,2,5,5,4096) and clean.dtype==np.bool_
         signed=binding(report)
         assert data['binding'].item()==signed
     for i,row in enumerate(rows):
