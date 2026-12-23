@@ -6,6 +6,7 @@ import sys
 import numpy as np
 
 from fixed_five import TASKS
+from five_banks import OFFICIAL
 
 
 NAMES=['大齿轮','16 mm 方销','12 mm 方销','8 mm 圆销','RJ45']
@@ -114,24 +115,46 @@ def traffic(arm,proof,steps):
                 distinct_per_10k=10000*total['unique_failed_starts']/steps,transfers=replacement)
 
 
-def audit(folder,n):
-    assert n in (36,1000)
-    stamp,pair=read(folder/f'poolPair{n}.json')
+def audit(folder,n,group='pool'):
+    assert n in (36,5000) and group in ('pool','flow')
+    stamp,pair=read(folder/f'{group}Pair{n}.json')
     _,bank=read(folder/'poolCatalog62.json')
     assert pair['updates']==n and pair['steps']==n*8192*32
     scores=mass(bank,pair['reference'])
     data={}
     proof=[]
-    for j,(key,name) in enumerate(zip(ARMS,['Poolplain','Pooltree'],strict=True)):
+    for j,(key,tail) in enumerate(zip(ARMS,['plain','tree'],strict=True)):
+        name=group.capitalize()+tail
         sha,v=read(folder/f'Search{name}S66U{n}.json')
         assert sha==pair['records'][j] and v['arm']==key and v['updates']==n
-        assert v['solver_faults']==0 and v['entropy']==.006
+        assert v['solver_faults']==0 and v['entropy']==.006 and v['start']==OFFICIAL
+        assert v['stem']==f'Search{name}S66U{n}'
+        first={36:24,5000:4000}[n]
+        plan=v['schedule']
+        assert (plan['open'],plan['closed'],plan['change_before'])==(first,n-first,54001+first)
+        assert v['initial_lr']==5.0625003495952114e-05
         assert v['total']==pair[key] and v['reference']==pair['reference']
         proof.append(v)
         data[key]=traffic(key,v,pair['steps'])
+        if group=='flow':
+            times=[512,1024] if n==36 else [64000,128000]
+            assert [a['fit']['at'] for a in v['refresh']]==times
+            series=[scores['proposal']]+[a['q'] for a in v['refresh']]
+            for a in series:
+                assert min(a)>0 and abs(sum(a)-1)<1.e-10
+            assert v['refresh'][0]['fit']['current']==v['refresh'][1]['fit']['previous']
+            versions=np.diff([[0,*r['versions'],r['total_draws']] for r in v['ranks']],axis=1)
+            assert versions.shape==(2,3) and versions.min()>0
+            assert versions.sum(1).tolist()==[r['total_draws'] for r in v['ranks']]
+            data[key]['versions']=dict(draws=versions.sum(0).tolist(),proposal=series)
+        else:
+            assert 'refresh' not in v
     for a,b,m in zip(proof[0]['ranks'],proof[1]['ranks'],pair['shared_uniforms'],strict=True):
         assert all(a[k]==b[k] for k in ('material','initial','batch0','stream'))
         assert min(a['total_draws'],b['total_draws'])==m
+    if group=='flow':
+        assert pair['common_before_update']==[min(a['versions'][0],b['versions'][0])
+            for a,b in zip(proof[0]['ranks'],proof[1]['ranks'],strict=True)]
     return dict(training=stamp,updates=n,steps=pair['steps'],tasks=list(TASKS),law=scores,**data)
 
 
@@ -174,10 +197,10 @@ def table(d):
 
 
 if __name__=='__main__':
-    assert len(sys.argv)==3
-    d=audit(Path(__file__).parent,int(sys.argv[1]))
+    assert len(sys.argv) in (3,4)
+    d=audit(Path(__file__).parent,int(sys.argv[1]),*sys.argv[3:])
     if sys.argv[2]=='table':
-        assert d['updates']==1000
+        assert d['updates']==5000 and 'versions' not in d['control']
         print(table(d))
     else:
         assert sys.argv[2]=='data'
