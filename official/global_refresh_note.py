@@ -73,6 +73,16 @@ def render(folder,n):
     print()
     print('Brier 分数是总风险预测和实际失败标记的加权均方误差，越低越好。首轮更新后，两条训练的首帧覆盖率都上升，随机帧覆盖率都略降。两种帧上的均方误差都下降。不能据此推断逐步路由或分裂收益。')
     print()
+    if n==2:
+        for rows in fits.values():
+            b=rows[1]['fit']
+            for k in ('initial','uniform'):
+                assert b['before'][k]['coverage']<b['after'][k]['coverage']
+                assert b['before'][k]['failure_brier']>b['after'][k]['failure_brier']
+        print('第二次更新后，两条训练的首帧和随机帧合计覆盖率都上升，四项 Brier 分数都下降。'
+              '也有个别任务回落，例如只重采初态时，8 mm 杆的首帧覆盖率从 3.50% 降至 2.85%。'
+              '每轮各自在同一批留出路径上比较更新前后，两轮之间的留出路径不同。')
+        print()
     print('### 各任务内部最高 1% 对本任务失败的覆盖率')
     print()
     print('合计改善并不意味着每个任务同时改善。第一轮只重采初态组的 8 mm 杆首帧覆盖略降，大齿轮的随机帧覆盖在两组都升。')
@@ -104,6 +114,11 @@ def render(folder,n):
            a['first_per_slot']['top']['0.01']['coverage']]
         print('| '+name+' | '+' | '.join(map(p,z))+' |')
     print()
+    if n==2:
+        print('第二次更新的两版分类器回看首千轮时，最高 1% 的覆盖率都超过第一次。扩大到最高 10%，'
+              '只重采初态组从 29.59% 降到 28.91%，分裂组从 28.94% 升到 29.13%。'
+              '此处看的是同一批历史开局，后续开局的识别率需要单独计算。')
+        print()
     print('### 全库最高 1% 捕获的失败来自哪里')
     print()
     print('分母是五个任务的全部加权失败，各列相加得到上表最高 1% 的覆盖率。首轮两版增加的覆盖主要来自大齿轮，16 mm 销和 8 mm 杆对总覆盖的贡献都下降。')
