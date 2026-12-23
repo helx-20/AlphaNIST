@@ -121,7 +121,7 @@ def summarize(slot,cls,t,where,size):
     return np.stack([histogram(np.ones_like(t)),histogram(cls==1),histogram(cls==2),histogram(t)])
 
 
-def run(root):
+def split(root):
     path=Path('rank63u5000r0.json')
     record=json.loads(path.read_bytes())
     assert record['through']==55000 and record['parent']==OFFICIAL and record['catalog']==BANK
@@ -142,6 +142,12 @@ def run(root):
         for a,mask in ((history,earlier),(held,later)):
             a.append(summarize(slot,cls,t,mask,len(ref[0])))
     a,b=map(lambda x:np.sum(x,axis=0),(history,held))
+    return ref,a,b
+
+
+def run(root):
+    path=Path('rank63u5000r0.json')
+    ref,a,b=split(root)
     def totals(x):
         n,s,t,length=x.sum(1)
         return dict(completed=int(n),safety=int(s),timeout=int(t),steps=int(length),
