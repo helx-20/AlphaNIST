@@ -94,6 +94,7 @@ def render(d):
         t,q=r['total'],r['coefficients']
         return (f"| {name} | {t['failed']:,} | {t['safety']:,} | {t['timeout']:,} | {t['failed_per_10k']:.3f} | "
                 f"{q['roots']:,} | {q['root_ess']:,.0f} | {q['slots']:,} | {extra} |")
+    out+=['![候选方法的失败样本数量及其评测成功率](yield53.png)','']
     for host in ('eight','original'):
         if host not in d['controls']:
             continue

@@ -3,12 +3,18 @@ from pathlib import Path
 import json
 
 from development_yield import ROOT,render,metrics
+from yield_plot import marks
 from test_seed_selection import reject
 
 
 if __name__=='__main__':
     d=json.loads((ROOT/'yield53.json').read_bytes())
     assert render(d)==(ROOT/'YIELD_CN.md').read_text()
+    points=marks(d)
+    assert len(points)==sum(not r['archive'] for r in d['rows'])
+    assert {r['method'] for r in points}=={r['name'] for r in d['rows'] if not r['archive']}
+    assert [r['net'] for r in points]==sorted((r['net'] for r in points),reverse=True)
+    assert (ROOT/'yield53.png').read_bytes().startswith(bytes.fromhex('89504e470d0a1a0a'))
     for row in d['rows']:
         v=json.loads((ROOT/row['file']).read_bytes())
         assert row['archive']==(row['wave']>=901)
