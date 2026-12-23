@@ -127,6 +127,7 @@ def sample(tree):
             continue
         raise AssertionError(('missed corruption',i,j))
     print('global replay OK',tree,r['completed'],r['raw_failures'],r['unique_failed_starts'])
+    return d,r,risk.numpy()
 
 
 if __name__=='__main__':
