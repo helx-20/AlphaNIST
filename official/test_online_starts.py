@@ -106,7 +106,7 @@ def test(rms=False,method='history',band_info=None):
         if len(ids):
             acc._sampler.reset(env_ids=ids)
             if t<boundaries[0]:
-                if method in ('strata','stratarisk'):
+                if sam.strata is not None:
                     assert torch.equal(sam.strata.ranks[-1].sort().values,torch.arange(len(ids)))
                 else:
                     assert torch.equal(acc.sampled_slots[ids],base.draw(len(ids)))

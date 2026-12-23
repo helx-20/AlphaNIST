@@ -10,7 +10,7 @@ JOINT={'jointcost':(.5,False),'jointsoft':(.25,False),
 
 # Additional settings keep the original four-way protocol immutable.
 TASK_STRENGTH={'tasklight':.25,'taskheavy':.75}
-ACROSS={**JOINT,**{k:(0.,True) for k in TASK_STRENGTH}}
+ACROSS={**JOINT,**{k:(0.,True) for k in TASK_STRENGTH},'taskstrata':JOINT['bytask']}
 
 
 def propose(cells,h,method):
@@ -37,6 +37,8 @@ def propose(cells,h,method):
 
 def reference(cells,h,method):
     """Build task shares and conditional laws separately, then add the uniform half."""
+    if method=='taskstrata':
+        method='bytask'
     task=np.asarray(cells,dtype=np.int64)%5
     cost,n,f=np.asarray(h,dtype=np.float64).T
     tilted=np.empty(len(task))

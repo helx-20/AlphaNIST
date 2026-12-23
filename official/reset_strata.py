@@ -3,12 +3,14 @@ import numpy as np
 import torch
 
 STRATA=('strata','stratarisk')
+MATCHED_STRATA={'bandstrata':'bandtotal','taskstrata':'bytask'}
+STRATIFIED=(*STRATA,*MATCHED_STRATA)
 SHUFFLE=3700000
 
 
 def ordering(cells,p,q,method):
     # Compute each permutation on the CPU once when the proposal changes.
-    assert method in STRATA and cells.ndim==1 and cells.shape==p.shape==q.shape
+    assert method in STRATIFIED and cells.ndim==1 and cells.shape==p.shape==q.shape
     assert cells.device.type==p.device.type==q.device.type=='cpu'
     if method=='strata':
         assert torch.equal(p,q)
@@ -52,7 +54,7 @@ class ResetStrata:
 
 def reconstruct(method,summary,starts,n,u):
     """Rebuild reset groups in ticket order from episode lengths and terminal times."""
-    assert method in STRATA and (starts[:n]==0).all() and (starts[n:]>0).all()
+    assert method in STRATIFIED and (starts[:n]==0).all() and (starts[n:]>0).all()
     assert (np.diff(starts)>=0).all() and u.dtype==np.float64
     assert summary['shuffle']==summary['seed']+SHUFFLE
     ranks=summary['ranks'].numpy()
@@ -72,3 +74,22 @@ def replay_order(method,cells,p,q):
     s=np.arange(len(cells))
     key=cells//5 if method=='strata' else q/p
     return np.lexsort((s,key,cells%5))
+
+
+def verify_last_task(starts,tasks,share):
+    """For each simultaneous reset, the last task covers a suffix of the CDF."""
+    assert starts.ndim==1 and starts.shape==tasks.shape and 0.<share<1.
+    assert starts.dtype.kind in 'iu' and (starts>0).all()
+    assert tasks.dtype.kind in 'iu' and ((tasks>=0)&(tasks<5)).all()
+    if not len(starts):
+        return dict(batches=0,draws=0,actual=0,expected=0.,max_error=0.,iid_variance=0.,variance=0.)
+    n=np.bincount(starts)
+    hit=np.bincount(starts[tasks==4],minlength=len(n))
+    target=n*share
+    # The endpoint can round on the last few bits when share is a rational.
+    assert (hit>=np.floor(target)).all() and (hit<=np.ceil(target)).all()
+    fractional=target-np.floor(target)
+    return dict(batches=int(np.count_nonzero(n)),draws=len(starts),actual=int(hit.sum()),
+                expected=float(target.sum()),max_error=float(np.max(np.abs(hit-target))),
+                iid_variance=float(len(starts)*share*(1.-share)),
+                variance=float(fractional@(1.-fractional)))

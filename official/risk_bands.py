@@ -11,7 +11,7 @@ from bounded_reset import LIMITS,from_knots
 FIRST_BANDS={'bandweak':(8,'safety'),'band':(32,'safety'),
        'bandfirm':(128,'safety'),'bandtotal':(32,'any')}
 LONG_BANDS={'bandlong':(32,'any'),'bandvar':(32,'any')}
-BANDS={**FIRST_BANDS,**LONG_BANDS,**{m:(32,'any') for m in (*LIMITS,*SCHEDULE,*TASK_MIX)}}
+BANDS={**FIRST_BANDS,**LONG_BANDS,'bandstrata':FIRST_BANDS['bandtotal'],**{m:(32,'any') for m in (*LIMITS,*SCHEDULE,*TASK_MIX)}}
 CUTS=(1,5,10,25,50)
 CATEGORIES=6
 
@@ -62,6 +62,8 @@ def score(cells,h,method,info):
 
 def reference(cells,h,method,info,*,refresh=None):
     """Recompute all boundaries and proposal masses with a sorted NumPy reference."""
+    if method=='bandstrata':
+        method='bandtotal'
     out=np.empty(len(cells))
     prob=info['probabilities'].numpy().astype(np.float64)
     value=prob[:,1]+(prob[:,2] if method in ('bandtotal','bandlong','bandvar',*LIMITS,*SCHEDULE,*TASK_MIX) else 0)

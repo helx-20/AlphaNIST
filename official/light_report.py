@@ -445,11 +445,13 @@ def run(root,arm,updates,*,trial=None):
         from joint_reset import ACROSS as JOINT,TASK_STRENGTH
         from nested_reset import TASK_MIX,floor
         from cause_tilt import TILTS
-        from reset_strata import STRATA,SHUFFLE
+        from reset_strata import STRATIFIED as STRATA,SHUFFLE,MATCHED_STRATA
         if trial.name in STRATA:
             result.update(proposal_mix=0. if trial.name=='strata' else .5,half_life_updates=300,
                           jitter='one per same-step stratum',shuffle_seed_offset=SHUFFLE,
                           order='task/type' if trial.name=='strata' else 'task/q_over_p')
+        if trial.name in MATCHED_STRATA:
+            result.update(matched_law=MATCHED_STRATA[trial.name])
         if trial.name in TILTS:
             result.update(proposal_mix=.5,half_life_updates=300,cause_multipliers=list(TILTS[trial.name]))
         if trial.name in JOINT:

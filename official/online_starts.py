@@ -8,7 +8,7 @@ from nested_reset import TASK_MIX,propose as nested,floor
 from risk_bands import BANDS,LONG_BANDS,score as stratified
 from joint_reset import ACROSS as JOINT,TASK_STRENGTH,propose as across
 from cause_tilt import TILTS,mass
-from reset_strata import STRATA,ResetStrata
+from reset_strata import STRATIFIED as STRATA,ResetStrata
 
 SPAN=50*32
 CAP=350

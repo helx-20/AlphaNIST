@@ -3,7 +3,7 @@ import numpy as np
 import torch
 
 from online_starts import SPAN,CAP,FIELDS,MEMORY,options
-from reset_strata import STRATA,reconstruct,replay_order
+from reset_strata import STRATIFIED as STRATA,MATCHED_STRATA,reconstruct,replay_order,verify_last_task
 from slot_projection import score
 from slot_prior import PRIORS,LONG_PRIORS,reference
 from reset_schedule import SCHEDULE,check_fraction
@@ -135,6 +135,10 @@ def versions(cells,summary,first,ticks,slots,data=None,*,method=None):
                             safety=int((chosen&(result==3)).sum()),weight=float(w.sum()),
                             square=float(w@w),min_ratio=float((p/table[j]).min()),
                             max_ratio=float((p/table[j]).max()),draws=np.bincount(task[chosen],minlength=5).tolist()))
+        if method in MATCHED_STRATA:
+            selected=chosen&(start>0)
+            last=verify_last_task(start[selected],task[selected],float(law[cells.numpy()%5==4].sum()))
+            windows[-1]['rj45_batches']=last
         if method in SCHEDULE:
             alpha=check_fraction(method,j)
             tv=float(np.abs(law-p.numpy()).sum()*.5)
