@@ -1,4 +1,4 @@
-"""The two continuous series use identical four-checkpoint windows. Diamonds are raw."""
+"""Continuous open-entropy series with the same trailing four-checkpoint window."""
 import math
 from pathlib import Path
 import sys
@@ -25,14 +25,16 @@ def plot(d,path,dpi=180):
         return {x['age']//1000:100*x['mean'] for x in d[key]}
     o=series('official')
     g=series('risk')
-    cool={x['age']//1000:100*x['success']/N for x in d['cool']}
-    end=max(*o,*g,*cool)
+    end=max(*o,*g)
+    common=min(max(o),max(g))
+    gap=sum(x['success'] for x in d['risk'] if common-4<x['age']//1000<=common)
+    gap-=sum(x['success'] for x in d['official'] if common-4<x['age']//1000<=common)
+    assert abs(gap/4096-g[common]+o[common])<1.e-9
     ink='#122F42'
     gray='#5F7182'
     pale='#DDE6EB'
     blue='#2959B5'
     green='#007967'
-    orange='#B64912'
     mpl.rcParams.update({'font.family':'Noto Sans CJK JP','axes.unicode_minus':False,
                          'lines.solid_capstyle':'round','axes.linewidth':0})
     fig=plt.figure(figsize=(13.6,9),facecolor='white')
@@ -40,16 +42,15 @@ def plot(d,path,dpi=180):
         fig.text(x,y,s,ha=ha,va='center',fontsize=size,color=c,weight='bold' if b else 'normal')
     def legend(x,s,c,m='o'):
         y=.791
-        if m!='D':
-            fig.add_artist(Line2D([x,x+.032],[y,y],lw=2.7,color=c,transform=fig.transFigure))
+        fig.add_artist(Line2D([x,x+.032],[y,y],lw=2.7,color=c,transform=fig.transFigure))
         fig.add_artist(Line2D([x+.016],[y],color=c,marker=m,ms=8,mec='white',transform=fig.transFigure))
         label(x+.04,y,s,12.9,c,True)
-    label(.05,.939,'AlphaNIST   /   五项任务测试平均成功率',22,ink,True)
+    label(.05,.939,'AlphaNIST   /   开熵续训的五任务平均成功率',22,ink,True)
     label(.95,.938,'固定五库   ·   每次测试 102,400 局',13.6,ink,True,'right')
-    label(.05,.866,'每 1,000 轮取一个点。实线取最近四点的平均值，开头不足四点时取已有点。橙色菱形单独显示关熵收尾后的实测值。',13.0,gray)
-    legend(.080,'官方 PPO（开熵）',blue)
-    legend(.372,'风险重采样（开熵）',green,'s')
-    legend(.705,'末千轮关熵（实测）',orange,'D')
+    label(.05,.866,'每 1,000 轮测试一次。每个点显示当轮和此前三个测试点的平均成功率，开头不足四点时取已有点。',13.0,gray)
+    legend(.081,'官方 PPO',blue)
+    legend(.270,'风险重采样（不分裂）',green,'s')
+    label(.95,.791,f'第 {common*1000:,} 轮均值差   {gap/4096:+.3f} 个百分点',13.2,ink,True,'right')
     ax=fig.add_axes([.097,.208,.856,.51])
     ax.set_xlim(53.62,end+.39)
     step=1 if end<=76 else 2 if end<=101 else 5
@@ -61,10 +62,10 @@ def plot(d,path,dpi=180):
     ax.spines[:].set_visible(False)
     ax.set_axisbelow(True)
     ax.grid(axis='y',color=pale,lw=1)
-    lo=math.floor(min(*o.values(),*g.values())*5)/5-.15
-    top=math.ceil((max(*o.values(),*g.values(),*cool.values())+.16)*5)/5
+    lo=math.floor((min(*o.values(),*g.values())-.09)*10)/10
+    top=math.ceil((max(*o.values(),*g.values())+.10)*10)/10
     ax.set_ylim(lo,top)
-    ax.set_yticks([i/5 for i in range(math.ceil(5*lo),math.floor(5*top)+1)])
+    ax.set_yticks([i/10 for i in range(round(10*lo),round(10*top)+1,1 if top-lo<1.01 else 2)])
     ax.yaxis.set_major_formatter(PercentFormatter(100,1))
     ax.axhline(lo,color='#BACBD5',lw=1.15)
     ax.axvline(54,ls=(0,(3,3)),lw=1.3,c='#8FA2B1',zorder=1)
@@ -77,20 +78,16 @@ def plot(d,path,dpi=180):
                     bbox=dict(fc='white',ec='none',alpha=.95,pad=.7))
     line({i:y for i,y in o.items() if i>=54},blue,'o',4)
     line({i:y for i,y in g.items() if i>=54},green,'s',5)
-    for a,y in cool.items():
-        ax.plot(a,y,'D',color=orange,ms=10.7,mec='white',mew=1.1,zorder=7)
-        right=a>=end-1
-        mark(a,y,f'{y:.3f}%',orange,6 if right else 0,9,'right' if right else 'center')
     ax.plot(54,o[54],marker='o',mec=ink,mfc='white',mew=2.2,ms=11,zorder=7)
     ax.annotate('续训起点 54,000 轮',xy=(54,o[54]),
-                xytext=(54.25,top-.39),ha='left',va='center',linespacing=1.5,
+                xytext=(54.3,top-.12),ha='left',va='center',linespacing=1.5,
                 arrowprops=dict(arrowstyle='-',color=ink,lw=1.3,shrinkB=8),fontsize=12.6,
                 fontweight='bold',color=ink,zorder=8,bbox=dict(fc='white',ec='none',pad=1.6))
     a,b=max(o),max(g)
     mark(a,o[a],f'官方  {o[a]:.3f}%',blue,2,-13,'right' if end-a<2 else 'center')
     mark(b,g[b],f'重采样  {g[b]:.3f}%',green,5,13,'right' if end-b<3 else 'center')
     label(.526,.131,'训练轮次（千轮）',12.6,gray,False,'center')
-    label(.05,.061,'两条曲线从 54,000 轮共同起算。重采样组定期更新风险模型，不做中途分裂。每次延长都从关熵前继续。',12.6,gray)
+    label(.05,.061,'两组都保持熵系数 0.006。重采样组每 2,000 轮更新风险模型。均值差按同一窗口的重采样组减官方组计算。',12.6,gray)
     fig.savefig(path,dpi=dpi,facecolor='white')
     plt.close(fig)
 
