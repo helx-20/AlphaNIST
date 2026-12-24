@@ -10,7 +10,7 @@ import reach_build
 CONTROL='8de944385c96550f4fbf9c4cc5b9f3531d9eae26888d4a398ba960728391381a'
 RECEIPT='7b6895a0759926b7cd2d1b0d3e2636d16142ee3f95cf22480c1d145639313fec'
 FRESH='0bd2ba567f6e929344db2a855df401d810ae23e990df2d1b79bd3b7721bd180c'
-RULES=('weighted','mixture','duration','head')
+RULES=('weighted','mixture','duration','head','price')
 
 
 def encode(result):
@@ -29,7 +29,7 @@ def make(repo,tag,rule,limit):
     assert json.loads(content)['source']=='growplain'
     allowed={'more_plan.py','grow_source.py','search_trial.py','pool_runtime.py','commit_guard.py'}
     files=('fresh_split.py','renew_split.py')
-    if rule in ('duration','head'):
+    if rule in ('duration','head','price'):
         files+=('cycle_rule.py','renew_rank.py','fork_head.py')
     for key in files:
         assert key not in data
@@ -114,6 +114,18 @@ def make(repo,tag,rule,limit):
                     audit.check_transfer(weight,ids,slots,alg.storage)
                     branches+=len(p.dst)
 """)
+    if rule=='price':
+        assert tag==rule and limit==20
+        assert text.count("RULE in ('duration','head')")==2
+        text=text.replace("RULE in ('duration','head')","RULE in ('duration','head','price')")
+        edit('renew_rank.py',
+             ("assert rule in ('duration','head')","assert rule=='price'"),
+             ('    y=merit(pred,weight)',"""    torch._assert_async(((weight>0)&(weight<2.097)).all(),'invalid importance weight')
+    y=(pred[:,0]*weight.double().square()-89.64052278119091*pred[:,1]).clamp_min(0.)"""))
+        edit('renew_split.py',
+             ("    wish=min(limit,len(active))","""    assert restricted
+    ranked=ranked[score[ranked]>0]
+    wish=min(limit,len(ranked))"""))
     data['commit_guard.py']=text.encode()
     for key,value in data.items():
         if key.endswith('.py'):
