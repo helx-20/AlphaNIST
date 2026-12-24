@@ -18,6 +18,23 @@ from state_risk import digest,load
 from target_training import fingerprint
 
 
+def check_runtime():
+    import more_plan,grow_source,search_trial
+    assert PARENTS is more_plan.PARENTS is grow_source.PARENTS is search_trial.PARENTS, (
+        'Rebuild the 64k snapshot and use the separate audit directory described in MORE_CN.md')
+    import flow_fit,flow_hook,flow_paths,pool_runtime
+    folder=Path(more_plan.__file__).resolve().parent
+    modules=(grow_source,search_trial,flow_fit,flow_hook,flow_paths,pool_runtime)
+    assert all(Path(m.__file__).resolve().parent==folder for m in modules)
+    assert digest(folder/'finishParents65.json')=='142f514cdca01d3271ee1d67a32085c57eccc8f361c3a692895a54365c076654'
+    assert digest(folder/'flow_fit.py')=='0b3b37b37f449ea14951a8e471b75354e9b48e64e343524e4088ee60da358513'
+    assert [v.at for v in flow_paths.schedule(UPDATES)]==[64000,128000]
+    assert Trial('growplain',70,UPDATES).seeds==SEEDS
+
+
+check_runtime()
+
+
 def first_draws(record,entry):
     d=record['draw_summary']
     p=record['p']

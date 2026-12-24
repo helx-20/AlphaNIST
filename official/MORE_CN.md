@@ -12,3 +12,25 @@
 - 大库均匀 PPO 也保留相同 64,000 轮起点和相同新种子延长，作为同训练预算的比较。另列官方自适应 PPO，沿用该组自身开局方式，从已完成的第 59,000 轮恢复。两种对照分开解释。
 
 [原两条训练方案](GROW_CN.md) · [原两条五库成绩](GROW_EVAL_CN.md) · [训练构建](more_build.py) · [来源检查](finish_lock.py)
+
+## 复算训练记录
+
+训练归档包括独立构建的程序、日志、模型、原始路径和初态库。公开仓库只保存程序和摘要。复算时在保存训练日志和短测报告的目录执行。下例中，`SRC` 指向仓库的 `official` 目录，`ROOT` 是私有训练数据目录，`PY` 是带有仿真依赖的 Python。清单来自训练提交 634aa3e，核验脚本用当前版本。
+
+```bash
+set -eu
+work=$(mktemp -d)
+"$PY" "$SRC/more_build.py" "$work/trainer" create > "$work/manifest.json"
+"$PY" "$SRC/more_build.py" "$work/trainer" check | cmp - "$work/manifest.json"
+mkdir "$work/check"
+for file in more_state more_audit more_transfer test_more_state flow_proof global_audit global_replay pool_publish
+do
+    cp "$SRC/$file.py" "$work/check/"
+done
+export PYTHONPATH="$work/check:$work/trainer"
+export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 CUDA_VISIBLE_DEVICES=''
+"$PY" "$work/check/test_more_state.py"
+"$PY" "$work/check/more_audit.py" "$ROOT" growplain 36 | cmp - SearchGrowplainS70U36.json
+```
+
+正式组用 5000 代替 36。分裂组用 growtree 和 SearchGrowtree。注意直接从源码目录启动会优先读到原 58,000 轮的模块。核验入口会检查策略来源、两次更新时间及拟合代码摘要。重建概率时保留原训练的 4 个 CPU 线程，以匹配双精度求和顺序。
