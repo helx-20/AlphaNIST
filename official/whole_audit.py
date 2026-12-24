@@ -8,11 +8,11 @@ from freeze_report import POLICY,NETS,LAW,RISK,D,sha
 from whole_stats import ARMS,analyze,raw_trace
 from whole_gradient import CANDIDATE,CONTROL
 
-PIN='2bc078a7e14c0fedf1e173353b685a458b3ffa2577283d25e6d619545517c6d7'
+PIN='a4759cb4001e5111f85441d9e6bac42a7587f6950e1b5610dd1e2a97b338b302'
 FIT='5406e5f6c51e495ad84f4f2f44bd293fb864b4ebdfaddc02a57ede61c95bf605'
 CENTER='9c55b6ca729859b10dc0597165796f34fd5cbe1611cee9216b5f6c353f2103be'
-CODE='37e0996'
-TAG='fz13'
+CODE='733aa1f'
+TAG='fz16'
 PREFIX='data/target20/search/SearchGrowplainS74U36'
 INDEX={'pilot':(6200,2),'first':(6000,64),'second':(6064,64)}
 
