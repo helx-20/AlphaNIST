@@ -116,7 +116,7 @@ def summarize(ref,src,dst,all_y,origin,task,duration,choice,center,at):
     return parts
 
 @torch.no_grad()
-def block(runner,copier,index,net,timer,centers,tables,audit=False,head=None):
+def block(runner,copier,index,net,timer,centers,tables,audit=False,head=None,scale=None):
     from grow_source import random_stamp
     env=runner.env
     raw=env.unwrapped
@@ -136,7 +136,10 @@ def block(runner,copier,index,net,timer,centers,tables,audit=False,head=None):
     endpoints=None
     fact=index>=5000
     if fact:
-        if index>=7000:
+        if index>=8000:
+            import cycle_expand as cycle_factor
+            assert scale is not None
+        elif index>=7000:
             import cycle_price as cycle_factor
         else:
             import cycle_factor
@@ -235,6 +238,8 @@ def block(runner,copier,index,net,timer,centers,tables,audit=False,head=None):
     if fact:
         branch.update(endpoints.close(at,duration))
         entry['rules']=list(cycle_factor.RULES)
+        if index>=8000:
+            entry['linear']=cycle_factor.linear_view(tally,ref,src,dst,duration,origin,centers,scale)
     return entry,branch
 
 
@@ -262,7 +267,8 @@ def measure(runner,trial):
     if start>=4000:
         from fork_head import load_frozen
         assert method=='judge' and (start,blocks) in ((4000,32),(4032,32),(4200,4),(5000,32),(5032,32),(5200,4),
-                                                      (7000,32),(7032,32),(7200,4))
+                                                      (7000,32),(7032,32),(7200,4),
+                                                      (8000,128),(8128,128),(8900,4))
         head=load_frozen(os.environ['FORK_FILE'],os.environ['FORK_PIN'],runner.env.device)
     else:
         assert (start,blocks) in {
@@ -288,9 +294,14 @@ def measure(runner,trial):
         assert tuple(head['model'])==tuple(net.state_dict())
         assert all(torch.equal(a,head['model'][k]) for k,a in net.state_dict().items())
     print('FROZEN_START',rank,START,TABLE,risk,initial,method,blocks,start,pin,flush=True)
+    scale=None
+    if start>=8000:
+        from cycle_expand import denominator
+        scale=denominator(os.environ['NIST_CONTINUE'],alg.actor,runner.env.device)
     for i in range(start,start+blocks):
-        entry,extras=block(runner,copier,i,net,timer,centers,tables,i%1000>=200,head)
-        if i>=7000:
+        pilot=(i>=8900 if start>=8000 else i%1000>=200)
+        entry,extras=block(runner,copier,i,net,timer,centers,tables,pilot,head,scale)
+        if 7000<=i<8000:
             from cycle_price import CHECK
             entry['price']=CHECK
         if head is not None:
