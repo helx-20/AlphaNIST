@@ -22,10 +22,11 @@ def values(rule,probabilities,temporal,weights,length=None):
     return y
 
 
-def allocate(task,age,lineage,score,rng,limit=20):
+def allocate(task,age,lineage,score,rng,limit=20,*,restricted=False):
     """Ties retain the original lane order. Destination randomness has its own generator."""
     assert 1<=limit<=128 and task.shape==age.shape==lineage.shape==score.shape and age.ndim==1
-    active=torch.where((age>0)&(lineage==1))[0]
+    ages=((age>=32)&(age<=128)) if restricted else age>0
+    active=torch.where(ages&(lineage==1))[0]
     renewed=torch.where(age==0)[0]
     torch._assert_async(((age>=0)&(age<350)&((lineage==1)|(lineage==.5))).all(),'bad lanes')
     torch._assert_async((lineage[renewed]==1).all(),'reset lineage')
@@ -51,6 +52,8 @@ class ReplacementLog:
         self.count=0
         self.skipped=0
         self.latest=None
+        self.selected=[]
+        self.inputs={}
 
     def count_starts(self,tick,age):
         assert tick==self.count and age.shape==(4096,)
@@ -58,6 +61,15 @@ class ReplacementLog:
             self.latest=torch.zeros((),device=age.device,dtype=torch.long)
         self.latest.add_((age==0).long().sum())
         self.count+=1
+
+    def panel(self,tick,p,birth,x,age,prob,forecast,value):
+        s=p.src
+        torch._assert_async(((age[s]>=32)&(age[s]<=128)).all(),'out of range')
+        self.selected.append(torch.stack([prob[s],forecast[s,0],forecast[s,1],value[s]],1))
+        if tick in (8,32,504,512,520,64000,64008,64360) or tick%3200==0:
+            assert tick not in self.inputs
+            self.inputs[tick]={k:z.detach().clone() for k,z in dict(
+                x=x,age=age,value=value,p=prob,pred=forecast,weight=birth).items()}
 
     def record(self,tick,scores,p,budget,age,slots,roots,origin,prob):
         assert tick==8*(len(self.scores)+1)==self.count and not scores.requires_grad
@@ -76,7 +88,14 @@ class ReplacementLog:
 
     def data(self,ticks):
         assert len(self.scores)==(ticks-1)//8 and ticks==self.count
-        return dict(scores=torch.stack(self.scores).cpu(),moves=torch.cat(self.moves).cpu(),
+        summaries={}
+        if self.selected:
+            assert len(self.selected)==len(self.moves)
+            chosen=torch.cat(self.selected).cpu()
+            assert chosen.shape==(self.skipped,4)
+            summaries=dict(selected=chosen,panels={t:{k:v.cpu() for k,v in x.items()}
+                                                   for t,x in self.inputs.items()})
+        return dict(scores=torch.stack(self.scores).cpu(),moves=torch.cat(self.moves).cpu(),**summaries,
                     fields=['tick','source','dest','draw','root','slot','skipped_slot','age',
                             'origin_bits','safety_bits','timeout_bits'],
                     budget=torch.tensor(self.totals),skipped=self.skipped,acted=int(self.latest))

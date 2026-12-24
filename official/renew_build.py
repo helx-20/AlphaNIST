@@ -10,7 +10,7 @@ import reach_build
 CONTROL='8de944385c96550f4fbf9c4cc5b9f3531d9eae26888d4a398ba960728391381a'
 RECEIPT='7b6895a0759926b7cd2d1b0d3e2636d16142ee3f95cf22480c1d145639313fec'
 FRESH='0bd2ba567f6e929344db2a855df401d810ae23e990df2d1b79bd3b7721bd180c'
-RULES=('weighted','mixture')
+RULES=('weighted','mixture','duration','head')
 
 
 def encode(result):
@@ -28,7 +28,10 @@ def make(repo,tag,rule,limit):
     assert sha256(encode(original)).hexdigest()==CONTROL
     assert json.loads(content)['source']=='growplain'
     allowed={'more_plan.py','grow_source.py','search_trial.py','pool_runtime.py','commit_guard.py'}
-    for key in ('fresh_split.py','renew_split.py'):
+    files=('fresh_split.py','renew_split.py')
+    if rule in ('duration','head'):
+        files+=('cycle_rule.py','renew_rank.py','fork_head.py')
+    for key in files:
         assert key not in data
         data[key]=(folder/key).read_bytes()
     assert sha256(data['fresh_split.py']).hexdigest()==FRESH and 'renew_plan.py' not in data
@@ -76,6 +79,9 @@ def make(repo,tag,rule,limit):
         audit=RenewalAudit(env.num_envs,env.device,os.environ['NIST_SPLIT_AUDIT'],method=RULE)
         audit.slots=target.slots
         ranker=None
+        if RULE in ('duration','head'):
+            from renew_rank import Ranker
+            ranker=Ranker(RULE,target.parent_model,env.device)
         if RULE=='mixture':
             from temporal_rank import TemporalRank
             ranker=TemporalRank('softtime',Path(os.environ['NIST_RISK_PREFIX']).with_name('StableAhead8.pt'),env.device)
@@ -87,9 +93,15 @@ def make(repo,tag,rule,limit):
                 slots=reset_info.sampled_slots
                 weight=reset_info.episode_ratio
                 birth=target.draw.mass(slots.long(),cover.root)
-                mixed=ranker.score(features,probabilities[:,1]) if ranker is not None else None
-                scores=values(RULE,probabilities,mixed,birth)
-                p,budget=allocate(task,age,weight,scores,coin,LIMIT)
+                controlled=RULE in ('duration','head')
+                if controlled:
+                    scores,static,pred,v=ranker.rank(alg,features,obs,age,birth)
+                else:
+                    mixed=ranker.score(features,probabilities[:,1]) if ranker is not None else None
+                    scores=values(RULE,probabilities,mixed,birth)
+                p,budget=allocate(task,age,weight,scores,coin,LIMIT,restricted=controlled)
+                if controlled:
+                    target.tickets.panel(ticks,p,birth,features,age,static,pred,v)
                 audit.inspect(p)
                 target.tickets.record(ticks,scores,p,budget,age,slots,cover.root,birth,probabilities)
                 if len(p.src):
