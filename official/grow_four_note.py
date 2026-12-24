@@ -33,7 +33,10 @@ def review(root):
                 (data['loss'].sum((2,3,4)),np.array(t['loss'])[:3,:,0]),
                 ((n*np.maximum(k-1,0)).sum((2,3)),np.array(g['families']['extra'])[:3].sum(2))]:
         assert np.all(a<=b+1.e-6)
-    return x,info,g
+    # If both observed paths were successes, two extra failures are possible only for k=2.
+    # Exactly one of six observed pairs contains the two successes in that case.
+    second=n[:,:,k==2].sum((0,2))/6
+    return x,info,g,second
 
 
 def gain(c,a='any_two',b='all_four'):
@@ -43,7 +46,7 @@ def gain(c,a='any_two',b='all_four'):
 
 
 def main(root):
-    x,info,g=review(root)
+    x,info,g,second=review(root)
     v=x['complete']['all']
     n=v['n']
     c=v['choices']
@@ -51,7 +54,12 @@ def main(root):
     t=gain(c)
     print('# 四路分裂多发现了多少失败开局？\n')
     print(f"从 58,000 到 65,000 轮，直接一分为四且留足观察时间的开局有 **{n:,} 次**。在这批开局中，保留全部四路比随机保留两路多看到约 **{t['fail']:,.0f} 条失败**。其中 **{t['found']:,.0f} 次**让原先没看到失败的开局暴露出失败，剩下 {t['duplicate']/t['fail']:.1%} 是同次开局中多看到的失败。\n")
+    prev=t['duplicate']-second.sum()
+    print(f"若严格要求最初的两路中已经有失败，新增失败里符合条件的约 {prev:,.0f} 条（{prev/t['fail']:.2%}）。另有约 {second.sum():,.0f} 条（{second.sum()/t['fail']:.2%}）是原两路全成功、新两路全失败时的第二条。后者等于四路恰好两条失败的开局数除以 6，因为仅一种组合能先取到两条成功。\\n")
+    print(f"按原两路中已有失败计算，大齿轮与 RJ45 对应比例分别是 " + '、'.join(f"{(s['duplicate']-second[i])/s['fail']:.1%}" for i in (0,4) for s in [gain(x['complete']['tasks'][i]['choices'])]) + '。\\n')
     print(f"四路里同时有成功和失败的开局数增加约 **{t['mixed']:,.0f} 次**。有 {v['all_failed']:,} 次四路都失败，其中 {v['all_failed_in_8']:,} 次在分裂后 8 步内全部失败，占四路都失败的 {v['all_failed_in_8']/v['all_failed']:.1%}。\n")
+    fast=v['all_failed_in_8']
+    print(f"这类 8 步内四路全败的开局占四分开局的 {fast/n:.1%}，贡献全部四路失败的 {fast*4/h['fail']:.1%}、同次开局额外失败的 {fast*3/h['duplicate']:.1%}。从结果反查的这类开局，分裂当时未必能识别。\\n")
     print('## 同一批开局，改变统计时保留的路径\n')
     print('| 保留路径 | 失败路径 | 至少一次失败的开局 | 成败都有的开局 | 同次开局额外失败 | 分裂后总步数 |')
     print('|---|---:|---:|---:|---:|---:|')
