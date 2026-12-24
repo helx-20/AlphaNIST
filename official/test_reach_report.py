@@ -27,6 +27,13 @@ def test():
                         for n in names:
                             value=lambda term:terms[m+'_'+term].get(n,0)
                             assert value('endpoint')==value('open')+value('change')
+                if len(arms)>1:
+                    for name in names:
+                        def v(label):
+                            return terms[label].get(name,0)
+                        assert v('tree_plain_change')==v('tree_endpoint')-v('plain_endpoint')
+                        assert v('tree_plain_change')==v('tree_plain')-v('tree_plain_previous')
+                        assert v('tree_plain_open_change')==v('tree_open')-v('plain_open')
                 t={n:r[n] for n in names}
                 check_names(k,mode,a,t)
                 u=key(k,arms[0],a)

@@ -48,6 +48,11 @@ def route(k,which,a):
             spec[m+'_late']={before:1,key(k,m,k+1):-1}
     if len(group)>1:
         spec['tree_plain']={key(k,'tree',a):1,key(k,'plain',a):-1}
+        spec['tree_plain_previous']={prior(k,'tree',k+1):1,prior(k,'plain',k+1):-1}
+        spec['tree_plain_change']={key(k,'tree',a):1,key(k,'plain',a):-1,
+                                   prior(k,'tree',k+1):-1,prior(k,'plain',k+1):1}
+        spec['tree_plain_open_change']={key(k,'tree',a-1):1,key(k,'plain',a-1):-1,
+                                        prior(k,'tree',k):-1,prior(k,'plain',k):1}
     if which=='pool':
         for m in ('plain','tree'):
             new=key(k,m,a)
@@ -138,6 +143,12 @@ def run(root,k,which,a,reps=5000):
         for m in group:
             assert clean[m+'_endpoint']['net']==clean[m+'_open']['net']+clean[m+'_change']['net']
         if len(group)>1:
+            for metric,rows in result['pairs'].items():
+                for field in ('net','by_task','by_bank'):
+                    dif=lambda a,b:np.subtract(rows[a][field],rows[b][field])
+                    np.testing.assert_array_equal(rows['tree_plain_change'][field],dif('tree_plain','tree_plain_previous'))
+                    np.testing.assert_array_equal(rows['tree_plain_change'][field],dif('tree_endpoint','plain_endpoint'))
+                    np.testing.assert_array_equal(rows['tree_plain_open_change'][field],dif('tree_open','plain_open'))
             data={m:v['clean'] for m,v in panel.items()}
             kinds=['endpoint','open']+(['uniform'] if which=='pool' else [])
             for kind in kinds:
