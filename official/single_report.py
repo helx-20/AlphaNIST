@@ -6,8 +6,8 @@ import sys
 import numpy as np
 from freeze_report import POLICY,NETS,LAW,RISK,sha
 
-VER='fz4'
-CODE='fae081d034fcc94076b6e3f692c0fa39b3c16a2f3d7194e2cb840506eedfa51c'
+VER='fz6'
+CODE='5bef6f51a49b795d628c4e950554d834dab514e100f4c1ccccf6601e33c0c047'
 METHODS=('current','weighted')
 REPS=10000
 SEED=765004
