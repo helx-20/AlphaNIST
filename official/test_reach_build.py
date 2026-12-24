@@ -23,6 +23,8 @@ import pool_runtime
 m,k=sys.argv[1],int(sys.argv[2])
 cfg=phase(k)
 s=cfg['first']
+open_only=m!='flatplain' and k>=72
+budget=4000 if open_only else 5000
 if m=='flatplain':
     import wider_plan as plan
     from flat_source import law
@@ -40,27 +42,31 @@ else:
     torch.manual_seed(101)
     rng=Evolving(torch.arange(262144)%5,s+760000,torch.rand(262144,dtype=torch.float64))
     slot=rng.draw(4096)
-    for i,c in enumerate(schedule(5000)):
+    for i,c in enumerate(schedule(budget)):
         rng.tick=c.at
         rng.change(c.at,torch.rand(262144,dtype=torch.float64))
         for dt in (0,1):
             assert torch.equal(rng.mass(slot,torch.full_like(slot,(c.at+dt)*4096)),
                                (rng.p/rng.tables[i+dt]).float()[slot])
-        rng.draw(327)
+        if open_only and i==1:
+            assert rng.order[-1]==rng.total and not rng.draws[-1].any()
+        else:
+            rng.draw(327)
 assert list(plan.PARENTS)==[m] and plan.NAME==m and plan.SEEDS==(s,s+1)
-assert plan.AGES==tuple(range(1000*(k+1),1000*(k+6),1000))
+assert plan.AGES==tuple(range(1000*(k+1),1000*(k+1)+budget,1000))
 assert plan.START==plan.RECEIPT['actor']
-for n in (36,5000):
+assert plan.UPDATES==budget
+for n in (36,budget):
     t=Trial(m,s,n)
     assert t.entropy==.006 and t.seeds==(s,s+1)
     assert t.stem==f'Search{m.capitalize()}S{s}U{n}' and (t.arm=='tree')==(m=='growtree')
     if m!='flatplain':
-        assert [c.at for c in schedule(n)]==([512,1024] if n==36 else [64000,128000])
+        assert [c.at for c in schedule(n)]==([512,1152 if open_only else 1024] if n==36 else [64000,128000])
     alg=SimpleNamespace(pool_update=0,entropy_coef=.006)
     for i in range(1,n+1):
         before_update(alg,t,32*i)
-        assert alg.entropy_coef==(.006 if i<=(24 if n==36 else 4000) else 0.)
-for args in [(m,s-2,36),(m,s+2,5000),(m,s,7000),*( (x,s,5000) for x in METHODS if x!=m)]:
+        assert alg.entropy_coef==(.006 if open_only or i<=(24 if n==36 else 4000) else 0.)
+for args in [(m,s-2,36),(m,s+2,budget),(m,s,9000-budget),(m,s,7000),*( (x,s,budget) for x in METHODS if x!=m)]:
     try:
         Trial(*args)
     except AssertionError:
@@ -73,7 +79,7 @@ print(m,k,plan.SEEDS)
 def test():
     repo=Path(__file__).resolve().parents[1]
     with TemporaryDirectory() as tmp:
-        for k in (68,72):
+        for k in (68,72,76):
             for m in METHODS:
                 e=fake(m,k)
                 content=json.dumps(e).encode()

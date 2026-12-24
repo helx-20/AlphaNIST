@@ -13,6 +13,17 @@ RISK_CODE='634aa3e23c6847ffd86af435f74481d8f0fc14e2'
 EVEN_CODE='ad9a031bfe3bdecb32bbed076b3de21d63e95f2c'
 PILOT=36
 UPDATES=5000
+OPEN_UPDATES=4000
+
+
+def duration(m,k):
+    """k is the start of the new leg, in thousands. Only the risk legs change at 72k."""
+    assert m in METHODS and type(k) is int and k>=68 and k%4==0
+    return OPEN_UPDATES if m!='flatplain' and k>=72 else UPDATES
+
+
+def preceding(m,k):
+    return UPDATES if k==68 else duration(m,k-4)
 
 
 def phase(k):
@@ -29,7 +40,7 @@ def validate(e):
     cfg=phase(e['age']//1000)
     first=cfg['first']-2
     assert e['age']==cfg['age'] and m in METHODS
-    assert e['job']==f'Search{m.capitalize()}S{first}U5000' and e['seeds']==[first,first+1]
+    assert e['job']==f'Search{m.capitalize()}S{first}U{preceding(m,e["age"]//1000)}' and e['seeds']==[first,first+1]
     assert e['bank']==BANK and (e['entropy_on'],e['entropy_off'])==(4000,0)
     assert e['steps']==cfg['steps'] and e['count']==cfg['count']
     assert len(e['records'])==len(set(e['records']))==2 and 9.9999997e-6<=e['lr']<=.010001
@@ -71,7 +82,7 @@ def read(root,m,k):
         from more_state import ident,trace,cut,verified,TRAIN,SEEDS
         tag,n,arm=ident(m,age)
         trial=ident(m,old+PILOT)[0]
-    assert n==UPDATES and tuple(SEEDS)==(a['first']-2,a['first']-1)
+    assert n==preceding(m,k) and tuple(SEEDS)==(a['first']-2,a['first']-1)
     audit=Path(tag+'.json')
     log=Path(tag+'.log')
     report=json.loads(audit.read_bytes())
@@ -125,6 +136,10 @@ def read(root,m,k):
         assert d['after']==([] if flat else [64000,128000])
         assert d['versions'].shape==(len(d['after'])+1,262144)
         assert torch.equal(raw['p'],p) and torch.equal(d['versions'][-1],q)
+        if n==OPEN_UPDATES:
+            assert d['reset_offset'][-1]==d['total']==r['total_draws']
+            assert torch.count_nonzero(d['per_version'][-1])==0
+            assert d['tick']==128000 and raw['ticks']==128000
         assert torch.equal((raw['p']/d['versions'][-1]).float(),ratio)
         e['records'].append(r['record'])
         del d,raw
