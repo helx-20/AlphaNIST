@@ -152,6 +152,14 @@ def block(runner,copier,index,net,timer,centers,tables,audit=False):
                 est=lengths(tables[t],val,p)
                 choice=select(order,active,origin,mix,p,est)
                 src,dst=choice.source,choice.destination
+                # Export only observations from before the first divergent action.
+                cloud=obs['perception'].reshape(FULL,768,3)[:,::16].flatten(1)
+                features=torch.cat((obs['policy'],cloud),1)
+                assert features.shape==(FULL,294)
+                branch=dict(x=features[src].cpu(),age=t,src=src.cpu(),dst=dst.cpu(),
+                    key=copier.acc.sampled_slots[src].cpu(),val=val[src].cpu(),p=p[src].cpu(),
+                    temporal=timer.observed[src].cpu(),estimate=est[src].cpu(),
+                    observed={k:z[src].cpu() for k,z in obs.items()})
                 if len(src):
                     copier.copy(src,dst,obs)
                     active[dst]=True
@@ -173,6 +181,12 @@ def block(runner,copier,index,net,timer,centers,tables,audit=False):
         live,active=mask(active,st.dones[...,0].bool())
         duration+=live.long().sum(0)
         mass=adv*live
+        if not cal and t==at:
+            both=torch.stack((src,dst),1)
+            branch.update(adv=adv[0,both].cpu(),actions=st.actions[0,both].cpu(),
+                         dist=[z[0,both].cpu() for z in st.distribution_params])
+            for z in branch['dist']:
+                assert torch.allclose(z[:,0],z[:,1],rtol=0.,atol=1.e-5)
         if cal:
             full_gradient(alg.actor,st,mass*origin.to(mass),accum)
         else:
@@ -191,7 +205,7 @@ def block(runner,copier,index,net,timer,centers,tables,audit=False):
         entry.update(counts=[len(stats[t]) for t in TIMES],time=float(wt),steps=int(duration.sum()))
         return entry,dict(vector=accum.cpu(),time=wt.cpu(),parts=stats)
     entry.update(summarize(ref,src,dst,tally,origin,task,duration,choice,centers,at))
-    return entry,None
+    return entry,branch
 
 
 def measure(runner,trial):
