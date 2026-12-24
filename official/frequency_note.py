@@ -50,9 +50,14 @@ def show(folder,end):
     final=success['difference'+str(end)]
     print('# 每 1,000 轮与每 2,000 轮更新一次的比较\n')
     text='预定终点' if end==69 else '中间检查点'
-    print(f"第 {end*1000:,} 轮是{text}。每 1,000 轮更新的策略比每 2,000 轮更新的策略净增成功 {signed(final['net'])} 局，差值和配对 95% 区间为 {estimate(final,final['net'])} 个百分点。\n")
+    net=final['net']
+    change=('多' if net>0 else '少')+f'成功 {abs(net):,} 局' if net else '成功数相同'
+    if end==65:
+        print(f"第 65,000 轮，两条策略都还没有用新增风险表采到的数据做过优化。此时每千轮更新组相对每两千轮更新组{change}，差值和配对 95% 区间为 {estimate(final,net)} 个百分点。这是训练本身的差异，尚不能归因于更新频率。\n")
+    else:
+        print(f"第 {end*1000:,} 轮是{text}。每千轮更新组相对每两千轮更新组{change}，差值和配对 95% 区间为 {estimate(final,net)} 个百分点。\n")
     print('两条都从同一份 64,000 轮不分裂策略、风险模型和开局表出发。额外两次更新发生在 65,000、67,000 轮。两条都在 66,000、68,000 轮更新，68,000 轮以后才关熵。[事先约定的对照](FREQUENCY_CN.md)\n')
-    print('| 轮次 | 每千轮更新 | 每两千轮更新 | 净增成功局数 | 差值与 95% 区间（百分点） | 安全失败增减 | 纯超时增减 |')
+    print('| 轮次 | 每千轮更新 | 每两千轮更新 | 成功局数差 | 差值与 95% 区间（百分点） | 安全失败增减 | 纯超时增减 |')
     print('|---:|---:|---:|---:|---|---:|---:|')
     for t in range(65,end+1):
         k=f'difference{t}'
