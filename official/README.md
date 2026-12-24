@@ -13,7 +13,7 @@
 | 问题 | 结果和方法 |
 |---|---|
 | 哪种方法入选？ | [七种方法的成功率、分任务和同时区间](CATALOG_RANK_CN.md) · [锁定记录](replicaChoice63.json) |
-| 从哪里开始，和谁比？ | [起点与历史经验](BASELINE_CN.md) · [官方配置续训](OFFICIAL_CN.md) · [官方续训到 69,000 轮](SPAN_CN.md) · [同预算均匀 PPO 和换种子规则](REPLICATION_CN.md) · [换训练种子结果](FRESH_CN.md) · [有条件的逐槽历史补测](EXPLORATION_CN.md) |
+| 从哪里开始，和谁比？ | [起点与历史经验](BASELINE_CN.md) · [官方配置续训](OFFICIAL_CN.md) · [官方续训到 69,000 轮](SPAN_CN.md) · [同预算均匀 PPO 和换种子规则](REPLICATION_CN.md) · [换训练种子结果](FRESH_CN.md) · [有条件的逐槽历史补测](EXPLORATION_CN.md) · [风险占比与三选一规则](SHARE_CN.md) |
 | 五个任务怎样一起抽样？ | [全库初态与跨任务分裂](GLOBAL_CN.md) · [逐槽历史和轻量分裂](CATALOG_CN.md) · [各任务实际份额](CATALOG_TRAFFIC_CN.md) |
 | 怎样区分训练记录和评测成绩？ | [统计口径](TRAIN_GAP_CN.md) · [按开局概率还原后的差距](GLOBAL_GAP_CN.md) |
 | 对同一条均匀策略，哪些表更能找出失败？ | [全库风险排序](UNIFORM_TRANSFER_CN.md) · [任务比例和任务内选槽](UNIFORM_FACTOR_CN.md) · [按局长折算至相同步数](UNIFORM_BUDGET_CN.md) · [七档风险占比](UNIFORM_STRENGTH_CN.md) · [分段改变占比](MIXTURE_CN.md) |
