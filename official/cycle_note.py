@@ -63,7 +63,10 @@ def table(d,arms):
             d1=d['desc'][a]['groups'][k]
             q=stats['comparisons'][a][k]
             n=d1['n']
-            exp=sum(i['expected'] for i in d1['by_task'])
+            if k=='head':
+                exp=d['pred'][a][k]['forecast']*n
+            else:
+                exp=sum(i['expected'] for i in d1['by_task'])
             print(f"| {a} | {title(k)} | {n:,} | {exp/n:.1f} | {d1['d']/n:.1f} | {pct(q['net'])} | {span(q.get('joint'))} |")
     print('\n## 所选来源的任务构成\n')
     print('| 选源规则 | '+' | '.join(TASKS)+' |')
