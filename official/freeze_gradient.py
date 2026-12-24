@@ -18,7 +18,7 @@ def targets(alg,obs,events):
     assert st.step==32
     results={}
     for name,cls in [('native',ForkReturns),('retained',SurvivorReturns)]:
-        if not events and name=='retained':
+        if name=='retained' and (not events or all(p.keep.numel()==0 for _,p in events)):
             break
         if not events:
             alg.compute_returns(obs)

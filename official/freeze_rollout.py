@@ -72,6 +72,12 @@ def batch(runner,method,index,net,timer,copier,warm,at=None):
     term=raw.termination_manager.get_term
     forks=copies=0
     event=None
+    spare=os.environ.get('FROZEN_SPARE')=='yes'
+    if spare:
+        from fresh_split import allocate,check_fresh,check_reward,rank_failure
+        assert at is None and method in ('control','roulette','fresh') and warm%32==0
+        entry['allocation']=[]
+        renewal=torch.zeros((warm+32,2),device=device,dtype=torch.long)
     for tick in range(warm+32):
         local=tick-warm
         if local==0:
@@ -79,13 +85,26 @@ def batch(runner,method,index,net,timer,copier,warm,at=None):
             entry['incoming']=[int((weight==x).sum()) for x in levels]
             entry['before']=random_stamp(device)
             assert sum(entry['incoming'])==4096 and age.max()<350
+        if spare:
+            renewal[tick,0]=(age==0).sum()
+            if tick:
+                torch._assert_async(((age==0)==done).all(),'unmatched renewal flags')
         if tick and tick%8==0 and method!='control' and (at is None or local==at):
             feats=torch.cat((obs['policy'],obs['perception'].reshape(4096,768,3)[:,::16].flatten(1)),1)
             prob=net(feats).softmax(1)
             score=timer.score(feats,prob[:,1])
             origin=draw.ratio[acc.sampled_slots.long()]
-            p=choose(method,acc.sampled_cells.long()%5,age,weight,score,
-                     prob[:,1:].sum(1).clamp(0.,1.),origin,coin)
+            if spare:
+                s=rank_failure(prob,origin)
+                p,quota=allocate(method,age,weight,s,coin)
+                entry['allocation'].append((tick,*quota))
+                if method=='fresh':
+                    torch._assert_async(done[p.dst].all(),'not a natural renewal')
+                if tick==8:
+                    entry['initial_wish']=fingerprint([p.src])
+            else:
+                p=choose(method,acc.sampled_cells.long()%5,age,weight,score,
+                         prob[:,1:].sum(1).clamp(0.,1.),origin,coin)
             if at is not None:
                 from single_cost import prepare
                 assert len(p.src)>0 and event is None and (weight==1).all()
@@ -95,14 +114,21 @@ def batch(runner,method,index,net,timer,copier,warm,at=None):
                 entry['pre_action']=random_stamp(device)
             if len(p.src):
                 if local>=0:
-                    truncate(alg,obs,p.dst,local+32)
+                    if method=='fresh':
+                        previous=check_fresh(alg.storage,p.dst,local)
+                    else:
+                        truncate(alg,obs,p.dst,local+32)
                     if local:
                         edges.append((local,p))
                     activity.append([local,len(p.src),len(p.dst)])
                 copier.copy(p.src[p.owner],p.dst,obs)
                 transfer(weight,last,p)
+                if method=='fresh' and local>=0:
+                    check_reward(alg.storage,p.dst,local,previous)
                 forks+=len(p.src)
                 copies+=len(p.dst)
+        if spare:
+            renewal[tick,1]=(age==0).sum()
         if local>=0:
             w=weight*draw.ratio[acc.sampled_slots.long()]
             laws.append(w)
@@ -129,7 +155,14 @@ def batch(runner,method,index,net,timer,copier,warm,at=None):
     assert mass.shape==(32,4096) and 0<mass.min() and mass.max()<2.8
     entry.update(totals=totals.tolist(),mass=float(mass.double().sum()),drawn=draw.total,
                  copies=copies,forks=forks,active=activity,end=random_stamp(device))
+    if spare:
+        assert int(renewal[:,0].sum()+(age==0).sum())==draw.total
+        assert int((renewal[:,0]-renewal[:,1]).sum())==(copies if method=='fresh' else 0)
+        entry['starts']=renewal.tolist()
+        entry['unused_final']=int((age==0).sum())
     variants=targets(alg,obs,edges)
+    if method=='fresh':
+        variants={'native':variants['native']}
     if at is not None:
         from single_cost import measure_cost
         assert len(activity)==1 and event is not None and entry['incoming']==[0,0,4096,0]
@@ -160,9 +193,12 @@ def measure(runner,trial):
     begin=int(os.environ['FROZEN_BEGIN'])
     blocks=int(os.environ['FROZEN_COUNT'])
     warm=int(os.environ['FROZEN_WARM'])
-    assert method in ('control','current','binary','weighted')
+    spare=os.environ.get('FROZEN_SPARE')=='yes'
+    assert method in (('control','roulette','fresh') if spare else ('control','current','binary','weighted'))
     one=os.environ.get('FROZEN_SINGLE')=='yes'
-    if one:
+    if spare:
+        assert not one and (warm,blocks,begin) in ((352,64,1000),(352,2,1100),(32,2,1200),(352,1,1250))
+    elif one:
         assert method in ('current','weighted')
         assert (warm,blocks,begin) in ((352,64,500),(352,4,600),(32,2,700),(352,1,800))
     else:
