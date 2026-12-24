@@ -1,4 +1,5 @@
-"""Independent check of the 64k restart and the measured cost of changing refit frequency."""
+"""Verify the paired 64k or 72k restart and measure refit cost from iteration logs."""
+from dataclasses import dataclass
 import hashlib
 import json
 import math
@@ -20,6 +21,49 @@ TRIALS={
 LOCK='142f514cdca01d3271ee1d67a32085c57eccc8f361c3a692895a54365c076654'
 
 
+@dataclass(frozen=True)
+class Plan:
+    start:int
+    stop:int
+    at:int
+    seeds:tuple
+    trials:dict
+    lock:str
+
+    @property
+    def updates(self):
+        return self.stop-self.start
+
+    @property
+    def ticks(self):
+        return self.updates*32
+
+    @property
+    def periods(self):
+        assert self.ticks%BLOCK==0
+        return self.ticks//BLOCK
+
+    @property
+    def shared(self):
+        return 'shared'+str(self.start//1000)
+
+    def parent(self,path):
+        assert file_hash(path)==self.lock
+        data=json.loads(path.read_bytes())
+        source=data['growplain'] if self.start==64000 else data
+        assert source['age']==self.start and source['at']==self.at
+        if self.start==72000:
+            assert source['source']=='growplain' and source['entropy_off']==0
+        return source
+
+
+ORIGINAL=Plan(64000,69000,192000,SEEDS,TRIALS,LOCK)
+OPEN=Plan(72000,76000,128000,(74,75),{
+    'two':('SearchGrowplainS74U4000','ca85061c5b88f49a4369e77dfc3857e8aa1e7bdf',(64000,128000)),
+    'one':('SearchRapidplainS74U4000','4174431483afb6dce95d91a58a3f96e4cab4c5c3',(32000,64000,96000,128000))},
+    '7b6895a0759926b7cd2d1b0d3e2636d16142ee3f95cf22480c1d145639313fec')
+
+
 def file_hash(path):
     with path.open('rb') as f:
         h=hashlib.sha256()
@@ -35,8 +79,8 @@ def fingerprint(*values):
     return h.hexdigest()
 
 
-def clock(lines,at,updates=5000):
-    """Time the whole update including refit, relative to its 20 neighbors on each side."""
+def clock(lines,at,updates=5000,start=64000):
+    """Time the whole update including refit, relative to 40 nearby non-refit updates."""
     times=[]
     ids=[]
     events=[]
@@ -44,7 +88,7 @@ def clock(lines,at,updates=5000):
     for line in lines:
         if 'Learning iteration ' in line:
             number,total=map(int,re.findall(r'Learning iteration (\d+)/(\d+)',line)[0])
-            assert total==64001+updates
+            assert total==start+1+updates
             ids.append(number)
         if 'Iteration time:' in line:
             t=float(re.findall(r'Iteration time:\s+(\d+\.\d+)s',line)[0])
@@ -60,13 +104,19 @@ def clock(lines,at,updates=5000):
             assert rank in pending and tick==events[-1]==32*(len(times)+1)
             pending.remove(rank)
     assert tuple(events)==tuple(at) and not pending
-    assert len(times)==updates and ids==list(range(64001,64001+updates))
+    assert len(times)==updates and ids==list(range(start+1,start+1+updates))
     rows=[]
     for tick in at:
         i=tick//32-1
-        assert 20<=i<updates-20 and not tick%32
-        ref=times[i-20:i]+times[i+1:i+21]
-        assert len(ref)==40
+        assert not tick%32
+        if i==updates-1:
+            assert i>=40
+            neighbors=list(range(i-40,i))
+        else:
+            assert 20<=i<updates-20
+            neighbors=[j for j in range(i-20,i+21) if j!=i]
+        assert len(neighbors)==40 and not any(32*(j+1) in at for j in neighbors)
+        ref=[times[j] for j in neighbors]
         base=statistics.median(ref)
         rows.append(dict(at=tick,iteration=ids[i],actual=times[i],base=round(base,3),
                          excess=round(times[i]-base,3)))
@@ -75,8 +125,8 @@ def clock(lines,at,updates=5000):
                 events=rows,excess=excess,share=excess/sum(times))
 
 
-def check_actions(a):
-    assert [r['seed'] for r in a]==list(SEEDS)
+def check_actions(a,seeds=SEEDS):
+    assert [r['seed'] for r in a]==list(seeds)
     for r in a:
         assert len(r['before'])==len(r['after'])==len(r['actions'])==32
         for key in ('before','after','actions'):
@@ -85,9 +135,9 @@ def check_actions(a):
         assert all(l!=u for l,u in zip(r['before'],r['after'],strict=True))
 
 
-def action_match(a,b):
-    check_actions(a)
-    check_actions(b)
+def action_match(a,b,seeds=SEEDS):
+    check_actions(a,seeds)
+    check_actions(b,seeds)
     out=[]
     for x,y in zip(a,b,strict=True):
         row=dict(seed=x['seed'],same_update=x['update']==y['update'])
@@ -111,6 +161,7 @@ def tape(s,seed,edges,through,first_q):
     assert n>WIDTH and at[WIDTH]>0 and at[-1]<=through and torch.all(at[1:]>=at[:-1])
     boundaries=torch.searchsorted(at.contiguous(),torch.tensor(edges,dtype=at.dtype),right=True).tolist()
     assert boundaries==s['reset_offset']
+    assert all(0<t<=through for t in edges) and list(edges)==sorted(set(edges))
     tables=s['versions']
     assert torch.equal(first_q,tables[0])
     assert tables.shape==(len(edges)+1,SIZE) and tables.dtype==torch.float64
@@ -119,52 +170,53 @@ def tape(s,seed,edges,through,first_q):
     for j,(lo,hi) in enumerate(zip([0,*boundaries],[*boundaries,n],strict=True)):
         cdf=tables[j].cumsum(0)
         cdf[-1]=1.
-        assert lo<hi
+        assert lo<hi or (j==len(edges)>0 and edges[-1]==through and lo==hi==n)
         lookup=torch.searchsorted(cdf,u[lo:hi],right=True)
         assert torch.equal(ids[lo:hi],lookup)
         assert torch.equal(s['per_version'][j],torch.bincount(lookup,minlength=SIZE))
     return u,ids,at,boundaries
 
 
-def read_run(key,folder,source):
-    stem,rev,edges=TRIALS[key]
+def read_run(key,folder,source,plan=ORIGINAL):
+    seeds=plan.seeds
+    stem,rev,edges=plan.trials[key]
     path=folder/(stem+'.json')
     audit=json.loads(path.read_bytes())
     log=path.with_suffix('.log')
     assert file_hash(log)==audit['log'] and audit['stem']==stem and audit['code']==rev
-    assert audit['updates']==5000 and audit['age']==69000 and audit['ticks']==TICKS
+    assert audit['updates']==plan.updates and audit['age']==plan.stop and audit['ticks']==plan.ticks
     assert audit['start']==audit['parent']==source['actor'] and audit['initial_lr']==source['lr']
     assert audit['arm']=='control' and audit['method']=='growplain' and not audit['solver_faults']
-    assert audit['entropy_on']==4000 and audit['entropy_off']==1000
-    assert audit['model']['optimizer_steps']==1380020 and audit['total']['steps']==TICKS*2*WIDTH
+    assert audit['entropy_on']==4000 and audit['entropy_off']==plan.updates-4000
+    assert audit['model']['optimizer_steps']==20*(plan.stop+1) and audit['total']['steps']==plan.ticks*2*WIDTH
     assert tuple(v['at'] for v in audit['changes'])==edges
     assert tuple(v['fit']['at'] for v in audit['refresh'])==edges
-    assert [v['seed'] for v in audit['ranks']]==list(SEEDS)
+    assert [v['seed'] for v in audit['ranks']]==list(seeds)
     assert audit['reference']['size']==SIZE and audit['bank']==audit['reference']['bank']
     for k in ('model','risk','table','ratio'):
         assert source[k]==audit['reference'][k]
     prev=source['model']
     for change,r in zip(audit['changes'],audit['refresh'],strict=True):
         assert r['fit']['previous']==prev and r['sha']==change['sha']
-        assert r['fit']['seed']==454731+320000+change['at']
+        assert r['fit']['seed']==454731+32*(plan.start-54000)+change['at']
         assert change['network']==r['fit']['current']
         prev=change['network']
-    check_actions(audit['actions'])
-    timing=clock(log.read_text().splitlines(),edges)
+    check_actions(audit['actions'],seeds)
+    timing=clock(log.read_text().splitlines(),edges,plan.updates,plan.start)
     return audit,dict(stem=stem,audit=file_hash(path),log=audit['log'],model=audit['model']['sha'],
                       timing=timing,raw_failures=audit['total']['failed'],starts=sum(audit['total']['draws']))
 
 
-def record(root,key,audit,j):
-    stem,_,edges=TRIALS[key]
-    seed=SEEDS[j]
+def record(root,key,audit,j,plan=ORIGINAL):
+    stem,_,edges=plan.trials[key]
+    seed=plan.seeds[j]
     folder=root/'target20'/'search'/stem
     path=folder/f'control-{seed}.pt'
     prior=folder/f'first-block-{seed}.pt'
     r=audit['ranks'][j]
     assert file_hash(path)==r['record']
     d=torch.load(path,weights_only=True,map_location='cpu')
-    assert d['ticks']==TICKS and d['material']==r['material'] and d['mode']=='control'
+    assert d['ticks']==plan.ticks and d['material']==r['material'] and d['mode']=='control'
     assert d['initial']==r['initial']==audit['initial'][j]
     assert d['bank']==audit['bank'] and d['seed']==seed==r['seed']
     p,q=d['p'],d['q']
@@ -172,7 +224,7 @@ def record(root,key,audit,j):
     assert fingerprint(p,q)==audit['reference']['table']
     assert fingerprint(ratio)==audit['reference']['ratio']
     s=d['draw_summary']
-    u,ids,at,offsets=tape(s,seed,edges,TICKS,q)
+    u,ids,at,offsets=tape(s,seed,edges,plan.ticks,q)
     assert len(u)==r['total_draws']==sum(r['draws'])
     assert offsets==r['versions']==[event['offsets'][j] for event in audit['changes']]
     assert torch.equal(d['first'],ids[:WIDTH])
@@ -201,32 +253,31 @@ def paired(x,y):
                 records=[z['record'] for z in (x,y)],blocks=[z['prior'] for z in (x,y)])
 
 
-def run(root,folder,lock):
-    assert file_hash(lock)==LOCK
-    source=json.loads(lock.read_bytes())['growplain']
-    assert source['age']==64000 and source['at']==192000
+def run(root,folder,lock,plan=ORIGINAL):
+    source=plan.parent(lock)
     results={}
     audits={}
-    for key in TRIALS:
-        audits[key],results[key]=read_run(key,folder,source)
+    for key in plan.trials:
+        audits[key],results[key]=read_run(key,folder,source,plan)
     a,b=audits.values()
     for k in ('sim','initial_lr','bank','initial','first','reference','entropy_on','entropy_off'):
         assert a[k]==b[k],k
-    actions=action_match(a['actions'],b['actions'])
+    actions=action_match(a['actions'],b['actions'],plan.seeds)
     ranks=[]
-    for j,s in enumerate(SEEDS):
+    for j,s in enumerate(plan.seeds):
         assert a['ranks'][j]['material']==b['ranks'][j]['material']
-        row=paired(*(record(root,key,d,j) for key,d in audits.items()))
+        row=paired(*(record(root,key,d,j,plan) for key,d in audits.items()))
         ranks.append(dict(row,seed=s))
     assert ranks[0]['uniform']!=ranks[1]['uniform']
     for i,info in enumerate(results.values()):
         assert sum(r['sizes'][i] for r in ranks)==info['starts']
     cost=results['one']['timing']['excess']-results['two']['timing']['excess']
-    return dict(source=LOCK,actor=source['actor'],table=source['table'],bank=a['bank'],order=list(TRIALS),
+    return dict(source=plan.lock,actor=source['actor'],table=source['table'],bank=a['bank'],order=list(plan.trials),
                 actions=actions,ranks=ranks,results=results,excess_change=round(cost,3))
 
 
 if __name__=='__main__':
     torch.set_num_threads(4)
-    assert len(sys.argv)==3
-    print(json.dumps(run(Path(sys.argv[1]),Path('.'),Path(sys.argv[2])),allow_nan=False,indent=2))
+    assert len(sys.argv)==3 or sys.argv[3:]==['--open72']
+    plan=OPEN if len(sys.argv)==4 else ORIGINAL
+    print(json.dumps(run(Path(sys.argv[1]),Path('.'),Path(sys.argv[2]),plan),allow_nan=False,indent=2))

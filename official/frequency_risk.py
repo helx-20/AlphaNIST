@@ -6,30 +6,29 @@ import sys
 import numpy as np
 import torch
 
-from frequency_clock import BLOCK,LOCK,SEEDS,SIZE,TICKS,TRIALS,WIDTH,file_hash,fingerprint,read_run,tape
+from frequency_clock import BLOCK,OPEN,ORIGINAL,SIZE,WIDTH,fingerprint,file_hash,read_run,tape
 
 CUTS=(.01,.10)
-ROOT=64000
-END=69000
 LIFE=350
 
 
-def schedule(i):
+def schedule(i,plan=ORIGINAL):
     """No look-ahead. Even when no switch occurred, apply the same boundary to both donors."""
-    assert 0<=i<5 and TICKS==5*BLOCK
+    assert 0<=i<plan.periods
     lo=i*BLOCK+int(i>0)
     hi=(i+1)*BLOCK-LIFE
     return lo,hi
 
 
-def labels(i):
+def labels(i,plan=ORIGINAL):
     """The 1k arm has a table at every boundary, the 2k arm only at even ones."""
-    assert 0<=i<5
-    name=lambda j:'shared64' if j==0 else 'one'+str(64+j)
+    assert 0<=i<plan.periods
+    start=plan.start//1000
+    name=lambda j:plan.shared if j==0 else 'one'+str(start+j)
     active=[name(i)]
     if i>0:
         active.append(name(i-1))
-    active.append('two'+str(64+i//2*2) if i>=2 else 'shared64')
+    active.append('two'+str(start+i//2*2) if i>=2 else plan.shared)
     return list(dict.fromkeys(active))
 
 
@@ -126,10 +125,10 @@ def compare(mass,names,keeps):
     return dict(total=mass.sum(1).tolist(),scores=res,delta=diffs)
 
 
-def rank(root,key,audit,j):
-    stem,_,edges=TRIALS[key]
+def rank(root,key,audit,j,plan=ORIGINAL):
+    stem,_,edges=plan.trials[key]
     folder=root/'target20'/'search'/stem
-    seed=SEEDS[j]
+    seed=plan.seeds[j]
     proof=audit['ranks'][j]
     data={}
     for kind,digest in (('control','record'),('coverage-control','coverage')):
@@ -137,7 +136,7 @@ def rank(root,key,audit,j):
         assert file_hash(path)==proof[digest]
         data[kind]=torch.load(path,weights_only=True,map_location='cpu',mmap=True)
     rec,bill=data.values()
-    assert rec['ticks']==bill['ticks']==TICKS and rec['seed']==proof['seed']==seed
+    assert rec['ticks']==bill['ticks']==plan.ticks and rec['seed']==proof['seed']==seed
     assert rec['mode']=='control' and rec['material']==proof['material']
     assert rec['initial']==proof['initial']==audit['initial'][j] and rec['bank']==audit['bank']
     assert bill['fields']==['index','root','slot','safety','weight','normalized_weight','draw_multiplicity']
@@ -147,34 +146,34 @@ def rank(root,key,audit,j):
     v,count=torch.unique(p,return_counts=True)
     assert len(v)==5 and torch.max((v*count-.2).abs())<1.e-14
     ds=rec['draw_summary']
-    _,ids,at,offset=tape(ds,seed,edges,TICKS,q)
+    _,ids,at,offset=tape(ds,seed,edges,plan.ticks,q)
     assert offset==proof['versions']==[r['offsets'][j] for r in audit['changes']]
     assert len(ids)==proof['total_draws'] and torch.equal(rec['first'],ids[:WIDTH].long())
     tables=ds['versions']
-    names=['shared64']+[key+str(64+i//BLOCK) for i in edges]
+    names=[plan.shared]+[key+str(plan.start//1000+i//BLOCK) for i in edges]
     assert len(names)==len(tables)
     for a,b,c in zip(tables[:-1],tables[1:],audit['changes'],strict=True):
         assert abs((a-b).abs().sum().item()/2-c['tv'])<1.e-12
     p=p.numpy()
     rows=bill['rows'].numpy()
     assert rows.shape==(proof['raw_failures'],7) and rows[:,3].sum()==proof['safety']
-    outcomes=resolve(ds['resets'].numpy(),rows,edges,tables.numpy(),p,TICKS,WIDTH)
+    outcomes=resolve(ds['resets'].numpy(),rows,edges,tables.numpy(),p,plan.ticks,WIDTH)
     assert len(outcomes[0])==proof['unique_failed_starts']
     periods=[]
-    for i in range(5):
-        first,last=schedule(i)
+    for i in range(plan.periods):
+        first,last=schedule(i,plan)
         a,b=np.searchsorted(edges,[first,last],side='left')
-        assert a==b and names[a] in labels(i)
+        assert a==b and names[a] in labels(i,plan)
         mass,info=bins(first,last,at.numpy(),ids.numpy(),outcomes,p,tables[a].numpy())
         periods.append((mass,dict(info,seed=seed,active=names[a])))
     return p.copy(),{k:t.numpy().copy() for k,t in zip(names,tables,strict=True)},periods
 
 
-def collect(root,key,audit,cache):
-    total=[np.zeros((4,SIZE)) for _ in range(5)]
-    samples=[[] for _ in range(5)]
+def collect(root,key,audit,cache,plan=ORIGINAL):
+    total=[np.zeros((4,SIZE)) for _ in range(plan.periods)]
+    samples=[[] for _ in range(plan.periods)]
     for j in range(2):
-        p,versions,periods=rank(root,key,audit,j)
+        p,versions,periods=rank(root,key,audit,j,plan)
         for name,value in {'p':p,**versions}.items():
             assert np.array_equal(value,cache.setdefault(name,value))
         for i,(mass,info) in enumerate(periods):
@@ -185,37 +184,41 @@ def collect(root,key,audit,cache):
     return total,samples
 
 
-def run(root,folder,lock):
-    assert file_hash(lock)==LOCK
-    source=json.loads(lock.read_bytes())['growplain']
-    assert source['age']==64000 and source['at']==192000
+def run(root,folder,lock,plan=ORIGINAL):
+    source=plan.parent(lock)
     cache={}
     runs={}
     summary={}
-    for key in TRIALS:
-        audit,meta=read_run(key,folder,source)
+    for key in plan.trials:
+        audit,meta=read_run(key,folder,source,plan)
         assert audit['bank']==audit['reference']['bank']
-        runs[key]=collect(root,key,audit,cache)
+        runs[key]=collect(root,key,audit,cache,plan)
         summary[key]=dict(stem=meta['stem'],audit=meta['audit'],records=[
             {k:r[k] for k in ['seed','record','coverage']} for r in audit['ranks']])
     p=cache.pop('p')
-    assert set(cache)==set().union(*(set(labels(i)) for i in range(5)))
+    used=set().union(*(set(labels(i,plan)) for i in range(plan.periods)))
+    terminal={k+str(plan.stop//1000) for k,(_,_,ticks) in plan.trials.items() if ticks[-1]==plan.ticks}
+    assert not used & terminal and set(cache)==used | terminal
+    # Terminal versions have zero draws. Do not use them to rank earlier data.
+    for name in terminal:
+        cache.pop(name)
     keep={k:top(q,p) for k,q in cache.items()}
     tables={k:fingerprint(torch.from_numpy(p),torch.from_numpy(q)) for k,q in cache.items()}
-    assert tables['shared64']==source['table']
+    assert tables[plan.shared]==source['table']
     events=[]
-    for i in range(5):
-        first,last=schedule(i)
+    for i in range(plan.periods):
+        first,last=schedule(i,plan)
         donors={}
         for key,(masses,samples) in runs.items():
-            cmp=compare(masses[i],labels(i),keep)
+            cmp=compare(masses[i],labels(i,plan),keep)
             donors[key]=dict(cmp,active=samples[i][0]['active'],ranks=samples[i])
-        events.append(dict(age=ROOT+i*1000,first=first,last=last,tables=labels(i),donors=donors))
-    return dict(lock=LOCK,actor=source['actor'],runs=summary,target='0.2 / task size',cuts=CUTS,
+        events.append(dict(age=plan.start+i*1000,first=first,last=last,tables=labels(i,plan),donors=donors))
+    return dict(lock=plan.lock,actor=source['actor'],runs=summary,target='0.2 / task size',cuts=CUTS,
                 measures=['births','failed','safety','timeout'],tables=tables,events=events)
 
 
 if __name__=='__main__':
-    assert len(sys.argv)==3
+    assert len(sys.argv)==3 or sys.argv[3:]==['--open72']
+    plan=OPEN if len(sys.argv)==4 else ORIGINAL
     torch.set_num_threads(4)
-    print(json.dumps(run(Path(sys.argv[1]),Path('.'),Path(sys.argv[2])),indent=2,allow_nan=False))
+    print(json.dumps(run(Path(sys.argv[1]),Path('.'),Path(sys.argv[2]),plan),indent=2,allow_nan=False))
