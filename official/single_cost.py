@@ -73,6 +73,37 @@ def oracle(actor,st,lanes,coeff):
     return torch.cat([p.flatten() for p in grad1])
 
 
+def full_oracle(actor,st,lanes,coeff):
+    """Support exactly one virtual path in each batch of 4,096 real observations."""
+    assert lanes.shape==coeff.shape==(32,) and st.actions.shape[:2]==(32,4096)
+    pars=[p for p in actor.parameters() if p.requires_grad]
+    result=torch.zeros(sum(p.numel() for p in pars),dtype=torch.float64,device=coeff.device)
+    gap=coeff.new_zeros(())
+    # Reproduce both the input shapes and the actor's stochastic forward call.
+    with torch.enable_grad(),torch.random.fork_rng(devices=[coeff.device.index]):
+        for t in range(32):
+            actor(st.observations[t],stochastic_output=True)
+            logp=actor.get_output_log_prob(st.actions[t]).flatten()
+            gap=torch.maximum(gap,(logp.detach()-st.actions_log_prob[t].flatten()).abs().max())
+            loss=-(logp[lanes[t]]*coeff[t])
+            grads=torch.autograd.grad(loss,pars)
+            result.add_(torch.cat([x.flatten() for x in grads]))
+    assert gap==0.,gap.item()
+    return result.float()
+
+
+def wide_paths(actor,st,path,c):
+    """Pad only the number of paths in the work list, never the trajectory."""
+    n,d=path.shape
+    assert 1<=n<=128 and d==32 and path.shape==c.shape
+    extra=128-n
+    padded=torch.cat((path,path[:1].expand(extra,d)))
+    weights=torch.cat((c,c.new_zeros((extra,d))))
+    out=score_vectors(actor,st,padded,weights)
+    torch._assert_async((out[n:]==0).all(),'padded path contribution')
+    return out[:n].clone()
+
+
 def prepare(local,p,score,probs,age,task,origin,critic,obs):
     """All covariates fixed before roulette and before observing future noises."""
     prob=probs[:,1:].sum(1).clamp(0.,1.)
@@ -146,11 +177,19 @@ def measure_cost(alg,event,probe_seed=None):
             parent=torch.cat((p.src[group_ids].repeat_interleave(k),survivors))
             dst=torch.cat((child,survivors))
             path,c=coefficient(t,alg.gamma*alg.lam,parent,dst,feats[:,2],raw,done)
-            z=score_vectors(alg.actor,st,path,c)
+            z=wide_paths(alg.actor,st,path,c)
             assert z.shape==(len(dst),1749136) and torch.isfinite(z).all()
             if j==0:
                 for at in (1,len(child)):
-                    ref=oracle(alg.actor,st,path[at],c[at])
+                    ref=full_oracle(alg.actor,st,path[at],c[at])
+                    if probe is not None:
+                        tiny=oracle(alg.actor,st,path[at],c[at])
+                        sample=wide_paths(alg.actor,st,path[at:at+1],c[at:at+1])[0]
+                        eps=ref.norm().clamp_min(1.e-7)
+                        gap=(z[at]-sample).norm()/eps
+                        print('PATH_WIDTH',t,k,at,((tiny-ref).norm()/eps).item(),
+                              ((z[at]-ref).norm()/eps).item(),gap.item(),flush=True)
+                        assert gap<.001,gap.item()
                     err=(ref-z[at]).norm()/ref.norm().clamp_min(1.e-7)
                     assert err<.001,err.item()
                     check.append(err.item())

@@ -1,7 +1,7 @@
 """Check per-line scores against direct autograd, and virtual GAE paths by enumeration."""
 from types import SimpleNamespace
 import torch
-from single_cost import coefficient,oracle,score_vectors,savings
+from single_cost import coefficient,oracle,score_vectors,savings,wide_paths
 from torch import nn
 
 
@@ -48,6 +48,9 @@ def main():
                     expected=0. if h[t:u,j].any() else float(w[s]*value[u,j])
                 assert abs(float(c[i,u])-expected)<2.e-6
         z=score_vectors(actor,st,a,c)
+        for length in (1,5,len(c)):
+            padded=wide_paths(actor,st,a[:length],c[:length])
+            torch.testing.assert_close(padded,z[:length],rtol=3.e-5,atol=3.e-5)
         ref=torch.stack([oracle(actor,st,r,rw) for r,rw in zip(a,c)])
         torch.testing.assert_close(z,ref,rtol=3.e-5,atol=3.e-5)
         # Scatter shared prefix coefficients before reducing. Check against a
