@@ -6,8 +6,8 @@ import torch
 from freeze_report import POLICY,NETS,LAW,RISK,D,sha
 from cycle_rule import length_fit,FULL,TIMES
 
-VER='fz8'
-CODE='798988498aaf978a6c88b03736b85443dae547eafaf129c363b0e00df06bbea9'
+VER='fz9'
+CODE='b332cffa84d089404a34e98599c970aea62d462fc4a6e372060e95e295963445'
 PREFIX=Path("data/target20/search/SearchGrowplainS74U36")
 
 
