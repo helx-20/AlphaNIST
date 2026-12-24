@@ -31,6 +31,30 @@ def render(root,end):
     print()
     print('官方采样器按最近成功率分配初态权重，在七类初态和五个任务间做四轮行列归一化。最后按五个任务归一化，每项任务的目标份额为 20%。每次重启的首批 8,192 局单列。各任务用时不同，开局份额和仿真步数份额会有差异。')
     print()
+    if end==69:
+        parent=json.loads((root/'strideParent69.json').read_bytes())
+        assert parent['record']==r['release']
+        assert parent['sim']=='2b21af59b17d7dd645db68b61eb457d396cfbf9f'
+        assert parent['config']['params/env.yaml']=='df2534f3c0e9cde7c43c1ebe0fd74f29c421593622850eca53cdb291068deccc'
+        print('## 同一任务里哪些初态更常被抽到？')
+        print()
+        print('59,000 到 69,000 轮使用的官方实现，对每个初态取最近最多 50 次记录的成功率 p。'
+              '归一化前的权重为 `0.0001 + p^0.66 × (1−p)^0.34`，在 66% 达到最高。最近 50 局都成功或都失败时只剩下限。')
+        print()
+        print('| 50 次记录中成功 | 成功率 | 原始权重 | 相对最高权重 |')
+        print('|---:|---:|---:|---:|')
+        weight=lambda p:.0001+p**.66*(1-p)**.34
+        for count in (0,1,25,33,45,48,49,50):
+            v=weight(count/50)
+            print(f'| {count} | {count/50:.0%} | {v:.6f} | {v/weight(.66):.3%} |')
+        print()
+        print(f'例如同一任务和初态类别内，49 次成功相对 50 次成功的权重约为 {weight(.98)/weight(1):,.0f} 倍，'
+              f'48 次成功又比 49 次高 {weight(.96)/weight(.98)-1:.1%}。'
+              '这是固定历史下的权重比。不同初态类别的归一化因子可能不同，不能把这个数直接用于跨任务比较。')
+        print()
+        print('表内是公式举例，未统计训练中各个成功率实际出现的次数。'
+              '按[官方训练的配置和源码版本](strideParent69.json)核对了 BalancedVariantScore、BetaSamplingScore 与 SuccessMonitor。')
+        print()
     for p in paths:
         s=p['overall']
         total=sum(s['done'])
