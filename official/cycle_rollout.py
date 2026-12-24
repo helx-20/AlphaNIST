@@ -133,6 +133,11 @@ def block(runner,copier,index,net,timer,centers,tables,audit=False,head=None):
     term=raw.termination_manager.get_term
     parts={}
     evidence=[]
+    endpoints=None
+    fact=index>=5000
+    if fact:
+        import cycle_factor
+        assert centers is not None and head is not None
     cal=centers is None
     at=TIMES[index%4]
     if cal:
@@ -159,7 +164,13 @@ def block(runner,copier,index,net,timer,centers,tables,audit=False,head=None):
                     from fork_head import forecast,merit
                     pred=forecast(head,features,val,order.new_full(order.shape,t))
                     learned=merit(pred,origin)
-                choice=select(order,active,origin,mix,p,est,learned=learned)
+                if fact:
+                    grid=cycle_factor.columns(origin,pred)
+                    assert torch.equal(learned,grid[:,-1])
+                    choice=cycle_factor.select(order,active,grid,est)
+                    endpoints=cycle_factor.Endpoints(choice.source,choice.destination)
+                else:
+                    choice=select(order,active,origin,mix,p,est,learned=learned)
                 src,dst=choice.source,choice.destination
                 branch=dict(x=features[src].cpu(),age=t,src=src.cpu(),dst=dst.cpu(),
                     key=copier.acc.sampled_slots[src].cpu(),val=val[src].cpu(),p=p[src].cpu(),
@@ -169,6 +180,8 @@ def block(runner,copier,index,net,timer,centers,tables,audit=False,head=None):
                     branch['panel']={k:y.cpu().clone() for k,y in dict(x=features,v=val,p=p,
                             active=active,origin=origin,estimate=est,order=order,
                             y=pred,score=learned).items()}
+                if fact:
+                    branch['panel']['grid']=grid.cpu()
                 if len(src):
                     copier.copy(src,dst,obs)
                     active[dst]=True
@@ -183,6 +196,8 @@ def block(runner,copier,index,net,timer,centers,tables,audit=False,head=None):
             obs,reward,done,extra=env.step(actions)
             alg.process_env_step(obs,reward,done,extra)
             faults+=term('solver_fault').long().sum()
+            if endpoints is not None:
+                endpoints.step(term,done)
             copier.restore(done.bool().flatten())
         alg.compute_returns(obs)
         assert st.step==32
@@ -214,6 +229,9 @@ def block(runner,copier,index,net,timer,centers,tables,audit=False,head=None):
         entry.update(counts=[len(stats[t]) for t in TIMES],time=float(wt),steps=int(duration.sum()))
         return entry,dict(vector=accum.cpu(),time=wt.cpu(),parts=stats)
     entry.update(summarize(ref,src,dst,tally,origin,task,duration,choice,centers,at))
+    if fact:
+        branch.update(endpoints.close(at,duration))
+        entry['rules']=list(cycle_factor.RULES)
     return entry,branch
 
 
@@ -240,7 +258,7 @@ def measure(runner,trial):
     head=None
     if start>=4000:
         from fork_head import load_frozen
-        assert method=='judge' and (start,blocks) in ((4000,32),(4032,32),(4200,4))
+        assert method=='judge' and (start,blocks) in ((4000,32),(4032,32),(4200,4),(5000,32),(5032,32),(5200,4))
         head=load_frozen(os.environ['FORK_FILE'],os.environ['FORK_PIN'],runner.env.device)
     else:
         assert (start,blocks) in {
