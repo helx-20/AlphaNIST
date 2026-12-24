@@ -135,6 +135,43 @@ def peaks(arms,indices,samples):
     return dict(count=n,radius=radius,arms=rows)
 
 
+def changes(indices,samples,contrasts):
+    """Change in success gap over 4,000 updates with paired starts at both ages."""
+    table={}
+    errors=[]
+    for x,y in PAIRS:
+        end=min(max(indices[x]),max(indices[y]))
+        for a in range(BASE+7,end+1):
+            for suffix,base in [('level','four'),('mean','blocks')]:
+                left=contrasts[f'{x}.{a}.{base}']
+                right=contrasts[f'{y}.{a}.{base}']
+                then=contrasts[f'{x}-{y}.{a-4}.{suffix}']
+                now=contrasts[f'{x}-{y}.{a}.{suffix}']
+                n=left['n']
+                assert n==right['n']==then['n']==now['n']
+                task=[i-j for i,j in zip(left['task'],right['task'],strict=True)]
+                net=left['net']-right['net']
+                assert net==sum(task)==now['net']-then['net']
+                pp=net/(1024*n)
+                assert abs(pp-now['pp']+then['pp'])<1.e-10
+                def gap(b):
+                    block=window(b) if n==4 else [b]
+                    assert len(block)==n
+                    f,g=([indices[m][z] for z in block] for m in (x,y))
+                    return (samples[:,f]-samples[:,g]).mean(axis=1)
+                z=gap(a)-gap(a-4)
+                errors.append(abs(z-pp))
+                table[f'{x}-{y}.{a}.{suffix}']=dict(age=a*1000,reference=(a-4)*1000,
+                    n=n,net=net,pp=pp,task=task,safety=left['safety']-right['safety'],
+                    timeout=left['timeout']-right['timeout'],single=np.percentile(z,[2.5,97.5]).tolist())
+    assert len(table)==len(errors)>0
+    radius=float(np.percentile(np.max(errors,axis=0),95))
+    for r in table.values():
+        assert r['net']+r['safety']+r['timeout']==0
+        r['simultaneous']=[r['pp']-radius,r['pp']+radius]
+    return dict(count=len(table),table=table,radius=radius)
+
+
 def family(points,indices,samples):
     assert tuple(indices)==ARMS and len(points)==samples.shape[1]
     assert samples.ndim==2 and np.isfinite(samples).all() and len(samples)>=100
@@ -184,7 +221,7 @@ def family(points,indices,samples):
     for c in contrasts.values():
         c['simultaneous']=[c['pp']-radius,c['pp']+radius]
     return dict(series=arm,contrasts=contrasts,radius=radius,comparisons=len(contrasts),
-                peaks=peaks(arm,indices,samples))
+                peaks=peaks(arm,indices,samples),changes=changes(indices,samples,contrasts))
 
 
 def run(root,last):

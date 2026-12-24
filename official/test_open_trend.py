@@ -43,6 +43,23 @@ def main():
     assert c['tree.61.four']['net']==12 and 'tree.60.blocks' not in c
     assert c['plain.61.blocks']['safety']==-32 and c['plain.61.four']['timeout']==0
     assert d['peaks']['count']==10+15+21 and d['peaks']['radius']==0
+    changes=d['changes']
+    assert changes['count']==8 and changes['radius']==0
+    change=changes['table']
+    assert change['plain-official.61.level']['net']==4
+    assert change['plain-official.61.mean']['net']==16
+    assert change['plain-official.61.level']['pp']==change['plain-official.61.mean']['pp']==4/1024
+    assert change['tree-official.61.mean']['pp']==8/1024
+    assert change['tree-plain.62.mean']['task']==[16,0,0,0,0]
+    assert 'tree-plain.63.mean' not in change and 'tree-plain.60.mean' not in change
+    # A paired perturbation shared by two policies cancels in their gap but not against the third.
+    t=sim.copy()
+    for m in ('plain','tree'):
+        t[:50,ix[m][61]]+=8/1024
+    v=family(rows,ix,t)['changes']
+    assert v['radius']==8/1024
+    assert v['table']['tree-plain.61.level']['single']==[4/1024]*2
+    assert v['table']['plain-official.61.mean']['single']==[4/1024,6/1024]
     x=d['peaks']['arms']['tree']['comparisons']
     assert x['previous']['overlap']==3 and x['previous']['net']==12
     assert x['distinct']==x['adjacent'] and x['distinct']['net']==48
