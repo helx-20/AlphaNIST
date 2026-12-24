@@ -27,6 +27,13 @@ def device(name,bank):
     return ((k-1)%2 if k else int('tree' in name or name.startswith(('moreflat','even'))))
 
 
+def check_schedule(kind,age,v):
+    key(kind,age)
+    start=59000 if kind=='span' else 64000
+    end=69000 if kind=='span' else 68000
+    assert v['entropy_on']==min(age,end)-start and v['entropy_off']==max(0,age-end)
+
+
 def source(root,name):
     kind,age=parse(name)
     if kind=='span':
@@ -56,7 +63,7 @@ def source(root,name):
     assert v['age']==age and path.name==f'model_{age}.pt' and not v['solver_faults']
     if start==64000:
         assert v['ticks']==(age-start)*32
-    assert v['entropy_on']==min(age,68000)-start and v['entropy_off']==max(0,age-68000)
+    check_schedule(kind,age,v)
     return path,dict(sha=v['model']['sha'],release=digest(path.parent/'record.json'),
                      **{k:v[k] for k in ('age','parent','log','first','pilot','lr','entropy_on','entropy_off',*extra)})
 

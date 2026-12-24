@@ -30,7 +30,8 @@ def dummy(folder,kind,t):
         if k.startswith(kind):
             age=int(k[-2:])*1000
             d['training'][k].update(parent=d['training'][base]['sha'],age=age,
-                                    entropy_on=min(age,68000)-start,entropy_off=max(0,age-68000))
+                                    entropy_on=age-start if kind=='span' else min(age,68000)-start,
+                                    entropy_off=0 if kind=='span' else max(0,age-68000))
     for r in d['records']:
         for tag in ('logs','models'):
             r[tag]=project(r[tag])

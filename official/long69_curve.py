@@ -18,7 +18,7 @@ def plot(kind,rows,old,dest,preview=False):
     for v in list(rows.values())+([old] if old else []):
         assert v['clean']+v['safety']+v['timeout']==102400
     x=np.array(list(rows))
-    closed=end==69
+    closed=end==69 and kind!='span'
     ink='#153348'
     tone='#415f71'
     grid='#dae5eb'
@@ -70,7 +70,10 @@ def plot(kind,rows,old,dest,preview=False):
     b.set_ylim(0,b.get_ylim()[1]*1.1)
     b.yaxis.set_major_locator(MaxNLocator(5,integer=True))
     line1=f'从 {start},000 轮重新启动仿真，恢复该组策略与优化器。'
-    line1+='底纹为关熵的最后 1,000 轮。' if closed else '续训段仍在开熵，计划完成 68,000 轮后关熵训练 1,000 轮。'
+    if kind=='span':
+        line1+='官方组全程开熵，熵系数为 0.006。'
+    else:
+        line1+='底纹为关熵的最后 1,000 轮。' if closed else '续训段仍在开熵，计划完成 68,000 轮后关熵训练 1,000 轮。'
     label(.059,.078,line1,10.5,tone)
     label(.059,.04,'成功、安全失败和纯超时三类互斥。各组仅训练一次，曲线不反映更换训练种子产生的波动。',10.5,tone)
     fig.savefig(dest,dpi=148,facecolor='white')

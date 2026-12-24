@@ -13,7 +13,7 @@ from span_restore import BASE,OPEN,PARENT,SEEDS,SIM,SOURCE,START_LR,entropy,stem
 from light_report import checkpoint
 from state_risk import digest,load
 
-TRAIN='7b3ca22c5435039e61e2f8750cb67c7ce400b12b'
+TRAIN='981acb3416e6c8e33ef1d9abf23be65a5621470d'
 AGES=tuple(range(60000,69001,1000))
 PILOT=36
 UPDATES=10000

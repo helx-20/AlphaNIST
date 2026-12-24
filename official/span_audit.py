@@ -1,4 +1,4 @@
-"""Verify every checkpoint, entropy transition, initialization and the two adaptive catalogs."""
+"""Verify every checkpoint, entropy coefficient, initialization and the two adaptive catalogs."""
 import json
 from pathlib import Path
 import sys

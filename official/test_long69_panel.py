@@ -29,7 +29,8 @@ def fixture(folder,which,t,source):
         if k in KINDS:
             start=59000 if k=='span' else 64000
             d['training'][m].update(parent=digest(PREVIOUS[k]+str(start//1000)),
-                                    entropy_on=min(age,68000)-start,entropy_off=max(0,age-68000))
+                                    entropy_on=age-start if k=='span' else min(age,68000)-start,
+                                    entropy_off=0 if k=='span' else max(0,age-68000))
         d['totals'][m]=dict(source['totals'][ref],sha=digest(m))
         d['counts'][m]=source['counts'][ref]
         for i,z in enumerate(d['records']):
@@ -62,6 +63,21 @@ def test():
         for k in KINDS:
             for t in range(60000 if k=='span' else 65000,69001,1000):
                 fixture(folder,k,t,x)
+        from long69_source import check_schedule
+        from long69_note import series
+        good=dict(entropy_on=10000,entropy_off=0)
+        check_schedule('span',69000,good)
+        reject(check_schedule,'moreplain',69000,good)
+        bad=dict(entropy_on=9000,entropy_off=1000)
+        reject(check_schedule,'span',69000,bad)
+        series(folder,'span',69000)
+        path=folder/'long69span69.json'
+        original=path.read_bytes()
+        changed=json.loads(original)
+        changed['training']['span69'].update(bad)
+        path.write_text(json.dumps(changed))
+        reject(series,folder,'span',69000)
+        path.write_bytes(original)
         for g in ('pair','pool','all'):
             d,f=fixture(folder,g,69000,x)
             out=StringIO()

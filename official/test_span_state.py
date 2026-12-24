@@ -1,4 +1,4 @@
-"""Exercise the complete pilot and the production switching boundary, including invalid histories."""
+"""Exercise the complete pilot and the production entropy checks, including invalid histories."""
 import json
 from span_state import trace,steps,TRAIN,PARENT,SIM,START_LR,SEEDS,stem,cut
 from span_transfer import members
@@ -17,7 +17,7 @@ def series(n,seen):
     rows=[]
     for i in range(1,seen+1):
         rows.append(f'AUDIT {32*i} [0, {i}, 0, 0, 0] lr {START_LR}')
-        coef=.006 if i<={36:24,10000:9000}[n] else 0.
+        coef=.006
         rows.extend(f'LONG_STEP {s} {i} {coef} {START_LR} {START_LR}' for s in SEEDS)
     return rows
 
@@ -43,10 +43,10 @@ def test():
     raw=pilot()
     assert callable(audit)
     r=trace(raw.encode(),59036)
-    assert r['entropy_on']==24 and r['entropy_off']==12
+    assert r['entropy_on']==36 and r['entropy_off']==0
     assert cut((raw+'LONG_DONE 70 36\n').encode(),59036)==raw.encode()
     for a,b in [('CAP 0.0','CAP 0.9'),('BalancedVariantScore','Fake'),('59001','54001'),('9961603072','9961603073'),
-                ('LONG_STEP 70 25 0.0 ','LONG_STEP 70 25 0.006 '),('LONG_STEP 71 24','LONG_STEP 70 24'),
+                ('LONG_STEP 70 25 0.006 ','LONG_STEP 70 25 0.0 '),('LONG_STEP 71 24','LONG_STEP 70 24'),
                 ('1180020','1180000'),('1499','1550'),(' 36, 0, 0, 0]',' 36, 1, 0, 0]'),
                 ('"completed": 0','"completed": 1'),('ADAPTIVE_FIRST','POOL_START bad\nADAPTIVE_FIRST'),
                 ('HOST_RUN','SOLVER_FAULT\nHOST_RUN')]:
@@ -56,8 +56,8 @@ def test():
     a,lr=steps(rows,10000,10000)
     assert a.shape==(10000,5) and len(lr)==10000
     i=9000*3+1
-    assert rows[i].startswith('LONG_STEP 70 9001 0.0 ')
-    rows[i]=rows[i].replace(' 0.0 ',' 0.006 ')
+    assert rows[i].startswith('LONG_STEP 70 9001 0.006 ')
+    rows[i]=rows[i].replace(' 0.006 ',' 0.0 ')
     reject(steps,rows,10000,10000)
     reject(cut,raw.encode(),69000)
     assert 'model_69000.pt' in members(69000)
@@ -65,4 +65,4 @@ def test():
 
 if __name__=='__main__':
     test()
-    print('official restart prefix and both entropy schedules passed')
+    print('official restart prefix and constant entropy schedule passed')

@@ -28,7 +28,7 @@ def inspect(folder,age):
     r=trace((folder/log).read_bytes(),age)
     pr=json.loads(pilot.read_bytes())
     assert r['stem']==tag and pr['stem']==stem(36) and pr['code']==TRAIN and pr['parent']==PARENT
-    assert pr['entropy_on']==24 and pr['entropy_off']==12 and pr['solver_faults']==0
+    assert pr['entropy_on']==36 and pr['entropy_off']==0 and pr['solver_faults']==0
     path=folder/model
     info=confirm_model(path,age,r['lr'])
     r.update(model=info,pilot=digest(pilot),config={k:digest(folder/k) for k in params})

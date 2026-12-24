@@ -26,7 +26,8 @@ def draw(data,path):
     def txt(x,y,s,size=11,c=ink,bold=False,ha='left'):
         fig.text(x,y,s,size=size,color=c,weight='bold' if bold else 'normal',va='center',ha=ha)
     txt(.052,.924,'延长到第 69,000 轮的五任务平均成功率',21,ink,True)
-    txt(.053,.848,'每个检查点 102,400 局，使用固定五库。左图为开熵阶段，右图为最后 1,000 轮关熵后的结果。',11.5,tone)
+    note='大库各组最后 1,000 轮关熵。'+('官方组全程开熵。' if 'span' in data else '')
+    txt(.053,.848,'每个检查点 102,400 局。左图至 68,000 轮，右图为 69,000 轮。'+note,11.5,tone)
     for j,k in enumerate(data):
         color,marker=STYLE[k]
         x0=.054+.226*j
