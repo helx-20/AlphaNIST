@@ -162,11 +162,11 @@ def worker(folder,r,arm,n):
     return dict(seed=u,n=len(at),used=len(v),tasks=by_task,periods=by_window)
 
 
-def run(root,n):
+def run(root,n,*,methods=METHODS):
     assert n in (36,4000)
     out={}
     anchors=[]
-    for method,stem in METHODS.items():
+    for method,stem in methods.items():
         name=stem+'S74U'+str(n)
         path=Path(name+'.json')
         d=json.loads(path.read_bytes())

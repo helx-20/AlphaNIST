@@ -148,10 +148,10 @@ def combine(items):
     return {k:sum(v[k] for v in items) for k in items[0]}
 
 
-def run(root,n,*,detail=False):
+def run(root,n,*,detail=False,methods=METHODS):
     assert n in (36,4000)
     out={}
-    for method,stem in METHODS.items():
+    for method,stem in methods.items():
         name=stem+'S74U'+str(n)
         report=Path(name+'.json')
         record=json.loads(report.read_bytes())
