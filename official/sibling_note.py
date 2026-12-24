@@ -25,7 +25,12 @@ def render(root,device):
     if device=='cpu':
         print(f"\n**CPU 复算，待原卡复核。** 使用采样时存下的动作、均值和标准差计算高斯对数概率的导数。在 CPU 上重建均值网络对参数的导数。CPU 重放均值与原卡的最大绝对差为 {r['max_abs']:.5f}，逐维除以动作标准差后的最大差为 {r['max_scaled']:.5f}。后者不能当作梯度误差的上界。")
     else:
-        print(f"\n已用原训练卡和原矩阵乘精度复算，输入补齐到每批 4,096 道。均值与采集记录的最大绝对差为 {r['max_abs']:.7g}。")
+        assert r['width']==4096 and r['cards']==[0,1,6,7]
+        print(f"\n在原采集卡上按原矩阵乘精度复算，输入补齐到每批 4,096 道。选中来源和副本放回各自道号，其余道不贡献梯度。逐维均值与采集记录的最大绝对差为 {r['max_abs']:.7g}。高斯密度导数在采集时的均值、标准差和动作上计算。")
+        old=json.loads((root/'siblingGradient76cpu.json').read_bytes())
+        assert all(old[k]==r[k] for k in ('archive','residual','model','workers','dimensions'))
+        dif=max(abs(row[z]['change']-old['arms'][k][z]['change']) for k,row in r['arms'].items() for z in ('half','one'))
+        print(f"\n以两路分开反传得到的 G 和 H 为准。八个方差变化估计相对[原 CPU 结果](siblingGradient76cpu.json)最多偏移 {dif*100:.4f} 个百分点。")
     print('\n## 实际首步梯度与优势平方和的变化\n')
     print('将 A、B 分别换为 A−βB、B−βA。下表均相对 β=0，负值表示减小。优势平方和按开局权重平方加权，梯度一列保留批内所有对之间的交叉项。区间同时覆盖四种选源和两个非零系数。')
     print('\n| 选源 | β | 优势平方和变化 | 首步梯度方差变化 | 同时 95% 区间 |')
@@ -62,6 +67,16 @@ $$G=\sum\frac w2(S_1 A+S_2 B),\qquad H=\sum\frac w2(S_1 B+S_2 A).$$
             print('| '+label+' | '+' | '.join(num(z) for z in d['arms'][k][field])+' |')
     print('\n分档按复制前的失败概率预测，左闭右开，最后一档含上端点。风险档在各选源规则中所占比例不同。')
     print('\n在冻结策略且两路独立时，另一条路径提供与本路动作无关的基线。实际 PPO 还会标准化优势、裁剪概率比并重复更新。这项诊断没有包含共享前缀、后续动作、其余开局与首步之间的协方差，不能按首步数量比例推算整批收益，也不能据此判断最终成功率。')
+    if device=='cuda':
+        print('\n## 两种反向传播次序的影响\n')
+        print('把两路系数先加到源道再反传，与在原道号分别反传比较。每个误差先按单卡、单批、选源规则计算梯度差的二范数，再除以分开反传时的梯度范数。下表列各自最大值。最后两列检验半减是否受浮点运算次序影响，分别给出直接对互减后的优势反传与用 G−0.5H 重组的相对误差，以及两种半减方差变化估计之差。')
+        print('\n| 选源 | 合并道号 G | 合并道号 H | 合并道号半减 | 原道号直接半减与线性重组 | 方差变化之差（百分点） |')
+        print('|---|---:|---:|---:|---:|---:|')
+        for k,label in LABEL.items():
+            z=r['arms'][k]
+            err=' | '.join(f'{v:.4%}' for v in z['max_relative'])
+            print(f"| {label} | {err} | {100*z['check']['gap']:+.5f} |")
+        print('\n[原道号重放](sibling_device.py) · [独立小网络对照](test_sibling_device.py)')
     print('\n[优势汇总](siblingResidual76.json) · [梯度结果]('+f+') · [首步梯度重建](sibling_gradient.py) · [协方差和区间](sibling_analysis.py) · [验证](test_sibling_gradient.py)')
 
 
