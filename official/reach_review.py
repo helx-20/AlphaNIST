@@ -5,9 +5,10 @@ import json
 from pathlib import Path
 import re
 import sys
-from reach_parent import validate,EVEN_CODE,RISK_CODE
+from reach_parent import validate,EVEN_CODE,RISK_CODE,duration,preceding
 
 TRAIN='d441cd8fc5fcfb61c705fb12057867c59b65354e'
+OPEN_TRAIN='ca85061c5b88f49a4369e77dfc3857e8aa1e7bdf'
 SOURCES={
     'more_state.py':'e7998580fc158ad140f2d62efd83b125e95b4e79241033b5c2851eb476294786',
     'more_transfer.py':'d1dce3d98d1a4b299d1e59580308aaaf0f09be613792c1f6ce97a09fa1d0bc47',
@@ -29,9 +30,11 @@ def files(pin):
     raw=(pin/'reach.json').read_bytes()
     parent=json.loads(raw)
     cfg=validate(parent)
-    if parent['age']>68000:
-        assert parent['code']==TRAIN
     m=parent['source']
+    k=parent['age']//1000
+    if k>68:
+        assert parent['code']==(TRAIN if preceding(m,k)==5000 else OPEN_TRAIN)
+    continuous=duration(m,k)==4000
     flat=m=='flatplain'
     name='wider' if flat else 'more'
     age=cfg['age']
@@ -55,9 +58,9 @@ def files(pin):
     audit=name+'_audit.py'
     export=name+'_transfer.py'
     test='test_'+state
-    change(state,EVEN_CODE if flat else RISK_CODE,TRAIN)
+    change(state,EVEN_CODE if flat else RISK_CODE,OPEN_TRAIN if continuous else TRAIN)
     change(state,'S70U',f'S{first}U')
-    change(export,"'"+name+"69'",f"'reach{age//1000+5}'")
+    change(export,"'"+name+"69'",f"'reach{k+duration(m,k)//1000}'")
     if not flat:
         change(state,'SEEDS=(70,71)',f'SEEDS=({first},{first+1})')
         change(audit,"'finishParents65.json'","'reach.json'")
@@ -73,6 +76,31 @@ def files(pin):
                "other={x:'X'*len(v) for x,v in entry.items() if isinstance(v,str)}")
     else:
         change(audit,'Trial(NAME,70,',f'Trial(NAME,{first},')
+    if continuous:
+        # The second fit is at the very end. Only the next leg draws from this table.
+        change(state,'times=[512,1024]','times=[512,1152]')
+        change(state,'cutover=24 if n==PILOT else 4000','cutover=PILOT if n==PILOT else 4000')
+        change('flow_proof.py','assert (p/r).max()*4/3<2.8 and right>left',
+               'assert (p/r).max()*4/3<2.8\n'
+               '        if j==len(edges):\n'
+               '            assert summary["tick"]==edges[-1] and right==left==len(at)\n'
+               '        else:\n'
+               '            assert right>left')
+        change(test,'512 1024','512 1152')
+        change(test,'i<=24','i<=36')
+        change(test,'if i in (16,32):','if i in (16,36):')
+        change(test,"                if arm=='tree':","                if arm=='tree' and i<n:")
+        change(test,'16000 32000','16000 36000')
+        change(test,"r['entropy_on']==24 and r['entropy_off']==12","r['entropy_on']==36 and r['entropy_off']==0")
+        change(test,"'POOL_UPDATE 70 25 0.0','POOL_UPDATE 70 25 0.006'","'POOL_UPDATE 70 25 0.006','POOL_UPDATE 70 25 0.0'")
+        change(test,'FLOW_READY 0 1024','FLOW_READY 0 1152')
+        change(test,'GROW_SCORE 1 1024','GROW_SCORE 1 512')
+        change(test,'entry,5000,t//32','entry,4000,t//32',3)
+        change(test,'            assert len(refits(temp,entry,4000,t//32,False))==i',
+               """            if t==128000:
+                require_failure(lambda:refits(temp,entry,4000,t//32,False))
+                temp.extend([f"FLOW_END {j} {str(i)*64} 64000 128000" for j in range(2)])
+            assert len(refits(temp,entry,4000,t//32,False))==i""")
     # Distinguish elapsed simulator ticks (still 64000 and 128000) from absolute training ages.
     ages={'64000':age,'64001':age+1,'64036':age+36,'65000':age+1000,'65001':age+1001,
           '11000':age-53000,'11036':age-53000+36,'1280020':cfg['steps'],'11272323072':cfg['count']}

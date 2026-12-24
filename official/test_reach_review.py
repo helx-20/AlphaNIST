@@ -8,19 +8,21 @@ import sys
 from tempfile import TemporaryDirectory
 
 from reach_build import build as train
-from reach_parent import METHODS,phase
-from reach_review import build,TRAIN
+from reach_parent import METHODS,phase,duration,preceding
+from reach_review import build,TRAIN,OPEN_TRAIN
 from test_reach_parent import fake
 
 
 def test():
     repo=Path(__file__).resolve().parents[1]
     with TemporaryDirectory() as tmp:
-        for k in (68,72):
+        for k in (68,72,76):
             for m in METHODS:
                 e=fake(m,k)
                 if k>68:
-                    e['code']=TRAIN
+                    e['code']=TRAIN if preceding(m,k)==5000 else OPEN_TRAIN
+                n=duration(m,k)
+                end=k+n//1000
                 base=Path(tmp)/(m+str(k))
                 check=Path(tmp)/(m+str(k)+'_verify')
                 train(repo,base,json.dumps(e).encode(),True)
@@ -35,12 +37,12 @@ import {kind}_transfer as transfer
 import {kind}_audit
 from pathlib import Path
 from search_trial import Trial
-assert TRAIN=={TRAIN!r}
-for a in range({k+1},{k+6}):
+assert TRAIN=={(TRAIN if n==5000 else OPEN_TRAIN)!r}
+for a in range({k+1},{end+1}):
     m={m!r}
-    assert transfer.ident(m,a*1000)[0]==Trial(m,{stamp['first']},5000).stem
+    assert transfer.ident(m,a*1000)[0]==Trial(m,{stamp['first']},{n}).stem
     loc=transfer.location(Path('root'),m,a*1000)
-    assert loc.parts[-3]=='reach{k+5}' and str(a*1000)==loc.parts[-2]
+    assert loc.parts[-3]=='reach{end}' and str(a*1000)==loc.parts[-2]
 """
                 subprocess.run([sys.executable,'-c',command],cwd=tmp,env=env,check=True)
                 for n in ('state','audit','transfer'):
