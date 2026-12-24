@@ -39,7 +39,7 @@ def targets(alg,obs,events):
     return results
 
 
-def vector(alg,rewards,weights,chunk=8192):
+def vector(alg,rewards,weights,chunk=4096):
     """Both ranks normalize locally, average the gradient, then stop before clipping."""
     st=alg.storage
     n=st.num_transitions_per_env*st.num_envs
@@ -67,6 +67,14 @@ def vector(alg,rewards,weights,chunk=8192):
                 grad=torch.autograd.grad(loss,pars,retain_graph=(i<len(rewards)-1))
                 out[key].add_(torch.cat([v.flatten() for v in grad]))
     # Never allow a replay mismatch to invoke PPO clipping at the collection policy.
+    if err.item()>=.005:
+        with torch.no_grad(),torch.random.fork_rng(devices=[w.device.index]):
+            replay=[]
+            for t in range(32):
+                alg.actor(st.observations[t],stochastic_output=True)
+                gap=(alg.actor.get_output_log_prob(st.actions[t]).flatten()-st.actions_log_prob[t].flatten()).abs()
+                replay.append([int((gap>.0001).sum()),float(gap.mean()),float(gap.max())])
+            print('REPLAY_GAPS',replay,flush=True)
     assert err.item()<.005,err.item()
     for v in out.values():
         assert torch.isfinite(v).all()
