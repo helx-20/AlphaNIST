@@ -118,6 +118,24 @@ def outcome(d):
     print('\n每次按表和任务分层，配对重抽 37,530 个初态槽，三组四点共用同一次抽取。重抽 5,000 次，按各自重抽标准误缩放后，取 21 项绝对偏差最大值的 95% 分位数。21 项含三组比较各四个单点差、一个平均差、一个斜率差及一个前后半段差。终点差除以四的区间按原终点区间缩放。')
 
 
+def timing(root,point):
+    d=json.loads((root/'renewTime76.json').read_bytes())
+    assert set(d)==set(ARMS)
+    print('\n## 实际训练用时\n')
+    print('每组 4,000 轮共 1,048,576,000 个仿真步。下表按日志逐轮相加，另列两进程中较长的训练总计时。单位为分钟。')
+    print('\n| 训练 | 环境采样 | 学习与刷新 | 总计时 | 相对不分裂总用时 |')
+    print('|---|---:|---:|---:|---:|')
+    for m in ARMS:
+        r=d[m]
+        assert r['model']['sha']==point[m,76]['sha'] and [q['end'] for q in r['rows']]==[73000,74000,75000,76000]
+        assert abs(r['collect']+r['learn']-r['seconds'])<1.2
+        spent=max(r['training'])
+        pct=spent/max(d['plain']['training'])-1
+        print(f"| {TITLE[m]} | {r['collect']/60:.2f} | {r['learn']/60:.2f} | {spent/60:.2f} | {pct:+.2%} |")
+    print('\n学习计时含第 2,000 和 4,000 次更新时的风险刷新。总计时还包括分项外的开销，未加五库评测。三组使用同一台机器的不同双卡，且不完全同时运行。时间差只描述本次运行，不能全部归因于分裂。成功率与斜率仍按相同仿真预算比较。')
+    print('\n[计时数据](renewTime76.json) · [从训练日志复算](renew_time.py)')
+
+
 def render(root,through):
     point,train=collect(root,through)
     ref=json.loads((root/'steady76plain73.json').read_bytes())
@@ -153,6 +171,7 @@ def render(root,through):
     print('\n每个检查点都由单份策略随机采样动作，评测按 0.9 倍限幅，时限 15 秒。逐表卡号均为 0、0、1、0、1。已核验起点模型、两卡首轮状态、初态槽次序、五库及各评测的策略摘要。')
     links='[复算](renew_report.py) · [区间](renew_stats.py) · [测试](test_renew_report.py)'
     if through==76:
+        timing(root,point)
         links+=' · [三组联合汇总](renewJoint76.json)'
     print('\n'+links)
 
