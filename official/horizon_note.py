@@ -78,6 +78,15 @@ def render(root,group,k):
         if k==69:
             v=change(m,'four_change',69)
             row(TITLE[m],'后一段减前一段',f"{v['net']['clean']:+,}",f"{v['pp']/4:+.4f}",interval(v['interval']))
+    if k>=69:
+        lines.extend(['','## 是否只从中间低点回升？','',
+                      '这里的 65,000 轮是延训中仍开熵的检查点。把最初千轮和其后三千轮分开看，再直接比较 60,000 和 68,000 轮，可减少只看一个中间点带来的误判。'])
+        output('训练方式','开熵轮次（千轮）','成功局数变化','净差（局）','单项 95% 区间（百分点）')
+        for m in methods:
+            for kind,a,b in [('early',64,'open65'),('late','open65',68),('eight',60,68)]:
+                v=change(m,kind,69)
+                row(TITLE[m],f'{a}→{b}'.replace('open',''),f'{count(m,a):,} → {count(m,b):,}',
+                    f"{v['net']['clean']:+,}",interval(v['interval']))
     if group=='all':
         lines.extend(['','## 关熵终点相对均匀 PPO 的优势','',
                       '差距变化 = 当前终点相对均匀组的差值 − 上次终点相对均匀组的差值。正数表示相对改善。'])

@@ -6,7 +6,7 @@ from development_pairs import estimate
 
 def test():
     assert [label('plain',k) for k in schedule(69)]==[
-        'flowplain58','flowplain59','growplain60','growplain64','growplain65','moreplain68','moreplain69']
+        'flowplain58','flowplain59','growplain60','growplain64','growplain65','moreplain68','moreplain69','moreplain65']
     assert label('flat',65)=='even65' and label('flat',69)=='moreflat69'
     for last in (65,69):
         for arms in (ARMS,ARMS[:2],('plain',),('tree',),('flat',)):
@@ -24,7 +24,7 @@ def test():
     slots=rng.integers(0,18,size=shape)
     panel={}
     for m in ARMS:
-        for age in STAGES:
+        for age in schedule(69):
             x=rng.integers(0,14,size=shape)
             panel[label(m,age)]=dict(clean=x>1,timeout=x==0,safety=x==1,by100=x>3)
     # Match the public lane counts by tiling each toy lane into copies of one physical slot.
@@ -44,6 +44,8 @@ def test():
     for m in ARMS:
         def val(k):
             return rows[m+'_'+k]['net']['clean']
+        assert val('eight_69')==val('four_69')+val('four_65')
+        assert val('early_69')+val('late_69')==val('four_69')
         assert val('four_change_69')==val('four_69')-val('four_65')
         for age,n in ((65,6),(69,4)):
             p=str(age)

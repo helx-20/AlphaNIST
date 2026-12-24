@@ -27,7 +27,10 @@ METRICS=('clean','safety','timeout','by100')
 
 
 def label(m,k):
-    assert m in ARMS and k in STAGES
+    assert m in ARMS
+    if k=='open65':
+        return 'more'+m+'65'
+    assert k in STAGES
     if k<60:
         return ('flow'+m if m!='flat' else 'flatplain')+str(k)
     if k<68:
@@ -37,7 +40,9 @@ def label(m,k):
 
 def bind(root,m,k):
     key=label(m,k)
-    if k<60:
+    if k=='open65':
+        f,loader=f'long69{key}.json',longer
+    elif k<60:
         f,loader=f'catalog{k}.json',screen
     elif k<68 and m!='flat':
         f,loader=f'grow{k}.json',extension
@@ -49,16 +54,19 @@ def bind(root,m,k):
     report=json.loads(Path(f).read_bytes())
     verify(report)
     assert report['machine']=='original' and key in report['order']
+    base=64 if k=='open65' else STAGES[k]
+    off=0 if k=='open65' else int(k in END)*1000
+    k=65 if k=='open65' else k
     assert d==report['training'][key] and d['age']==k*1000 and path.name==f'model_{k}000.pt'
     assert digest(path)==d['sha']==report['totals'][key]['sha']
-    assert d['entropy_off']==int(k in END)*1000
-    assert d['entropy_on']+d['entropy_off']==(k-STAGES[k])*1000
+    assert d['entropy_off']==off
+    assert d['entropy_on']+d['entropy_off']==(k-base)*1000
     return path,d,f,report['records']
 
 
 def schedule(last):
     assert last in END[1:]
-    return [k for k in STAGES if k<=last]
+    return [k for k in STAGES if k<=last]+(['open65'] if last>=69 else [])
 
 
 def read(root,arms,last):
@@ -72,7 +80,8 @@ def read(root,arms,last):
         for k in schedule(last):
             name=label(m,k)
             path,d,f,rows=bind(root,m,k)
-            parent=OFFICIAL if STAGES[k]==54 else identity[label(m,STAGES[k])]
+            base=64 if k=='open65' else STAGES[k]
+            parent=OFFICIAL if base==54 else identity[label(m,base)]
             assert d['parent']==parent and d['sha'] not in identity.values()
             identity[name]=d['sha']
             inputs[f]=digest(Path(f))
@@ -114,6 +123,10 @@ def contrasts(arms,last):
             put(m,'four',a,{a-1:1,a-5:-1})
             if a>=69:
                 put(m,'four_change',a,{a-1:1,a-5:-2,a-9:1})
+        if last>=69:
+            put(m,'early',69,{'open65':1,64:-1})
+            put(m,'late',69,{68:1,'open65':-1})
+            put(m,'eight',69,{68:1,60:-1})
         if 'flat' in arms and m!='flat':
             for k in ends:
                 rules[f'{m}_gap_{k}']={label(m,k):1,label('flat',k):-1}
@@ -154,7 +167,7 @@ def measure(panel,slots,arms,last,reps=5000):
         sample=draws@vec
         assert abs(pp-net['clean']/1024)<1.e-10
         distance={65:6,69:4}.get(age)
-        span={'end':distance,'open':distance,'four':4,'cool':1}.get(kind)
+        span={'end':distance,'open':distance,'four':4,'cool':1,'early':1,'late':3,'eight':8}.get(kind)
         ci=np.percentile(sample,[2.5,97.5])
         row=dict(terms=coefs,net=net,clean_by_task=d['clean'].tolist(),pp=pp,interval=ci.tolist())
         if span:
@@ -173,6 +186,10 @@ def measure(panel,slots,arms,last,reps=5000):
             for metric in METRICS:
                 assert result[end]['net'][metric]==result[op]['net'][metric]+result[cool]['net'][metric]
             np.testing.assert_allclose(samples[end],samples[op]+samples[cool],rtol=0,atol=1.e-10)
+        if last>=69:
+            y=lambda key:samples[f'{m}_{key}']
+            np.testing.assert_allclose(y('four_69'),y('early_69')+y('late_69'),atol=1e-10,rtol=0)
+            np.testing.assert_allclose(y('eight_69'),y('four_65')+y('four_69'),atol=1e-10,rtol=0)
     simultaneous={}
     for name,labels in groups.items():
         errors=np.stack([samples[k]-result[k]['pp'] for k in labels],axis=1)
