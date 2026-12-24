@@ -23,6 +23,16 @@ def main():
         z=r['comparisons']['all'][k]
         assert abs(z['net']-truth[1][j]/truth[0])<1.e-12
         assert abs((z['joint'][1]-z['net'])/z['se']-r['multiplier'])<1.e-12
+    from cycle_analysis import HEAD_KEYS
+    t=paired(x,head=True)
+    for age in NAMES:
+        u=t['comparisons'][age]
+        assert tuple(u)==HEAD_KEYS
+        for i in (0,2,3):
+            m=HEAD_KEYS[i]
+            q=u['head_minus_'+m]
+            assert abs(u['head']['net']-u[m]['net']-q['net'])<1.e-12
+            assert q['joint'][0]<q['net']<q['joint'][1]
     x[:,:,3]=x[:,:,2]
     x[:,:,7]=x[:,:,6]
     tied=paired(x,1000)

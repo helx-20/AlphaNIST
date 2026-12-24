@@ -10,28 +10,33 @@ SEED=763061
 REPS=10000
 
 
-def estimate(x):
+HEAD=('random','head','weighted','duration')
+HEAD_KEYS=HEAD+tuple('head_minus_'+HEAD[j] for j in (0,2,3))
+
+
+def estimate(x,*,head=False):
     """x holds C,V,d[4],G[4] as per-start averages. Never divide by a per-group count."""
     assert x.shape[-1]==10 and np.isfinite(x).all()
     c,v=x[...,0:1],x[...,1:2]
     assert (c>0).all() and (x[...,2:6]>=0).all()
     d,g=x[...,2:6],x[...,6:10]
     raw=d*v-(c+d)*g
-    return (c*v)[...,0],np.concatenate((raw,raw[...,1:]-raw[...,0:1]),axis=-1)
+    diff=(raw[...,1:2]-raw[...,[0,2,3]]) if head else (raw[...,1:]-raw[...,0:1])
+    return (c*v)[...,0],np.concatenate((raw,diff),axis=-1)
 
 
-def paired(x,repeats=REPS,seed=SEED):
+def paired(x,repeats=REPS,seed=SEED,*,head=False):
     """Equal masses for the four fixed times, resample pairs of workers together."""
     assert x.ndim==3 and x.shape[0]==4 and x.shape[1]>0 and x.shape[2]==10
     n=x.shape[1]
     rng=np.random.default_rng(seed)
     avg=x.mean(1)
     avg=np.vstack([avg,avg.mean(0)])
-    base,point=estimate(avg)
+    base,point=estimate(avg,head=head)
     loc=rng.integers(0,n,size=(repeats,4,n))
     bs=x[np.arange(4)[None,:,None],loc].mean(2)
     bs=np.concatenate([bs,bs.mean(1,keepdims=True)],axis=1)
-    den,rep=estimate(bs)
+    den,rep=estimate(bs,head=head)
     allowed=(base>0).all() and (den>0).all()
     if not allowed:
         return dict(defined=False,averages=avg.tolist(),delta=point.tolist(),
@@ -50,7 +55,7 @@ def paired(x,repeats=REPS,seed=SEED):
     result={}
     for t,tag in enumerate(NAMES):
         vals=result[tag]={}
-        for m,name in enumerate(KEYS):
+        for m,name in enumerate(HEAD_KEYS if head else KEYS):
             z=float(p[t,m])
             e=float(sd[t,m])
             row=dict(net=z,change=float(point[t,m]),constant=bool(fixed[t,m]))

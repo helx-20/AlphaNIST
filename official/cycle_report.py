@@ -44,13 +44,14 @@ def check(row,pilot=False):
     return np.r_[x,time@use/POP,g@use/POP],data,use
 
 
-def details(rows):
-    records=[check(r,r['index']>=3200) for r in rows]
+def details(rows,*,head=False):
+    records=[check(r,r['index']%1000>=200) for r in rows]
     mat=np.concatenate([r[1] for r in records])
     use=np.concatenate([r[2] for r in records])
     totals=np.array([r['eligible'] for r in rows])
     groups={}
-    for j,k in enumerate(METHODS):
+    from cycle_analysis import HEAD
+    for j,k in enumerate(HEAD if head else METHODS):
         y=mat[use[:,j].astype(bool)]
         task=[]
         for number in range(5):
