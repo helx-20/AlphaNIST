@@ -51,6 +51,11 @@ def stats_test():
 
 
 if __name__=='__main__':
+    from price_pair import age_rows
+    for pilot,seq in [(True,np.arange(8910,8914)),(False,np.arange(8000,8256))]:
+        for i,key in enumerate(('32','64','96','128')):
+            np.testing.assert_array_equal(age_rows(seq,key,pilot),seq[seq%4==i])
+        np.testing.assert_array_equal(age_rows(seq,'all',pilot),seq)
     tables_test()
     stats_test()
     print('All price contrasts, old bootstrap IDs, shared-source cancellation and invalid variance checks passed')

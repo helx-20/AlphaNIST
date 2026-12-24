@@ -87,6 +87,12 @@ def reconcile(details,membership):
     return dict(groups=totals,overlap=overlap)
 
 
+def age_rows(a,key,pilot):
+    # The four pilot blocks start at 8910 (96,128,32,64); formal runs start at 8000 and 8128.
+    start=8910 if pilot else 8000
+    return a if key=='all' else a[(TIMES.index(key)-start)%4::4]
+
+
 def finish(bytime,measure,pilot):
     a=np.array(measure,dtype=float)
     assert a.shape==((4,12) if pilot else (256,12)) and np.isfinite(a).all()
@@ -94,7 +100,7 @@ def finish(bytime,measure,pilot):
     for k in TIMES:
         parts=[part for name,items in bytime.items() if k in (name,'all') for part in items]
         info=tables[k]=reconcile(*(np.concatenate(g) for g in zip(*parts,strict=True)))
-        rows=a if k=='all' else a[TIMES.index(k)::4]
+        rows=age_rows(a,k,pilot)
         assert len(rows)*2==len(parts)
         desc=info['groups']
         for j,f in enumerate(['d','raw','linear']):
