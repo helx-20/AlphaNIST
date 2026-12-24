@@ -1,0 +1,81 @@
+"""Render open-entropy results at matched ages. No cooldown rows are accepted."""
+import json
+from pathlib import Path
+import sys
+from open_trend import BASE,ARMS,PAIRS,N,identity,window
+
+TITLE={'official':'官方 PPO','plain':'更新风险，不分裂','tree':'更新风险，加分裂'}
+
+
+def band(c,kind='single'):
+    a,b=c[kind]
+    return f'[{a:+.3f}, {b:+.3f}]'
+
+
+def show(d):
+    assert d['bootstrap']==5000 and d['trials']==N and d['slots']==37530
+    rows=d['points']
+    series={m:{r['age']//1000:r for r in d['series'][m]} for m in ARMS}
+    last=[max(series[m]) for m in ARMS]
+    assert last==d['through']
+    c=d['contrasts']
+    for m,ix in series.items():
+        assert list(ix)==list(range(BASE,max(ix)+1))
+        for a,r in ix.items():
+            raw=rows[r['i']]
+            assert raw['key']==identity(m,a)[1] and raw['success']==r['success']
+            assert r['sum_success']==sum(ix[k]['success'] for k in window(a))
+            assert r['mean']==r['sum_success']/(r['n']*1024) and r['n']==len(window(a))
+    age=min(last)
+    print('# 开熵续训的五任务成功率\n')
+    print(f'三条训练都测到第 {age*1000:,} 轮。以下所有点均保持熵系数 0.006。')
+    print('每千轮在相同的五张测试表上各测 102,400 局，五项任务等权。三条曲线共用 54,000 轮的起点。\n')
+    print('## 同轮比较\n')
+    print('| 训练 | 单点成功局 | 单点成功率 | 最近四点平均 | 安全失败 | 纯超时 |')
+    print('|---|---:|---:|---:|---:|---:|')
+    for m in ARMS:
+        r=series[m][age]
+        x=rows[r['i']]
+        print(f"| {TITLE[m]} | {r['success']:,} | {r['success']/1024:.3f}% | {r['mean']:.3f}% | {x['safety']:,} | {x['timeout']:,} |")
+    print(f'\n差值均为前者减后者，单位为百分点。平均值取第 {age-3} 至 {age} 千轮。\n')
+    print('| 两条训练 | 单点成功差（局） | 单点差 | 单项 95% 区间 | 四点平均差 | 单项 95% 区间 | 四点平均差同时区间 |')
+    print('|---|---:|---:|---:|---:|---:|---:|')
+    for x,y in PAIRS:
+        a,b=[c[f'{x}-{y}.{age}.{k}'] for k in ('level','mean')]
+        print(f"| {TITLE[x]} − {TITLE[y]} | {a['net']:+,} | {a['pp']:+.3f} | {band(a)} | {b['pp']:+.3f} | {band(b)} | {band(b,'simultaneous')} |")
+    assert d['tasks'][-1]=='rj45'
+    print('\n将四点内多成功的局数按任务拆开。RJ45 共 81,920 局，另外四项合计 327,680 局，同一测试初态在不同检查点重复评测。\n')
+    print('| 两条训练 | 四点总差（局） | RJ45（局） | 其余四项（局） |')
+    print('|---|---:|---:|---:|')
+    for x,y in PAIRS:
+        r=c[f'{x}-{y}.{age}.mean']
+        assert r['n']==4 and r['net']==sum(r['task'])
+        print(f"| {TITLE[x]} − {TITLE[y]} | {r['net']:+,} | {r['task'][-1]:+,} | {sum(r['task'][:-1]):+,} |")
+    print('\n## 最近四点比此前四点提高了多少？\n')
+    print('各行取该组最新进度，两段没有重叠。三条训练到达的轮次可能不同。\n')
+    print('| 训练 | 截至千轮 | 最新单点 | 前四点平均 | 最近四点平均 | 平均差 | 单项 95% 区间 | 同时区间 |')
+    print('|---|---:|---:|---:|---:|---:|---:|---:|')
+    for m,a in zip(ARMS,last,strict=True):
+        ix=series[m]
+        w=c[f'{m}.{a}.blocks']
+        assert abs(ix[a]['mean']-ix[a-4]['mean']-w['pp'])<1.e-10
+        print(f"| {TITLE[m]} | {a} | {ix[a]['success']/1024:.3f}% | {ix[a-4]['mean']:.3f}% | {ix[a]['mean']:.3f}% | {w['pp']:+.3f} | {band(w)} | {band(w,'simultaneous')} |")
+    print('\n## 每千轮记录\n')
+    print('每格依次列出当轮成功率和滑动平均。滑动平均含当前点和此前三点，前几个点有多少用多少。横线表示尚未测完五张表。\n')
+    print('| 千轮 | 官方 PPO | 更新风险，不分裂 | 更新风险，加分裂 |')
+    print('|---:|---:|---:|---:|')
+    for a in range(BASE,max(last)+1):
+        cells=[]
+        for m in ARMS:
+            r=series[m].get(a)
+            cells.append('—' if r is None else f"{r['success']/1024:.3f}% / {r['mean']:.3f}%")
+        print(f"| {a} | "+' | '.join(cells)+' |')
+    print('\n## 比较范围\n')
+    print('各组均使用二值奖励。官方组采用原来的开局采样，另两组使用 262,144 个初态混合抽样，每两千轮更新风险模型。分裂组额外复制高风险中途状态。训练段之间从仍在开熵的检查点接续，仿真状态及随机数会重置。')
+    print('\n测试时每份策略独立随机执行，限幅系数 0.9，时限 15 秒。每次重抽按测试表与任务分层，按 37,530 个不同初态槽整组抽取，所有策略和轮次共用同一次抽样，重算单点与平均差。相邻平均共享三点，不能视作四次独立训练。')
+    print(f"\n单项区间取 5,000 次重抽的 2.5% 与 97.5% 分位。同时区间取每次重抽中最大绝对偏差的 95% 分位，覆盖当前 {d['comparisons']} 项对比，包括每条路径与四千轮前的单点及两段四点平均差、每对路径同轮的单点及平均差。它们不包含训练随机性，也不覆盖今后持续查看新结果的选择。")
+    print('\n[统计数据](openTrend.json) · [逐局配对](open_trend.py) · [训练方案](REACH_CN.md) · [官方检查点](SPAN_EVAL_CN.md)')
+
+
+if __name__=='__main__':
+    show(json.loads((Path(sys.argv[1])/'openTrend.json').read_bytes()))
