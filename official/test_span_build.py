@@ -41,12 +41,12 @@ def schedule(n):
         fails(done)
         for i in range(n):
             assert a.update()=={'loss':i+1}
+            assert a.entropy_coef==.006
         done()
         fails(a.update)
     finally:
         span.event=prev
-    boundary={36:24,10000:9000}[n]
-    assert [e for e,lr in records]==[.006]*boundary+[0.]*(n-boundary)
+    assert [e for e,lr in records]==[.006]*n
     assert len(seen)==n+1 and seen[-1]==('LONG_DONE',70,n)
     for j,(heat,lr) in enumerate(records):
         assert seen[j][:5]==('LONG_STEP',70,j+1,heat,lr)
@@ -84,4 +84,4 @@ def test():
 
 if __name__=='__main__':
     test()
-    print('native update delegation and 9,000 + 1,000 schedule passed')
+    print('native update delegation and unchanged entropy for 10,000 iterations passed')

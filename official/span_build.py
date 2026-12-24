@@ -29,7 +29,7 @@ def launch(src):
         nonlocal src
         assert src.count(a)==n,(a,src.count(a))
         src=src.replace(a,b)
-    src='"""Run the restored adaptive sampler on a new simulator with a final entropy switch."""\n'+src[src.index('import hashlib'):]
+    src='"""Run the restored adaptive sampler on a new simulator at unchanged entropy."""\n'+src[src.index('import hashlib'):]
     swap('from five_banks import BANKS,OFFICIAL','from five_banks import BANKS\nfrom span_restore import PARENT as OFFICIAL,START_LR,SEEDS,bind,schedule,stem')
     swap('START_LR=5.0625003495952114e-5\n','')
     swap('1080020','1180020',2)

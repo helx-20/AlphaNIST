@@ -1,4 +1,4 @@
-"""Keep the official adaptive PPO implementation. Change only its final entropy coefficient."""
+"""Keep the official adaptive PPO implementation. Check the entropy coefficient without changing it."""
 import math
 import torch
 
@@ -8,7 +8,7 @@ from state_risk import digest,load
 PARENT='c8530aaad2414acd088af53db8ab15f0c434920bdb91d55c9af855512d49fbc3'
 SOURCE='009983838643c1a6ce166b21f5cd490dc16b9459c5603d43ab28f4c1416d6865'
 START_LR=5.0625003495952114e-5
-OPEN={36:24,10000:9000}
+OPEN={36:36,10000:10000}
 SEEDS=(70,71)
 BASE=59000
 SIM='2b21af59b17d7dd645db68b61eb457d396cfbf9f'
@@ -76,7 +76,7 @@ def bind(runner,path):
 
 def entropy(n,i):
     assert n in OPEN and 1<=i<=n
-    return .006 if i<=OPEN[n] else 0.
+    return .006
 
 
 def schedule(alg,n,seed):
@@ -85,9 +85,8 @@ def schedule(alg,n,seed):
     used=0
     def update():
         nonlocal used
-        assert alg.entropy_coef==entropy(n,max(used,1))
         used+=1
-        alg.entropy_coef=entropy(n,used)
+        assert alg.entropy_coef==entropy(n,used)
         before=alg.learning_rate
         assert [g['lr'] for g in alg.optimizer.param_groups]==[before]
         result=native()
@@ -98,7 +97,7 @@ def schedule(alg,n,seed):
         event('LONG_STEP',seed,used,alg.entropy_coef,before,after)
         return result
     def complete():
-        assert used==n and alg.entropy_coef==0.
+        assert used==n and alg.entropy_coef==.006
         event('LONG_DONE',seed,used)
     alg.update=update
     return complete
