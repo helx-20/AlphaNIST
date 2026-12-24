@@ -62,15 +62,18 @@ def read(folder,which):
 
 
 def compare(d,indices,band):
-    print('| 比较 | 净增成功 | 百分点 | 单项 95% 区间 | 同时 95% 区间 | 安全失败增减 | 纯超时增减 |')
-    print('|---|---:|---:|---:|---:|---:|---:|')
+    with_band=any(k in band for _,k in indices)
+    header=' 同时 95% 区间 |' if with_band else ''
+    print(f'| 比较 | 净增成功 | 百分点 | 单项 95% 区间 |{header} 安全失败增减 | 纯超时增减 |')
+    print('|---|'+'---:|'*(5+int(with_band)))
     for title,label in indices:
         a,b,c=[d['pairs'][field][label] for field in ('clean','safety','timeout')]
         assert a['net']+b['net']+c['net']==0
         assert all(i+j+k==0 for i,j,k in zip(a['by_task'],b['by_task'],c['by_task'],strict=True))
         assert all(i+j+k==0 for i,j,k in zip(a['by_bank'],b['by_bank'],c['by_bank'],strict=True))
         v=a['macro']
-        print(f"| {title} | {a['net']:+,} | {v['pp']:+.3f} | {interval(v['interval'])} | {band.get(label,'—')} | {b['net']:+,} | {c['net']:+,} |")
+        extra=f" {band.get(label,'—')} |" if with_band else ''
+        print(f"| {title} | {a['net']:+,} | {v['pp']:+.3f} | {interval(v['interval'])} |{extra} {b['net']:+,} | {c['net']:+,} |")
     print()
 
 
@@ -87,7 +90,7 @@ def show(folder,which):
     print('，'.join(LABELS[k]+' **'+percent(d['counts'][k+'69']['clean'])+'**' for k in group)+'。\n')
     print('每条训练都使用官方 54,000 轮起点。大库各组在第 58,000 轮和 64,000 轮关熵前分别恢复，'
           '沿用开熵训练直到 68,000 轮，第 68,001 到 69,000 轮关熵。以下“原 65,000”是较早关熵的一条分支。'
-          '大库三组都用 262,144 个初态，从各自的第 64,000 轮恢复，沿用相同的随机种子 70 和 71。\n')
+          '所有大库组都使用 262,144 个初态。第 64,000 轮重启后的两卡种子编号为 70 和 71。\n')
     if 'span' in group:
         print('官方自适应 PPO 从原机 59,000 轮检查点恢复，全程开熵至 69,000 轮。该组的训练初态库、抽样历史、熵设置和重启轮次均不同，'
               '与它比较时，差异包含整条训练流程的影响。\n')
@@ -125,7 +128,7 @@ def show(folder,which):
         compare(d,[(LABELS[k],k+'_relative_gain') for k in KINDS[:2]],joint)
     print('## 最后 1,000 轮的变化\n')
     compare(d,[(LABELS[k]+' 减各自 68,000',k+'69_minus_'+k+'68') for k in group],joint)
-    print('这是训练前后比较，同期策略和优化器仍在更新。大库各组没有同一份 68,000 轮模型继续开熵的平行对照，无法单独估计关熵的作用。\n')
+    print('此表比较同一路径关熵前后的实测成绩。另有从第 68,000 轮重启并[继续开熵的路径](REACH_CN.md)，重启时仿真状态和训练随机数流也有变化，无法单独估计关熵的作用。\n')
     print('## 口径与复核\n')
     print('每个模型独立执行固定五库 102,400 局，每任务 20,480 局，随机动作、0.9 倍限幅、15 秒。'
           '五任务等权，成功、安全失败、纯超时三项互斥。百步内成功是成功局的子集。'
