@@ -123,7 +123,7 @@ def run(jobs,centers,file,receipt,prior,mode):
         log=jobs.parent/'NIST-official'
         assert sha(j/'freeze.sha')==CODE and (log/(tag+'.out')).read_text().endswith('DONE\n')
         lines=(log/(tag+'.log')).read_text()
-        cards='6 7' if part=='Second' else '0 1'
+        cards={'Pilot':'6 7','First':'0 1','Second':'6 7'}[part]
         assert 'HOST_RUN '+tag+' '+cards+' 2b21af59b17d7dd645db68b61eb457d396cfbf9f ' in lines
         assert lines.count('FROZEN_END ')==2 and lines.count('FROZEN_BLOCK ')==2*num
         assert 'SOLVER_FAULT' not in lines
