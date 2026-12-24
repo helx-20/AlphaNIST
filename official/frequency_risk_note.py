@@ -30,6 +30,30 @@ def lines(doc,clock):
                 assert abs(b-a-d['delta'][new+'-'+prev][j])<1.e-12
                 values.extend([f'{a:.3%}',f'{b:.3%}',f'{100*(b-a):+.3f}'])
             print(f"| {64+i}→{65+i} | {named[key]} | "+' | '.join(values)+' |')
+    print('\n## 安全失败和纯超时的覆盖率分别怎么变？\n')
+    print('每行仍比较千轮版刚更新的风险表与它自己的上一张表。安全失败覆盖率以全部安全失败为分母，纯超时覆盖率以全部纯超时为分母。两类分母都按开局概率还原。表内差值为百分点。\n')
+    print('| 阶段（千轮） | 开局来源 | 取最高风险 | 安全失败覆盖变化 | 纯超时覆盖变化 | 纯超时占失败 | 安全失败对总变化的贡献 | 纯超时对总变化的贡献 | 总覆盖变化 |')
+    print('|---|---|---:|---:|---:|---:|---:|---:|---:|')
+    for i in (1,3):
+        e=doc['events'][i]
+        new,prev=e['tables'][:2]
+        for name,d in e['donors'].items():
+            _,n,s,t=d['total']
+            assert min(s,t)>0 and abs(s+t-n)<1.e-7
+            for j,cut in enumerate(doc['cuts']):
+                before,after=[d['scores'][table][j] for table in (prev,new)]
+                for r in before,after:
+                    assert r['cut']==cut
+                    assert abs(sum(r['kept'][2:])-r['kept'][1])<1.e-7
+                    for k,den,num in zip(('coverage','safety','timeout'),(n,s,t),r['kept'][1:],strict=True):
+                        assert abs(r[k]-num/den)<1.e-12
+                a,b=[100*(after[k]-before[k]) for k in ('safety','timeout')]
+                parts=[a*s/n,b*t/n]
+                v=100*d['delta'][new+'-'+prev][j]
+                assert abs(sum(parts)-v)<1.e-10
+                print(f'| {64+i}→{65+i} | {named[name]} | {cut:.0%} | {a:+.3f} | {b:+.3f} | {t/n:.2%} | '
+                      f'{parts[0]:+.3f} | {parts[1]:+.3f} | {v:+.3f} |')
+    print('\n两类覆盖率变化分别乘以该类在失败中的占比，得到对总覆盖变化的贡献，按未舍入的数值相加。67→68 千轮的最高风险 1% 中，安全失败覆盖变化在两条轨迹上方向相反，纯超时覆盖率则都下降。')
     print('\n## 两条路径已经积累了多少差距？\n')
     print('67 千轮时，两张 66 千轮的风险表已经不同。先列它们在同一批后续开局上的差，再加上千轮版新一次更新的变化，得到两条在用风险表的总差。各列单位均为百分点。\n')
     print('| 开局来源 | 取最高风险 | 千轮版 66 − 两千轮版 66 | 千轮版 67 − 千轮版 66 | 千轮版 67 − 两千轮版 66 |')
