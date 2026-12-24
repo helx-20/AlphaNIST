@@ -26,6 +26,10 @@ def files(repo):
         ast.parse(src)
         data[filename]=src.encode()
 
+    change('continuation.py',('dist.get_world_size() != 2','dist.get_world_size() != 4'),
+           ('Expected two synchronized ranks','Expected four synchronized ranks'),
+           ('checkpoints = [None, None]','checkpoints = [None] * 4'),
+           ('checkpoints[0] != checkpoints[1]','any(item != str(path) for item in checkpoints)'))
     change('search_trial.py',("family='Extend' if self.offset else 'Search'","family='Quad'"),
            ('return self.first,self.first+1','return tuple(range(self.first,self.first+4))'),
            ('dist.get_world_size()==2','dist.get_world_size()==4'))

@@ -16,6 +16,24 @@ def run():
         subprocess.run([sys.executable,'-c',"""
 from types import SimpleNamespace
 import torch
+from continuation import restore
+from unittest.mock import patch
+from pathlib import Path
+def check_restore(paths,size):
+    def gather(items,path):
+        assert len(items)==4
+        items[:]=[path if same else 'other' for same in paths]
+    runner=SimpleNamespace(is_distributed=True,env=SimpleNamespace(num_envs=4096))
+    with patch.object(torch.distributed,'is_initialized',return_value=True),patch.object(torch.distributed,'get_world_size',return_value=size),patch.object(torch.distributed,'all_gather_object',side_effect=gather):
+        try:
+            restore(runner,Path('continuation.py'),0)
+        except ValueError as e:
+            return str(e)
+        raise AssertionError('unexpected success')
+assert 'Expected four' in check_restore([],2)
+assert 'Expected run ending' in check_restore([True]*4,4)
+for missing in range(4):
+    assert 'Different checkpoint paths' in check_restore([i!=missing for i in range(4)],4)
 from search_trial import Trial
 from flow_hook import Feedback
 from quad_watch import discrepancy,audit_before,check
