@@ -1,5 +1,6 @@
 """Render open-entropy results at matched ages. No cooldown rows are accepted."""
 import json
+from math import ceil
 from pathlib import Path
 import sys
 from open_trend import BASE,ARMS,PAIRS,N,identity,window
@@ -71,6 +72,28 @@ def show(d):
         w=c[f'{m}.{a}.blocks']
         assert abs(ix[a]['mean']-ix[a-4]['mean']-w['pp'])<1.e-10
         print(f"| {TITLE[m]} | {a} | {ix[a]['success']/1024:.3f}% | {ix[a-4]['mean']:.3f}% | {ix[a]['mean']:.3f}% | {w['pp']:+.4f} | {band(w)} | {band(w,'simultaneous')} |")
+    print('\n同一组相邻两段各测 409,600 局。下表按任务拆开成功局数的增减，正数表示后四点成功更多。\n')
+    detail=d['components']
+    assert detail['order']==['gear_mesh_large','peg_insert_16mm','peg_insert_12mm','rod_insert_8mm',
+                             'rj45','fewer_safety','fewer_timeout']
+    print('| 训练 | 后四点（千轮） | 大齿轮 | 16 mm 插销 | 12 mm 插销 | 8 mm 插杆 | RJ45 | 合计 |')
+    print('|---|---:|---:|---:|---:|---:|---:|---:|')
+    for m,a in zip(ARMS,last,strict=True):
+        key=f'{m}.{a}.blocks'
+        w=c[key]
+        v=detail['table'][key]['net']
+        assert v==w['task']+[-w['safety'],-w['timeout']] and sum(v[:5])==sum(v[5:])==w['net']
+        print(f"| {TITLE[m]} | {a-3}–{a} | "+' | '.join(f'{n:+,}' for n in v[:5])+f" | {w['net']:+,} |")
+    print('\n也可以按失败类型拆开同一批增减。正数表示该类失败减少，负数表示增加。两列相加得到上表的合计。\n')
+    print('| 训练 | 后四点（千轮） | 安全失败减少（局） | 纯超时减少（局） |')
+    print('|---|---:|---:|---:|')
+    for m,a in zip(ARMS,last,strict=True):
+        v=detail['table'][f'{m}.{a}.blocks']['net']
+        print(f"| {TITLE[m]} | {a-3}–{a} | {v[5]:+,} | {v[6]:+,} |")
+    n1,n2=detail['count']
+    r1,r2=detail['radius']
+    assert [n1,n2]==[sum(a-60 for a in last)*k for k in [5,2]]
+    print(f'\n同时 95% 区间的半宽向上取整后，分任务为 ±{ceil(r1)} 局，分失败类型为 ±{ceil(r2)} 局。两组区间分别覆盖三条路径从第 61 千轮起所有相邻四点窗口的 {n1} 项任务差和 {n2} 项失败类型差。合计的区间见本节首表。')
     print('\n## 最近四点与本组此前最高值\n')
     print('只比较从 54,000 轮开始、已测满四点的窗口。每组第一行允许与最近四点部分重叠，第二行将参照限制为最近四点开始之前已结束的窗口。同分取较早者。\n')
     print('| 训练 | 最新窗口（千轮） | 参照 | 参照窗口（千轮） | 共用点数 | 参照均值 | 净增局数 | 平均差（百分点） | 同时 95% 区间 |')
@@ -96,7 +119,7 @@ def show(d):
     print('\n## 比较范围\n')
     print('各组均使用二值奖励。官方组采用原来的开局采样，另两组使用 262,144 个初态混合抽样，每两千轮更新风险模型。分裂组额外复制高风险中途状态。训练段之间从仍在开熵的检查点接续，仿真状态及随机数会重置。')
     print('\n测试时每份策略独立随机执行，限幅系数 0.9，时限 15 秒。每次重抽按测试表与任务分层，按 37,530 个不同初态槽整组抽取，所有策略和轮次共用同一次抽样，重算单点与平均差。相邻平均共享三点，不能视作四次独立训练。')
-    print(f"\n单项区间取 5,000 次重抽的 2.5% 与 97.5% 分位。除此前最高值和同轮差距变化两表单列的区间外，同时区间取每次重抽中最大绝对偏差的 95% 分位，覆盖当前 {d['comparisons']} 项对比，包括每条路径与四千轮前的单点及两段四点平均差、每对路径同轮的单点及平均差。它们不包含训练随机性，也不覆盖今后持续查看新结果的选择。")
+    print(f"\n单项区间取 5,000 次重抽的 2.5% 与 97.5% 分位。除此前最高值、同轮差距变化、任务及失败类型分解单列的区间外，同时区间取每次重抽中最大绝对偏差的 95% 分位，覆盖当前 {d['comparisons']} 项对比，包括每条路径与四千轮前的单点及两段四点平均差、每对路径同轮的单点及平均差。它们不包含训练随机性，也不覆盖今后持续查看新结果的选择。")
     print('\n[统计数据](openTrend.json) · [逐局配对](open_trend.py) · [训练方案](REACH_CN.md) · [官方检查点](SPAN_EVAL_CN.md)')
 
 

@@ -93,7 +93,7 @@ def read(root,ledger):
     return matrix,slots,good
 
 
-def draw(matrix,slots,reps):
+def draw_by_task(matrix,slots,reps):
     """Use the exact per-task, per-bank samples from search_scoring.contrasts."""
     assert matrix.ndim==4 and slots.shape==matrix.shape[:-1]
     assert matrix.shape[:2]==(5,5) and np.isin(matrix,[-1,0,1]).all()
@@ -112,7 +112,11 @@ def draw(matrix,slots,reps):
                 denom=copies@n
                 assert np.array_equal(denom,n[pick].sum(1))
                 x[i,j:j+100]+=(copies@sums)/denom[:,None]
-    return (x*20.).mean(0)
+    return x*20.
+
+
+def draw(matrix,slots,reps):
+    return draw_by_task(matrix,slots,reps).mean(0)
 
 
 def ranked(metric):

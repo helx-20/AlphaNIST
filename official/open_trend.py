@@ -8,7 +8,7 @@ import numpy as np
 from five_banks import OFFICIAL
 from fixed_five import STAMP,SEEDS,TASKS,verify
 from history_window import SNAP,N,file
-from rank_sensitivity import draw
+from rank_sensitivity import draw_by_task
 from replica_metric import check_slots
 from search_scoring import batch
 from slowdown import outcomes
@@ -87,7 +87,7 @@ def collect_one(root,m,a,parent,align,inputs,anchor):
     assert x['success']==int((y==0).sum())==sum(x['by_task'])
     point=dict(age=a*1000,key=key,sha=x['sha'],start=start,success=x['success'],safety=sum(x['safety']),
                timeout=sum(x['timeout']),by_task=x['by_task'],records=paths)
-    return point,y==0,slots
+    return point,y,slots
 
 
 def window(a):
@@ -224,6 +224,45 @@ def family(points,indices,samples):
                 peaks=peaks(arm,indices,samples),changes=changes(indices,samples,contrasts))
 
 
+def components(indices,contrasts,per_task,safety):
+    """Two additive views of gains over adjacent complete 4k windows, in 409,600-trial counts."""
+    assert per_task.ndim==3 and per_task.shape[0]==5 and safety.shape==per_task.shape[1:]
+    assert len(safety)>=100 and np.isfinite(per_task).all() and np.isfinite(safety).all()
+    assert tuple(indices)==ARMS
+    scale=N/100.
+    success=per_task.mean(0)
+    # Sign: a reduction in either type of failure is a positive contribution to successes.
+    z=np.concatenate([per_task.transpose(1,2,0)/5.,-safety[...,None],
+                      (success+safety)[...,None]],axis=2)*scale
+    table={}
+    maxima=np.zeros((2,len(safety)))
+    for m,ix in indices.items():
+        for a in range(BASE+7,max(ix)+1):
+            key=f'{m}.{a}.blocks'
+            c=contrasts[key]
+            assert c['n']==4 and c['reference']==(a-4)*1000 and c['age']==a*1000
+            count=c['task']+[-c['safety'],-c['timeout']]
+            assert len(count)==7 and sum(count[:5])==sum(count[5:])==c['net']
+            recent=[ix[k] for k in window(a)]
+            prior=[ix[k] for k in window(a-4)]
+            assert not set(recent)&set(prior) and len(prior)==len(recent)==4
+            delta=z[:,recent].sum(1)-z[:,prior].sum(1)
+            total=delta[:,:5].sum(1)
+            assert np.allclose(total,delta[:,5:].sum(1),rtol=0,atol=1.e-8)
+            assert np.allclose(np.percentile(total/(4*scale),[2.5,97.5]),c['single'],rtol=0,atol=1.e-9)
+            err=np.abs(delta-count)
+            for i,g in enumerate([err[:,:5],err[:,5:]]):
+                maxima[i]=np.maximum(maxima[i],g.max(1))
+            table[key]=dict(net=count,single=np.percentile(delta,[2.5,97.5],axis=0).T.tolist())
+    assert table and set(table)=={k for k in contrasts if k.endswith('.blocks')}
+    radii=np.percentile(maxima,95,axis=1)
+    for row in table.values():
+        row['simultaneous']=[[float(n-b),float(n+b)] for n,b in
+                             zip(row['net'],np.repeat(radii,[5,2]),strict=True)]
+    return dict(order=list(TASKS)+['fewer_safety','fewer_timeout'],count=[len(table)*k for k in [5,2]],
+                radius=radii.tolist(),table=table)
+
+
 def run(root,last):
     assert len(last)==3 and min(last)>=61
     d,h=file('trainingHistory72')
@@ -250,9 +289,14 @@ def run(root,last):
             points.append(point)
             data.append(y)
     assert len(points)==len(set(t['sha'] for t in points))==1+sum(n-BASE for n in last)
-    samples=draw(np.stack(data,axis=-1).astype(np.int8),slots,5000)
+    raw=np.stack(data,axis=-1)
+    n=len(points)
+    draws=draw_by_task(np.concatenate([raw==0,raw==1],axis=-1).astype(np.int8),slots,5000)
+    task=draws[:,:,:n]
+    stats=family(points,indices,task.mean(0))
+    stats['components']=components(indices,stats['contrasts'],task,draws[:,:,n:].mean(0))
     return dict(inputs=inputs,manifest=STAMP,tasks=list(TASKS),trials=N,bootstrap=5000,slots=37530,
-                through=list(last),points=points,**family(points,indices,samples))
+                through=list(last),points=points,**stats)
 
 
 if __name__=='__main__':

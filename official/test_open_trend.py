@@ -52,6 +52,37 @@ def main():
     assert change['tree-official.61.mean']['pp']==8/1024
     assert change['tree-plain.62.mean']['task']==[16,0,0,0,0]
     assert 'tree-plain.63.mean' not in change and 'tree-plain.60.mean' not in change
+    # The bootstrap conserves task and failure decompositions sample by sample.
+    from open_trend import components
+    from rank_sensitivity import draw_by_task,draw
+    cube=np.arange(5*5*12*3,dtype=np.int64).reshape(5,5,12,3)%7<2
+    slots=np.broadcast_to(np.arange(12)//2,(5,5,12))
+    cube=cube.astype(np.int8)
+    bytask=draw_by_task(cube,slots,100)
+    assert np.array_equal(bytask.mean(0),draw(cube,slots,100))
+    assert np.array_equal(bytask[2],draw_by_task(cube*(np.arange(5)==2)[None,:,None,None],slots,100)[2])
+    tasks=np.array([r['by_task'] for r in rows],float).T[:,None,:]*5/1024+np.arange(100)[None,:,None]/1024
+    safety=100-sim-100/1024
+    comp=components(ix,c,tasks,safety)
+    assert comp['count']==[30,12] and max(comp['radius'])<1.e-8
+    assert comp['table']['plain.61.blocks']['net']==[32,0,0,0,0,32,0]
+    # Different tasks and types of failure can move in opposite directions while the total is stable.
+    tasks[0,:50,ix['plain'][61]]+=5*8/1024
+    tasks[3,:50,ix['plain'][61]]-=5*8/1024
+    safety[:50,ix['plain'][61]]+=7/1024
+    comp=components(ix,c,tasks,safety)
+    assert np.allclose(comp['radius'],[8,7])
+    row=comp['table']['plain.61.blocks']
+    assert np.allclose(row['single'],[[32,40],[0,0],[0,0],[-8,0],[0,0],[25,32],[0,7]])
+    assert np.allclose(row['simultaneous'][0],[24,40]) and np.allclose(row['simultaneous'][-1],[-7,7])
+    # A broken component paired with the old total must be caught.
+    tasks[0,:50,ix['plain'][61]]+=1.
+    try:
+        components(ix,c,tasks,safety)
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError('unpaired task interval')
     # A paired perturbation shared by two policies cancels in their gap but not against the third.
     t=sim.copy()
     for m in ('plain','tree'):
