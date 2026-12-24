@@ -52,7 +52,7 @@ def draw(values,delta,dest,preview=False):
         a.set_ylim(low-margin,high+margin)
         a.set_xlim(53.9,59.1)
         a.set_xticks(x,labels=[f'{k},000' for k in x])
-        a.yaxis.set_major_formatter(PercentFormatter(xmax=100,decimals=1))
+        a.yaxis.set_major_formatter(PercentFormatter(xmax=100,decimals=2))
         a.yaxis.set_major_locator(MaxNLocator(5,steps=[1,2,2.5,5,10]))
         a.set_axisbelow(True)
         a.grid(axis='y',color=grid,linewidth=.7)
