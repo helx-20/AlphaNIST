@@ -8,9 +8,9 @@ import subprocess
 import sys
 
 from reach_parent import validate,BANK
-from renew_review import TRAIN
+from renew_review import TRAIN,PRICE_TRAIN
 
-ARMS={'duration':'growtree','head':'growtree'}
+ARMS={'duration':'growtree','head':'growtree','price':'growtree'}
 HERE=Path(__file__).resolve().parent
 
 
@@ -24,7 +24,7 @@ def key(k,m,a):
 
 
 def parse(label):
-    match=re.fullmatch(r'n76(duration|head)(7[3-6])',label)
+    match=re.fullmatch(r'n76(duration|head|price)(7[3-6])',label)
     assert match
     m,a=match.groups()
     assert m in ARMS and key(72,m,int(a))==label
@@ -47,7 +47,7 @@ def resolve(k,m):
     parent=json.loads(file.read_bytes())
     validate(parent)
     assert parent['age']==72000 and parent['source']=='growplain'
-    assert pin.with_suffix('.commit').read_text().strip()==TRAIN
+    assert pin.with_suffix('.commit').read_text().strip()==(PRICE_TRAIN if m=='price' else TRAIN)
     assert build(HERE.parent,pin,m,m,20,False)==json.loads(pin.with_suffix('.json').read_bytes())
     assert audit(folder,pin,m,False)==json.loads(folder.with_suffix('.json').read_bytes())
     return folder,pin,parent,digest(file)
@@ -58,7 +58,7 @@ def release(k,m,a,record,info):
     age=a*1000
     assert validate(record)['age']==72000 and record['source']=='growplain'
     assert info['stem']==f"Renew{m.capitalize()}S74U4000" and info['rule']==m and info['limit']==20
-    assert info['bank']==BANK and info['code']==TRAIN and info['arm']=='tree'
+    assert info['bank']==BANK and info['code']==(PRICE_TRAIN if m=='price' else TRAIN) and info['arm']=='tree'
     assert info['method']=='growtree' and info['parent']==record['actor'] and info['age']==age
     assert info['ticks']==(age-72000)*32 and not info['solver_faults']
     assert info['entropy_on']==(age-72000) and info['entropy_off']==0

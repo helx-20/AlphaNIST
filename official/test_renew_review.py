@@ -11,7 +11,7 @@ from renew_review import build
 def main():
     repo=Path(__file__).resolve().parents[1]
     with TemporaryDirectory() as tmp:
-        for rule in ('duration','head'):
+        for rule in ('duration','head','price'):
             pin=Path(tmp)/rule
             dest=Path(tmp)/('audit'+rule)
             training(repo,pin,rule,rule,20,True)
@@ -20,7 +20,12 @@ def main():
 import sys
 sys.path.insert(1,sys.argv[1])
 import numpy as np
-from renew_check import lengths,describe
+from renew_check import lengths,describe,merit
+if sys.argv[2]=='price':
+    price=89.64052278119091
+    pred=np.array([[price,1],[price,2],[price+1.,1],[price,3.]])
+    z=merit(pred,np.array([1.,1.,1.,2.])).numpy()
+    np.testing.assert_allclose(z,[0.,0.,1.,price],rtol=1.e-14)
 from more_state import ident
 from more_audit import check_runtime
 check_runtime()

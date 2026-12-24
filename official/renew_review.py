@@ -11,8 +11,11 @@ from renew_build import build as training
 TRAIN='2d4cb6bfcc661f010897c64767e0444784116ff6'
 
 
+PRICE_TRAIN='9b6825bbaf63c3c61d959848db41dc84a55eb123'
+
+
 def files(pin,tag):
-    assert tag in ('duration','head')
+    assert tag in ('duration','head','price')
     repo=Path(__file__).resolve().parents[1]
     result=training(repo,pin,tag,tag,20,False)
     assert result['rule']==result['tag']==tag
@@ -24,7 +27,7 @@ def files(pin,tag):
         data[k]=data[k].replace(a,b)
 
     state='more_state.py'
-    change(state,reach_review.OPEN_TRAIN,TRAIN)
+    change(state,reach_review.OPEN_TRAIN,PRICE_TRAIN if tag=='price' else TRAIN)
     change(state,'from temporal_rank import metadata',
            'from renew_plan import RULE,LIMIT,TAG\nfrom renew_rank import FIT,CENTER')
     change(state,'Search{name.capitalize()}','Renew{TAG.capitalize()}')
@@ -62,6 +65,14 @@ def files(pin,tag):
     change(file,'assert qty.max()<=(4 if tree else 1)','assert qty.max()<=2 and tree')
     change(file,'assert ((billed<=12)|((billed==16)&(qty==1))).all()','assert (billed<=12).all()')
     data['renew_check.py']=Path(__file__).with_name('renew_check.py').read_text()
+    if tag=='price':
+        check='renew_check.py'
+        change(check,'pred[:,0]*w.astype(np.float64)**2/np.maximum(8.,pred[:,1])',
+               'np.maximum(0.,pred[:,0]*w.astype(np.float64)**2-89.64052278119091*pred[:,1])')
+        change(check,'wish=min(LIMIT,len(active))',
+               'wish=min(LIMIT,int((self.scores[i,active]>0).sum()))')
+        change(check,'assert np.array_equal(src,ranked)',
+               'assert np.array_equal(src,ranked) and (self.scores[i,src]>0).all()')
     for k,v in data.items():
         ast.parse(v,filename=k)
     return {k:v.encode() for k,v in data.items()}
