@@ -1,0 +1,129 @@
+"""One allocation in a 32-step rollout. Linear score-function contributions only."""
+import torch
+from torch.func import functional_call,grad,vmap
+
+
+def coefficient(t,rho,root,lane,origin,raw,done):
+    """GAE tail entering each score term. Omit reset episodes and fixed prefix TDs."""
+    assert 0<=t<len(raw) and root.shape==lane.shape and raw.shape==done.shape
+    n=len(raw)
+    idx=torch.arange(n,device=lane.device)
+    a=torch.where(idx<t,root[:,None],lane[:,None])
+    h=done[idx,a].bool()
+    y=raw[idx,a]
+    w=origin[root]
+    if t:
+        active=(~h[:,:t]).flip(1).int().cumprod(1).flip(1)
+        torch._assert_async(active[:,-1].all(),'attempted to branch at a reset')
+        y[:,:t]=active*(rho**(t-idx[:t]))*y[:,t:t+1]
+    y[:,t+1:]*=(~h[:,t:-1]).int().cumprod(1)
+    return a,w.to(y)[:,None]*y
+
+
+def score_vectors(actor,storage,lanes,coefficients):
+    """VJPs of the actor, with the Gaussian score evaluated at the collected parameters."""
+    params={k:v.detach() for k,v in actor.named_parameters() if v.requires_grad}
+    t=torch.arange(lanes.shape[1],device=lanes.device)
+    idx=(t,lanes)
+    x={k:v[idx].detach() for k,v in storage.observations.items()}
+    mean,sigma=[v[idx].detach() for v in storage.distribution_params]
+    action=storage.actions[idx].detach()
+    assert not actor.activation_checkpointing and mean.shape==sigma.shape==action.shape
+    std=params['distribution.std_param']
+    torch._assert_async(((sigma==std)&(sigma>0)).all(),'expected direct scalar standard deviations')
+    e=(mean-action)/sigma
+    dmu=coefficients[...,None]*(e/sigma)
+    ds=coefficients[...,None]*((1.-e.square())/sigma)
+    def directional(p,obs,dm,ds):
+        mu=functional_call(actor,p,(obs,))
+        return (mu*dm+p['distribution.std_param']*ds).sum()
+    g=vmap(grad(directional),in_dims=(None,0,0,0))(params,x,dmu,ds)
+    return torch.cat([g[k].flatten(1) for k in params],1)
+
+
+def pairs(y):
+    """All unordered distances in each group of 2, 3 or 4, accumulated in float64."""
+    b,k,d=y.shape
+    assert b>0 and 2<=k<=4 and d>0
+    return torch.stack([(y[:,i]-y[:,j]).square().sum(1,dtype=torch.double)
+                        for i in range(k) for j in range(i)]).sum(0)
+
+
+def savings(y,k,b):
+    """Row order: k source lanes, then k−1 quartets of three observed donors."""
+    assert k in (2,4) and len(y)==b*(k+3*(k-1)) and y.ndim==2
+    gain=pairs(y[:b*k].reshape(b,k,-1))/(k*k)
+    cost=pairs(y[b*k:].reshape(b*(k-1),3,-1)).view(b,k-1)*(2./9.)
+    return gain,cost
+
+def oracle(actor,st,lanes,coeff):
+    """Independent per-episode check using direct autograd and recorded Gaussian parameters."""
+    params=[p for p in actor.parameters() if p.requires_grad]
+    t=torch.arange(len(lanes),device=lanes.device)
+    obs={k:v[t,lanes].detach() for k,v in st.observations.items()}
+    mu,sd=[v[t,lanes].detach() for v in st.distribution_params]
+    a=st.actions[t,lanes].detach()
+    with torch.enable_grad():
+        z=actor(obs)
+        m=mu+(z-z.detach())
+        sigma=actor.distribution.std_param
+        assert (sigma==sd).all()
+        ll=torch.distributions.Normal(m,sigma).log_prob(a)
+        grad1=torch.autograd.grad(-(ll.sum(-1)*coeff).sum(),params)
+    return torch.cat([p.flatten() for p in grad1])
+
+
+def prepare(local,p,score,probs,age,task,origin,critic,obs):
+    """All covariates fixed before roulette and before observing future noises."""
+    prob=probs[:,1:].sum(1).clamp(0.,1.)
+    features=torch.stack([age,task,origin,score,prob,critic(obs).detach().flatten(),
+                          probs[:,1],origin.double().square()*prob*(1-prob)],1).double()
+    return local,p,features
+
+
+def measure_cost(alg,event):
+    from fork_returns import children
+    t,p,feats=event
+    st=alg.storage
+    assert st.step==32 and alg.gamma==.995 and alg.lam==.9
+    raw=(st.returns-st.values).squeeze(-1)
+    done=st.dones.squeeze(-1)
+    rows=children(p.src,p.fan,p.dst)
+    ranges=(p.fan-1).cumsum(0)-(p.fan-1)
+    parts=[]
+    check=[]
+    for k in (2,4):
+        group=(p.fan==k).nonzero().flatten()
+        if not len(group):
+            continue
+        src=p.src[group]
+        loc=ranges[group,None]+torch.arange(k-1,device=src.device)
+        cut=torch.cat((p.dst[:,None],p.keep),1)[loc]
+        assert (p.src[p.owner[loc]]==src[:,None]).all()
+        saved=[]
+        for j in range(0,len(group),8):
+            group_ids=group[j:j+8]
+            child=rows[group_ids,:k].flatten()
+            survivors=cut[j:j+8,:,1:].flatten()
+            parent=torch.cat((p.src[group_ids].repeat_interleave(k),survivors))
+            dst=torch.cat((child,survivors))
+            path,c=coefficient(t,alg.gamma*alg.lam,parent,dst,feats[:,2],raw,done)
+            z=score_vectors(alg.actor,st,path,c)
+            assert z.shape==(len(dst),1749136) and torch.isfinite(z).all()
+            if j==0:
+                for at in (1,len(child)):
+                    ref=oracle(alg.actor,st,path[at],c[at])
+                    err=(ref-z[at]).norm()/ref.norm().clamp_min(1.e-7)
+                    assert err<.001,err.item()
+                    check.append(err.item())
+            g,d=savings(z,k,len(group_ids))
+            saved.append(torch.cat((g[:,None],d),1))
+            del z
+        data=torch.cat(saved)
+        parts.append(dict(indices=group.tolist(),source=src.tolist(),slots=rows[group,:k].tolist(),
+                          draw=p.drop[loc].tolist(),quartets=cut.tolist(),fan=k,
+                          starts=feats[src].tolist(),donors=feats[cut].tolist(),
+                          gain=data[:,0].tolist(),cost=data[:,1:].tolist()))
+    assert parts and sum(len(d['source']) for d in parts)==len(p.src)
+    return dict(at=t,rows=parts,relative_error=check,
+                labels=['age','task','weight','softtime','p','critic','safety','weighted'])

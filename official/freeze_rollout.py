@@ -24,7 +24,7 @@ def make_score(device,target):
 
 
 @torch.no_grad()
-def batch(runner,method,index,net,timer,copier,warm):
+def batch(runner,method,index,net,timer,copier,warm,at=None):
     from light_split import transfer
     from branch_bootstrap import truncate
     from target_training import fingerprint
@@ -71,6 +71,7 @@ def batch(runner,method,index,net,timer,copier,warm):
     levels=torch.tensor([.25,.5,1.,4./3],device=device)
     term=raw.termination_manager.get_term
     forks=copies=0
+    event=None
     for tick in range(warm+32):
         local=tick-warm
         if local==0:
@@ -78,13 +79,20 @@ def batch(runner,method,index,net,timer,copier,warm):
             entry['incoming']=[int((weight==x).sum()) for x in levels]
             entry['before']=random_stamp(device)
             assert sum(entry['incoming'])==4096 and age.max()<350
-        if tick and tick%8==0 and method!='control':
+        if tick and tick%8==0 and method!='control' and (at is None or local==at):
             feats=torch.cat((obs['policy'],obs['perception'].reshape(4096,768,3)[:,::16].flatten(1)),1)
             prob=net(feats).softmax(1)
             score=timer.score(feats,prob[:,1])
             origin=draw.ratio[acc.sampled_slots.long()]
             p=choose(method,acc.sampled_cells.long()%5,age,weight,score,
                      prob[:,1:].sum(1).clamp(0.,1.),origin,coin)
+            if at is not None:
+                from single_cost import prepare
+                assert len(p.src)>0 and event is None and (weight==1).all()
+                event=prepare(local,p,score,prob,age,acc.sampled_cells.long()%5,
+                              origin,alg.critic,obs)
+                entry['pre_slots']=fingerprint([acc.sampled_slots])
+                entry['pre_action']=random_stamp(device)
             if len(p.src):
                 if local>=0:
                     truncate(alg,obs,p.dst,local+32)
@@ -122,6 +130,10 @@ def batch(runner,method,index,net,timer,copier,warm):
     entry.update(totals=totals.tolist(),mass=float(mass.double().sum()),drawn=draw.total,
                  copies=copies,forks=forks,active=activity,end=random_stamp(device))
     variants=targets(alg,obs,edges)
+    if at is not None:
+        from single_cost import measure_cost
+        assert len(activity)==1 and event is not None and entry['incoming']==[0,0,4096,0]
+        entry['local_cost']=measure_cost(alg,event)
     return entry,mass,{k:a.clone() for k,a in variants.items()}
 
 
@@ -149,19 +161,28 @@ def measure(runner,trial):
     blocks=int(os.environ['FROZEN_COUNT'])
     warm=int(os.environ['FROZEN_WARM'])
     assert method in ('control','current','binary','weighted')
-    assert (warm,blocks,begin) in ((352,64,0),(352,2,100),(32,2,200),(352,1,250))
+    one=os.environ.get('FROZEN_SINGLE')=='yes'
+    if one:
+        assert method in ('current','weighted')
+        assert (warm,blocks,begin) in ((352,64,500),(352,4,600),(32,2,700),(352,1,800))
+    else:
+        assert (warm,blocks,begin) in ((352,64,0),(352,2,100),(32,2,200),(352,1,250))
     get_state=lambda:fingerprint([*alg.actor.state_dict().values(),*alg.critic.state_dict().values()])
     initial=get_state()
     print('FROZEN_START',rank,START,TABLE,RISK,initial,method,warm,blocks,begin,flush=True)
     for i in range(begin,begin+blocks):
-        entry,w,labels=batch(runner,method,i,net,timer,copier,warm)
-        gradients,err=vector(alg,labels,w)
+        at=(8*(i%4)) if one else None
+        entry,w,labels=batch(runner,method,i,net,timer,copier,warm,at)
+        if one:
+            err=max(entry['local_cost']['relative_error'])
+        else:
+            gradients,err=vector(alg,labels,w)
         alg.storage.clear()
         assert get_state()==initial
         entry.update(actor=START,table=TABLE,risk=RISK,nets=initial,rank=rank,replay_max=err)
         with (path/f'block-{i}-{rank}.json').open('x') as f:
             json.dump(entry,f,sort_keys=True,allow_nan=False)
-        if not rank:
+        if not rank and not one:
             with (path/f'gradient-{i}.pt').open('xb') as f:
                 torch.save({k:v.cpu() for k,v in gradients.items()},f)
         print('FROZEN_BLOCK',rank,i,entry['incoming'],entry['totals'],entry['copies'],err,flush=True)
