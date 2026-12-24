@@ -196,7 +196,11 @@ def measure(runner,trial):
     spare=os.environ.get('FROZEN_SPARE')=='yes'
     assert method in (('control','roulette','fresh') if spare else ('control','current','binary','weighted'))
     one=os.environ.get('FROZEN_SINGLE')=='yes'
-    if spare:
+    scale=os.environ.get('FROZEN_SCALE')=='yes'
+    if scale:
+        assert method=='control' and not spare and not one and (warm,blocks,begin) in (
+            (352,64,500),(352,2,600))
+    elif spare:
         assert not one and (warm,blocks,begin) in ((352,64,1000),(352,2,1100),(32,2,1200),(352,1,1250))
     elif one:
         assert method in ('current','weighted')
@@ -209,7 +213,17 @@ def measure(runner,trial):
     for i in range(begin,begin+blocks):
         at=(8*(i%4)) if one else None
         entry,w,labels=batch(runner,method,i,net,timer,copier,warm,at)
-        if one:
+        if scale:
+            from cycle_rollout import full_gradient,DIM
+            st=alg.storage
+            raw=(st.returns-st.values).squeeze(-1)
+            z=torch.zeros(DIM,device=w.device,dtype=torch.double)
+            full_gradient(alg.actor,st,raw*w.to(raw),z)
+            dist.all_reduce(z)
+            assert torch.isfinite(z).all() and z.norm()>0
+            gradients={'raw_sum':z}
+            err=0.
+        elif one:
             err=max(entry['local_cost']['relative_error'])
         else:
             gradients,err=vector(alg,labels,w)
