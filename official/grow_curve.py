@@ -64,7 +64,7 @@ def draw(counts,split,early,dest,preview=False):
     lo,hi=min(vals),max(vals)
     span=max(.35,hi-lo)
     a.set_ylim(lo-.10*span,hi+.14*span)
-    a.yaxis.set_major_formatter(PercentFormatter(xmax=100,decimals=1))
+    a.yaxis.set_major_formatter(PercentFormatter(xmax=100,decimals=2))
     a.yaxis.set_major_locator(MaxNLocator(6,steps=[1,2,2.5,5,10]))
     for s in ARMS:
         c=palette[s]
