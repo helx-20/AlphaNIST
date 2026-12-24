@@ -136,7 +136,10 @@ def block(runner,copier,index,net,timer,centers,tables,audit=False,head=None):
     endpoints=None
     fact=index>=5000
     if fact:
-        import cycle_factor
+        if index>=7000:
+            import cycle_price as cycle_factor
+        else:
+            import cycle_factor
         assert centers is not None and head is not None
     cal=centers is None
     at=TIMES[index%4]
@@ -258,7 +261,8 @@ def measure(runner,trial):
     head=None
     if start>=4000:
         from fork_head import load_frozen
-        assert method=='judge' and (start,blocks) in ((4000,32),(4032,32),(4200,4),(5000,32),(5032,32),(5200,4))
+        assert method=='judge' and (start,blocks) in ((4000,32),(4032,32),(4200,4),(5000,32),(5032,32),(5200,4),
+                                                      (7000,32),(7032,32),(7200,4))
         head=load_frozen(os.environ['FORK_FILE'],os.environ['FORK_PIN'],runner.env.device)
     else:
         assert (start,blocks) in {
@@ -286,6 +290,9 @@ def measure(runner,trial):
     print('FROZEN_START',rank,START,TABLE,risk,initial,method,blocks,start,pin,flush=True)
     for i in range(start,start+blocks):
         entry,extras=block(runner,copier,i,net,timer,centers,tables,i%1000>=200,head)
+        if i>=7000:
+            from cycle_price import CHECK
+            entry['price']=CHECK
         if head is not None:
             entry['head']=os.environ['FORK_PIN']
         assert get_state()==initial
