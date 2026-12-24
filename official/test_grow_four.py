@@ -2,7 +2,8 @@
 from itertools import combinations,product
 import numpy as np
 from grow_four import resolve,strata,totals,CHOICES
-from test_finish_build import rejects
+from functools import partial
+rejects=partial(np.testing.assert_raises,AssertionError)
 
 
 def test():
