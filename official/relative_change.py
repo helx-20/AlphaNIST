@@ -11,7 +11,7 @@ from global_average import AGES,load_panel
 from replica_choice import ORDER,CONTROL,check
 from replica_metric import check_slots
 from replica_suite import study
-from score_bands import sample
+from score_bands import sample,check_endpoint
 from state_risk import digest
 
 
@@ -98,7 +98,7 @@ def confirmation(root,number,winner):
     assert list(AGES)==st['ages'] and st['seeds']==end['seeds']
     reports,panels,slots=zip(*(study(root,number,t) for t in AGES),strict=True)
     assert all(np.array_equal(z,slots[0]) for z in slots)
-    assert all(end[k]==v for k,v in reports[2].items())
+    check_endpoint(end,reports[2])
     for a,b in zip(st['stages'],reports[:2],strict=True):
         assert all(v==b[k] for k,v in a.items())
     out=assess(np.stack(panels)[:,:,:,0],slots[0],[winner])

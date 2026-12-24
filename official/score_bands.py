@@ -154,6 +154,19 @@ def summarize(y,slots,weights,reps=5000):
     return dict(overall=whole,ci_pp=overall,groups=result)
 
 
+def check_endpoint(saved,raw):
+    """study() does not add the two official baseline differences that run() saves."""
+    assert saved['at']==raw['at']==59000
+    assert set(saved)==set(raw)|{'proof','effect','passed','change'}
+    assert set(raw['totals'])==set(raw['order'])
+    totals={}
+    for name,t in raw['totals'].items():
+        assert 'vs_start' not in t and 'vs_official59' not in t
+        totals[name]=dict(t,vs_start=t['success']-100823,vs_official59=t['success']-100834)
+    for k,v in dict(raw,totals=totals).items():
+        assert saved[k]==v,k
+
+
 def run(root,number):
     lock=Path('replicaChoice63.json')
     choice=json.loads(lock.read_bytes())
@@ -174,7 +187,8 @@ def run(root,number):
         path=Path(f'replicaRound{number}.json')
         saved=json.loads(path.read_bytes())
         r,p,slots=replica_suite.study(root,number,59000)
-        assert all(saved[k]==v for k,v in r.items()) and r['choice']==digest(lock)
+        check_endpoint(saved,r)
+        assert r['choice']==digest(lock)
         y=p[:,:,0]
         seeds=saved['seeds']
         expected=saved['effect']['ci']['macro']['interval']

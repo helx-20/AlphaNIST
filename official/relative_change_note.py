@@ -81,6 +81,16 @@ def render(folder,last):
     y=x['rows'][x['selected']]
     c=y['changes'][1]
     print('# 收尾期间，重采样相对均匀 PPO 的差距怎样变化？\n')
+    if last:
+        t=series[-1]
+        u=t['rows'][t['selected']]
+        d=u['changes'][1]
+        print(f'第 {last} 轮换种子复核中，更新风险相对均匀 PPO 的成功局数差从第 58,000 轮平均 '
+              f'{show_count(u["average"][1])} 局变为第 59,000 轮平均 {show_count(u["average"][2])} 局。'
+              f'这段相对变化为 {show_count(d["average"])} 局，其中安全失败减少贡献 '
+              f'{show_count(np.mean(d["fewer_safety"]))} 局，纯超时减少贡献 '
+              f'{show_count(np.mean(d["fewer_timeouts"]))} 局。'
+              '差距的变化和[终点是否通过复核](FRESH_CN.md)是两个问题。\n')
     print(f'筛选训练中，{NAMES[x["selected"]]}的相对成绩从第 58,000 轮的 {show_count(y["average"][1])} 局'
           f'变为第 59,000 轮的 {show_count(y["average"][2])} 局，变化 {show_count(c["average"])} 局。'
           f'逐项 95% 区间为 {span(c["individual"])} 个百分点，同时区间为 {span(c["simultaneous"])} 个百分点。'

@@ -100,10 +100,17 @@ def render(folder,last):
     assert all(v['proof']==data[0]['proof'] for v in data)
     g=data[0]['groups']['global']
     print('# 首帧风险较高的场景多成功了多少局？\n')
+    if last:
+        u=data[-1]
+        h=u['groups']['global']
+        print(f'第 {last} 轮换种子复核中，两组配对训练在第 59,000 轮平均每 102,400 局相对均匀 PPO 的成功局数变化为 '
+              f'{count(u["overall"]["net"],True)} 局。按训练前的首帧风险混排，最高 10% 的净变化为 '
+              f'{count(h["high"]["net"],True)} 局，其余 90% 为 {count(h["other"]["net"],True)} 局。'
+              '这个分组只用于解释差异，[全库复核](FRESH_CN.md)仍按原定规则判定。\n')
     print(f'第 59,000 轮筛选中，更新两次 criticality、不分裂的单策略比同预算均匀 PPO 多成功 '
           f'{count(data[0]["overall"]["net"])} 局。其中首帧风险最高的 10,240 局净增 {count(g["high"]["net"])} 局，'
           f'其余 92,160 局净增 {count(g["other"]["net"])} 局。'
-          '两段的每万局净增之差区间包含零，尚不能确认重采样对高分段的改善更大。\n')
+          '单看这次筛选，两段每万局净增之差的区间包含零。\n')
     assert g['ci_difference'][0]<0<g['ci_difference'][1]
     print('用训练开始前已有的分类器给五库首帧排序。分数来自两次存档，逐局核过初始观测、初态槽和分数一致。'
           '统计只使用全程执行各自新策略的原始成绩。分组不改变动作和训练，也不参与模型选择。\n')

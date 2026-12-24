@@ -3,7 +3,33 @@ from rank_sensitivity import draw
 import numpy as np
 
 
+def endpoint_check():
+    from copy import deepcopy
+    from pathlib import Path
+    import json
+    from score_bands import check_endpoint
+    saved=json.loads(Path(__file__).with_name('replicaRound1.json').read_bytes())
+    fields=('proof','effect','passed','change')
+    raw=deepcopy({k:v for k,v in saved.items() if k not in fields})
+    for v in raw['totals'].values():
+        del v['vs_start'],v['vs_official59']
+    original=deepcopy(raw)
+    check_endpoint(saved,raw)
+    assert original==raw
+    for field in ['success','by100','vs_start','vs_official59','sha']:
+        changed=deepcopy(saved)
+        first=changed['totals'][changed['order'][0]]
+        first[field]='other' if field=='sha' else first[field]+1
+        try:
+            check_endpoint(changed,raw)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError(field)
+
+
 def test():
+    endpoint_check()
     risk=np.zeros(100)
     risk[:6]=1.
     risk[6:22]=.5
