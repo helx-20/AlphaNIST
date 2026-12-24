@@ -8,7 +8,7 @@ import sys
 import reach_review
 import quad_build
 
-TRAIN='8ce96bdee1e491901aa24db693b8e64ed24acb37'
+TRAIN='79c279d1177c6444479784300dcdab9c5b252de2'
 
 
 def files(pin):

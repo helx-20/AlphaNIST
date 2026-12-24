@@ -19,7 +19,7 @@ def reject(f):
 def main():
     with TemporaryDirectory() as tmp:
         dest=Path(tmp)/'quad'
-        pin=Path('quad76v1').resolve()
+        pin=Path('quad76v2').resolve()
         assert build(dest,pin,True)==build(dest,pin,False)
         subprocess.run([sys.executable,'-B','-c',"""
 import sys

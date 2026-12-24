@@ -41,7 +41,7 @@ def resolve(k,m):
     from quad_build import build
     from quad_review import build as audit
     assert k==72 and m in ARMS
-    pin=Path('quad76v1').resolve()
+    pin=Path('quad76v2').resolve()
     folder=Path('audit'+pin.name+'r1').resolve()
     file=HERE/'reachgrowplain72.json'
     parent=json.loads(file.read_bytes())
