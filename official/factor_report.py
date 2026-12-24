@@ -28,7 +28,7 @@ def classify(flags):
     return (~clean).sum(1),bad.sum(1),timeout.sum(1)
 
 
-def reconstruct(p,tables,t):
+def reconstruct(p,tables,t,score=columns,positive=False):
     assert p['x'].shape==(FULL,294) and p['y'].shape==(FULL,2)
     assert p['active'].dtype==torch.bool and p['order'].dtype==torch.int64
     assert p['active'].shape==p['order'].shape==p['p'].shape==p['v'].shape==(FULL,)
@@ -36,8 +36,8 @@ def reconstruct(p,tables,t):
     assert torch.equal(p['order'].sort().values,torch.arange(FULL))
     assert torch.equal(lengths(tables[t],p['v'],p['p']),p['estimate'])
     assert p['y'][:,1].min()>=1 and p['y'][:,1].max()<=350
-    test=columns(p['origin'],p['y'])
-    torch.testing.assert_close(test,p['grid'],atol=0.,rtol=2.e-12)
+    test=score(p['origin'],p['y'])
+    torch.testing.assert_close(test,p['grid'],atol=3.e-10 if positive else 0.,rtol=2.e-12)
     assert torch.equal(p['score'],p['grid'][:,-1])
     order=p['order'].numpy()
     active=p['active'].numpy()
@@ -46,20 +46,24 @@ def reconstruct(p,tables,t):
     k=min(MAX,len(ix))
     lists=[ix[:k]]
     for value in p['grid'].numpy().T:
-        lists.append(ix[np.argsort(-value[ix],kind='stable')[:k]])
+        rank=ix[np.argsort(-value[ix],kind='stable')[:k]]
+        lists.append(rank[value[rank]>0] if positive else rank)
     ids=np.unique(np.concatenate(lists))
     use=np.stack([np.isin(ids,row) for row in lists],axis=1)
     assert use.shape==(len(ids),5) and k<=len(ids)<=5*k<=REF
-    assert (use.sum(0)==k).all() and use.any(1).all()
+    assert use.any(1).all() and use[:,0].sum()==k
+    assert np.array_equal(use.sum(0),[len(row) for row in lists])
+    if not positive:
+        assert (use.sum(0)==k).all()
     return len(ix),ids,order[REF:REF+len(ids)],use
 
 
-def verify(r,info,tables,pilot):
-    assert tuple(r['rules'])==RULES and tuple(info['flags'])==FLAGS
+def verify(r,info,tables,pilot,rules=RULES,score=columns,support=None):
+    assert tuple(r['rules'])==rules and tuple(info['flags'])==FLAGS
     t=r['at']
     assert t==TIMES[r['index']%4]==info['age']
     p=info['panel']
-    n,src,dst,use=reconstruct(p,tables,t)
+    n,src,dst,use=reconstruct(p,tables,t,score,positive=support is not None)
     assert n==r['eligible']
     x=np.array(r['forks'],float).reshape(len(src),8)
     assert np.isfinite(x).all() and len(np.unique(x[:,:2]))==2*len(src)
@@ -91,29 +95,37 @@ def verify(r,info,tables,pilot):
     a=np.r_[base['length']/REF,base['variance']/REF,d@use/POP,g@use/POP]
     assert a.shape==(12,)
     joint=np.c_[x[:,2:4],d,g,cat,safety,timeout,p['y'][src].numpy()]
+    if support is not None:
+        joint=np.c_[joint,support(joint)]
     return a,(joint,use,n)
 
 
-def desc(items):
+def desc(items,rules=RULES):
     rows=np.concatenate([x for x,_,_ in items])
     masks=np.concatenate([m for _,m,_ in items])
     count=sum(min(n,MAX) for _,_,n in items)
-    assert len(rows)==len(masks) and (masks.sum(0)==count).all()
+    assert len(rows)==len(masks) and masks[:,0].sum()==count and (masks.sum(0)<=count).all()
+    if rules==RULES:
+        assert (masks.sum(0)==count).all()
     def totals(x):
         d=float(x[:,2].sum())
         g=float(x[:,3].sum())
-        return dict(n=len(x),d=d,g=g,per_step=g/d if d else None,
+        extra={}
+        if x.shape[1]==12:
+            extra=dict(cal_gain=float(x[:,9].sum()),cal_time=float(x[:,10].sum()),
+                       thin=int((x[:,11]<32).sum()),empty=int((x[:,11]==0).sum()))
+        return dict(**extra,n=len(x),d=d,g=g,per_step=g/d if d else None,
                     safety=int(x[:,5].sum()),timeout=int(x[:,6].sum()),
                     predicted=float(np.dot(x[:,1]**2,x[:,7])),time=float(x[:,8].sum()),
                     sum_weights=float(x[:,1].sum()))
     groups={}
-    for j,key in enumerate(RULES):
+    for j,key in enumerate(rules):
         z=rows[masks[:,j]]
         r=totals(z)
         by_end={v:totals(z[z[:,4]==k]) for k,v in enumerate(CATEGORIES)}
         by_task=[totals(z[z[:,0]==k]) for k in range(5)]
         for group in (list(by_end.values()),by_task):
-            for v in ('n','g','d','safety','timeout'):
+            for v in ('n','g','d','safety','timeout')+tuple(k for k in ('cal_gain','cal_time','thin','empty') if k in r):
                 np.testing.assert_allclose(sum(a[v] for a in group),r[v],atol=1.e-7,rtol=1.e-11)
         assert 2*by_end['both_failed']['n']+by_end['one_failure']['n']==r['safety']+r['timeout']
         groups[key]=dict(**r,end=by_end,task=by_task)
@@ -122,7 +134,8 @@ def desc(items):
                 union=len(rows),max_union=max(len(i[0]) for i in items),intersections=(n.T@n).tolist(),
                 per_group=count,groups=groups)
 
-def review(jobs,centers,file,receipt,prior,pilot):
+def review(jobs,centers,file,receipt,prior,pilot,*,rules=RULES,score=columns,support=None,
+           code=CODE,version='fz12',prefix=5000,pricing=None,infer=paired):
     assert sha(centers)==PIN and sha(prior)==FIRST
     center=torch.load(centers,map_location='cpu',weights_only=True)
     result=json.loads(receipt.read_bytes())
@@ -137,11 +150,11 @@ def review(jobs,centers,file,receipt,prior,pilot):
     groups={t:[] for t in TIMES}
     pair={t:[] for t in TIMES}
     errors=[]
-    order=range(5200,5204) if pilot else range(5000,5064)
+    order=range(prefix+200,prefix+204) if pilot else range(prefix,prefix+64)
     for i in order:
-        half='Pilot' if pilot else ('First' if i<5032 else 'Second')
-        folder=jobs/('FzJudge'+half+'fz12')
-        assert sha(folder/'freeze.sha')==CODE
+        half='Pilot' if pilot else ('First' if i<prefix+32 else 'Second')
+        folder=jobs/('FzJudge'+half+version)
+        assert sha(folder/'freeze.sha')==code
         root=folder/PREFIX
         both=[]
         t=TIMES[i%4]
@@ -153,7 +166,8 @@ def review(jobs,centers,file,receipt,prior,pilot):
             f=root/f'fit-{i}-{j}.pt'
             assert sha(f)==r['file']
             info=torch.load(f,map_location='cpu',weights_only=True)
-            x,detail=verify(r,info,center['tables'],pilot)
+            assert r.get('price')==pricing
+            x,detail=verify(r,info,center['tables'],pilot,rules,score,support)
             errors.extend(a['full_relative'] for a in r['proof'])
             both.append(x)
             groups[t].append(detail)
@@ -162,17 +176,17 @@ def review(jobs,centers,file,receipt,prior,pilot):
     assert len(raw)==2*len(order)
     xs=np.stack([pair[t] for t in TIMES])
     assert xs.shape==(4,len(order)//4,12)
-    totals={str(t):desc(groups[t]) for t in TIMES}
-    totals['all']=desc([r for t in TIMES for r in groups[t]])
+    totals={str(t):desc(groups[t],rules) for t in TIMES}
+    totals['all']=desc([r for t in TIMES for r in groups[t]],rules)
     for s,summary in totals.items():
         avg=xs.mean((0,1)) if s=='all' else xs[TIMES.index(int(s))].mean(0)
-        for j,k in enumerate(RULES):
+        for j,k in enumerate(rules):
             for v,i in [('g',j+7),('d',j+2)]:
                 np.testing.assert_allclose(avg[i]*summary['workers']*POP,summary['groups'][k][v])
-    return dict(batches=len(order),pilot=pilot,source=CODE,version='fz12',policy=POLICY,risk=RISK,
+    return dict(batches=len(order),pilot=pilot,source=code,version=version,policy=POLICY,risk=RISK,
                 nets=NETS,table=LAW,fit=PIN,head=result['fit'],receipt=sha(receipt),history=FIRST,
                 fit_summary=short(center),raw=raw,desc=totals,
-                max_error=max(errors) if pilot else None,statistics=None if pilot else paired(xs))
+                max_error=max(errors) if pilot else None,statistics=None if pilot else infer(xs))
 
 
 if __name__=='__main__':
