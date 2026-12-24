@@ -43,7 +43,8 @@ from search_trial import Trial
 from flow_hook import Feedback
 from flat_source import law
 
-torch.set_num_threads(2)
+# Match the original float64 CPU reduction order for the archived score sums.
+torch.set_num_threads(4)
 torch.manual_seed(3628)
 
 
