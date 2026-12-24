@@ -57,8 +57,12 @@ def report(root):
     print()
     print(f"第 {a*1000:,} 轮，两条开熵主线在相同五库上的实测成功率分别为官方 PPO **{o[a]['success']/N:.3%}**、风险重采样 **{g[a]['success']/N:.3%}**。重采样相对官方相差 {gap:+,} 局（{gap/N*100:+.3f} 个百分点）。")
     print()
-    last=max(g)
-    print(f"不分裂的风险重采样组已测到第 {last*1000:,} 轮，实测成功率为 **{g[last]['success']/N:.3%}**，最近四点平均为 **{g[last]['mean']:.3%}**。图中只显示两条开熵路径。")
+    if max(o)>max(g):
+        last=max(o)
+        print(f"不分裂的风险重采样组开熵测至第 {max(g)*1000:,} 轮。官方 PPO 已测到第 {last*1000:,} 轮，实测成功率为 **{o[last]['success']/N:.3%}**，最近四点平均为 **{o[last]['mean']:.3%}**。两组的差值只算到共同轮次。")
+    else:
+        last=max(g)
+        print(f"不分裂的风险重采样组已测到第 {last*1000:,} 轮，实测成功率为 **{g[last]['success']/N:.3%}**，最近四点平均为 **{g[last]['mean']:.3%}**。图中只显示两条开熵路径。")
     print()
     print('![同一五库上两条开熵路径的四点滑动平均成功率。](trainingFive72full.png)')
     print()
