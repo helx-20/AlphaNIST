@@ -81,7 +81,44 @@ def prepare(local,p,score,probs,age,task,origin,critic,obs):
     return local,p,features
 
 
-def measure_cost(alg,event):
+class SignedProbe:
+    """Compare a signed sum of virtual paths with exact-width collected log probabilities."""
+    def __init__(self,st,seed):
+        self.device=st.actions.device
+        self.signs=torch.Generator(device=self.device).manual_seed(seed)
+        self.mass=torch.zeros_like(st.values[...,0])
+        self.total=None
+        self.n=0
+
+    @torch.no_grad()
+    def accumulate(self,path,c,z):
+        assert path.shape==c.shape and len(z)==len(c)
+        signs=2*torch.randint(2,(len(c),),device=self.device,generator=self.signs)-1
+        if self.total is None:
+            self.total=torch.zeros(z.shape[1],device=self.device,dtype=torch.double)
+        self.mass.scatter_add_(1,path.T,(c*signs[:,None]).T)
+        self.total.add_((z*signs[:,None]).sum(0,dtype=torch.double))
+        self.n+=len(c)
+
+    def check(self,actor,st):
+        gap=torch.zeros((),device=self.device)
+        ref=torch.zeros_like(self.total)
+        pars=[p for p in actor.parameters() if p.requires_grad]
+        assert self.n and self.mass.shape==(32,4096)
+        with torch.enable_grad(),torch.random.fork_rng(devices=[self.device.index]):
+            for t in range(32):
+                actor(st.observations[t],stochastic_output=True)
+                logp=actor.get_output_log_prob(st.actions[t]).flatten()
+                gap=torch.maximum(gap,(logp.detach()-st.actions_log_prob[t].flatten()).abs().max())
+                loss=-(logp*self.mass[t]).sum()
+                dv=torch.autograd.grad(loss,pars)
+                ref.add_(torch.cat([p.flatten() for p in dv]))
+        rel=(self.total-ref).norm()/ref.norm()
+        assert gap==0. and rel<.001,(gap.item(),rel.item())
+        return dict(full_gap=gap.item(),full_relative=rel.item(),paths=self.n)
+
+
+def measure_cost(alg,event,probe_seed=None):
     from fork_returns import children
     t,p,feats=event
     st=alg.storage
@@ -90,6 +127,7 @@ def measure_cost(alg,event):
     done=st.dones.squeeze(-1)
     rows=children(p.src,p.fan,p.dst)
     ranges=(p.fan-1).cumsum(0)-(p.fan-1)
+    probe=SignedProbe(st,probe_seed) if probe_seed is not None else None
     parts=[]
     check=[]
     for k in (2,4):
@@ -116,6 +154,8 @@ def measure_cost(alg,event):
                     err=(ref-z[at]).norm()/ref.norm().clamp_min(1.e-7)
                     assert err<.001,err.item()
                     check.append(err.item())
+            if probe is not None:
+                probe.accumulate(path,c,z)
             g,d=savings(z,k,len(group_ids))
             saved.append(torch.cat((g[:,None],d),1))
             del z
@@ -125,5 +165,9 @@ def measure_cost(alg,event):
                           starts=feats[src].tolist(),donors=feats[cut].tolist(),
                           gain=data[:,0].tolist(),cost=data[:,1:].tolist()))
     assert parts and sum(len(d['source']) for d in parts)==len(p.src)
-    return dict(at=t,rows=parts,relative_error=check,
+    cross=None
+    if probe is not None:
+        assert probe.n==len(p.src)+4*len(p.dst)
+        cross=probe.check(alg.actor,st)
+    return dict(at=t,rows=parts,relative_error=check,probe=cross,
                 labels=['age','task','weight','softtime','p','critic','safety','weighted'])

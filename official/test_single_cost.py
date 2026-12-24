@@ -50,6 +50,21 @@ def main():
         z=score_vectors(actor,st,a,c)
         ref=torch.stack([oracle(actor,st,r,rw) for r,rw in zip(a,c)])
         torch.testing.assert_close(z,ref,rtol=3.e-5,atol=3.e-5)
+        # Scatter shared prefix coefficients before reducing. Check against a
+        # dense CPU Jacobian of the virtual score contributions in the toy model.
+        from single_cost import SignedProbe
+        recorded=SimpleNamespace(values=value[...,None],actions=st.actions)
+        audit=SignedProbe(recorded,67109)
+        signs=2*torch.randint(2,(len(c),),generator=torch.Generator().manual_seed(67109))-1
+        audit.accumulate(a[:5],c[:5],z[:5])
+        audit.accumulate(a[5:],c[5:],z[5:])
+        combined=torch.zeros_like(value)
+        for j in range(len(c)):
+            for step in range(32):
+                combined[step,a[j,step]]+=c[j,step]*signs[j]
+        torch.testing.assert_close(audit.mass,combined)
+        torch.testing.assert_close(audit.total,(ref*signs[:,None]).double().sum(0),atol=3.e-5,rtol=3.e-5)
+        assert audit.n==len(c)
         for k in (2,4):
             n=k+3*(k-1)
             g,d=savings(z[:n],k,1)

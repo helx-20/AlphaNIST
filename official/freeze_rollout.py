@@ -133,7 +133,7 @@ def batch(runner,method,index,net,timer,copier,warm,at=None):
     if at is not None:
         from single_cost import measure_cost
         assert len(activity)==1 and event is not None and entry['incoming']==[0,0,4096,0]
-        entry['local_cost']=measure_cost(alg,event)
+        entry['local_cost']=measure_cost(alg,event,seed+6 if index>=600 else None)
     return entry,mass,{k:a.clone() for k,a in variants.items()}
 
 
