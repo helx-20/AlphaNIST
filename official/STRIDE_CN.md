@@ -15,4 +15,4 @@
 - 在 73,000 轮再按相同训练轮次比较。两条风险重采样使用最后 1,000 轮关熵的终点，官方保持开熵。这个差异包含收尾和其他训练配置的影响，无法单独归因于采样。后续段将以上比较轮次一并向后平移 4,000 轮。
 - 固定测试库会反复使用。按初态槽配对的区间仅表示这些已训练策略在测试场景间的波动，不涵盖重新训练的差异。连续查看成绩和据此决定是否继续，也会使最高点偏乐观。
 
-[恢复凭据](stride_parent.py) · [训练构建](stride_build.py) · [离线测试](test_stride_build.py)
+[恢复凭据](stride_parent.py) · [训练构建](stride_build.py) · [离线测试](test_stride_build.py) · [逐窗核验](stride_counts.py) · [逐局复算](stride_report.py) · [比较检查](test_stride_report.py)
