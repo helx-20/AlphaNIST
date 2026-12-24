@@ -24,7 +24,7 @@ def make_score(device,target):
 
 
 @torch.no_grad()
-def batch(runner,method,index,net,timer,copier,warm,at=None):
+def batch(runner,method,index,net,timer,copier,warm,at=None,experiment=None):
     from light_split import transfer
     from branch_bootstrap import truncate
     from target_training import fingerprint
@@ -73,6 +73,8 @@ def batch(runner,method,index,net,timer,copier,warm,at=None):
     forks=copies=0
     event=None
     spare=os.environ.get('FROZEN_SPARE')=='yes'
+    if experiment is not None:
+        assert spare and method in ('control','fresh') and at is None
     if spare:
         from fresh_split import allocate,check_fresh,check_reward,rank_failure
         assert at is None and method in ('control','roulette','fresh') and warm%32==0
@@ -95,8 +97,11 @@ def batch(runner,method,index,net,timer,copier,warm,at=None):
             score=timer.score(feats,prob[:,1])
             origin=draw.ratio[acc.sampled_slots.long()]
             if spare:
-                s=rank_failure(prob,origin)
-                p,quota=allocate(method,age,weight,s,coin)
+                if experiment is None:
+                    s=rank_failure(prob,origin)
+                    p,quota=allocate(method,age,weight,s,coin)
+                else:
+                    p,quota=experiment.select(alg,obs,feats,age,weight,origin,coin,local,acc.sampled_cells.long()%5)
                 entry['allocation'].append((tick,*quota))
                 if method=='fresh':
                     torch._assert_async(done[p.dst].all(),'not a natural renewal')
@@ -132,6 +137,8 @@ def batch(runner,method,index,net,timer,copier,warm,at=None):
         if local>=0:
             w=weight*draw.ratio[acc.sampled_slots.long()]
             laws.append(w)
+            if experiment is not None:
+                experiment.frame(weight,local)
             actions=alg.act(obs)
         else:
             actions=alg.actor(obs,stochastic_output=True)
