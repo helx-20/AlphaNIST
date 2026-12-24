@@ -16,10 +16,10 @@ def read(folder,name):
     return json.loads((folder/name).read_bytes())
 
 
-def validate(entry,prior,tick,pilot=False):
+def validate(entry,prior,tick,pilot=False,offset=128000):
     f=entry['fit']
     assert f['previous']==prior and f['current']!=prior and f['at']==tick
-    assert f['seed']==454731+128000+tick
+    assert offset in (128000,320000) and f['seed']==454731+offset+tick
     assert tuple(f[k] for k in ('lr','batch'))==(.0001,2048)
     assert (f['at']-f['stop'],f['stop']-f['hold'],f['hold']-f['first_birth'])==(
         (350,32,96) if pilot else (350,1600,14400))
@@ -57,9 +57,9 @@ def validate(entry,prior,tick,pilot=False):
     return paths
 
 
-def check_against_train(record,seq,offsets):
+def check_against_train(record,seq,offsets,count=3):
     assert record['refresh']==seq
-    assert len(seq)==len(record['changes'])==3
+    assert count in (2,3) and len(seq)==len(record['changes'])==count
     assert len(offsets)==2
     for i,(entry,event) in enumerate(zip(seq,record['changes'],strict=True)):
         f=entry['fit']
