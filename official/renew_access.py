@@ -27,7 +27,7 @@ def classify(split,best,dur):
     return np.select([split,dur<=32,best==0,best<=20,best<=40,best<=80],np.arange(6),6)
 
 
-def check(at,slot,w,task,tape,failed,steps):
+def check(at,slot,w,task,tape,failed,steps,observer=None):
     # Reject destination roots, including completed first cycles of copied lanes.
     moves=tape['moves'].numpy().astype(np.int64)
     tick,src,dst,_,root,chosen,drop,age=moves.T[:8]
@@ -75,6 +75,8 @@ def check(at,slot,w,task,tape,failed,steps):
     assert budgets.shape==(len(scores),4)
     best=np.zeros(len(at),np.int16)
     alt=np.zeros(len(at),np.int16)
+    if observer is not None:
+        observer.start(keep,birth,label,task,slot,dur,w,tape,steps)
     j=ties=0
     records=np.zeros((3,4),np.int64)
     for i,(z,(active,fresh,wish,k)) in enumerate(zip(scores,budgets,strict=True)):
@@ -89,6 +91,8 @@ def check(at,slot,w,task,tape,failed,steps):
         ties+=tie
         rr=r[ix]
         assert np.array_equal(rr[:k],s[j:j+k]) and (tick[j:j+k]==t).all()
+        if observer is not None:
+            observer.add(t,q,b,stop,ids,z,k,rr[:k],int(fresh))
         j+=k
         pos=np.arange(1,len(r)+1,dtype=np.int16)
         best[rr]=np.where(best[rr]>0,np.minimum(best[rr],pos),pos)
@@ -117,11 +121,13 @@ def check(at,slot,w,task,tape,failed,steps):
     stats=tab(swap,len(SWAP))
     assert np.array_equal(records[:,2],np.array(stats['n']).sum(0)[:,[1,3]].sum(1))
     assert int(alt.sum())==j and int(alt[keep].sum())==records[:,3].sum()
+    if observer is not None:
+        observer.finish(split)
     return dict(used=int(keep.sum()),selected=int(j),ties=int(ties),slots=records.tolist(),
                 best=tab(bins,len(BINS)),swap=stats,restricted=int((budgets[:,3]<budgets[:,2]).sum()))
 
 
-def worker(folder,r,arm,n):
+def worker(folder,r,arm,n,observer=None):
     u=r['seed']
     def take(f,k):
         p=folder/(f+'-'+str(u)+'.pt')
@@ -145,7 +151,9 @@ def worker(folder,r,arm,n):
     for j,(l,h) in enumerate(zip([0,*offsets],[*offsets,len(at)],strict=True)):
         ratio=p/q[j]
         weight[l:h]=ratio[slot[l:h]]
-    report=check(at,slot,weight,b['slots']['cells'].numpy()%5,tape,failures,n*32)
+    if observer is not None:
+        observer.law(q[0])
+    report=check(at,slot,weight,b['slots']['cells'].numpy()%5,tape,failures,n*32,observer)
     return dict(seed=u,**report)
 
 
