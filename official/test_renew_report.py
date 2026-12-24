@@ -34,6 +34,12 @@ def run():
     slots=np.broadcast_to(np.arange(96)//3,(5,5,96))
     out=analyze(y,slots,300)
     assert out['family']==21 and len(out['comparisons'])==3
+    from renew_stats import PRICE,pair_keys
+    assert pair_keys(PRICE)==(('head','plain'),('price','plain'),('price','head'))
+    alt=analyze(y,slots,300,arms=PRICE)
+    assert list(alt['comparisons'])==['head_minus_plain','price_minus_plain','price_minus_head']
+    assert alt['arms']==list(PRICE) and list(alt['comparisons'].values())==list(out['comparisons'].values())
+    rejected(lambda:pair_keys(('plain','price','head')))
     ideal=contrasts(y.mean(axis=(0,1,2))*100.)
     for i,item in enumerate(out['comparisons'].values()):
         s=item['stats']

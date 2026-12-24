@@ -10,6 +10,15 @@ STAT=('73','74','75','76','average','slope','late_minus_early')
 LINEAR=np.vstack((np.eye(4),np.full(4,.25),np.arange(1,5)/30.,np.array([-1,-1,1,1])/2.))
 
 
+PRICE=('plain','head','price')
+
+
+def pair_keys(arms):
+    assert arms in (ARMS,PRICE)
+    a,b,c=arms
+    return ((b,a),(c,a),(c,b))
+
+
 def contrasts(d):
     """Last dimensions are method and checkpoint. Outputs follow PAIRS and STAT."""
     assert d.shape[-2:]==(3,4) and np.isfinite(d).all()
@@ -30,7 +39,7 @@ def intervals(observed,samples):
     return q,se,lower,upper,np.percentile(samples,[2.5,97.5],axis=0)
 
 
-def analyze(y,slots,reps=5000):
+def analyze(y,slots,reps=5000,*,arms=ARMS):
     """y indexes bank, task, lane, method, age. One draw for the entire tensor."""
     assert y.shape==(*slots.shape,3,4) and slots.shape[:2]==(5,5) and y.dtype==np.bool_
     task=y.mean(axis=(0,2))*100.
@@ -41,7 +50,7 @@ def analyze(y,slots,reps=5000):
     np.testing.assert_allclose(point,contrasts(y.mean(axis=(0,1,2))*100.),atol=1.e-10,rtol=0)
     q,se,lo,hi,limits=intervals(point,boot)
     result={}
-    for j,(a,b) in enumerate(PAIRS):
+    for j,(a,b) in enumerate(pair_keys(arms)):
         rows={}
         for i,k in enumerate(STAT):
             rows[k]=dict(pp=float(point[j,i]),se=float(se[j,i]),
@@ -51,5 +60,5 @@ def analyze(y,slots,reps=5000):
         rows['endpoint_per_thousand']={k:(np.asarray(v)/4.).tolist() for k,v in end.items()}
         result[a+'_minus_'+b]=dict(stats=rows,positive_average=bool(lo[j,4]>0),
                                   positive_all=bool((lo[j,4:]>0).all()))
-    return dict(labels=list(STAT),arms=list(ARMS),ages=list(AGES),replicates=reps,
+    return dict(labels=list(STAT),arms=list(arms),ages=list(AGES),replicates=reps,
                 seed=7341,family=21,multiplier=q,comparisons=result)

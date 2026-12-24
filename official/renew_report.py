@@ -13,12 +13,12 @@ from grow_progress import same
 from long_panel import indicators
 import renew_source as renew
 from replica_metric import check_slots
-from renew_stats import AGES,ARMS,PAIRS,analyze
+from renew_stats import AGES,ARMS,PRICE,pair_keys,analyze
 import steady_source as steady
 
 
 def verifier(m):
-    assert m in ARMS
+    assert m in ARMS or m in PRICE
     return steady if m=='plain' else renew
 
 
@@ -28,7 +28,7 @@ def label(m,a):
 
 
 def check_sources(train,arms,ages):
-    assert tuple(arms) in (ARMS,ARMS[:2],ARMS[::2]) and tuple(ages) in (AGES,*[(a,) for a in AGES])
+    assert tuple(arms) in (ARMS,ARMS[:2],ARMS[::2],PRICE,PRICE[::2]) and tuple(ages) in (AGES,*[(a,) for a in AGES])
     assert list(train)==[label(m,a) for a in ages for m in arms]
     assert len(set(d['sha'] for d in train.values()))==len(train)
     ref=train[label('plain',ages[0])]
@@ -99,13 +99,14 @@ def pair(a,b):
 
 
 def run(root,arms=ARMS,ages=AGES):
-    assert (arms==ARMS and ages==AGES) or (len(arms)==2 and len(ages)==1)
+    assert (arms in (ARMS,PRICE) and ages==AGES) or (len(arms)==2 and len(ages)==1)
     d,panel,slots=collect(root,arms,ages)
+    pairs=pair_keys(arms) if len(arms)==3 else ((arms[1],arms[0]),)
     d['pairs']={u+'_minus_'+v:{str(a):pair(panel[label(u,a)],panel[label(v,a)]) for a in ages}
-                for u,v in PAIRS if u in arms and v in arms}
-    if arms==ARMS:
+                for u,v in pairs if u in arms and v in arms}
+    if arms in (ARMS,PRICE):
         y=np.stack([panel[label(m,a)]['clean'] for m in arms for a in ages],-1)
-        d['simultaneous']=analyze(y.reshape(*slots.shape,3,4),slots)
+        d['simultaneous']=analyze(y.reshape(*slots.shape,3,4),slots,arms=arms)
         inputs={}
         for m in arms[1:]:
             for a in ages:
@@ -128,5 +129,10 @@ if __name__=='__main__':
     torch.set_num_threads(2)
     assert len(sys.argv) in (2,4)
     root=Path(sys.argv[1])
-    out=run(root) if len(sys.argv)==2 else run(root,('plain',sys.argv[2]),(int(sys.argv[3]),))
+    if len(sys.argv)==2:
+        out=run(root)
+    elif sys.argv[2:]==['price','all']:
+        out=run(root,PRICE)
+    else:
+        out=run(root,('plain',sys.argv[2]),(int(sys.argv[3]),))
     print(json.dumps(out,allow_nan=False,indent=2))
