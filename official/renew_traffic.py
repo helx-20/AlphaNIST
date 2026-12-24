@@ -1,0 +1,159 @@
+"""Accounting for independent starts, completed versus censored forks, and occupied GPU steps."""
+from pathlib import Path
+from hashlib import sha256
+import json
+import sys
+import numpy as np
+import torch
+
+
+W=4096
+TASKS=['大齿轮','16 毫米插销','12 毫米插销','8 毫米插杆','RJ45']
+METHODS={'plain':'SearchGrowplain','duration':'RenewDuration','head':'RenewHead'}
+
+
+def load(f):
+    return torch.load(f,weights_only=True,map_location='cpu')
+
+
+def digest(f):
+    h=sha256()
+    with f.open('rb') as src:
+        for b in iter(lambda:src.read(8*1024**2),b''):
+            h.update(b)
+    return h.hexdigest()
+
+
+def duration(events,ticks,t,lane):
+    """A fresh draw at exactly t marks a destination, never the terminal of its copy."""
+    stride=ticks+2
+    i=np.searchsorted(events,lane*stride+t,side='right')
+    u=np.r_[events,(W+1)*stride][i]
+    done=u//stride==lane
+    d=np.where(done,u%stride,ticks)-t
+    assert (d>=1).all() and (d<=318).all()
+    return d,done
+
+
+def distinct(ids):
+    a,b=np.unique(ids,return_counts=True)
+    assert not len(b) or b.max()<=2
+    return a,b
+
+
+def summarize(moves,pred,slots,at,failed,steps,expected):
+    """Summarize one worker. All identities within the worker use root at original birth."""
+    t,src,dst,_,root,slot,drop,age,*_=moves.T
+    assert (age>=32).all() and (age<=128).all() and (root==W*(t-age)+src).all()
+    assert len(np.unique(root))==len(t)
+    stride=steps+2
+    events=np.sort(at%W*stride+at//W)
+    dx,cx=duration(events,steps,t,src)
+    dy,cy=duration(events,steps,t,dst)
+    ids=np.asarray(failed[:,0],dtype=np.int64)
+    froot=np.asarray(failed[:,1],dtype=np.int64)
+    assert np.array_equal(failed[:,0],ids) and np.array_equal(failed[:,1],froot)
+    fx=np.isin((t+dx-1)*W+src,ids)
+    fy=np.isin((t+dy-1)*W+dst,ids)
+    fu,n=distinct(froot)
+    assert np.array_equal(fx|fy,np.isin(root,fu))
+    assert np.array_equal(fx&fy,np.isin(root,fu[n==2]))
+    assert ((~fx)|cx).all() and ((~fy)|cy).all()
+    assert int((fx&fy).sum())==int((n==2).sum())
+    full=t<=steps-318
+    assert (cx[full]&cy[full]).all()
+    assert (dx+age<=350).all() and (dy+age<=350).all()
+    assert len(pred)==len(moves)
+    local=32-t%32
+    acted=(at<steps*W)&~np.isin(at,t*W+dst)
+    assert np.isin(t*W+dst,at).all()
+    start=at[acted]
+    assert np.isin(root,start).all() and np.isin(fu,start).all()
+    assert set(np.unique(slots)).issubset(set(range(5)))
+    assert np.isfinite(pred).all()
+    out=[]
+    for task in range(5):
+        real=slots[slot]==task
+        left=real&full
+        y=dy[real]
+        # Repeated failures of the same start are extra paths, never additional independent starts.
+        seen=failed[slots[failed[:,2].astype(np.int64)]==task]
+        a,q=distinct(seen[:,1])
+        used=slots[expected[acted]]==task
+        new=slots[drop]==task
+        assert np.array_equal(np.sort(root[real&fx&fy]),a[q==2])
+        out.append(dict(acted=int(used.sum()),raw=len(seen),roots=len(a),extra=int((q==2).sum()),
+                        safety=int(seen[:,3].sum()),weighted=float(seen[:,4].sum()),
+                        selected=int(real.sum()),replaced=int(new.sum()),steps=int(y.sum()),
+                        original_steps=int(dx[real].sum()),cross_steps=int(np.maximum(y-local[real],0).sum()),
+                        censored=int((real&~cy).sum()),past=int((real&(dy>local)).sum()),
+                        completed_source=int((real&cx).sum()),completed_copy=int((real&cy).sum()),
+                        early=int(left.sum()),time_source=int(dx[left].sum()),time_copy=int(dy[left].sum()),
+                        predicted=float(pred[left,2].sum()),both_failed=int((left&fx&fy).sum()),
+                        source_only=int((left&fx&~fy).sum()),copy_only=int((left&fy&~fx).sum()),
+                        neither=int((left&~fx&~fy).sum())))
+        assert out[-1]['raw']==out[-1]['roots']+out[-1]['extra']
+        assert sum(out[-1][k] for k in ('both_failed','source_only','copy_only','neither'))==out[-1]['early']
+    return out
+
+
+def combine(items):
+    return {k:sum(v[k] for v in items) for k in items[0]}
+
+
+def run(root,n):
+    assert n in (36,4000)
+    out={}
+    for method,stem in METHODS.items():
+        name=stem+'S74U'+str(n)
+        report=Path(name+'.json')
+        record=json.loads(report.read_bytes())
+        assert record['updates']==record['entropy_on']==n and record['entropy_off']==0
+        assert record['age']==72000+n and record['solver_faults']==0
+        arm=record['arm']
+        assert (arm=='control')==(method=='plain')
+        folder=root/'target20'/'search'/name
+        ranks=[]
+        for i,seed in enumerate([74,75]):
+            r=record['ranks'][i]
+            for k,f in [('record',f'{arm}-{seed}'),('tape',f'pool-{seed}'),('coverage',f'coverage-{arm}-{seed}')]:
+                assert digest(folder/(f+'.pt'))==r[k]
+            b=load(folder/f'{arm}-{seed}.pt')
+            tape=load(folder/f'pool-{seed}.pt')
+            c=load(folder/f'coverage-{arm}-{seed}.pt')
+            slot_task=b['slots']['cells'].numpy()%5
+            u,s=b['draw_summary']['resets'].numpy().astype(np.int64).T
+            y=c['rows'].numpy()
+            data=summarize(tape['moves'].numpy().astype(np.int64) if arm=='tree' else np.empty((0,11),np.int64),
+                           tape['selected'].numpy() if arm=='tree' else np.empty((0,4)),slot_task,u,y,n*32,s)
+            z=combine(data)
+            if arm=='tree':
+                b1=r['branches']
+                assert [v['selected'] for v in data]==b1['by_task']
+                assert z['acted']==b1['acted'] and z['selected']==z['replaced']==b1['skipped']
+                assert z['steps']==b1['second']['steps'] and z['censored']==b1['second']['censored']
+                assert z['cross_steps']==b1['second']['steps_past_block']
+                assert z['original_steps']==b1['original']['steps']
+            else:
+                assert z['acted']==int((u<n*32*W).sum()) and z['extra']==0
+            assert z['roots']==r['unique_failed_starts'] and z['raw']==r['raw_failures']
+            assert z['safety']==r['safety']
+            for j,raw in enumerate(data):
+                assert raw['raw']==r['by_task'][j][2] and raw['safety']==r['by_task'][j][3]
+                assert abs(raw['weighted']-r['weighted_by_task'][j][2])<1.e-6
+                raw['total_steps']=r['by_task'][j][0]
+            ranks.append(data)
+            del b,c,tape
+        rows=[combine(list(two)) for two in zip(*ranks,strict=True)]
+        total=combine(rows)
+        assert total['total_steps']==n*32*W*2 and total['raw']==record['total']['failed']
+        out[method]=dict(receipt=digest(report),initial=record['initial'],start=record['start'],first=record['first'],
+                         by_task=rows,total=total)
+    for k in ('start','first','initial'):
+        assert all(v[k]==out['plain'][k] for v in out.values())
+    return dict(updates=n,tasks=TASKS,complete_margin=318,groups=out)
+
+
+if __name__=='__main__':
+    torch.set_num_threads(2)
+    print(json.dumps(run(Path(sys.argv[1]),int(sys.argv[2])),allow_nan=False,indent=2))
