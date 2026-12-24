@@ -38,7 +38,7 @@ def inspect(st,events,weight,active,control):
     return {k:values[k] for k in (CONTROL if control else CANDIDATE)},audit
 
 
-def actor_grad(alg,weights,values):
+def actor_grad(alg,weights,values,*,changes=None):
     st=alg.storage
     assert not alg.actor.is_recurrent and alg.entropy_coef==.006 and alg.clip_param>.01
     n=weights.numel()
@@ -47,6 +47,10 @@ def actor_grad(alg,weights,values):
     device=weights.device
     assert sum(p.numel() for p in pars)==DIM and n==32*4096
     out={k:torch.zeros(DIM,device=device) for k in values}
+    if changes is not None:
+        assert type(changes) is dict and not changes
+        if 'updated' in values:
+            changes.update({k:torch.zeros_like(out[k]) for k in ('fixed','updated')})
     gap=w.new_zeros(())
     with torch.enable_grad(),torch.random.fork_rng(devices=[device.index]):
         for t in range(32):
@@ -75,10 +79,25 @@ def actor_grad(alg,weights,values):
                 if k=='original':
                     native=v
                 out[k].add_(v)
+            if changes:
+                # Native entropy terms cancel between two losses on the same lanes.
+                # Each rank uses its own already-normalized advantages and step weights.
+                for k,v in changes.items():
+                    if t%8 and k=='fixed':
+                        continue
+                    delta=values[k][t]-values['original'][t]
+                    loss=-(delta*ratio*w[t]).sum()/n
+                    grad=torch.autograd.grad(loss,pars,retain_graph=True)
+                    v.add_(torch.cat([p.flatten() for p in grad]))
     assert gap.item()<.005,gap.item()
     assert dist.get_world_size()==2
     for k,v in out.items():
         dist.all_reduce(v)
         v.mul_(.5)
         assert v.isfinite().all() and (v.norm()>0 or k in ('first','swap'))
+    if changes:
+        for v in changes.values():
+            dist.all_reduce(v)
+            v.mul_(.5)
+            assert v.isfinite().all()
     return out,float(gap)

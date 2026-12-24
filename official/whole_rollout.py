@@ -84,7 +84,9 @@ def measure(runner,trial):
         values,audit=inspect(alg.storage,job.events,w,job.active,control)
         assert [z[:2] for z in audit['cost'] if z[1]]==[z[:2] for z in entry['active']]
         assert sum(z[1] for z in audit['cost'])*2==audit['first_steps']
-        gradients,err=actor_grad(alg,w,values)
+        extra={}
+        gradients,err=actor_grad(alg,w,values,changes=extra)
+        assert tuple(extra)==(() if control else ('fixed','updated'))
         assert random_stamp(torch.device(runner.env.device))==entry['end']
         alg.storage.clear()
         assert state()==initial
@@ -97,6 +99,9 @@ def measure(runner,trial):
         if not rank:
             with (path/f'gradient-{i}.pt').open('xb') as f:
                 torch.save({k:v.cpu() for k,v in gradients.items()},f)
+            if extra:
+                with (path/f'changes-{i}.pt').open('xb') as f:
+                    torch.save({k:v.cpu() for k,v in extra.items()},f)
         print('FROZEN_BLOCK',rank,i,entry['incoming'],entry['totals'],entry['copies'],err,flush=True)
     dist.barrier()
     print('FROZEN_END',rank,rule,count,initial,flush=True)

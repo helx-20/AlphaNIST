@@ -118,7 +118,17 @@ def test_actor():
     with patch('whole_gradient.DIM',size),patch('torch.distributed.get_world_size',lambda:2),\
          patch('torch.distributed.all_reduce',lambda z:z.mul_(2)),\
          patch('whole_gradient.torch.random.fork_rng',new=mock_context):
-        actual,gap=actor_grad(alg,w,val)
+        extra={}
+        actual,gap=actor_grad(alg,w,val,changes=extra)
+        before_extra,_=actor_grad(alg,w,val)
+        assert tuple(extra)==('fixed','updated')
+        for k,v in actual.items():
+            assert torch.equal(before_extra[k],v)
+        for k,v in extra.items():
+            torch.testing.assert_close(actual['original']+v,actual[k],atol=1.e-6,rtol=1.e-5)
+        blank={}
+        actor_grad(alg,w,{k:val[k] for k in ('original','raw')},changes=blank)
+        assert blank=={}
     assert torch.equal(before,torch.get_rng_state()) and gap<.005
     for k,v in val.items():
         actor(x)
