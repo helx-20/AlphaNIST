@@ -79,6 +79,9 @@ def report(root):
         print(f'| {i*1000:,} | {w} | {raw(x)} | {avg(x)} | {raw(y)} | {avg(y)} | {raw(c.get(i))} |')
     print()
     contrasts(d)
+    if 85 in c:
+        print('第 85,000 轮的[单独收尾](PLATEAU_OUTCOME_CN.md)从第 84,000 轮开熵模型出发，未计入图中曲线。')
+        print()
     print('## 训练路径和比较范围')
     print()
     print('- 以恢复官方自适应抽样后的[第 54,000 轮](BASELINE_CN.md)为起点，原始记录留存备查。')

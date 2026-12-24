@@ -54,7 +54,7 @@ def extra(stem,key,age,before,heat):
 
 def collect(last_official,last_open,last_end):
     assert last_official>=61 and last_open>=68 and last_end>=69 and (last_end-69)%4==0
-    assert last_end-1<=last_open and last_end<=73
+    assert last_end-1<=last_open and last_end in (69,73,85)
     d,h=file('trainingHistory72')
     assert h==SNAP and d['manifest']==STAMP and tuple(d['tasks'])==TASKS
     evidence={'trainingHistory72':h}
@@ -79,9 +79,12 @@ def collect(last_official,last_open,last_end):
         label=f'reach73plain{a}' if a<=72 else f'steady{k+4}plain{a}'
         name=f'r73plain{a}' if a<=72 else f's{k+4}plain{a}'
         risk[a],evidence[label]=extra(label,name,a,risk[k]['policy'],0)
-    for a in range(73,last_end+1,4):
+    for a in ([73] if last_end==73 else []):
         label=f'reach{a}plain{a}'
         cool[a],evidence[label]=extra(label,f'r{a}plain{a}',a,risk[a-5]['policy'],1000)
+    if last_end==85:
+        # The 85k finish is a separate restart from 84k. Intermediate off-entropy branches were not measured.
+        cool[85],evidence['plateau85']=extra('plateau85','close85',85,risk[84]['policy'],1000)
     for a,v in cool.items():
         assert v['age']==a*1000 and a-1 in risk
         assert v['policy'] not in {p['policy'] for p in risk.values()}

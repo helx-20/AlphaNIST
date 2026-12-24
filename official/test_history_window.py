@@ -44,6 +44,12 @@ def test():
                 c=sum(sum(r['by_task']) for r in group)
                 assert c==x['sum_success'] and x['mean']==c/(N*len(group))
         assert [r['success'] for r in data['cool'][:3]]==[101579,101604,101711]
+        if int(sys.argv[3])==85:
+            assert [r['age'] for r in data['cool']]==[59000,65000,69000,85000]
+            assert data['cool'][-1]['success']==101717
+            assert not any(x['policy']==data['cool'][-1]['policy'] for x in data['risk'])
+            assert collect(int(sys.argv[1]),int(sys.argv[2]),69)['risk']==data['risk']
+            must_fail(collect,int(sys.argv[1]),83,85)
         assert data['first_age']==54000
         for arm,expect in [('official','98.335%'),('risk','98.402%')]:
             rows=data[arm]
