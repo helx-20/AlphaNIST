@@ -7,13 +7,14 @@ from hashlib import sha256
 RUNS={'plain':'SearchGrowplainS74U4000','head':'RenewHeadS74U4000','duration':'RenewDurationS74U4000'}
 
 
-def read_log(root,stem):
+def read_log(root,stem,workers=2):
+    assert workers in (2,4)
     proof=(root/(stem+'.json')).read_bytes()
     d=json.loads(proof)
     raw=(root/(stem+'.log')).read_bytes()
     assert stem==d['stem'] and d['log']==sha256(raw).hexdigest()
     assert d['updates']==d['entropy_on']==4000 and d['age']==76000 and d['entropy_off']==0
-    assert sum(r[0] for r in d['training'])==2*4096*32*4000
+    assert sum(r[0] for r in d['training'])==workers*4096*32*4000
     assert [a['fit']['at'] for a in d['refresh']]==[64000,128000]
     s=raw.decode()
     start=re.findall(r'Learning iteration (\d+)/76001\b',s)
@@ -32,7 +33,7 @@ def read_log(root,stem):
         sums+=a+b
         assert abs(sums-y)<1.2
     times=sorted(map(float,re.findall(r'Training time: ([0-9.]+) seconds',s)))
-    assert len(times)==2 and times[0]>sums-4.
+    assert len(times)==workers and times[0]>sums-4.
     spans=[]
     for i in range(0,4000,1000):
         b=slice(i,i+1000)
