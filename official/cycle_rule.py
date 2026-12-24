@@ -43,7 +43,7 @@ def lengths(table,value,p):
     return table['estimate'][y,j]
 
 
-def select(order,alive,origin,mixture,prob,estimate):
+def select(order,alive,origin,mixture,prob,estimate,*,learned=None):
     """Order is a random permutation drawn before reset. Reserve disjoint references and destinations."""
     assert order.shape==alive.shape==origin.shape==mixture.shape==prob.shape==estimate.shape==(FULL,)
     assert alive.dtype==torch.bool and order.dtype==torch.long
@@ -56,7 +56,12 @@ def select(order,alive,origin,mixture,prob,estimate):
     score=origin.double().square()*prob.double()*(1.-prob.double())
     costed=score/estimate.double().clamp_min(8.)
     lists=[active[:n]]
-    for z in (mixture,score,costed):
+    second=mixture
+    if learned is not None:
+        assert learned.shape==mixture.shape
+        torch._assert_async((torch.isfinite(learned)&(learned>=0)).all(),'invalid learned score')
+        second=learned
+    for z in (second,score,costed):
         lists.append(active[z[active].argsort(stable=True,descending=True)[:n]])
     names=torch.stack(lists,1)
     source=names.flatten().unique(sorted=True)

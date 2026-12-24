@@ -31,6 +31,13 @@ def main():
         for j,score in enumerate([torch.zeros(FULL),value,s,s/l.clamp_min(8)]):
             best=sorted(order[2*REF:2*REF+n].tolist(),key=lambda k:-float(score[k]))[:MAX]
             assert sorted(best)==h.source[h.use[:,j]].tolist()
+        learned=50.-value.double()
+        b=select(order,alive,weight,value,prob,l,learned=learned)
+        assert b.eligible==n
+        for j in (0,2,3):
+            assert b.source[b.use[:,j]].tolist()==h.source[h.use[:,j]].tolist()
+        best=sorted(order[2*REF:2*REF+n].tolist(),key=lambda k:-float(learned[k]))[:MAX]
+        assert sorted(best)==b.source[b.use[:,1]].tolist()
         ties=select(order,alive,torch.ones(FULL),torch.zeros(FULL),torch.zeros(FULL),l)
         assert len(ties.source)==min(n,MAX) and ties.use.all()
     active=torch.rand(50)<.67

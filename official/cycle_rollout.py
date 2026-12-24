@@ -116,7 +116,7 @@ def summarize(ref,src,dst,all_y,origin,task,duration,choice,center,at):
     return parts
 
 @torch.no_grad()
-def block(runner,copier,index,net,timer,centers,tables,audit=False):
+def block(runner,copier,index,net,timer,centers,tables,audit=False,head=None):
     from grow_source import random_stamp
     env=runner.env
     raw=env.unwrapped
@@ -150,16 +150,25 @@ def block(runner,copier,index,net,timer,centers,tables,audit=False):
                 parts[t]=idx,val[idx],p[idx]
             else:
                 est=lengths(tables[t],val,p)
-                choice=select(order,active,origin,mix,p,est)
-                src,dst=choice.source,choice.destination
-                # Export only observations from before the first divergent action.
+                # Compute all scores before either action is taken.
                 cloud=obs['perception'].reshape(FULL,768,3)[:,::16].flatten(1)
                 features=torch.cat((obs['policy'],cloud),1)
                 assert features.shape==(FULL,294)
+                learned=None
+                if head is not None:
+                    from fork_head import forecast,merit
+                    pred=forecast(head,features,val,order.new_full(order.shape,t))
+                    learned=merit(pred,origin)
+                choice=select(order,active,origin,mix,p,est,learned=learned)
+                src,dst=choice.source,choice.destination
                 branch=dict(x=features[src].cpu(),age=t,src=src.cpu(),dst=dst.cpu(),
                     key=copier.acc.sampled_slots[src].cpu(),val=val[src].cpu(),p=p[src].cpu(),
                     temporal=timer.observed[src].cpu(),estimate=est[src].cpu(),
                     observed={k:z[src].cpu() for k,z in obs.items()})
+                if head is not None:
+                    branch['panel']={k:y.cpu().clone() for k,y in dict(x=features,v=val,p=p,
+                            active=active,origin=origin,estimate=est,order=order,
+                            y=pred,score=learned).items()}
                 if len(src):
                     copier.copy(src,dst,obs)
                     active[dst]=True
@@ -228,10 +237,16 @@ def measure(runner,trial):
     method=os.environ['FROZEN_ARM']
     start=int(os.environ['FROZEN_BEGIN'])
     blocks=int(os.environ['FROZEN_COUNT'])
-    assert (start,blocks) in {
-        'calibrate':((2000,16),(2200,1)),
-        'judge':((3000,64),(3000,32),(3032,32),(3200,4))
-    }[method]
+    head=None
+    if start>=4000:
+        from fork_head import load_frozen
+        assert method=='judge' and (start,blocks) in ((4000,32),(4032,32),(4200,4))
+        head=load_frozen(os.environ['FORK_FILE'],os.environ['FORK_PIN'],runner.env.device)
+    else:
+        assert (start,blocks) in {
+            'calibrate':((2000,16),(2200,1)),
+            'judge':((3000,64),(3000,32),(3032,32),(3200,4))
+        }[method]
     get_state=lambda:fingerprint([*alg.actor.state_dict().values(),*alg.critic.state_dict().values()])
     initial=get_state()
     centers=tables=pin=None
@@ -245,9 +260,16 @@ def measure(runner,trial):
         centers,tables=record['centers'],record['tables']
         assert len(centers)==2 and tuple(tables)==TIMES
         assert all(t.shape==(DIM,) and t.dtype==torch.double and t.isfinite().all() for t in centers)
+    if head is not None:
+        assert (head['actor'],head['law'],head['risk'],head['nets'],head['pin'])==(
+                START,TABLE,risk,initial,pin)
+        assert tuple(head['model'])==tuple(net.state_dict())
+        assert all(torch.equal(a,head['model'][k]) for k,a in net.state_dict().items())
     print('FROZEN_START',rank,START,TABLE,risk,initial,method,blocks,start,pin,flush=True)
     for i in range(start,start+blocks):
-        entry,extras=block(runner,copier,i,net,timer,centers,tables,i>=3200)
+        entry,extras=block(runner,copier,i,net,timer,centers,tables,i%1000>=200,head)
+        if head is not None:
+            entry['head']=os.environ['FORK_PIN']
         assert get_state()==initial
         entry.update(actor=START,table=TABLE,risk=risk,nets=initial,arm=method,calibration=pin)
         if extras is not None:
