@@ -46,10 +46,12 @@ def test():
                                     update='6'*64) for s in (74,75)])
             if name==key(73):
                 body['actions'][1]['before'][0]='8'*64
+                body['initial']=['9'*64,body['initial'][1]]
             out=folder/'record.json'
             out.write_text(json.dumps(body))
-            src[name]=(folder/'model_73000.pt',dict(d[name],release=digest(out)))
+            src[name]=(folder/'model_73000.pt',dict(d[name],initial=body['initial'],release=digest(out)))
         a,b=random_state(src)
+        assert not a['initial'] and b['initial']
         assert a['first_rng'] and not b['first_rng'] and b['before']==31
         assert a['uniform'] and b['weights'] and a['slots'] and b['first_action']
     print('Rapid checkpoint, paired changes and first rollout boundary tests passed')
