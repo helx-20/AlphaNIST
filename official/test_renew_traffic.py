@@ -19,6 +19,16 @@ def main():
     assert v[0]['steps']==318 and v[0]['cross_steps']==286
     assert v[1]['early']==0 and v[1]['steps']==6 and v[1]['censored']==1
     assert v[1]['acted']==2 and v[2]['acted']==1 and v[3]['acted']==1
+    v=summarize(move,pred,np.arange(5),at,fail,350,s,detail=True)
+    assert v[0]['twice_failed']==1 and v[0]['parent_failed']==0 and v[0]['child_failed']==0
+    assert v[1]['split_open']==1 and v[1]['split_open_failed']==0 and v[1]['no_split_success']==1
+    assert v[4]['no_split_open']==1 and sum(b['no_split_open'] for b in v)==1
+    at2=np.r_[at,347*W+1]
+    f2=np.array([[349*W+2,0,0,0,.5],[346*W+1,312*W+1,1,1,.5],[311*W+1,1,1,1,1.]])
+    v=summarize(move,pred,np.arange(5),at2,f2,350,np.r_[s,1],detail=True)
+    assert v[0]['child_failed']==1 and v[0]['parent_failed']==0 and v[0]['twice_failed']==0
+    assert v[1]['no_split_failed']==1 and v[1]['split_open_parent_failed']==1 and v[1]['no_split_open']==1
+    assert v[1]['roots']==2 and v[1]['parent_failed']==0
     print('last legal terminal, repeated failed paths, missing tail outcomes and acted starts passed')
 
 

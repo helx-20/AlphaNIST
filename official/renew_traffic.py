@@ -41,7 +41,42 @@ def distinct(ids):
     return a,b
 
 
-def summarize(moves,pred,slots,at,failed,steps,expected):
+def break_down(real,root,cx,cy,fx,fy,failures,pending):
+    """A split start with a pending side stays pending even if its other side has failed."""
+    complete=real&cx&cy
+    partial=real&~(cx&cy)
+    first=complete&fx&~fy
+    second=complete&~fx&fy
+    both=complete&fx&fy
+    neither=complete&~(fx|fy)
+    unknown=partial&(fx|fy)
+    fork_failed=np.isin(failures,root[real])
+    single=failures[~fork_failed]
+    assert not np.isin(single,pending).any()
+    assert np.array_equal(np.sort(root[real&(fx|fy)]),np.sort(failures[fork_failed]))
+    assert not (unknown&fx&fy).any()
+    out=dict(no_split_failed=len(single),parent_failed=int(first.sum()),child_failed=int(second.sum()),
+             twice_failed=int(both.sum()),both_success=int(neither.sum()),
+             split_open=int(partial.sum()),split_open_failed=int(unknown.sum()),
+             no_split_open=len(pending),split_open_parent_failed=int((unknown&fx).sum()),
+             split_open_child_failed=int((unknown&fy).sum()))
+    assert sum(out[k] for k in ('no_split_failed','parent_failed','child_failed','twice_failed',
+                'split_open_failed'))==len(failures)
+    assert sum(out[k] for k in ('parent_failed','child_failed','twice_failed','both_success',
+                'split_open'))==int(real.sum())
+    return out
+
+
+def unclosed(at,steps,excluded):
+    """Find each lane's last reset with an outstanding first cycle that never forked."""
+    assert np.unique(at).size==len(at)
+    last=np.full(W,-1,np.int64)
+    np.maximum.at(last,at%W,at)
+    last=last[(last>=0)&(last<steps*W)]
+    return last[~np.isin(last,excluded)]
+
+
+def summarize(moves,pred,slots,at,failed,steps,expected,*,detail=False):
     """Summarize one worker. All identities within the worker use root at original birth."""
     t,src,dst,_,root,slot,drop,age,*_=moves.T
     assert (age>=32).all() and (age<=128).all() and (root==W*(t-age)+src).all()
@@ -71,6 +106,12 @@ def summarize(moves,pred,slots,at,failed,steps,expected):
     assert np.isin(root,start).all() and np.isin(fu,start).all()
     assert set(np.unique(slots)).issubset(set(range(5)))
     assert np.isfinite(pred).all()
+    if detail:
+        pending=unclosed(at,steps,np.r_[root,t*W+dst])
+        assert np.isin(pending,start).all()
+        pending_slot=expected[np.isin(at,pending)]
+        pending=at[np.isin(at,pending)]
+        assert len(pending)+int((~cx).sum())+int((~cy).sum())==len(np.unique(at%W))-int((at>=steps*W).sum())
     out=[]
     for task in range(5):
         real=slots[slot]==task
@@ -92,6 +133,12 @@ def summarize(moves,pred,slots,at,failed,steps,expected):
                         predicted=float(pred[left,2].sum()),both_failed=int((left&fx&fy).sum()),
                         source_only=int((left&fx&~fy).sum()),copy_only=int((left&fy&~fx).sum()),
                         neither=int((left&~fx&~fy).sum())))
+        if detail:
+            q=break_down(real,root,cx,cy,fx,fy,a,pending[slots[pending_slot]==task])
+            assert q['twice_failed']==out[-1]['extra']
+            q['no_split_success']=int(used.sum())-int(real.sum())-q['no_split_failed']-q['no_split_open']
+            assert q['no_split_success']>=0
+            out[-1].update(q)
         assert out[-1]['raw']==out[-1]['roots']+out[-1]['extra']
         assert sum(out[-1][k] for k in ('both_failed','source_only','copy_only','neither'))==out[-1]['early']
     return out
@@ -101,7 +148,7 @@ def combine(items):
     return {k:sum(v[k] for v in items) for k in items[0]}
 
 
-def run(root,n):
+def run(root,n,*,detail=False):
     assert n in (36,4000)
     out={}
     for method,stem in METHODS.items():
@@ -125,7 +172,7 @@ def run(root,n):
             u,s=b['draw_summary']['resets'].numpy().astype(np.int64).T
             y=c['rows'].numpy()
             data=summarize(tape['moves'].numpy().astype(np.int64) if arm=='tree' else np.empty((0,11),np.int64),
-                           tape['selected'].numpy() if arm=='tree' else np.empty((0,4)),slot_task,u,y,n*32,s)
+                           tape['selected'].numpy() if arm=='tree' else np.empty((0,4)),slot_task,u,y,n*32,s,detail=detail)
             z=combine(data)
             if arm=='tree':
                 b1=r['branches']
@@ -156,4 +203,5 @@ def run(root,n):
 
 if __name__=='__main__':
     torch.set_num_threads(2)
-    print(json.dumps(run(Path(sys.argv[1]),int(sys.argv[2])),allow_nan=False,indent=2))
+    assert len(sys.argv)==3 or (len(sys.argv)==4 and sys.argv[3]=='detail')
+    print(json.dumps(run(Path(sys.argv[1]),int(sys.argv[2]),detail=len(sys.argv)==4),allow_nan=False,indent=2))
