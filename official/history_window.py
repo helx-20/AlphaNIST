@@ -54,7 +54,7 @@ def extra(stem,key,age,before,heat):
 
 def collect(last_official,last_open,last_end):
     assert last_official>=61 and last_open>=68 and last_end>=69 and (last_end-69)%4==0
-    assert last_end-1<=last_open<=last_end+3
+    assert last_end-1<=last_open and last_end<=73
     d,h=file('trainingHistory72')
     assert h==SNAP and d['manifest']==STAMP and tuple(d['tasks'])==TASKS
     evidence={'trainingHistory72':h}
@@ -76,8 +76,9 @@ def collect(last_official,last_open,last_end):
         official[a],evidence[label]=extra(label,key,a,official[start]['policy'],0)
     for a in range(69,last_open+1):
         k=68+4*((a-69)//4)
-        label=f'reach{k+5}plain{a}'
-        risk[a],evidence[label]=extra(label,f'r{k+5}plain{a}',a,risk[k]['policy'],0)
+        label=f'reach73plain{a}' if a<=72 else f'steady{k+4}plain{a}'
+        name=f'r73plain{a}' if a<=72 else f's{k+4}plain{a}'
+        risk[a],evidence[label]=extra(label,name,a,risk[k]['policy'],0)
     for a in range(73,last_end+1,4):
         label=f'reach{a}plain{a}'
         cool[a],evidence[label]=extra(label,f'r{a}plain{a}',a,risk[a-5]['policy'],1000)

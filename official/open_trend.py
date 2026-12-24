@@ -38,7 +38,9 @@ def identity(m,a):
     if a<=68:
         return f'long69more{m}{a}',f'more{m}{a}',64
     k=68+4*((a-69)//4)
-    return f'reach{k+5}{m}{a}',f'r{k+5}{m}{a}',k
+    if a<=72:
+        return f'reach73{m}{a}',f'r73{m}{a}',k
+    return f'steady{k+4}{m}{a}',f's{k+4}{m}{a}',k
 
 
 def collect_one(root,m,a,parent,align,inputs,anchor):

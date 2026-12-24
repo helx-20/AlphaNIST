@@ -27,7 +27,7 @@ def label(method,a):
         return 'growplain'+str(a)
     if a<=68:
         return 'moreplain'+str(a)
-    return f'r{73+4*((a-69)//4)}plain{a}'
+    return f'r73plain{a}' if a<=72 else f's{76+4*((a-73)//4)}plain{a}'
 
 
 def masks(root,method,row,align):

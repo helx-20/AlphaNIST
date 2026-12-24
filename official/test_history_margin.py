@@ -5,8 +5,8 @@ from history_margin import moving,paired,label
 def test():
     for a,m,n in [(58,'flowplain58','adaptive58'),(59,'growplain59','adaptive59'),
                   (65,'moreplain65','span65'),(69,'r73plain69','span69'),
-                  (73,'r77plain73','a73ppo73'),(74,'r77plain74','a77ppo74'),
-                  (101,'r105plain101','a101ppo101')]:
+                  (73,'s76plain73','a73ppo73'),(74,'s76plain74','a77ppo74'),
+                  (101,'s104plain101','a101ppo101')]:
         assert label('risk',a)==m and label('official',a)==n
     sequence=[206,1,85,71,9,-5]
     assert moving(sequence)[:4].tolist()==[103.,69.,73.,90.75]
