@@ -62,7 +62,35 @@ def show(d):
         for r,kind in ((level,'four'),(mean,'blocks')):
             assert r['net']==c[f'{x}.{age}.{kind}']['net']-c[f'{y}.{age}.{kind}']['net']
         print(f"| {TITLE[x]} − {TITLE[y]} | {level['pp']:+.3f} | {band(level)} | {mean['pp']:+.3f} | {band(mean)} | {band(mean,'simultaneous')} |")
-    print(f"\n本表的同时区间单独覆盖各对路径从第 61 千轮起，两边均有完整记录的 {changes['count']} 项单点差变化和四点平均差变化。相对改善可能来自另一组回落，各组自身的变化见下表。")
+    print(f"\n本表的同时区间单独覆盖各对路径从第 61 千轮起，两边均有完整记录的 {changes['count']} 项单点差变化和四点平均差变化。相对改善可能来自另一组回落，各组自身的变化见下文。")
+    # If one trajectory lags, keep three-way comparisons anchored to the last common
+    # age but display the later pair as well. Never compare unequal endpoints.
+    short={'official':'官方 PPO','tree':'分裂组','plain':'不分裂组'}
+    for x,y in PAIRS:
+        end=min(max(series[x]),max(series[y]))
+        if end<=age:
+            continue
+        print(f'\n## {short[x]}和{short[y]}都测到了第 {end*1000:,} 轮\n')
+        print(f'下表按相同轮次相减。差值为{short[x]}减{short[y]}，单位为百分点。'
+              '成功、安全失败和纯超时的净变化按各行全部测试局数统计。\n')
+        print(f'| 千轮 | {short[x]} | {short[y]} | 成功增减 | 安全失败增减 | 纯超时增减 | 成功率差 | 单项 95% 区间 | 同时 95% 区间 |')
+        print('|---|---:|---:|---:|---:|---:|---:|---:|---:|')
+        for key,lo in [('level',end),('mean',end-3)]:
+            r=c[f'{x}-{y}.{end}.{key}']
+            n=end-lo+1
+            counts={m:sum(series[m][i]['success'] for i in range(lo,end+1)) for m in (x,y)}
+            assert r['n']==n and r['net']==counts[x]-counts[y]==-r['safety']-r['timeout']
+            assert abs(r['net']/(n*1024)-r['pp'])<1.e-10
+            for metric in ('safety','timeout'):
+                assert r[metric]==sum(rows[series[x][i]['i']][metric]-rows[series[y][i]['i']][metric] for i in range(lo,end+1))
+            span=str(end) if n==1 else f'{lo}–{end}'
+            print(f"| {span} | {counts[x]/(n*1024):.3f}% | {counts[y]/(n*1024):.3f}% | {r['net']:+,} | "
+                  f"{r['safety']:+,} | {r['timeout']:+,} | {r['pp']:+.3f} | {band(r)} | {band(r,'simultaneous')} |")
+        shift=changes['table'][f'{x}-{y}.{end}.mean']
+        prev=c[f'{x}-{y}.{end-4}.mean']
+        assert shift['net']==r['net']-prev['net']
+        print(f"\n与 {end-7}–{end-4} 千轮相比，四点平均差变化 {shift['pp']:+.3f} 个百分点，"
+              f"单项 95% 区间 {band(shift)}，组间差变化的同时区间 {band(shift,'simultaneous')}。")
     print('\n## 最近四点比此前四点提高了多少？\n')
     print('各行取该组最新进度，两段没有重叠。三条训练到达的轮次可能不同。\n')
     print('| 训练 | 截至千轮 | 最新单点 | 前四点平均 | 最近四点平均 | 平均差 | 单项 95% 区间 | 同时区间 |')
