@@ -75,6 +75,27 @@ def main():
     row=comp['table']['plain.61.blocks']
     assert np.allclose(row['single'],[[32,40],[0,0],[0,0],[-8,0],[0,0],[25,32],[0,7]])
     assert np.allclose(row['simultaneous'][0],[24,40]) and np.allclose(row['simultaneous'][-1],[-7,7])
+    from open_trend import task_failures
+    # The first task has every change in safety. A task with no net change may exchange causes.
+    causes=np.array([[20480-r['by_task'][0]]+[480,480,480,380] for r in rows],dtype=np.int64).T
+    noise=np.repeat((causes*5./1024)[:,None,:],len(sim),axis=1)
+    noise[0,:50,ix['plain'][61]]+=3*5/1024
+    noise[4,:50,ix['plain'][61]]+=4*5/1024
+    split=task_failures(ix,c,comp,causes,tasks,noise)
+    assert split['count']==72 and abs(split['radius']-11)<1.e-8
+    sn=split['table']['plain.61.blocks']
+    assert sn['net'][0]==[32,0] and sn['net'][5]==[32,0]
+    assert np.allclose(sn['single'][0],[[29,32],[0,11]])
+    assert np.allclose(sn['single'][4],[[-4,0],[0,4]])
+    assert np.allclose(sn['single'][5],[[29,32],[0,3]])
+    bad=causes.copy()
+    bad[1,ix['plain'][61]]+=1
+    try:
+        task_failures(ix,c,comp,bad,tasks,noise)
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError('unequal cross totals')
     # A broken component paired with the old total must be caught.
     tasks[0,:50,ix['plain'][61]]+=1.
     try:

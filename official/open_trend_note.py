@@ -94,6 +94,20 @@ def show(d):
     r1,r2=detail['radius']
     assert [n1,n2]==[sum(a-60 for a in last)*k for k in [5,2]]
     print(f'\n同时 95% 区间的半宽向上取整后，分任务为 ±{ceil(r1)} 局，分失败类型为 ±{ceil(r2)} 局。两组区间分别覆盖三条路径从第 61 千轮起所有相邻四点窗口的 {n1} 项任务差和 {n2} 项失败类型差。合计的区间见本节首表。')
+    split=detail['cross']
+    assert split['tasks']==d['tasks']+['other_four'] and split['count']==6*n2
+    print('\n<details>\n<summary>按任务查看安全失败与纯超时各减少多少局</summary>\n')
+    print('| 训练 | 后四点（千轮） | 失败类型 | 大齿轮 | 16 mm 插销 | 12 mm 插销 | 8 mm 插杆 | RJ45 | 除 RJ45 外四项合计 |')
+    print('|---|---:|---|---:|---:|---:|---:|---:|---:|')
+    for m,a in zip(ARMS,last,strict=True):
+        key=f'{m}.{a}.blocks'
+        net=split['table'][key]['net']
+        assert [sum(r) for r in net[:5]]==c[key]['task']
+        for j,name in enumerate(['安全失败','纯超时']):
+            cells=[r[j] for r in net]
+            assert cells[-1]==sum(cells[:4]) and sum(cells[:5])==detail['table'][key]['net'][5+j]
+            print(f"| {TITLE[m]} | {a-3}–{a} | {name} | "+' | '.join(f'{n:+,}' for n in cells)+' |')
+    print(f"\n最后一列汇总前四项，便于和 RJ45 比较。此表的同时 95% 区间单独覆盖三条路径所有相邻四点窗口、六种任务分组和两种失败类型的 {split['count']} 项差值，半宽向上取整为 ±{ceil(split['radius'])} 局。\n\n</details>")
     print('\n## 最近四点与本组此前最高值\n')
     print('只比较从 54,000 轮开始、已测满四点的窗口。每组第一行允许与最近四点部分重叠，第二行将参照限制为最近四点开始之前已结束的窗口。同分取较早者。\n')
     print('| 训练 | 最新窗口（千轮） | 参照 | 参照窗口（千轮） | 共用点数 | 参照均值 | 净增局数 | 平均差（百分点） | 同时 95% 区间 |')

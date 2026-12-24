@@ -263,6 +263,43 @@ def components(indices,contrasts,per_task,safety):
                 radius=radii.tolist(),table=table)
 
 
+def task_failures(indices,contrasts,detail,safety_counts,task_draws,safety_draws):
+    """Split the net contribution of each task by failures avoided. Last row groups all except RJ45."""
+    assert TASKS[-1]=='rj45' and safety_counts.shape==(5,task_draws.shape[-1])
+    assert safety_draws.shape==task_draws.shape and safety_counts.dtype.kind in 'iu'
+    assert np.isfinite(safety_draws).all() and np.all(safety_counts>=0) and np.all(safety_counts<=N//5)
+    per_trial=N/500.
+    error=np.zeros(task_draws.shape[1])
+    table={}
+    for m,ix in indices.items():
+        for a in range(BASE+7,max(ix)+1):
+            key=f'{m}.{a}.blocks'
+            r=contrasts[key]
+            recent=[ix[k] for k in window(a)]
+            prior=[ix[k] for k in window(a-4)]
+            def gain(x):
+                return x[...,recent].sum(-1)-x[...,prior].sum(-1)
+            net=np.asarray(r['task'])
+            safe=-gain(safety_counts)
+            both=np.stack([safe,net-safe],axis=-1)
+            assert both.sum(0).tolist()==detail['table'][key]['net'][5:]
+            def grouped(x):
+                return np.concatenate([x,x[:-1].sum(0,keepdims=True)])
+            both=grouped(both)
+            saved=-per_trial*gain(safety_draws)
+            sim=grouped(np.stack([saved,per_trial*gain(task_draws)-saved],axis=-1))
+            assert sim.shape==(6,len(error),2)
+            for data_j in [sim[:5].sum(0),(sim[-2]+sim[-1])]:
+                assert np.allclose(np.percentile(data_j,[2.5,97.5],axis=0).T,
+                                   detail['table'][key]['single'][5:],rtol=0,atol=1.e-8)
+            err=np.max(np.abs(sim-both[:,None,:]),axis=(0,2))
+            error=np.maximum(error,err)
+            table[key]=dict(net=both.tolist(),single=np.percentile(sim,[2.5,97.5],axis=1).transpose(1,2,0).tolist())
+    assert set(table)==set(detail['table'])
+    return dict(tasks=[*TASKS,'other_four'],causes=['fewer_safety','fewer_timeout'],table=table,
+                count=12*len(table),radius=float(np.percentile(error,95)))
+
+
 def run(root,last):
     assert len(last)==3 and min(last)>=61
     d,h=file('trainingHistory72')
@@ -295,6 +332,8 @@ def run(root,last):
     task=draws[:,:,:n]
     stats=family(points,indices,task.mean(0))
     stats['components']=components(indices,stats['contrasts'],task,draws[:,:,n:].mean(0))
+    stats['components']['cross']=task_failures(indices,stats['contrasts'],stats['components'],
+                                               (raw==1).sum((0,2)),task,draws[:,:,n:])
     return dict(inputs=inputs,manifest=STAMP,tasks=list(TASKS),trials=N,bootstrap=5000,slots=37530,
                 through=list(last),points=points,**stats)
 
