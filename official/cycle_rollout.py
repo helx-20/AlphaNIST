@@ -137,7 +137,10 @@ def block(runner,copier,index,net,timer,centers,tables,audit=False,head=None,sca
     fact=index>=5000
     if fact:
         if index>=8000:
-            import cycle_expand as cycle_factor
+            if os.environ.get('FROZEN_SURPLUS')=='yes':
+                import cycle_recheck as cycle_factor
+            else:
+                import cycle_expand as cycle_factor
             assert scale is not None
         elif index>=7000:
             import cycle_price as cycle_factor
@@ -268,7 +271,7 @@ def measure(runner,trial):
         from fork_head import load_frozen
         assert method=='judge' and (start,blocks) in ((4000,32),(4032,32),(4200,4),(5000,32),(5032,32),(5200,4),
                                                       (7000,32),(7032,32),(7200,4),
-                                                      (8000,128),(8128,128),(8900,4))
+                                                      (8000,128),(8128,128),(8900,4),(8910,4))
         head=load_frozen(os.environ['FORK_FILE'],os.environ['FORK_PIN'],runner.env.device)
     else:
         assert (start,blocks) in {
@@ -301,7 +304,7 @@ def measure(runner,trial):
     for i in range(start,start+blocks):
         pilot=(i>=8900 if start>=8000 else i%1000>=200)
         entry,extras=block(runner,copier,i,net,timer,centers,tables,pilot,head,scale)
-        if 7000<=i<8000:
+        if 7000<=i<8000 or os.environ.get('FROZEN_SURPLUS')=='yes':
             from cycle_price import CHECK
             entry['price']=CHECK
         if head is not None:
