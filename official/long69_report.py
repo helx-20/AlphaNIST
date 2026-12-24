@@ -95,6 +95,23 @@ def confirm(out):
     return proofs
 
 
+def assignment(name,seed,folder=Path('.')):
+    """Require the actual two queued batches for the one single-GPU evaluation."""
+    if name!='span67':
+        return device(name,seed)
+    assert seed in BANKS
+    for tag,parent,seeds,sha in (
+        ('a','g63vfreq68b',(8741,2454100,2454300),'2d1dc53e9e1b29e61b5fa501ba5a375b0fd60aab130601b917161fe80f431f13'),
+        ('b','g63vspan67a',(2454000,2454200),'6b77bc8134dcacf54c48ac46f423b5f0e480676ab5cc865e8666677ad6325b7c')):
+        p=folder/('g63vspan67'+tag+'.out')
+        assert digest(p)==sha
+        lines=p.read_text().splitlines()
+        work=[f'span67-{s}' for s in seeds]
+        assert lines[0].split()==['PENDING','1',parent,*work] and lines[-1]=='DONE'
+        assert [s for s in lines if s.startswith('EVAL_VERIFIED ')]==[f'EVAL_VERIFIED five-{x} 1' for x in work]
+    return 1
+
+
 def collect(root,group,names,age):
     sources={m:previous(root,m) for m in names}
     train={m:v for m,(_,v) in sources.items()}
@@ -122,7 +139,7 @@ def collect(root,group,names,age):
             r=rec['models'][m]
             assert r['sha']==train[m]['sha']
             logs[m]=five_log('original',m,seed,r,sources[m][0],train[m]['log'],folder)
-            assert logs[m]['gpu']==device(m,seed),(m,seed,logs[m]['gpu'])
+            assert logs[m]['gpu']==assignment(m,seed),(m,seed,logs[m]['gpu'])
             data[m].append(lanes(folder/(m+'.json'),r,raw[m]))
         records.append(dict(**rec,logs=logs))
         slots.append(slot)

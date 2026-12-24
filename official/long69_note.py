@@ -104,6 +104,10 @@ def show(folder,kind,last):
           f"五任务等权成功率 **{percent(counts['clean'])}**，与{old}相差 {gain:+,} 局。")
     print()
     print(description(kind))
+    if kind=='span' and last>=67000:
+        assert [r['logs']['span67']['gpu'] for r in rows[67000][1]['records']]==[1]*5
+        print('\n第 67,000 轮测试时，原机另一张卡仍在工作，五张表在开测前都排到了同机编号 1 的 RTX 4090 上。'
+              '其余轮次按默认规则把五张表分给两张 4090。第 67,000 轮按两批排队记录核对卡号，每张表只测一次，保留原始结果。')
     print()
     print(f'![{LABELS[kind]}的成功率及两类失败变化](long69{kind}.png)')
     print()

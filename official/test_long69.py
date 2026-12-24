@@ -4,7 +4,7 @@ import sys
 
 import numpy as np
 
-from long69_report import analyze,design,collect,PREVIOUS
+from long69_report import assignment,analyze,design,collect,PREVIOUS
 from long69_source import KINDS,key,device,parse,BANKS
 
 
@@ -33,6 +33,13 @@ def test():
     assert len(seen)==25
     for m in ('growplain65','growtree65','adaptive59','even65','moreplain64','moreflat70','span59000'):
         reject(parse,m)
+    assert all(assignment('span'+str(a),s)==device('span'+str(a),s)
+               for a in range(60,70) if a!=67 for s in BANKS)
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        (Path(d)/'g63vspan67a.out').write_text('PENDING 1 g63vfreq68b span67-8741\nDONE\n')
+        reject(assignment,'span67',8741,Path(d))
+        reject(assignment,'span67',0,Path(d))
     assert [device('span69',k) for k in BANKS]==[0,1,0,1,0]
     assert [device('moreflat65',k) for k in BANKS]==[1,0,1,0,1]
     assert [device('moretree65',k) for k in BANKS]==[1,0,1,0,1]
