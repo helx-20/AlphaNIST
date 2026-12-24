@@ -19,7 +19,7 @@
 | 五个任务怎样一起抽样？ | [全库初态与跨任务分裂](GLOBAL_CN.md) · [逐槽历史和轻量分裂](CATALOG_CN.md) · [各任务实际份额](CATALOG_TRAFFIC_CN.md) |
 | 怎样区分训练记录和评测成绩？ | [统计口径](TRAIN_GAP_CN.md) · [按开局概率还原后的差距](GLOBAL_GAP_CN.md) |
 | 对同一条均匀策略，哪些表更能找出失败？ | [全库风险排序](UNIFORM_TRANSFER_CN.md) · [任务比例和任务内选槽](UNIFORM_FACTOR_CN.md) · [按局长折算至相同步数](UNIFORM_BUDGET_CN.md) · [七档风险占比](UNIFORM_STRENGTH_CN.md) · [分段改变占比](MIXTURE_CN.md) |
-| 每万步的失败量受什么影响？ | [局长和权重的前向估计](DURATION_CN.md) · [同槽成败配对](UNIFORM_PARTNER_CN.md) · [按来源统计的真实失败](GLOBAL_DIVERSITY_CN.md) · [与终点成绩的关系](CATALOG_YIELD_CN.md) · [高风险初态的净增局数](SCORE_BANDS_CN.md) · [高风险初态在收尾时的变化](COOLDOWN_BANDS_CN.md) |
+| 每万步的失败量受什么影响？ | [局长和权重的前向估计](DURATION_CN.md) · [同槽成败配对](UNIFORM_PARTNER_CN.md) · [按来源统计的真实失败](GLOBAL_DIVERSITY_CN.md) · [与终点成绩的关系](CATALOG_YIELD_CN.md) · [高风险初态的净增局数](SCORE_BANDS_CN.md) · [高风险初态在收尾时的变化](COOLDOWN_BANDS_CN.md) · [各终点的风险分段](END_BANDS_CN.md) |
 | 每次更新 criticality 后，哪些失败更容易识别？ | [近期留出](GLOBAL_REFRESH_CN.md) · [更新后才发生的开局](GLOBAL_FORWARD_CN.md) · [更新分档与本槽历史的作用](BAND_FACTOR_CN.md) |
 | 分裂带来的失败有多少来自不同开局？ | [路径、开局与初态数](GLOBAL_DIVERSITY_CN.md) · [分支成败](GLOBAL_SPLIT_CN.md) · [延训分支权重](GROW_FAMILY_CN.md) · [四路与随机两路](GROW_FOUR_CN.md) |
 | 只重采初态与叠加分裂，成绩有何不同？ | [固定和更新分类器的五库对照](GLOBAL_EVAL_CN.md) · [八条训练的完整曲线](CATALOG_EVAL_CN.md) · [五个检查点的联合比较](CATALOG_BAND_CN.md) |
