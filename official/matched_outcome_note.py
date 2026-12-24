@@ -46,6 +46,13 @@ def note(d,file):
         print('## 同一份小噪声\n')
         print('这两份另外的冻结对照使用不分裂组 59,000 轮关熵后的八个标准差，前七维平均为 0.3389。两份沿用相同的分卡顺序。把重采样的原成绩与它的小噪声成绩比较时，后四张表的卡号不同。\n')
         table(['network_at_small','change_at_small','official_to_small','plain_to_small'])
+    extra=json.loads((Path(sys.argv[1])/'match77sensitivity.json').read_bytes())
+    assert extra['tasks']==effects['interaction']['clean']['by_task']
+    assert extra['total']==net('interaction')
+    def ci(n):
+        lo,hi=extra['intervals'][str(n)]['interaction']['interval']
+        return f'[{lo:+.4f}, {hi:+.4f}]'
+    print(f"**交互项临界。** 最后一行的区间下限对重抽次数敏感。固定数据和随机种子，改为 20,000 次时为 {ci(20000)}，100,000 次时为 {ci(100000)} 个百分点。不能据此判断哪个网络对噪声更敏感。两种同噪声条件下的网络差在三次复算中均为正，单项区间均不跨零。[敏感性复核](match77sensitivity.json) · [代码](matched_bootstrap.py)\n")
     print('## 分任务的同噪声成功局数差\n')
     print('| 噪声 | 大齿轮 | 16 毫米插销 | 12 毫米插销 | 8 毫米插杆 | RJ45 |')
     print('|---|---:|---:|---:|---:|---:|')
