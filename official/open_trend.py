@@ -95,6 +95,46 @@ def window(a):
     return list(range(max(BASE,a-3),a+1))
 
 
+def peaks(arms,indices,samples):
+    """Protect adaptive choice of an earlier window within the current report, including ties."""
+    errors=[]
+    n=0
+    rows={}
+    for m in ARMS:
+        full={z['age']//1000:z for z in arms[m] if z['n']==4}
+        end=max(full)
+        assert list(full)==list(range(BASE+3,end+1)) and len(full)>=5
+        centers=np.array([x['mean'] for x in full.values()])
+        sims={a:samples[:,[indices[m][v] for v in window(a)]].mean(axis=1) for a in full}
+        # Exactly the maximum absolute centered error for any within-arm pair.
+        errors.append(np.ptp(np.column_stack(list(sims.values()))-centers,axis=1))
+        n+=len(full)*(len(full)-1)//2
+        def best(exclude):
+            valid=[a for a in full if a<=end-exclude]
+            # Ties go to the earliest window, based on exact integer successes.
+            return max(valid,key=lambda a:full[a]['sum_success'])
+        now=full[end]
+        record={}
+        for label,b in [('previous',best(1)),('distinct',best(4)),('adjacent',end-4)]:
+            prev=full[b]
+            net=now['sum_success']-prev['sum_success']
+            pp=net/(4*1024)
+            assert abs(pp-(now['mean']-prev['mean']))<1.e-10
+            overlap=len(set(window(end))&set(window(b)))
+            assert overlap==max(0,4-(end-b))
+            record[label]=dict(start=prev['start'],end=prev['age'],overlap=overlap,mean=prev['mean'],
+                               sum_success=prev['sum_success'],net=net,pp=pp,
+                               single=np.percentile(sims[end]-sims[b],[2.5,97.5]).tolist())
+        assert record['previous']['net']<=record['distinct']['net']<=record['adjacent']['net']
+        rows[m]=dict(start=now['start'],end=now['age'],sum_success=now['sum_success'],mean=now['mean'],
+                     comparisons=record)
+    radius=float(np.percentile(np.max(errors,axis=0),95))
+    for row in rows.values():
+        for q in row['comparisons'].values():
+            q['simultaneous']=[q['pp']-radius,q['pp']+radius]
+    return dict(count=n,radius=radius,arms=rows)
+
+
 def family(points,indices,samples):
     assert tuple(indices)==ARMS and len(points)==samples.shape[1]
     assert samples.ndim==2 and np.isfinite(samples).all() and len(samples)>=100
@@ -143,7 +183,8 @@ def family(points,indices,samples):
     radius=float(np.percentile(np.max(errors,axis=0),95))
     for c in contrasts.values():
         c['simultaneous']=[c['pp']-radius,c['pp']+radius]
-    return dict(series=arm,contrasts=contrasts,radius=radius,comparisons=len(contrasts))
+    return dict(series=arm,contrasts=contrasts,radius=radius,comparisons=len(contrasts),
+                peaks=peaks(arm,indices,samples))
 
 
 def run(root,last):

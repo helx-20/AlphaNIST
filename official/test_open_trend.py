@@ -42,6 +42,27 @@ def main():
     assert c['tree.61.blocks']['task']==[48,0,0,0,0]
     assert c['tree.61.four']['net']==12 and 'tree.60.blocks' not in c
     assert c['plain.61.blocks']['safety']==-32 and c['plain.61.four']['timeout']==0
+    assert d['peaks']['count']==10+15+21 and d['peaks']['radius']==0
+    x=d['peaks']['arms']['tree']['comparisons']
+    assert x['previous']['overlap']==3 and x['previous']['net']==12
+    assert x['distinct']==x['adjacent'] and x['distinct']['net']==48
+    samples=sim.copy()
+    for m in ARMS:
+        for j in list(ix[m].values())[1:]:
+            samples[:,j]=samples[:,0]
+    plateau=family([dict(rows[0],age=r['age']) for r in rows],ix,samples)
+    for z in plateau['peaks']['arms'].values():
+        for q in ('previous','distinct'):
+            assert z['comparisons'][q]['end']==57000 and z['comparisons'][q]['net']==0
+    early=plateau['series']
+    test=early['tree']
+    # Two previous tied best windows, both strictly prior to the latest four.
+    for i in (4,5):
+        test[i]=dict(test[i],sum_success=test[i]['sum_success']+23,mean=test[i]['mean']+23/4096)
+    from open_trend import peaks
+    ref=peaks(early,ix,samples)['arms']['tree']['comparisons']
+    assert ref['previous']==ref['distinct'] and ref['distinct']['end']==58000
+    assert ref['distinct']['net']==-23 and ref['adjacent']['net']==-23
     sim[:20,-1]+=3/1024
     assert family(rows,ix,sim)['radius']==3/1024
     print('open trajectory boundaries and paired means passed')
