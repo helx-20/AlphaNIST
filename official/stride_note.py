@@ -58,11 +58,11 @@ def page(root,k,last,cross):
     print(f'# 官方自适应 PPO 从 {k*1000:,} 轮到 {last*1000:,} 轮')
     print()
     print(f"官方在第 {last*1000:,} 轮成功 **{latest['clean']:,} / 102,400** 局，五任务平均成功率 **{latest['clean']/102400:.3%}**，"
-          f"比第 {k*1000:,} 轮净增 {d['pairs']['clean']['ppo_start']['net']:+,} 局。全程熵系数 0.006，测试用同一套五库。")
+          f"相对第 {k*1000:,} 轮的成功局数变化为 {d['pairs']['clean']['ppo_start']['net']:+,} 局。全程熵系数 0.006，测试用同一套五库。")
     print()
     print('## 逐千轮五库实测')
     print()
-    print('| 训练轮次 | 成功局数 | 平均成功率 | 安全失败 | 纯超时 | 相对本段起点净增 | 差值（百分点） | 配对 95% 区间 |')
+    print('| 训练轮次 | 成功局数 | 平均成功率 | 安全失败 | 纯超时 | 与本段起点的成功局数差 | 差值（百分点） | 配对 95% 区间 |')
     print('|---:|---:|---:|---:|---:|---:|---:|---:|')
     print(f"| {k*1000:,} | {counts(d['counts'][base])} | — | — | — |")
     for a,r in ppo.items():
@@ -98,7 +98,7 @@ def page(root,k,last,cross):
         title='官方持续开熵，两条风险路径最后一千轮关熵' if new else '三条路径都开熵'
         print(f'## {a*1000:,} 轮，{title}')
         print()
-        print('| 路径 | 成功局数 | 成功率 | 安全失败 | 纯超时 | 相对官方净增 | 差值（百分点） | 配对 95% 区间 |')
+        print('| 路径 | 成功局数 | 成功率 | 安全失败 | 纯超时 | 相对官方的成功局数差 | 差值（百分点） | 配对 95% 区间 |')
         print('|---|---:|---:|---:|---:|---:|---:|---:|')
         print(f"| 官方 | {counts(r['counts'][key(k,a)])} | — | — | — |")
         methods={'plain':'不分裂','tree':'加分裂'}
@@ -108,9 +108,9 @@ def page(root,k,last,cross):
         print(f"本轮两项相对官方的成功率差同时计算 95% 区间，半宽均为 {r['simultaneous']['level']['radius']:.3f} 个百分点。")
         print()
         t=a-1 if new else k-1
-        print(f"下表比较 {t*1000:,} 至 {a*1000:,} 轮的成功局数变化。相对增量是风险路径净增减去同期官方净增。")
+        print(f"下表比较 {t*1000:,} 至 {a*1000:,} 轮的成功局数变化。相对增量是重采样组的变化减去同期官方组的变化。")
         print()
-        print('| 路径或对比 | 净增局数 | 变化（百分点） | 配对 95% 区间 |')
+        print('| 路径或对比 | 成功局数变化 | 变化（百分点） | 配对 95% 区间 |')
         print('|---|---:|---:|---:|')
         print(f"| 官方 | {delta(r,'ppo_adjacent' if new else 'ppo_open')} |")
         for m,label in methods.items():
