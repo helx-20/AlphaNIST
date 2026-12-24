@@ -102,6 +102,18 @@ def main(root):
             y=np.array(g['global']['overlap'][1])/sum(g['failure'])
             print(f"| {label} | {row(v)} | {y[0,2]:.2%} | {y[0,1]:.2%} | {y[1,2]:.2%} | {y[1,1]:.2%} |")
     print()
+    print('## 每万次校正开局，现用版比冻结版多覆盖几次失败？\n')
+    print('上一表以失败总权重为分母。这里改用所有合格开局的初态权重为分母，方便比较失败基率不同的阶段。关熵后两条训练的失败基率均接近减半，前 1% 多覆盖的失败占比涨得较多，按每万开局计数的增幅小得多。\n')
+    print('| 训练 | 区间 | 前 1% 额外覆盖 | 前 10% 额外覆盖 |')
+    print('|---|---|---:|---:|')
+    for label,arr in tracks:
+        for v in arr[2:]:
+            g=v['groups'][0]
+            z=np.asarray(g['global']['hit']).sum(2)
+            a=(z[2]-z[1])*10000/g['weighted_draws']
+            np.testing.assert_allclose(a,(values(g)[2]-values(g)[1])*10000*g['prevalence'])
+            print(f"| {label} | {row(v)} | {a[0]:+.2f} | {a[1]:+.2f} |")
+    print()
     print('## 五项任务的覆盖率\n')
     print('这里在每个任务内部取前 1% 和前 10%，分母为该任务的失败权重。这个诊断没有改变实际的全库混合抽样。每格仍是初版、冻结版、现用版。\n')
     for k,title in enumerate(LABELS,1):
