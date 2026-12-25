@@ -83,6 +83,7 @@ def measure(runner,trial,*,capacity=False,transport=False,pace=False,cut=False,m
             from mirror_noise import MirrorNoise
             schedule=dict(full_backward=True,noise_factory=MirrorNoise)
         if loan:
+            from twin_credit import TwinScores as account
             from loan_order import LoanOrder as CapacityOrder,FORMAL,PILOT,NAMES as labels,CHECK,CLOCK,new_count,REFERENCE
             schedule=dict(checks=CHECK,clock=CLOCK,full_backward=True,reference_count=REFERENCE)
         if pace:
