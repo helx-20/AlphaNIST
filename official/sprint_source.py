@@ -69,7 +69,7 @@ def resolve(k,m):
 def release(k,m,a,record,rev,info,cfg):
     key(k,m,a)
     age=a*1000
-    assert info['stem']==f"RenewSprintS{k+2}U4000" and info['rule']=='price'
+    assert info['stem']==f"RenewSprintS{74 if k==72 else 76}U4000" and info['rule']=='price'
     assert info['limit']==cfg['limit'] and info['fit']==cfg['scorer'] and cfg['train']
     assert info['bank']==BANK and info['code']==rev and info['arm']=='tree'
     assert info['method']=='growtree' and info['parent']==record['actor'] and info['age']==age

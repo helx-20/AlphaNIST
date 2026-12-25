@@ -23,6 +23,16 @@ def run(root, age):
     assert item['receipt']==h and item['parent']==record['actor']
     assert src.digest(Path(path))==item['sha']
     assert sys.path==before and sys.modules['more_plan'] is stale
+    import json
+    info=json.loads((Path(path).parent/'record.json').read_bytes())
+    assert info['stem']==('RenewSprintS74U4000' if age<=76 else 'RenewSprintS76U4000')
+    bad=dict(info,stem='RenewSprintS78U4000')
+    try:
+        src.release(k,'sprint',age,record,info['code'],bad,json.loads((src.REPO/src.GATE).read_bytes()))
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError('accepted wrong seed')
     try:
         src.milestone(root,folder,pin,k*1000,True)
     except src.subprocess.CalledProcessError:
