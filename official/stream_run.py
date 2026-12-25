@@ -65,7 +65,7 @@ def counts(ages,idx):
 
 
 @torch.no_grad()
-def block(runner,copier,index,head,centers,scale,audit,early,components=None):
+def block(runner,copier,index,head,centers,scale,audit,early,components=None,*,checks=CHECK,clock=CLOCK):
     select,account,decider=(Stream,Scores,decide) if components is None else components
     from grow_source import random_stamp
     env=runner.env
@@ -101,13 +101,13 @@ def block(runner,copier,index,head,centers,scale,audit,early,components=None):
         stamps.append(random_stamp(dev))
         events=[]
         for k in range(t,t+32):
-            if scoring and k in CHECK:
+            if scoring and k in checks:
                 prior=random_stamp(dev)
                 w=draw.ratio[copier.acc.sampled_slots.long()]
                 pick,r=decider(alg,obs,head,rule,k,raw.episode_length_buf.long(),w,audit)
                 r['random']=prior
                 log.append(r)
-                if k in CLOCK:
+                if k in clock:
                     s,d=pick.source,pick.destination
                     r['offset']=len(bank.weights)
                     bank.admit(pick,w[s])
@@ -166,7 +166,7 @@ def block(runner,copier,index,head,centers,scale,audit,early,components=None):
         entry.update(births=counts(ages,order),mass=float(mass),steps=duration,union=0)
     else:
         size=rule.finish()
-        assert len(log)==len(CHECK) and size==len(bank.weights)
+        assert len(log)==len(checks) and size==len(bank.weights)
         ref,steps,gain=bank.result()
         assert len(ref['birth'])==counts(ages,order[:REF]) and len(gain)==size
         entry.update(births=counts(ages,rule.pool),refs=len(ref['birth']),union=size,

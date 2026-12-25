@@ -51,7 +51,7 @@ def select(now,age,spare,score,cap,offset,early):
     return chosen
 
 
-def inspect(r,f,j,early,head,audit,variant=None,*,limit=16):
+def inspect(r,f,j,early,head,audit,variant=None,*,limit=16,checks=CHECK,clock=CLOCK):
     methods=variant.names if variant else arms(early)
     assert (r['policy'],r['early'],tuple(r['arms']))==(POLICY,early,methods)
     assert len(j.pool)==POP
@@ -64,7 +64,7 @@ def inspect(r,f,j,early,head,audit,variant=None,*,limit=16):
     bad=pred_err=0.
     quota=0
     rng=set()
-    for t,z in zip(CHECK,f['panels'],strict=True):
+    for t,z in zip(checks,f['panels'],strict=True):
         assert t==z['t'] and z['random'] not in rng
         if t%32==0:
             assert z['random']==f['rng'][t//32]
@@ -114,7 +114,7 @@ def inspect(r,f,j,early,head,audit,variant=None,*,limit=16):
         if t<FIRST:
             assert z['dst'].numel()==0
             continue
-        assert t in CLOCK and cursor==z['offset']
+        assert t in clock and cursor==z['offset']
         quota+=cap
         k=len(src)
         dst=j.order[REF+cursor:REF+cursor+k]
@@ -142,9 +142,9 @@ def inspect(r,f,j,early,head,audit,variant=None,*,limit=16):
         rows.append(data)
         cursor+=k
     result={k:np.concatenate([d[k] for d in rows]) for k in rows[0]}
-    assert result['use'].sum(0).tolist()==r['counts'] and len(rows)==8
+    assert result['use'].sum(0).tolist()==r['counts'] and len(rows)==len(clock)
     assert cursor==r['union']==len(f['steps'])==len(f['gain'])<=ROOM
-    assert quota<=len(CLOCK)*limit and max(r['counts'])<=quota
+    assert quota<=len(clock)*limit and max(r['counts'])<=quota
     for mask in result['use'].T:
         ids=result['id'][mask]
         assert len(ids)==len(np.unique(ids))

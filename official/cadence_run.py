@@ -1,0 +1,106 @@
+"""Dense split-opportunity measurement on a single pinned rollout and legacy head."""
+import json
+import os
+from pathlib import Path
+import torch
+import torch.distributed as dist
+from cycle_expand import denominator,POLICY
+from cycle_rollout import DIM
+from fork_head import load_frozen,forecast
+from freeze_rollout import make_score
+from cadence_order import CadenceOrder,NAMES,CLOCK,CHECK,FORMAL,PILOT,budgets
+from refit_credit import RefitScores
+from stream_order import FULL,score
+from stream_run import block
+from state_risk import digest
+from target_training import fingerprint
+
+CENTER='786c75554baa06d8b445405fcbdae2b38554f118d899959ffdccd5a407701f13'
+PIN='9c55b6ca729859b10dc0597165796f34fd5cbe1611cee9216b5f6c353f2103be'
+
+
+OLD='5406e5f6c51e495ad84f4f2f44bd293fb864b4ebdfaddc02a57ede61c95bf605'
+
+
+def decide(alg,obs,head,rule,t,age,w,audit):
+    start,end=(torch.cuda.Event(enable_timing=True) for _ in range(2))
+    start.record()
+    cloud=obs['perception'].reshape(FULL,768,3)[:,::16].flatten(1)
+    x=torch.cat((obs['policy'],cloud),1)
+    assert x.shape==(FULL,294) and not alg.critic.is_recurrent
+    value=alg.critic(obs).flatten()
+    torch._assert_async(torch.isfinite(value).all(),"invalid value")
+    pred=forecast(head,x,value,age)
+    z=score(pred,w)
+    end.record()
+    pick=rule.choose(t,age,z)
+    end.synchronize()
+    record=dict(t=t,src=pick.source.cpu(),dst=pick.destination.cpu(),
+                use=pick.membership.cpu(),ages=pick.ages.cpu(),fresh=pick.fresh,k=pick.k,
+                taken=pick.taken,pred=pred.cpu(),scores=z.cpu(),limits=budgets(t,pick.fresh),
+                score_ms=start.elapsed_time(end))
+    if audit:
+        record.update(x=x.cpu(),value=value.cpu())
+    return pick,record
+
+
+def measure(runner,trial):
+    from pool_clone import MixedClone
+    from weighted_ppo import validate
+    from more_plan import START,TABLE
+    from grow_source import check_law
+    assert trial.name=='growplain' and dist.get_world_size()==2 and trial.first==74
+    rank=dist.get_rank()
+    alg=runner.alg
+    validate(alg)
+    assert runner.current_learning_iteration==72001 and runner.env.clip_actions is None
+    alg.train_mode()
+    copier=MixedClone(runner.env.unwrapped)
+    target=copier.acc.target_training
+    check_law(trial.name,target.draw.p,target.draw.q,target.draw.ratio)
+    risk=target.proposal['risk']
+    device=runner.env.device
+    net,_=make_score(device,target)
+    path=Path(os.environ['NIST_TARGET_DIR'])
+    start=int(os.environ['FROZEN_BEGIN'])
+    blocks=int(os.environ['FROZEN_COUNT'])
+    assert os.environ['FROZEN_ARM']=='judge'
+    assert (start,blocks) in [(PILOT,4)]+[(i,96) for _,i in FORMAL]
+    audit=start==PILOT
+    assert os.environ['FORK_PIN']==OLD and os.environ['CYCLE_PIN']==PIN
+    assert digest(Path(os.environ['CYCLE_FILE']))==PIN
+    old=load_frozen(os.environ['FORK_FILE'],OLD,device)
+    get_state=lambda:fingerprint([*alg.actor.state_dict().values(),*alg.critic.state_dict().values()])
+    initial=get_state()
+    assert (old['actor'],old['law'],old['risk'],old['nets'],old['pin'])==(START,TABLE,risk,initial,PIN)
+    assert tuple(old['model'])==tuple(net.state_dict())
+    assert all(torch.equal(a,old['model'][k]) for k,a in net.state_dict().items())
+    p=Path(os.environ['STREAM_CENTER'])
+    assert digest(p)==os.environ['STREAM_PIN']==CENTER
+    z=torch.load(p,map_location=device,weights_only=True)
+    assert digest(p)==CENTER and (z['actor'],z['table'],z['risk'],z['nets'],z['head'],z['pin'])==(
+            START,TABLE,risk,initial,OLD,PIN)
+    assert z['indices']==list(range(12000,12016))
+    centers=z['centers']
+    assert len(centers)==2
+    assert all(t.shape==(DIM,) and t.dtype==torch.double and t.isfinite().all() for t in centers)
+    scale=denominator(os.environ['NIST_CONTINUE'],alg.actor,device)
+    assert scale[1]==POLICY
+    print('FROZEN_START',rank,START,TABLE,risk,initial,'judge',blocks,start,PIN,CENTER,OLD,flush=True)
+    for i in range(start,start+blocks):
+        entry,extras=block(runner,copier,i,old,centers,scale,audit,32,
+                           (CadenceOrder,RefitScores,decide),checks=CHECK,clock=CLOCK)
+        assert get_state()==initial and entry['arms']==list(NAMES)
+        entry.update(center=CENTER,head=OLD,actor=START,table=TABLE,risk=risk,nets=initial,
+                     arm='judge',calibration=PIN,decision=OLD)
+        pack=path/f'fit-{i}-{rank}.pt'
+        with pack.open('xb') as f:
+            torch.save(extras,f)
+        entry['file']=digest(pack)
+        with (path/f'block-{i}-{rank}.json').open('x') as f:
+            json.dump(entry,f,sort_keys=True,allow_nan=False)
+        print('FROZEN_BLOCK',rank,i,entry['counts'],entry['early'],entry['union'],
+              max((x['full_relative'] for x in entry['proof']),default=0),
+              round(torch.cuda.max_memory_allocated()/2**20),flush=True)
+    dist.barrier()
+    print('FROZEN_END',rank,'judge',blocks,initial,flush=True)

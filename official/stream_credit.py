@@ -4,7 +4,7 @@ from stream_order import FULL,FIRST,STOP
 
 
 def prefix(t,local,s,d,ages):
-    assert t%32==0 and local in (0,8,16,24)
+    assert t%32==0 and local in range(0,32,2)
     assert s.shape==d.shape==ages.shape
     delta=torch.arange(local,device=s.device)[:,None]-local
     i,n=torch.where(delta>=-ages[None,:])
