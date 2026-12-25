@@ -55,7 +55,7 @@ def plot(d,path,dpi=180):
     ax.set_xlim(53.62,end+.39)
     step=1 if end<=76 else 2 if end<=101 else 5
     xticks=[54]+[i for i in range(55,end+1) if i%step==0]
-    if end-xticks[-1]>=max(2,step//2):
+    if end-xticks[-1]>=max(1,step//2):
         xticks.append(end)
     ax.set_xticks(xticks)
     ax.tick_params(length=0,pad=7,colors=gray,labelsize=12 if end<74 else 11.4)
@@ -95,8 +95,8 @@ def plot(d,path,dpi=180):
             n=math.ceil((span+8)/point_width)
             near=[y for t,y in v.items() if x-n<=t<=x]
             mark(x,max(near) if above else min(near),title,color,3,11 if above else -11,'right')
-    annotate(o,a,f'官方  {o[a]:.3f}%',blue,False,99)
-    annotate(g,b,f'重采样  {g[b]:.3f}%',green,True,115)
+    annotate(o,a,f'官方  {a:,} 千轮  {o[a]:.3f}%',blue,False,155)
+    annotate(g,b,f'重采样  {b:,} 千轮  {g[b]:.3f}%',green,True,174)
     label(.526,.131,'训练轮次（千轮）',12.6,gray,False,'center')
     label(.05,.061,'两组都保持熵系数 0.006。重采样组每 2,000 轮更新风险模型。均值差按同一窗口的重采样组减官方组计算。',12.6,gray)
     fig.savefig(path,dpi=dpi,facecolor='white')
