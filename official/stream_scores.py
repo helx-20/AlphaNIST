@@ -84,9 +84,10 @@ class Scores:
         live=torch.where(self.running)[0]
         prefix,delta,self.running=paths(t,self.when,self.age,self.lanes,self.running,done)
         self.length+=delta
-        ids=torch.cat((lane,self.lanes[live]))
-        coeff=adv[:,ids].T*torch.cat((mask,prefix[live]))
-        accumulate(actor,st,ids,coeff,keys+live.tolist(),self.carry,probe,full_backward=self.full_backward)
+        sides,support,labels=self.active_rows(t,live,prefix)
+        ids=torch.cat((lane,sides))
+        coeff=adv[:,ids].T*torch.cat((mask,support))
+        accumulate(actor,st,ids,coeff,keys+labels,self.carry,probe,full_backward=self.full_backward)
         final=torch.where(end)[0]
         for block in final.split(24):
             if not len(block):
@@ -100,6 +101,9 @@ class Scores:
             self.baseline.append(dict(birth=b[block].cpu(),lane=lane[block].cpu(),slot=issued[block].cpu(),
                                       steps=span.cpu(),weight=w.cpu(),values=v))
             del y
+
+    def active_rows(self,t,live,prefix):
+        return self.lanes[live],prefix[live],live.tolist()
 
     def audit_part(self,j,delta,dt,w):
         """Optional per-source contribution analysis on a bounded packet."""

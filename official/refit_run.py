@@ -40,7 +40,7 @@ def decide(alg,obs,head,rule,t,age,w,audit,*,rescore=None):
     return pick,record
 
 
-def measure(runner,trial,*,capacity=False,transport=False,pace=False,cut=False):
+def measure(runner,trial,*,capacity=False,transport=False,pace=False,cut=False,mirror=False):
     from pool_clone import MixedClone
     from weighted_ppo import validate
     from more_plan import START,TABLE
@@ -64,6 +64,7 @@ def measure(runner,trial,*,capacity=False,transport=False,pace=False,cut=False):
     assert not (transport or pace) or capacity
     assert not (transport and pace)
     assert not cut or transport
+    assert not mirror or (capacity and not transport and not pace)
     schedule={}
     account=RefitScores
     if capacity:
@@ -75,6 +76,11 @@ def measure(runner,trial,*,capacity=False,transport=False,pace=False,cut=False):
                 from cut_draw import install,FORMAL,PILOT
                 from cut_scores import CutScores as account
             schedule=dict(full_backward=True)
+        if mirror:
+            from mirror_order import MirrorOrder as CapacityOrder,FORMAL,PILOT,NAMES as labels
+            from mirror_scores import MirrorScores as account
+            from mirror_noise import MirrorNoise
+            schedule=dict(full_backward=True,noise_factory=MirrorNoise)
         if pace:
             from pace_order import PaceOrder as CapacityOrder,FORMAL,PILOT,NAMES as labels,CHECK,CLOCK,new_count
             schedule=dict(checks=CHECK,clock=CLOCK)

@@ -65,7 +65,7 @@ def counts(ages,idx):
 
 
 @torch.no_grad()
-def block(runner,copier,index,head,centers,scale,audit,early,components=None,*,checks=CHECK,clock=CLOCK,full_backward=False,policy_digest=POLICY):
+def block(runner,copier,index,head,centers,scale,audit,early,components=None,*,checks=CHECK,clock=CLOCK,full_backward=False,policy_digest=POLICY,noise_factory=None):
     select,account,decider=(Stream,Scores,decide) if components is None else components
     from grow_source import random_stamp
     env=runner.env
@@ -83,6 +83,8 @@ def block(runner,copier,index,head,centers,scale,audit,early,components=None,*,c
     faults=order.new_zeros(())
     term=raw.termination_manager.get_term
     scoring=centers is not None
+    assert noise_factory is None or scoring
+    noise=noise_factory(dev) if noise_factory is not None else None
     if scoring:
         rule=select(order,index,entry['rank'],early)
         factor,policy=scale
@@ -115,18 +117,23 @@ def block(runner,copier,index,head,centers,scale,audit,early,components=None,*,c
                     s,d=pick.source,pick.destination
                     r['offset']=len(bank.weights)
                     bank.admit(pick,w[s])
+                    if noise is not None:
+                        noise.add(pick)
                     events.append((pick,r))
                     if len(s):
                         copier.copy(s,d,obs)
                 assert random_stamp(dev)==prior
             ages[k].copy_(raw.episode_length_buf)
             slot[k].copy_(copier.acc.sampled_slots)
-            actions=alg.act(obs)
+            actions=alg.act(obs) if noise is None or k<FIRST else noise.act(alg,obs,k)
             draw.tick=k+1
             obs,reward,ended,extras=env.step(actions)
             alg.process_env_step(obs,reward,ended,extras)
             faults+=term('solver_fault').long().sum()
             done[k].copy_(ended.flatten().bool())
+            if noise is not None and k>=FIRST:
+                unsafe=term('abnormal')|term('assembly_contact_force')|term('oob')
+                noise.done(done[k],term('success'),unsafe)
             copier.restore(done[k])
         assert st.step==32 and torch.equal(done[t:t+32],st.dones[...,0].bool())
         if t<FIRST:
@@ -179,9 +186,11 @@ def block(runner,copier,index,head,centers,scale,audit,early,components=None,*,c
         ref,steps,gain=bank.result()
         assert len(ref['birth'])==counts(ages,order[:REF]) and len(gain)==size
         entry.update(births=counts(ages,rule.pool),refs=len(ref['birth']),union=size,
-                     counts=[sum(r['taken'][j] for r in log if r['t']>=FIRST) for j in range(4)],
+                     counts=[sum(r['taken'][j] for r in log if r['t']>=FIRST) for j in range(len(rule.methods))],
                      arms=list(rule.methods),policy=policy)
         extra.update(panels=log,reference=ref,steps=steps,gain=gain)
+        if noise is not None:
+            extra['coupling']=noise.finish(steps)
         if components is not None:
             extra.update(bank.breakdown())
     return entry,extra
