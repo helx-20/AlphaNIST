@@ -9,7 +9,7 @@ from sequence_schedule import PLANS,POP,phases,early_choice
 from sequence_evidence import inspect,vector
 from sequence_stats import aggregate,summarize
 
-CODE='4ccffb47c45c54819c67ade5cfc0e0ff8bb73e4cadaa6d12f78edce6bb1191cc'
+CODE='e6ddc5aee7548dc4f8139e41a07eb6b4da339d97c066ea0643ebe4c78b65b102'
 FORMAL=(('First',10000),('Second',10128),('Third',10256))
 
 
@@ -21,7 +21,7 @@ def gate(d):
 
 
 def locate(jobs,label,n):
-    tag='FzJudge'+label+'fz19'
+    tag='FzJudge'+label+'fz22'
     job=jobs/tag
     log=jobs.parent/'NIST-official'
     assert sha(job/'freeze.sha')==CODE and (log/(tag+'.out')).read_text().endswith('DONE\n')
