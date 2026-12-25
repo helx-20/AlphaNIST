@@ -102,5 +102,6 @@ def recover(root):
 
 if __name__=='__main__':
     import torch
-    torch.set_num_threads(2)
+    # Match the 4-thread training audit exactly, including the float64 risk sum.
+    torch.set_num_threads(4)
     print(json.dumps(recover(Path(sys.argv[1])),indent=2,allow_nan=False))
