@@ -31,7 +31,7 @@ def attribute(x,i,j,parts):
     return {m:(z[:,k]/den[k]).tolist() if den[k]>0. else None for k,m in enumerate(METRICS)}
 
 
-def aggregate(units):
+def aggregate(units,*,names=NAMES,min_age=(32,8,32,8),head=(0,0,1,1)):
     x=np.stack([vector(t) for t in units]).sum(0)
     y=normalize(x)
     quota=sum(t['quota'] for t in units)
@@ -49,13 +49,13 @@ def aggregate(units):
         terms=a['parts'][mask].sum(0)
         np.testing.assert_allclose(real[1:],terms.sum(1),rtol=1.e-9,atol=1.e-6)
         return dict(n=int(mask.sum()),w=float(a['weight'][mask].sum()),steps=a['steps'][mask].sum(0).tolist(),
-                    real=real.tolist(),parts=terms.tolist(),pred=a['pred'][mask,j//2].sum(0).tolist(),
+                    real=real.tolist(),parts=terms.tolist(),pred=a['pred'][mask,head[j]].sum(0).tolist(),
                     both=a['pred'][mask].sum(0).tolist())
     schedules={}
     fields=['by_age','by_task','by_phase']
-    for j,name in enumerate(NAMES):
+    for j,name in enumerate(names):
         m=use[:,j]
-        assert (a['age'][m]>=(8 if j%2 else 32)).all() and (a['age'][m]<=128).all()
+        assert (a['age'][m]>=min_age[j]).all() and (a['age'][m]<=128).all()
         z=schedules[name]=desc(m,j)
         z.update({k:int(counts[k][j]) for k in labels})
         assert z['n']+z['blocked']+z['short']==quota
@@ -68,15 +68,15 @@ def aggregate(units):
             np.testing.assert_allclose(np.sum([u['real'] for u in z[k]],0),total[j],rtol=1.e-10,atol=1.e-6)
     changes={}
     for i,j in PAIRS:
-        entry=changes[tag(NAMES,i,j)]={}
+        entry=changes[tag(names,i,j)]={}
         for k in fields:
-            data=np.array([[r['real'] for r in schedules[n][k]] for n in NAMES])
+            data=np.array([[r['real'] for r in schedules[n][k]] for n in names])
             entry[k]=attribute(y,i,j,(data[i]-(data[j] if j>=0 else 0.))/x[4])
         if j>=0:
             rows=np.stack([compare(t,i,j) for t in units]).sum(0)
             np.testing.assert_array_equal(rows[0,2:5],rows[0,5:8])
             for b,n in enumerate((i,j)):
-                assert rows[:,b].sum()==schedules[NAMES[n]]['n']
+                assert rows[:,b].sum()==schedules[names[n]]['n']
                 np.testing.assert_allclose(rows[:,2+3*b:5+3*b].sum(0),total[n],rtol=1.e-9,atol=1.e-6)
             entry['movement']=rows.tolist()
             entry['by_group']=attribute(y,i,j,(rows[:,2:5]-rows[:,5:8])/x[4])

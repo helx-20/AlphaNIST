@@ -18,12 +18,18 @@ def compute(jobs,root,work,stage):
         assert p['code']==CODE and p['indices']==[12900] and len(p['records'])==2
         seen.update(r['rng'] for r in p['records'])
         assert len(seen)==290
+    return centers(folder,cards,indices,law,material,seen,pilot,CODE,unit,(POLICY,NETS,LAW,RISK))
+
+
+def centers(folder,cards,indices,law,material,seen,pilot,code,read_unit,identity):
+    assert len(indices)==(1 if pilot else 16)
+    actor,nets,table,risk=identity
     records=[]
     means=torch.zeros((2,DIM),dtype=torch.double)
     mass=np.zeros(2)
     for index in indices:
         for rank in range(2):
-            r,z,j,rec=unit(folder,index,rank,'calibrate',law,material,seen,cards)
+            r,z,j,rec=read_unit(folder,index,rank,'calibrate',law,material,seen,cards)
             assert r['proof']==[] and r['center'] is None and not r['union'] and r['early']==0 and r['decision']=='0'*64
             assert int(j.window.sum())==rec['new']
             length=j.clocks(j.window)
@@ -32,7 +38,7 @@ def compute(jobs,root,work,stage):
             assert int(length.sum())==r['steps'] and abs(m-r['mass'])<1.e-7
             g=z['gradient']
             assert g.dtype==torch.double and g.shape==(DIM,) and g.isfinite().all() and g.norm()>0
-            k=rank if pilot else int(index>=12008)
+            k=rank if pilot else int(index>=indices[8])
             means[k]+=g
             mass[k]+=m
             rec.update(steps=r['steps'],center=k,mass=m,norm=g.norm().item())
@@ -40,7 +46,7 @@ def compute(jobs,root,work,stage):
     assert (mass>0).all()
     means/=torch.from_numpy(mass)[:,None]
     assert len(records)==2*len(indices)
-    values=dict(actor=POLICY,table=LAW,nets=NETS,risk=RISK,head=FITTED,pin=PIN,code=CODE,indices=indices,
+    values=dict(actor=actor,table=table,nets=nets,risk=risk,head=FITTED,pin=PIN,code=code,indices=indices,
                 material=material,records=records,mass=mass.tolist(),inner=(means@means.T).tolist())
     return dict(**values,centers=list(means.unbind())),values
 

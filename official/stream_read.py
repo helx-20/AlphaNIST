@@ -16,7 +16,7 @@ CODE='2330a66d39d2cee3b86f6182212f7316234bdf3605ed4c42dc46421d497c5fe7'
 VERSION='fz20'
 
 
-def locate(jobs,kind,label,n,version=VERSION,code=CODE):
+def locate(jobs,kind,label,n,version=VERSION,code=CODE,*,prefix=PREFIX):
     tag='Fz'+kind+label+version
     job=jobs/tag
     log=jobs.parent/'NIST-official'
@@ -25,7 +25,7 @@ def locate(jobs,kind,label,n,version=VERSION,code=CODE):
     assert text.count('FROZEN_END ')==2 and text.count('FROZEN_BLOCK ')==2*n and 'SOLVER_FAULT' not in text
     cards=[(g,g+1) for g in range(0,8,2) if f'HOST_RUN {tag} {g} {g+1} 2b21af59b17d7dd645db68b61eb457d396cfbf9f ' in text]
     assert len(cards)==1
-    root=job/PREFIX
+    root=job/prefix
     for pattern in ['fit-*.pt','block-*.json']:
         assert len(list(root.glob(pattern)))==2*n
     return root,cards[0]
@@ -97,8 +97,8 @@ class Journal:
         return dt
 
 
-def unit(folder,index,rank,kind,law,material,seen,cards):
-    r,h=read(folder,index,rank,kind)
+def unit(folder,index,rank,kind,law,material,seen,cards,*,identity=(POLICY,NETS,LAW,RISK)):
+    r,h=read(folder,index,rank,kind,identity=identity)
     assert r['material']==material[rank] and r['head']==FITTED and r['calibration']==PIN
     assert r['random'] not in seen and len(r['initial'])==len(r['random'])==64
     seen.add(r['random'])

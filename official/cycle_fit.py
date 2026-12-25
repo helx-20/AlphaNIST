@@ -17,10 +17,10 @@ def path_for(jobs,name):
     return root/PREFIX
 
 
-def read(root,i,j,arm):
+def read(root,i,j,arm,*,identity=(POLICY,NETS,LAW,RISK)):
     f=root/f'block-{i}-{j}.json'
     r=json.loads(f.read_text())
-    assert (r['actor'],r['nets'],r['table'],r['risk'])==(POLICY,NETS,LAW,RISK)
+    assert (r['actor'],r['nets'],r['table'],r['risk'])==identity
     assert (r['index'],r['rank'],r['seed'],r['arm'])==(i,j,7700000+20*i+j,arm)
     assert len(r['material'])==64 and r['drawn']>=FULL
     return r,sha(f)

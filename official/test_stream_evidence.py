@@ -7,7 +7,7 @@ from stream_read import POLICY,Journal
 from stream_stats import aggregate
 
 
-def mock(early,variant=False,*,capacity=None,span=144,dense=False,pace=False):
+def mock(early,variant=False,*,capacity=None,span=144,dense=False,pace=False,drift=None):
     rng=np.random.default_rng(696)
     order=rng.permutation(FULL)
     # Stagger the reset streams after the first lifespan.
@@ -32,7 +32,13 @@ def mock(early,variant=False,*,capacity=None,span=144,dense=False,pace=False):
                         slot=torch.tensor(j.slot[mask]),steps=torch.tensor(j.end[mask]-j.start[mask]),
                         weight=torch.tensor(j.weight[j.slot[mask]]),values=torch.ones(len(mask),2))
     checks=CHECK
-    if pace:
+    policy=POLICY
+    if drift is not None:
+        assert variant and capacity is None and early==8 and not dense and not pace
+        from drift_order import DriftOrder,rescore,ACTOR
+        policy=ACTOR
+        rule=DriftOrder(f['order'],3,1,early)
+    elif pace:
         assert variant and capacity is None and early==8 and not dense
         from pace_order import PaceOrder,CHECK as starts,new_count
         checks=starts
@@ -65,6 +71,8 @@ def mock(early,variant=False,*,capacity=None,span=144,dense=False,pace=False):
             alt=pred.roll(17,0)
             z=torch.stack((score(pred,w)[:,1],score(alt,w)[:,1]),dim=1)
             pred=torch.stack((pred,alt),dim=1)
+            if drift is not None:
+                z=rescore(pred,w,z,rates=drift)
         else:
             z=score(pred,w)
         offset=rule.cursor
@@ -86,7 +94,7 @@ def mock(early,variant=False,*,capacity=None,span=144,dense=False,pace=False):
     f['gain']=torch.tensor(rng.random((len(f['steps']),2)))
     if variant or dense:
         f['parts']=torch.stack((f['gain'],torch.zeros_like(f['gain'])),2)
-    r=dict(index=3,rank=1,early=early,arms=rule.methods,policy=POLICY,proof=[],
+    r=dict(index=3,rank=1,early=early,arms=rule.methods,policy=policy,proof=[],
            births=int((j.window&j.on_pool).sum()),refs=len(mask),union=rule.finish(),counts=np.sum(quota,0).tolist())
     if pace:
         r['focus']=new_count(f)

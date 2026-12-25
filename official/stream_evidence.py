@@ -51,9 +51,9 @@ def select(now,age,spare,score,cap,offset,early):
     return chosen
 
 
-def inspect(r,f,j,early,head,audit,variant=None,*,limit=16,checks=CHECK,clock=CLOCK):
+def inspect(r,f,j,early,head,audit,variant=None,*,limit=16,checks=CHECK,clock=CLOCK,policy_digest=POLICY):
     methods=variant.names if variant else arms(early)
-    assert (r['policy'],r['early'],tuple(r['arms']))==(POLICY,early,methods)
+    assert (r['policy'],r['early'],tuple(r['arms']))==(policy_digest,early,methods)
     assert len(j.pool)==POP
     base=reference(r,f['reference'],j)
     denominator=int((j.window&j.on_pool).sum())

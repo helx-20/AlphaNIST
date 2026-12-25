@@ -8,6 +8,7 @@ from stream_order import FULL,POP,FIRST
 
 class Replay:
     names=NAMES
+    layout=((32,0),(8,0),(32,1),(8,1))
 
     def __init__(self):
         self.eligible=np.zeros(4,dtype=np.int64)
@@ -20,9 +21,7 @@ class Replay:
         assert p.shape==(FULL,2,2) and np.isfinite(p).all()
         h,d=p[pool,:,0],p[pool,:,1]
         assert h.shape==d.shape==(POP,2) and (h>0.).all() and (d>=1.).all() and (d<=350.).all()
-        full=z['scores'].numpy()
-        assert full.shape==(FULL,2) and np.isfinite(full).all()
-        np.testing.assert_allclose(h*w[:,None]**2-PRICE*d,full[pool],rtol=2.e-12,atol=1.e-7)
+        full=self.validate(z,pool,h,d,w)
         gap=0.
         if audit:
             assert z['x'].shape==(FULL,294) and z['value'].shape==(FULL,)
@@ -32,9 +31,15 @@ class Replay:
             assert np.isfinite(gap) and gap<.1,gap
         return h,d,full,gap
 
+    def validate(self,z,pool,h,d,w):
+        full=z['scores'].numpy()
+        assert full.shape==(FULL,2) and np.isfinite(full).all()
+        np.testing.assert_allclose(h*w[:,None]**2-PRICE*d,full[pool],rtol=2.e-12,atol=1.e-7)
+        return full
+
     def choose(self,z,age,free,full,cap):
         chosen=np.zeros_like(free)
-        for i,(low,j) in enumerate(((32,0),(8,0),(32,1),(8,1))):
+        for i,(low,j) in enumerate(self.layout):
             allow=np.flatnonzero(free[:,i]&(age>=low)&(age<=128))
             x=full[allow,j]
             order=np.argsort(-x,kind='stable')
