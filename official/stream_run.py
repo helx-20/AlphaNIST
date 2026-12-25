@@ -65,7 +65,8 @@ def counts(ages,idx):
 
 
 @torch.no_grad()
-def block(runner,copier,index,head,centers,scale,audit,early):
+def block(runner,copier,index,head,centers,scale,audit,early,components=None):
+    select,account,decider=(Stream,Scores,decide) if components is None else components
     from grow_source import random_stamp
     env=runner.env
     raw=env.unwrapped
@@ -83,10 +84,10 @@ def block(runner,copier,index,head,centers,scale,audit,early):
     term=raw.termination_manager.get_term
     scoring=centers is not None
     if scoring:
-        rule=Stream(order,index,entry['rank'],early)
+        rule=select(order,index,entry['rank'],early)
         factor,policy=scale
         assert policy==POLICY
-        bank=Scores(order,centers,factor)
+        bank=account(order,centers,factor)
         core=torch.cat((order[:REF],rule.pool))
     else:
         core=order
@@ -103,7 +104,7 @@ def block(runner,copier,index,head,centers,scale,audit,early):
             if scoring and k in CHECK:
                 prior=random_stamp(dev)
                 w=draw.ratio[copier.acc.sampled_slots.long()]
-                pick,r=decide(alg,obs,head,rule,k,raw.episode_length_buf.long(),w,audit)
+                pick,r=decider(alg,obs,head,rule,k,raw.episode_length_buf.long(),w,audit)
                 r['random']=prior
                 log.append(r)
                 if k in CLOCK:
@@ -172,6 +173,8 @@ def block(runner,copier,index,head,centers,scale,audit,early):
                      counts=[sum(r['taken'][j] for r in log if r['t']>=FIRST) for j in range(4)],
                      arms=list(rule.methods),policy=policy)
         extra.update(panels=log,reference=ref,steps=steps,gain=gain)
+        if components is not None:
+            extra.update(bank.breakdown())
     return entry,extra
 
 

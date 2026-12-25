@@ -95,6 +95,9 @@ class Scores:
                                       steps=span.cpu(),weight=w.cpu(),values=v))
             del y
 
+    def audit_part(self,j,delta,dt,w):
+        """Optional per-source contribution analysis on a bounded packet."""
+
     def result(self):
         assert not self.running.any()
         n=len(self.weights)
@@ -106,7 +109,10 @@ class Scores:
             ids=range(j,min(j+12,n))
             y=torch.stack([self.carry.pop(2*i)-self.carry.pop(2*i+1) for i in ids]).to(duration.device)
             span=duration[j:j+12]
-            values.append(totals(y,span[:,0]-span[:,1],self.weights[j:j+12],self.centers,self.scale)/4.)
+            dt=span[:,0]-span[:,1]
+            w=self.weights[j:j+12]
+            values.append(totals(y,dt,w,self.centers,self.scale)/4.)
+            self.audit_part(j,y,dt,w)
         assert not self.carry
         # A zero-birth batch must stay in the sample even if its own reference ratio is undefined.
         ref={k:torch.cat([r[k] for r in self.baseline]) if self.baseline else torch.empty(0,dtype=v)
