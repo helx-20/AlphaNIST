@@ -80,6 +80,19 @@ def main(folder):
             parents={m:data[76]['totals'][label(m,76)]['sha'] for m in ARMS}
         r=point(folder,a,cfg,gate,parents)
         data[a]=r
+        # A self-consistent one-win story is still impossible when all
+        # twenty-five per-cell 100-step differences are zero.
+        bad=deepcopy(r)
+        bad['pairs']['sprint_price'][str(a)]['by100'].update(
+            net=1,increases=1,by_bank=[1,0,0,0,0],by_task=[1,0,0,0,0])
+        reject(check_panel,folder,bad,(a,),cfg,gate)
+        bad=deepcopy(r)
+        bad['pairs']['sprint_price'][str(a)]['by100'].update(increases=50000,decreases=50000)
+        reject(check_panel,folder,bad,(a,),cfg,gate)
+        bad=deepcopy(r)
+        part=bad['records'][0]['models'][label('sprint',a)]
+        part['completed_by']['100'][0]=part['by_task'][0]+1
+        reject(check_panel,folder,bad,(a,),cfg,gate)
         t=report(cfg,data,None,None)
         assert f'已测 {a-72}/8 个点' in t and t.count('](sprintPoint')==a-72
         for field in ('net','by_bank','by_task','increases'):
@@ -112,7 +125,7 @@ def main(folder):
     for noise in (None,scale):
         t=report(cfg,data,dict(stats=s),noise)
         assert '47 项' in t and '已测' not in t and ('六成推理' in t)==bool(noise)
-    print('8 control panels, 42 corruptions, degenerate cases and two report formats passed')
+    print('8 control panels, 66 corruptions, degenerate cases and two report formats passed')
 
 
 if __name__=='__main__':

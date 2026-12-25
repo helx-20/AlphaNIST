@@ -41,6 +41,28 @@ def match(row,x,y):
         assert not np.any(sum(np.asarray(row[n][part]) for n in ('clean','safety','timeout')))
 
 
+def check_grid(pair,first,last,u,v):
+    # Marginals determine every net count. Paired wins require lane-level data;
+    # reject any values outside the Frechet bounds for these 25 cells.
+    def matrix(records,name,key):
+        models=[row['models'][name] for row in records]
+        if key=='by100':
+            x=np.asarray([r['completed_by']['100'] for r in models])
+            assert (x<=np.asarray([r['by_task'] for r in models])).all()
+        else:
+            x=np.asarray([r[key] for r in models])
+        assert x.shape==(5,5) and x.dtype.kind in 'iu' and x.min()>=0 and x.max()<=4096
+        return x.astype(np.int64)
+    assert [x['seed'] for x in first]==[x['seed'] for x in last]
+    for col,c in [('clean','by_task'),('safety','safety'),('timeout','timeout'),('by100','by100')]:
+        x,y=matrix(first,u,c),matrix(last,v,c)
+        r=pair[col]
+        assert r['by_bank']==(x-y).sum(1).tolist()
+        assert r['by_task']==(x-y).sum(0).tolist()
+        assert np.maximum(x-y,0).sum()<=r['increases']<=np.minimum(x,4096-y).sum()
+        assert np.maximum(y-x,0).sum()<=r['decreases']<=np.minimum(y,4096-x).sum()
+
+
 def check_estimate(r,pp,z,key):
     assert abs(r['pp']-pp)<1.e-9 and math.isfinite(r['se']) and r['se']>=0.
     if r['se']<=1.e-11:
@@ -97,8 +119,7 @@ def check_panel(folder,r,ages,cfg,gate):
                 p=r['pairs'][key][str(a)]
                 u,v=[label(m,a) for m in (left,right)]
                 match(p,r['totals'][u],r['totals'][v])
-                for col,c in [('clean','by_task'),('safety','safety'),('timeout','timeout')]:
-                    assert p[col]['by_bank']==[sum(row['models'][u][c])-sum(row['models'][v][c]) for row in r['records']]
+                check_grid(p,r['records'],r['records'],u,v)
     if ages==AGES:
         check_stats(r['stats'],r['pairs'])
     else:
@@ -113,6 +134,7 @@ def check_noise(folder,s,point,gate):
     assert read(folder,f,s['files'][f])==point
     assert s['files']['doseResult76.json']==NOISE_BASE
     dose=read(folder,'doseResult76.json',NOISE_BASE)
+    assert verify(dose)==verify(s)
     scale=read(folder,'sprintScale80.json',s['files']['sprintScale80.json'])
     assert scale['sha']==s['totals'][ID]['sha'] and scale['source']==s['totals'][NATIVE]['sha']
     z=s['stats']
@@ -121,6 +143,7 @@ def check_noise(folder,s,point,gate):
         r=z['rows'][m]
         assert s['comparison'][k]==dose['totals'][k]
         match(r['counts'],s['totals'][ID],s['comparison'][k])
+        check_grid(r['counts'],s['records'],dose['records'],ID,k)
         check_estimate(r,r['counts']['clean']['net']/1024,z['critical'],'joint')
 
 
