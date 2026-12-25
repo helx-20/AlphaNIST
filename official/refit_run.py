@@ -67,6 +67,7 @@ def measure(runner,trial,*,capacity=False,transport=False,pace=False):
         from capacity_order import bind,parameters,CapacityOrder,FORMAL,PILOT,NAMES as labels
         if transport:
             from proposal_draw import install,FORMAL,PILOT
+            schedule=dict(full_backward=True)
         if pace:
             from pace_order import PaceOrder as CapacityOrder,FORMAL,PILOT,NAMES as labels,CHECK,CLOCK,new_count
             schedule=dict(checks=CHECK,clock=CLOCK)

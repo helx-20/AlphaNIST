@@ -1,6 +1,20 @@
 """One allocation in a 32-step rollout. Linear score-function contributions only."""
 import torch
-from torch.func import functional_call,grad,vmap
+from torch.func import functional_call,grad,vmap,vjp
+from contextlib import contextmanager,nullcontext
+
+
+@contextmanager
+def precise():
+    """Keep inference at the original setting. Only the reverse pass uses FP32 GEMMs."""
+    old=torch.get_float32_matmul_precision()
+    try:
+        torch.set_float32_matmul_precision("highest")
+        assert not torch.backends.cuda.matmul.allow_tf32
+        yield
+    finally:
+        torch.set_float32_matmul_precision(old)
+        assert torch.get_float32_matmul_precision()==old
 
 
 def coefficient(t,rho,root,lane,origin,raw,done):
@@ -20,7 +34,7 @@ def coefficient(t,rho,root,lane,origin,raw,done):
     return a,w.to(y)[:,None]*y
 
 
-def score_vectors(actor,storage,lanes,coefficients):
+def score_vectors(actor,storage,lanes,coefficients,*,full_backward=False):
     """VJPs of the actor, with the Gaussian score evaluated at the collected parameters."""
     params={k:v.detach() for k,v in actor.named_parameters() if v.requires_grad}
     t=torch.arange(lanes.shape[1],device=lanes.device)
@@ -37,7 +51,14 @@ def score_vectors(actor,storage,lanes,coefficients):
     def directional(p,obs,dm,ds):
         mu=functional_call(actor,p,(obs,))
         return (mu*dm+p['distribution.std_param']*ds).sum()
-    g=vmap(grad(directional),in_dims=(None,0,0,0))(params,x,dmu,ds)
+    if full_backward:
+        def one(obs,dm,s):
+            value,backward=vjp(lambda p:directional(p,obs,dm,s),params)
+            with precise():
+                return backward(torch.ones_like(value))[0]
+        g=vmap(one)(x,dmu,ds)
+    else:
+        g=vmap(grad(directional),in_dims=(None,0,0,0))(params,x,dmu,ds)
     return torch.cat([g[k].flatten(1) for k in params],1)
 
 
@@ -92,14 +113,14 @@ def full_oracle(actor,st,lanes,coeff):
     return result.float()
 
 
-def wide_paths(actor,st,path,c):
+def wide_paths(actor,st,path,c,*,full_backward=False):
     """Pad only the number of paths in the work list, never the trajectory."""
     n,d=path.shape
     assert 1<=n<=128 and d==32 and path.shape==c.shape
     extra=128-n
     padded=torch.cat((path,path[:1].expand(extra,d)))
     weights=torch.cat((c,c.new_zeros((extra,d))))
-    out=score_vectors(actor,st,padded,weights)
+    out=score_vectors(actor,st,padded,weights,full_backward=full_backward)
     torch._assert_async((out[n:]==0).all(),'padded path contribution')
     return out[:n].clone()
 
@@ -137,7 +158,8 @@ def signed_error(total,ref,gap,mass):
 
 class SignedProbe:
     """Compare a signed sum of virtual paths with exact-width collected log probabilities."""
-    def __init__(self,st,seed):
+    def __init__(self,st,seed,*,full_backward=False):
+        self.full_backward=full_backward
         self.device=st.actions.device
         self.signs=torch.Generator(device=self.device).manual_seed(seed)
         self.mass=torch.zeros_like(st.values[...,0])
@@ -161,13 +183,14 @@ class SignedProbe:
         ref=torch.zeros_like(self.total)
         pars=[p for p in actor.parameters() if p.requires_grad]
         assert self.n and self.mass.shape==(32,4096)
-        with torch.enable_grad(),torch.random.fork_rng(devices=[self.device.index]):
+        with torch.enable_grad(),torch.random.fork_rng(devices=[self.device.index] if self.device.type=='cuda' else []):
             for t in range(32):
                 actor(st.observations[t],stochastic_output=True)
                 logp=actor.get_output_log_prob(st.actions[t]).flatten()
                 gap=torch.maximum(gap,(logp.detach()-st.actions_log_prob[t].flatten()).abs().max())
                 loss=-(logp*self.mass[t]).sum()
-                dv=torch.autograd.grad(loss,pars)
+                with (precise() if self.full_backward else nullcontext()):
+                    dv=torch.autograd.grad(loss,pars)
                 ref.add_(torch.cat([p.flatten() for p in dv]))
         return dict(**signed_error(self.total,ref,gap,self.mass),paths=self.n)
 

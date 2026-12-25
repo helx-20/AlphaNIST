@@ -18,7 +18,7 @@ def totals(y,dt,w,centers,scale):
     return out.cpu()
 
 
-def accumulate(actor,st,lanes,coeff,keys,carry,probe=None):
+def accumulate(actor,st,lanes,coeff,keys,carry,probe=None,*,full_backward=False):
     """Each virtual row is unique. Keep full 32-step rows for the independent signed check."""
     assert len(keys)==len(lanes)==len(set(keys)) and coeff.shape==(len(lanes),32)
     device=lanes.device
@@ -26,7 +26,11 @@ def accumulate(actor,st,lanes,coeff,keys,carry,probe=None):
         ids=lanes[j:j+128]
         c=coeff[j:j+128]
         path=ids[:,None].expand(-1,32)
-        z=wide_paths(actor,st,path,c)
+        if full_backward:
+            assert probe is None or probe.full_backward
+            z=wide_paths(actor,st,path,c,full_backward=True)
+        else:
+            z=wide_paths(actor,st,path,c)
         assert z.shape==(len(ids),DIM) and z.dtype==torch.float32
         torch._assert_async(torch.isfinite(z).all(),'bad path score')
         if probe is not None:
@@ -42,6 +46,8 @@ def accumulate(actor,st,lanes,coeff,keys,carry,probe=None):
 
 
 class Scores:
+    full_backward=False
+
     def __init__(self,order,centers,scale):
         self.ref=order[:REF]
         self.centers=centers
@@ -80,7 +86,7 @@ class Scores:
         self.length+=delta
         ids=torch.cat((lane,self.lanes[live]))
         coeff=adv[:,ids].T*torch.cat((mask,prefix[live]))
-        accumulate(actor,st,ids,coeff,keys+live.tolist(),self.carry,probe)
+        accumulate(actor,st,ids,coeff,keys+live.tolist(),self.carry,probe,full_backward=self.full_backward)
         final=torch.where(end)[0]
         for block in final.split(24):
             if not len(block):

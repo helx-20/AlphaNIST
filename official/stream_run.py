@@ -65,7 +65,7 @@ def counts(ages,idx):
 
 
 @torch.no_grad()
-def block(runner,copier,index,head,centers,scale,audit,early,components=None,*,checks=CHECK,clock=CLOCK):
+def block(runner,copier,index,head,centers,scale,audit,early,components=None,*,checks=CHECK,clock=CLOCK,full_backward=False):
     select,account,decider=(Stream,Scores,decide) if components is None else components
     from grow_source import random_stamp
     env=runner.env
@@ -88,6 +88,10 @@ def block(runner,copier,index,head,centers,scale,audit,early,components=None,*,c
         factor,policy=scale
         assert policy==POLICY
         bank=account(order,centers,factor)
+        bank.full_backward=full_backward
+        if full_backward:
+            assert torch.get_float32_matmul_precision()=='high'
+            entry['backward']='highest'
         core=torch.cat((order[:REF],rule.pool))
     else:
         core=order
@@ -150,8 +154,10 @@ def block(runner,copier,index,head,centers,scale,audit,early,components=None,*,c
                 paired=torch.stack((p.source,p.destination),1)
                 r['actions']=st.actions[j,paired].cpu()
                 r['dist']=[v[j,paired].cpu() for v in st.distribution_params]
-            probe=SignedProbe(st,entry['seed']+5+t) if audit else None
+            probe=SignedProbe(st,entry['seed']+5+t,full_backward=full_backward) if audit else None
             bank.segment(t,alg.actor,st,adv,a,ids,draw.ratio,probe)
+            if full_backward:
+                assert torch.get_float32_matmul_precision()=='high'
             if probe is not None and probe.n:
                 proof.append(dict(t=t,**probe.check(alg.actor,st)))
         st.clear()
