@@ -9,7 +9,7 @@ from stream_report import include
 from proposal_draw import OLD,NEW,FIRST,FORMAL,PILOT,evidence,eligible,stamp
 from proposal_interaction import inference,ledger
 
-CODE='93e8a39d3f3683838dcd5e6edfeda46a85e45e5192c2bb21ef53717988b4254b'
+CODE='5659720dcc110a881658c20ae5c3dbdd844837e74ce9acfd720b1c2afd1f7c27'
 
 
 def independently_flatten(q,rows):
@@ -80,11 +80,13 @@ class Transport:
         return cdf,ratio,law[2]
 
     def check_pilot(self,x):
+        assert x['backward']=='highest'
         assert x['gate']==self.gate and x['actual']==NEW and x['original']==OLD
         self.initial.update(r['initial'] for r in x['records'])
         assert len(self.initial)==1160
 
     def add(self,r,z,j,summary):
+        assert r.get('backward')=='highest'
         receipt=dict(old=OLD,new=NEW,baseline=FIRST,gate=self.gate)
         extra=r['proposal']
         assert 0<=extra['discarded']<65536 and extra==dict(receipt,discarded=extra['discarded'])
@@ -101,7 +103,7 @@ class Transport:
         x=np.array(result['measure'])
         sums=np.stack(self.tape).reshape(len(x),2,5).sum(1)
         assert np.isfinite(sums).all() and np.all(sums[:,3:]>=0)
-        result.update(actual=NEW,original=OLD,gate=self.gate,old_report=self.sources['holdout'],
+        result.update(backward='highest',actual=NEW,original=OLD,gate=self.gate,old_report=self.sources['holdout'],
                       reverse=sums.tolist())
         if result['mode']=='formal':
             assert len(x)==288
