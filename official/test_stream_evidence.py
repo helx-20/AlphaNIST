@@ -7,7 +7,7 @@ from stream_read import POLICY,Journal
 from stream_stats import aggregate
 
 
-def mock(early,variant=False,*,capacity=None,span=144):
+def mock(early,variant=False,*,capacity=None,span=144,dense=False):
     rng=np.random.default_rng(696)
     order=rng.permutation(FULL)
     # Stagger the reset streams after the first lifespan.
@@ -31,7 +31,13 @@ def mock(early,variant=False,*,capacity=None,span=144):
     f['reference']=dict(birth=torch.tensor(j.start[mask]),lane=torch.tensor(j.lane[mask]),
                         slot=torch.tensor(j.slot[mask]),steps=torch.tensor(j.end[mask]-j.start[mask]),
                         weight=torch.tensor(j.weight[j.slot[mask]]),values=torch.ones(len(mask),2))
-    if capacity is not None:
+    checks=CHECK
+    if dense:
+        assert capacity is None and not variant
+        from cadence_order import CadenceOrder,CHECK as dense_checks,budgets
+        rule=CadenceOrder(f['order'],3,1,early)
+        checks=dense_checks
+    elif capacity is not None:
         assert variant
         from capacity_order import CapacityOrder
         rule=CapacityOrder(f['order'],3,1,early,source=capacity)
@@ -43,7 +49,7 @@ def mock(early,variant=False,*,capacity=None,span=144):
     f['panels']=[]
     steps=[]
     quota=[]
-    for t in CHECK:
+    for t in checks:
         which=j.at(t,np.arange(FULL))
         age=torch.tensor(t-j.start[which])
         w=torch.tensor(weights[j.slot[which]])
@@ -62,6 +68,8 @@ def mock(early,variant=False,*,capacity=None,span=144):
                  use=p.membership,dst=p.destination,taken=p.taken,k=p.k,fresh=p.fresh)
         if variant:
             row.update(rule.diag)
+        if dense:
+            row.update(score_ms=1.,limits=budgets(t,p.fresh))
         f['panels'].append(row)
         if t>=FIRST:
             ids=np.stack((p.source,p.destination),1)
@@ -71,7 +79,7 @@ def mock(early,variant=False,*,capacity=None,span=144):
             quota.append(p.taken)
     f['steps']=torch.tensor(np.concatenate(steps))
     f['gain']=torch.tensor(rng.random((len(f['steps']),2)))
-    if variant:
+    if variant or dense:
         f['parts']=torch.stack((f['gain'],torch.zeros_like(f['gain'])),2)
     r=dict(index=3,rank=1,early=early,arms=rule.methods,policy=POLICY,proof=[],
            births=int((j.window&j.on_pool).sum()),refs=len(mask),union=rule.finish(),counts=np.sum(quota,0).tolist())
