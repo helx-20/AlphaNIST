@@ -1,6 +1,5 @@
 """Resolve each evaluation through its pinned training and replay directories."""
 from hashlib import sha256
-from importlib import import_module
 import json
 from pathlib import Path
 import re
@@ -82,19 +81,40 @@ def release(k,m,a,record,rev,info,cfg):
         'changes','rule','fit','center','limit','actions')})
 
 
+def milestone(root,folder,pin,age,probe):
+    """The build verifier itself imports the working tree's more_plan.
+    Launch replay only after verification, without inheriting any of those modules.
+    """
+    code="""import sys,json
+from pathlib import Path
+folder,pin,root,age,probe=sys.argv[1:]
+sys.path[:0]=[folder,pin]
+import more_transfer as transfer,more_plan as plan,more_state
+assert Path(transfer.__file__).resolve().parent==Path(folder)
+assert Path(more_state.__file__).resolve().parent==Path(folder)
+assert Path(plan.__file__).resolve().parent==Path(pin)
+assert tuple(more_state.AGES)==tuple(plan.AGES)
+assert int(age) in plan.AGES and probe in ('0','1')
+result=[] if probe=='1' else list(transfer.lookup(Path(root),'growtree',int(age)))
+if result:
+    result[0]=str(result[0])
+print(json.dumps([plan.RECEIPT,plan.NAME,plan.AGES,result],allow_nan=False))"""
+    cmd=[sys.executable,'-I','-c',code,str(folder),str(pin),str(root),str(age),str(int(probe))]
+    return json.loads(subprocess.check_output(cmd))
+
+
 def read(root,label,probe=False):
     k,m,a=parse(label)
     folder,pin,record,rev=resolve(k,m)
-    sys.path[:0]=[str(folder),str(pin)]
-    transfer=import_module('more_transfer')
-    plan=import_module('more_plan')
-    assert Path(transfer.__file__).resolve().parent==folder and Path(plan.__file__).resolve().parent==pin
-    assert plan.RECEIPT==record and a*1000 in plan.AGES
+    receipt,name,ages,result=milestone(root,folder,pin,a*1000,probe)
+    assert receipt==record and a*1000 in ages
     cfg=json.loads((REPO/GATE).read_bytes())
     h=digest(parent(k))
     if probe:
-        return plan.NAME,plan.AGES,h
-    path,info=transfer.lookup(root,'growtree',a*1000)
+        assert not result
+        return name,tuple(ages),h
+    path,info=result
+    path=Path(path)
     assert path.name==f'model_{a}000.pt' and path.parents[2].name==f'renew{k+4}sprint'
     item=release(k,m,a,record,rev,info,cfg)
     assert digest(path)==item['sha']
