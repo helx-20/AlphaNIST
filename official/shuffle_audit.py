@@ -58,8 +58,12 @@ def sequence(r,i,j,pilot):
     vectors=[check_hash(z) for z in [r['initial_gradient'],*r['move']]]
     assert len(set(vectors))==len(vectors)==3
     joint=(vectors,[(a['actor'],a['critic'],a['normalization'],a['rates']) for a in replay])
-    stamp=(orders[:2],replay[0]['normalization'])
-    return stamp,joint,dict(oracle=r['oracle'],row=row,orders=orders[:2],repeat=f)
+    # update() changes running observation statistics AFTER the 20 optimizer steps.
+    # Those post-rollout buffers must agree across permutations and ranks within one
+    # rollout, not between different slates. Initial buffers are bound by NETS.
+    stamp=(orders[:2],)
+    return stamp,joint,dict(oracle=r['oracle'],row=row,orders=orders[:2],repeat=f,
+                            post_buffers=replay[0]['normalization'])
 
 
 def loaded(d,keys):
@@ -144,8 +148,10 @@ def run(jobs,mode,gpus):
         del delta
         terms.append(np.stack(rows))
     assert len(set(z[2] for z in paired.values()))==len(paired)
-    assert len(set(order for z in paired.values() for order in z[-2]))==len(paired)*2
-    assert len(set(z[-1] for z in paired.values()))==1
+    assert len(set(order for z in paired.values() for order in z[-1]))==len(paired)*2
+    for batches in records.values():
+        for b in batches:
+            assert len({w['post_buffers'] for w in b['workers']})==1
     assert all(len(v)==len(paired)//2 for v in records.values())
     out=dict(mode=mode,version=CODE,source=PIN,actor=POLICY,nets=NETS,risk=RISK,law=LAW,fit=FIT,center=CENTER,
              parts=parts,cards=gpus,repetitions=len(paired)//2,traffic={m:summary(v) for m,v in records.items()},

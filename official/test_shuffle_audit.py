@@ -47,7 +47,16 @@ def main():
            row=dict(gap=0.,error=0.,full2=[2.]*2,sum2=[400000.]*2,
                     conditional=[group_variance(131072,400000.,2.)]*2))
     s,p,a=sequence(r,i,j,True)
-    assert s[0]==('0'*64,'1'*64) and p[0]==keys
+    assert s==(('0'*64,'1'*64),) and p[0]==keys
+    assert a['post_buffers']=='a'*64
+    other=copy.deepcopy(r)
+    for step in other['replay']['records']:
+        step['normalization']='f'*64
+    s2,p2,a2=sequence(other,i,j,True)
+    assert s2==s and p2!=p and a2['post_buffers']!=a['post_buffers']
+    different=copy.deepcopy(r)
+    different['replay']['records'][1]['order']='d'*64
+    assert sequence(different,i,j,True)[0]!=s
     reject(lambda:sequence(r,i,0,True))
     reject(lambda:sequence(r,i,j,False))
     for k,w in [('step',1440000),('order','0'*64),('normalization','0'*64),('rates',[.1]*20)]:
