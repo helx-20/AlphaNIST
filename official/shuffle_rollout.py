@@ -13,6 +13,20 @@ from shuffle_rows import measure as row_norms
 from shuffle_replay import replay
 
 
+def positive(plan,counts,y,age,lineage):
+    """Positive scores are a prefix. Keep the same prefix of the destination permutation."""
+    num,vacant,wish,taken=counts
+    active=(age>=32)&(age<=128)&(lineage==1)
+    want=min(20,int((active&(y>0.)).sum()))
+    n=min(want,vacant//2)
+    assert want<=wish and n<=taken
+    if n<taken:
+        plan=type(plan)(plan.src[:n],plan.fan[:n],plan.owner[:n],plan.dst[:n],
+                        plan.keep[:n],plan.sizes,plan.drop[:n])
+    torch._assert_async((y[plan.src]>0.).all(),'nonpositive selection')
+    return plan,(num,vacant,want,n)
+
+
 class Trial:
     def __init__(self,rule,ranker):
         self.rule=rule
@@ -30,13 +44,9 @@ class Trial:
             torch._assert_async(torch.isfinite(y).all(),'invalid price')
         if local>=0:
             assert alg.storage.step==local and local not in self.events
-        limit=20
+        plan,counts=allocate(task,age,lineage,y,coin,20,restricted=True)
         if self.rule=='price':
-            active=(age>=32)&(age<=128)&(lineage==1)
-            limit=min(20,int((active&(y>0.)).sum()))
-        plan,counts=allocate(task,age,lineage,y,coin,limit,restricted=True)
-        if self.rule=='price':
-            torch._assert_async((y[plan.src]>0.).all(),'nonpositive selection')
+            plan,counts=positive(plan,counts,y,age,lineage)
         if local>=0:
             s,d=plan.src,plan.dst
             self.events[local]=(s.clone(),d.clone(),birth[s].clone())
