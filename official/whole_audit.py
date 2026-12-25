@@ -24,25 +24,33 @@ def verify_rank(rule,z,counts,t):
     assert 0<=age.min()<=age.max()<350 and task.min()>=0 and task.max()<5
     assert w.min()>0 and w.max()<2.097 and np.isin(l,(.5,1.)).all()
     assert 0<=p.min()<=p.max()<=1 and pred[:,1].min()>=1.-1.e-8
-    if rule=='head':
+    assert rule in (*ARMS,'price')
+    if rule in ('head','price'):
         gain=pred[:,0]
         assert gain.min()>0
     else:
         gain=p*(1.-p)
         np.testing.assert_allclose(gain,pred[:,0],rtol=1.e-12,atol=1.e-15)
     val=gain*w.astype(float)**2
-    if rule!='weighted':
+    if rule=='price':
+        val=np.maximum(0.,val-89.64052278119091*pred[:,1])
+    elif rule!='weighted':
         val/=np.maximum(8.,pred[:,1])
     np.testing.assert_allclose(val,y,atol=1.e-12,rtol=1.e-10)
     src,dst,choice=(z[k].numpy() for k in ('src','dst','choice'))
     eligible=np.where((age>=32)&(age<=128)&(l==1))[0]
     vacant=np.where(age==0)[0]
-    n=min(20,len(eligible),len(vacant)//2)
-    assert counts==[t+352,len(eligible),len(vacant),min(len(eligible),20),n]
+    positive=np.count_nonzero(val[eligible]>0) if rule=='price' else len(eligible)
+    wish=min(20,positive)
+    n=min(wish,len(vacant)//2)
+    assert counts==[t+352,len(eligible),len(vacant),wish,n]
+    if rule=='price':
+        assert (val[src]>0.).all()
     assert src.shape==dst.shape==choice.shape==(n,) and len(np.unique(choice))==n
     assert np.all((choice>=0)&(choice<len(vacant))) and np.all(l[vacant]==1)
     np.testing.assert_array_equal(vacant[choice],dst)
-    np.testing.assert_array_equal(eligible[np.argsort(-y[eligible],kind='stable')[:n]],src)
+    order=val if rule=='price' else y
+    np.testing.assert_array_equal(eligible[np.argsort(-order[eligible],kind='stable')[:n]],src)
     return np.bincount(task[src].astype(int),minlength=5)
 
 
@@ -72,7 +80,8 @@ def block(r,rows,m,i,j):
         len(alloc)==47 and len(rows)==len(a['cost'])==4)
     for k,(t,num,spare,wish,taken) in enumerate(alloc):
         assert t==8*(k+1) and 0<=num<=4096-spare and spare==draws[t,0]
-        assert wish==min(20,num) and taken==min(wish,spare//2)==spare-draws[t,1]
+        assert (0<=wish<=min(20,num)) if m=='price' else wish==min(20,num)
+        assert taken==min(wish,spare//2)==spare-draws[t,1]
     assert sum(h[-1] for h in alloc)==r['copies']
     for k,z in enumerate(rows):
         t=8*k
