@@ -1,0 +1,99 @@
+"""CPU replay, warm eligibility, ties, non-contemporaneous births and deliberately broken receipts."""
+import numpy as np
+import torch
+from stream_evidence import inspect,select
+from stream_order import Stream,CHECK,CLOCK,FIRST,END,FULL,REF,ROOM,POP,score,arms
+from stream_read import POLICY,Journal
+from stream_stats import aggregate
+
+
+def mock(early):
+    rng=np.random.default_rng(696)
+    order=rng.permutation(FULL)
+    # Deterministically stagger 144-step resets after the first (possibly short) lifespan.
+    first=1+np.arange(FULL)%144
+    birth=np.r_[np.zeros(FULL,int),np.concatenate([first+144*k for k in range(6)])]
+    lane=np.tile(np.arange(FULL),7)
+    ix=np.argsort(birth,kind='stable')
+    ix=ix[birth[ix]<=END]
+    t,lane=birth[ix],lane[ix]
+    weights=np.arange(1,7).astype('f')/4
+    cdf=np.arange(1,7)/6
+    tasks=np.arange(6)%5
+    uniform=rng.random(len(t))
+    slots=np.searchsorted(cdf,uniform,side='right')
+    f=dict(resets=torch.tensor(np.c_[t*FULL+lane,slots]),uniforms=torch.tensor(uniform),
+           origin=torch.tensor(weights[slots[:FULL]]),initial_task=torch.tensor(tasks[slots[:FULL]]),
+           order=torch.tensor(order),rng=[str(t) for t in range(0,END,32)])
+    j=Journal(f,(cdf,weights,tasks))
+    mask=np.where(j.on_ref&j.window)[0][::-1].copy()
+    f['reference']=dict(birth=torch.tensor(j.start[mask]),lane=torch.tensor(j.lane[mask]),
+                        slot=torch.tensor(j.slot[mask]),steps=torch.tensor(j.end[mask]-j.start[mask]),
+                        weight=torch.tensor(j.weight[j.slot[mask]]),values=torch.ones(len(mask),2))
+    rule=Stream(f['order'],3,1,early)
+    f['panels']=[]
+    steps=[]
+    quota=[]
+    for t in CHECK:
+        which=j.at(t,np.arange(FULL))
+        age=torch.tensor(t-j.start[which])
+        w=torch.tensor(weights[j.slot[which]])
+        pred=torch.tensor(np.c_[rng.integers(500,3000,FULL),rng.integers(1,40,FULL)],dtype=torch.double)
+        if t in (40,392):
+            pred.fill_(1.)
+        z=score(pred,w)
+        offset=rule.cursor
+        p=rule.choose(t,age,z)
+        row=dict(t=t,random=str(t),pred=pred,scores=z,src=p.source,ages=p.ages,
+                 use=p.membership,dst=p.destination,taken=p.taken,k=p.k,fresh=p.fresh)
+        f['panels'].append(row)
+        if t>=FIRST:
+            ids=np.stack((p.source,p.destination),1)
+            steps.append(j.end[which[ids]]-t)
+            size=(len(ids),2,8)
+            row.update(offset=offset,dist=[torch.zeros(size),torch.ones(size)],actions=torch.zeros(size),error=0.)
+            quota.append(p.taken)
+    f['steps']=torch.tensor(np.concatenate(steps))
+    f['gain']=torch.tensor(rng.random((len(f['steps']),2)))
+    r=dict(index=3,rank=1,early=early,arms=arms(early),policy=POLICY,proof=[],
+           births=int((j.window&j.on_pool).sum()),refs=len(mask),union=rule.finish(),counts=np.sum(quota,0).tolist())
+    return r,f,j
+
+
+def test():
+    torch.set_num_threads(2)
+    for early in (0,8,16,24):
+        r,f,j=mock(early)
+        q=inspect(r,f,j,early,None,False)
+        assert len(q['id'])==r['union'] and 0<q['quota']<128
+        assert len(np.unique(q['id']))<len(q['id'])
+        assert 0<q['denominator']<POP
+        assert aggregate([q],early)['openings']==q['denominator']
+        assert q['age'].min()>=min(32,early if early else 32)
+        if early:
+            assert q['age'].min()<32
+        if early==0:
+            assert q['use'][:,3].sum()<q['quota']
+        row=f['panels'][-1]
+        for data,key in ((f,'steps'),(row,'ages'),(row,'src'),(row,'dst'),
+                         (f['reference'],'birth'),(f['reference'],'steps')):
+            a=data[key]
+            data[key]=a+1
+            try:
+                inspect(r,f,j,early,None,False)
+            except AssertionError:
+                pass
+            else:
+                raise AssertionError('undetected corruption '+key)
+            data[key]=a
+        # Resetting the warm-up histories for the final allocation is not allowed.
+        which=j.at(352,j.pool)
+        age=352-j.start[which]
+        panel=f['panels'][-8]
+        forget=select(352,age,np.ones((POP,4),bool),panel['scores'].numpy()[j.pool],panel['k'],18,early)
+        assert not np.array_equal(j.pool[forget.any(1)],panel['src'].numpy())
+
+
+if __name__=='__main__':
+    test()
+    print('Independent ordered decisions, full tapes, warm-up, four modes and corruption checks passed')
