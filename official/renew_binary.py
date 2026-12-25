@@ -3,7 +3,7 @@ import sys,json
 from pathlib import Path
 import numpy as np
 import torch
-from renew_traffic import digest,load,METHODS,TASKS,W
+from renew_traffic import digest,load,METHODS,TASKS,W,check_origins
 
 
 def lookup(times,ids):
@@ -162,21 +162,23 @@ def worker(folder,r,arm,n):
     return dict(seed=u,n=len(at),used=len(v),tasks=by_task,periods=by_window)
 
 
-def run(root,n,*,methods=METHODS):
+def run(root,n,*,methods=METHODS,first=74):
+    assert first in (74,76)
+    begin=72000 if first==74 else 76000
     assert n in (36,4000)
     out={}
-    anchors=[]
+    anchors={}
     for method,stem in methods.items():
-        name=stem+'S74U'+str(n)
+        name=stem+f'S{first}U'+str(n)
         path=Path(name+'.json')
         d=json.loads(path.read_bytes())
         assert d['stem']==name and d['solver_faults']==0 and d['entropy_on']==n==d['updates']
-        assert d['age']==72000+n and d['entropy_off']==0
+        assert d['age']==begin+n and d['entropy_off']==0
         assert (d['arm']=='control')==(method=='plain')
-        anchors.append((d['initial'],d['start'],d['first']))
+        anchors[method]=(d['initial'],d['start'],d['first'])
         folder=root/'target20'/'search'/name
         rows=[worker(folder,r,d['arm'],n) for r in d['ranks']]
-        assert [r['seed'] for r in rows]==[74,75]
+        assert [r['seed'] for r in rows]==[first,first+1]
         tasks=[total(pair) for pair in zip(*(r['tasks'] for r in rows),strict=True)]
         periods=[finish(total(pair)) for pair in zip(*(r['periods'] for r in rows),strict=True)]
         combined=finish(total(tasks))
@@ -184,7 +186,7 @@ def run(root,n,*,methods=METHODS):
         assert combined['raw']<=d['total']['failed']
         assert (combined['split']==0)==(method=='plain')
         out[method]=dict(proof=digest(path),ranks=rows,tasks=tasks,periods=periods,all=combined)
-    assert anchors[1:]==anchors[:1]*2
+    check_origins(anchors,first)
     return dict(updates=n,margin=350,tasks=TASKS,groups=out)
 
 

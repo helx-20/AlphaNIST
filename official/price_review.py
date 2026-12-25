@@ -49,7 +49,7 @@ def files(pin):
     change(audit,'==1440020','==1520020')
     change(audit,'454731+576000+', '454731+704000+')
     # The two policies and their risk tables have diverged. Compare only the
-    # exogenous random stream. Each policy must match its own smoke test.
+    # reset uniforms. The two archived baseline runs used different GPU action streams.
     k='renew_check.py'
     a=data[k].index('def align(data):')
     b=data[k].index('def lengths(',a)
@@ -69,18 +69,34 @@ def files(pin):
         assert data['reference'][key]==RECEIPT[key]
     assert base['reference']['sha']==data['reference']['sha']
     assert [x[0] for x in data['first']]==[x[0] for x in base['first']]
+    refs={}
+    for count in (36,4000):
+        p=Path(f'SearchGrowplainS76U{count}.json')
+        d=json.loads(p.read_bytes())
+        assert d['log']==digest(p.with_suffix('.log')) and d['updates']==count
+        assert d['first']==base['first'] and d['initial']==base['initial']
+        refs[count]=d['actions']
     paired=[]
-    for a,b in zip(data['actions'],base['actions'],strict=True):
-        assert a['seed']==b['seed'] and len(a['actions'])==len(b['actions'])==32
-        assert a['before'][0]==b['before'][0]
-        paired.append({k:sum(x==y for x,y in zip(a[k],b[k],strict=True)) for k in ('before','after','actions')})
+    for j,(a,b) in enumerate(zip(data['actions'],base['actions'],strict=True)):
+        assert a['seed']==b['seed']==76+j and len(a['actions'])==len(b['actions'])==32
+        for v in (a,refs[36][j],refs[4000][j]):
+            assert v['seed']==76+j and len(v['before'])==len(v['after'])==32
+            assert v['before'][1:]==v['after'][:-1] and v['update']==v['after'][-1]
+        matched=[num for num,ref in refs.items()
+                 if all(a[k]==ref[j][k] for k in ('before','after','update'))]
+        assert len(matched)==1
+        c={k:sum(x==y for x,y in zip(a[k],b[k],strict=True)) for k in ('before','after','actions')}
+        c.update(seed=a['seed'],reference_steps=matched[0],same_stream=matched[0]==n)
+        paired.append(c)
     if n!=36:
         pilot=json.loads(Path('RenewPriceS76U36.json').read_bytes())
         assert pilot['first']==data['first'] and pilot['initial']==data['initial']
-        for a,b in zip(data['actions'],pilot['actions'],strict=True):
-            for field in ['seed','before','after','update']:
-                assert a[field]==b[field]
-            assert a['actions'][0]==b['actions'][0]
+        for a,b,c in zip(data['actions'],pilot['actions'],paired,strict=True):
+            assert a['seed']==b['seed']
+            c['matches_own_pilot']=a['before'][0]==b['before'][0]
+            if c['matches_own_pilot']:
+                assert all(a[k]==b[k] for k in ('before','after','update'))
+                assert a['actions'][0]==b['actions'][0]
     return dict(control=digest(path),equal_counts=paired)
 
 

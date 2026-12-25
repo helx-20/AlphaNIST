@@ -42,7 +42,7 @@ def resolve(k,m):
     from price_review import build as audit
     assert k==76 and m in ARMS
     pin=Path(f'renew80{m}v1').resolve()
-    folder=Path('audit'+pin.name+'r1').resolve()
+    folder=Path('audit'+pin.name+'r2').resolve()
     file=HERE/'priceParent76.json'
     parent=json.loads(file.read_bytes())
     validate(parent)

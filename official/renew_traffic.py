@@ -148,20 +148,37 @@ def combine(items):
     return {k:sum(v[k] for v in items) for k in items[0]}
 
 
-def run(root,n,*,detail=False,methods=METHODS):
+def check_origins(anchors,first):
+    assert first in (74,76)
+    base=anchors['plain']
+    if first==74:
+        assert all(v==base for v in anchors.values())
+        return
+    assert set(anchors)=={'price','plain'}
+    pa=anchors['price']
+    for a in (base,pa):
+        assert len(a[0])==len(a[2])==2 and all(len(x)==3 for x in a[2])
+    assert pa[1]!=base[1]
+    assert [a[0] for a in pa[2]]==[a[0] for a in base[2]]
+
+
+def run(root,n,*,detail=False,methods=METHODS,first=74):
+    assert first in (74,76)
+    begin=72000 if first==74 else 76000
     assert n in (36,4000)
     out={}
     for method,stem in methods.items():
-        name=stem+'S74U'+str(n)
+        name=stem+f'S{first}U'+str(n)
         report=Path(name+'.json')
         record=json.loads(report.read_bytes())
         assert record['updates']==record['entropy_on']==n and record['entropy_off']==0
-        assert record['age']==72000+n and record['solver_faults']==0
+        assert record['stem']==name and record['age']==begin+n and record['solver_faults']==0
         arm=record['arm']
         assert (arm=='control')==(method=='plain')
         folder=root/'target20'/'search'/name
         ranks=[]
-        for i,seed in enumerate([74,75]):
+        assert [row['seed'] for row in record['ranks']]==[first,first+1]
+        for i,seed in enumerate([first,first+1]):
             r=record['ranks'][i]
             for k,f in [('record',f'{arm}-{seed}'),('tape',f'pool-{seed}'),('coverage',f'coverage-{arm}-{seed}')]:
                 assert digest(folder/(f+'.pt'))==r[k]
@@ -196,8 +213,7 @@ def run(root,n,*,detail=False,methods=METHODS):
         assert total['total_steps']==n*32*W*2 and total['raw']==record['total']['failed']
         out[method]=dict(receipt=digest(report),initial=record['initial'],start=record['start'],first=record['first'],
                          by_task=rows,total=total)
-    for k in ('start','first','initial'):
-        assert all(v[k]==out['plain'][k] for v in out.values())
+    check_origins({k:(v['initial'],v['start'],v['first']) for k,v in out.items()},first)
     return dict(updates=n,tasks=TASKS,complete_margin=318,groups=out)
 
 

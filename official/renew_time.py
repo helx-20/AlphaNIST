@@ -7,18 +7,19 @@ from hashlib import sha256
 RUNS={'plain':'SearchGrowplainS74U4000','head':'RenewHeadS74U4000','duration':'RenewDurationS74U4000'}
 
 
-def read_log(root,stem,workers=2):
+def read_log(root,stem,workers=2,*,end=76000):
+    assert end in (76000,80000)
     assert workers in (2,4)
     proof=(root/(stem+'.json')).read_bytes()
     d=json.loads(proof)
     raw=(root/(stem+'.log')).read_bytes()
     assert stem==d['stem'] and d['log']==sha256(raw).hexdigest()
-    assert d['updates']==d['entropy_on']==4000 and d['age']==76000 and d['entropy_off']==0
+    assert d['updates']==d['entropy_on']==4000 and d['age']==end and d['entropy_off']==0
     assert sum(r[0] for r in d['training'])==workers*4096*32*4000
     assert [a['fit']['at'] for a in d['refresh']]==[64000,128000]
     s=raw.decode()
-    start=re.findall(r'Learning iteration (\d+)/76001\b',s)
-    assert list(map(int,start))==list(range(72001,76001))
+    start=re.findall(fr'Learning iteration (\d+)/{end+1}\b',s)
+    assert list(map(int,start))==list(range(end-3999,end+1))
     lines=[(m.group(1),float(m.group(2))) for m in re.finditer(
         r'(?m)^[ \t]*(Collection|Learning|Iteration) time: ([0-9.]+)s[ \t]*$',s)]
     assert [r[0] for r in lines]==['Collection','Learning','Iteration']*4000
@@ -37,7 +38,7 @@ def read_log(root,stem,workers=2):
     spans=[]
     for i in range(0,4000,1000):
         b=slice(i,i+1000)
-        spans.append(dict(end=73000+i,collect=round(sum(collect[b]),3),learn=round(sum(learn[b]),3),
+        spans.append(dict(end=end-3000+i,collect=round(sum(collect[b]),3),learn=round(sum(learn[b]),3),
                           cumulative=t[i+999],final_update=step[i+999]))
     return dict(stem=stem,proof=sha256(proof).hexdigest(),log=d['log'],model=d['model'],parent=d['parent'],
                 rows=spans,training=times,median_collect=median(collect),median_learn=median(learn),

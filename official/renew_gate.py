@@ -36,18 +36,21 @@ def combine(data):
     return {k:sum(z[k] for z in data) for k in data[0]}
 
 
-def run(folder,n):
+def run(folder,n,*,first=74):
+    assert first in (74,76)
+    begin=72000 if first==74 else 76000
     assert n in (36,4000)
     output={}
-    for key in GROUPS:
-        stem='Renew'+key.capitalize()+'S74U'+str(n)
+    for key in (GROUPS if first==74 else ('price',)):
+        stem='Renew'+key.capitalize()+f'S{first}U'+str(n)
         f=Path(stem+'.json')
         data=json.loads(f.read_bytes())
         assert data['stem']==stem and data['rule']==key and data['limit']==CAP
+        assert data['age']==begin+n and data['entropy_off']==0
         assert data['updates']==n and data['entropy_on']==n and not data['solver_faults']
         detail=[]
         ranks=[]
-        for seed,record in zip((74,75),data['ranks'],strict=True):
+        for seed,record in zip((first,first+1),data['ranks'],strict=True):
             path=folder/'target20'/'search'/stem/f'pool-{seed}.pt'
             assert digest(path)==record['tape'] and record['seed']==seed
             tape=load(path)
