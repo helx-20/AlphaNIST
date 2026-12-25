@@ -33,7 +33,9 @@ def signed_record(g,rec):
     return dict(index=rec['index'],rank=rec['rank'],gpu=rec['gpu'],**g)
 
 
-def run(jobs,root,work,mode,decision):
+def run(jobs,root,work,mode,decision,*,transport=None):
+    version,code,parts0,pilot0,receipt0=('fz27',CODE,FORMAL,PILOT,'capacity76pilot.json') if transport is None else (
+        transport.identifier,transport.code,transport.parts,transport.pilot,transport.label)
     assert mode in ('pilot','formal')
     pilot=mode=='pilot'
     material,seen,law,head=inputs(root,work)
@@ -56,22 +58,26 @@ def run(jobs,root,work,mode,decision):
     include(seen,parent['records'],576)
     _,early=parameters(source)
     trial=None
-    parts=[('Pilot',PILOT)] if pilot else FORMAL
+    if transport is not None:
+        law=transport.prepare(root,work,seen,law,center,source,NAMES,material)
+    parts=[('Pilot',pilot0)] if pilot else parts0
     n=4 if pilot else 96
     if not pilot:
-        path=work/'capacity76pilot.json'
+        path=work/receipt0
         a=json.loads(path.read_bytes())
-        assert (a['count'],a['mode'],a['version'],a['center'],a['decision'])==(4,'pilot',CODE,center,decision)
+        assert (a['count'],a['mode'],a['version'],a['center'],a['decision'])==(4,'pilot',code,center,decision)
         assert a['source']==source and tuple(a['arms'])==NAMES and a['early']==early
         assert a['max_gap'] is not None and a['max_gap']<.001
         include(seen,a['records'],8)
+        if transport is not None:
+            transport.check_pilot(a)
         trial=sha(path)
     raw=[]
     blocks=[]
     proofs=[]
     records=[]
     for label,first in parts:
-        folder,cards=locate(jobs,'Judge',label,n,'fz27',CODE)
+        folder,cards=locate(jobs,'Judge',label,n,version,code)
         for i in range(first,first+n):
             pair=[]
             for rank in (0,1):
@@ -80,6 +86,8 @@ def run(jobs,root,work,mode,decision):
                 assert r['source']==source and r['refit']==MODEL
                 q=inspect(r,z,j,early,(head,model),pilot,Replay(source,j.pool),limit=max(LIMITS))
                 pair.append(vector(q))
+                if transport is not None:
+                    transport.add(r,z,j,pair[-1])
                 raw.append(q)
                 rec.update(counts=r['counts'],union=r['union'],reference=r['refs'],quota=q['quota'])
                 records.append(rec)
@@ -96,15 +104,16 @@ def run(jobs,root,work,mode,decision):
     for field,name in [('reference','reference'),('openings','new'),('quota','quota'),('union','union')]:
         assert detail[field]==sum(i[name] for i in records)
     np.testing.assert_allclose(normalize(x.sum(0)),detail['mean'],rtol=1.e-9,atol=1.e-10)
-    stats=None if pilot else inference(x.reshape(3,96,17))
+    stats=None if pilot or transport is not None else inference(x.reshape(3,96,17))
     if stats and not stats['invalid']:
         np.testing.assert_allclose(detail['mean'],stats['mean'],rtol=1.e-9,atol=1.e-10)
-    return dict(mode=mode,version=CODE,policy=POLICY,head=FITTED,fit=FIT_LOG,prior=PRIOR,pin=PIN,risk=RISK,
+    result=dict(mode=mode,version=code,policy=POLICY,head=FITTED,fit=FIT_LOG,prior=PRIOR,pin=PIN,risk=RISK,
                 nets=NETS,table=LAW,material=material,decision=decision,source=source,early=early,arms=NAMES,refit=LOG,holdout=HOLD,
                 center=center,trial=trial,window=[FIRST,STOP],horizon=END,times=list(CLOCK),checks=len(CHECK),
                 count=len(x),proofs=proofs,max_gap=max((t['full_relative'] for t in proofs if not t['both_zero']),default=None),max_copy=max(q['err'] for q in raw),
                 max_forecast=max(q['pred_err'] for q in raw),detail=detail,stats=stats,
                 measure=x.tolist(),records=records)
+    return result if transport is None else transport.finish(result)
 
 
 if __name__=='__main__':
