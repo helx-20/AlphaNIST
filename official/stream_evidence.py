@@ -51,7 +51,7 @@ def select(now,age,spare,score,cap,offset,early):
     return chosen
 
 
-def inspect(r,f,j,early,head,audit,variant=None):
+def inspect(r,f,j,early,head,audit,variant=None,*,limit=16):
     methods=variant.names if variant else arms(early)
     assert (r['policy'],r['early'],tuple(r['arms']))==(POLICY,early,methods)
     assert len(j.pool)==POP
@@ -96,7 +96,7 @@ def inspect(r,f,j,early,head,audit,variant=None):
                 assert np.isfinite(err) and err<.1,err
                 pred_err=max(pred_err,err)
         n=int((age==0).sum())
-        cap=min(16,n//2)
+        cap=min(limit,n//2)
         assert n==z['fresh'] and cap==z['k']
         free=last[pool]!=birth[:,None]
         assert (last[pool]<=birth[:,None]).all()
@@ -144,7 +144,7 @@ def inspect(r,f,j,early,head,audit,variant=None):
     result={k:np.concatenate([d[k] for d in rows]) for k in rows[0]}
     assert result['use'].sum(0).tolist()==r['counts'] and len(rows)==8
     assert cursor==r['union']==len(f['steps'])==len(f['gain'])<=ROOM
-    assert quota<=128 and max(r['counts'])<=quota
+    assert quota<=len(CLOCK)*limit and max(r['counts'])<=quota
     for mask in result['use'].T:
         ids=result['id'][mask]
         assert len(ids)==len(np.unique(ids))

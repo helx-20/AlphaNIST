@@ -35,11 +35,16 @@ def product(y,pairs=PAIRS,interaction=False):
     return (c*v)[...,0],changes
 
 
-def summarize(a,early,reps=REPS,seed=SEED,layout=None):
+def summarize(a,early,reps=REPS,seed=SEED,layout=None,*,cap_ref=None):
     assert a.shape==(3,96,17)
     names,pairs=(arms(early),PAIRS) if layout is None else layout
     keys=[tag(names,*p) for p in pairs]
-    interaction=layout is not None
+    interaction=layout is not None and cap_ref is None
+    candidates=(1,2,3)
+    if cap_ref is not None:
+        assert layout is not None and cap_ref in range(4)
+        candidates=tuple(i for i in range(4) if i!=cap_ref)
+        assert all((i,j) in pairs for i in candidates for j in (-1,cap_ref))
     if interaction:
         keys.append('interaction')
     assert len(keys)==len(set(keys))
@@ -87,9 +92,11 @@ def summarize(a,early,reps=REPS,seed=SEED,layout=None):
             diffs[key].update(joint=[value-h,value+h],sd=float(se[col]),
                               single=np.quantile(vals[1:,col],[.025,.975]).tolist())
         def intervals(i):
+            if cap_ref is not None:
+                return [diffs[tag(names,i,q)]['joint'] for q in (-1,cap_ref)]
             return [diffs[tag(names,p,q)]['joint'] for p,q in pairs if p==i and (not interaction or q in (-1,0))]
-        row['passed']=[names[i] for i in (1,2,3) if all(d[1]<0 for d in intervals(i))]
-        row['worse']=[names[i] for i in (1,2,3) if any(d[0]>0 for d in intervals(i))]
+        row['passed']=[names[i] for i in candidates if all(d[1]<0 for d in intervals(i))]
+        row['worse']=[names[i] for i in candidates if any(d[0]>0 for d in intervals(i))]
     raw,adam=[out['scales'][m] for m in METRICS]
     if raw['defined'] and adam['defined']:
         out['viable']=[z for z in raw['passed'] if z not in adam['worse']]

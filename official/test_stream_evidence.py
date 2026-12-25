@@ -7,13 +7,14 @@ from stream_read import POLICY,Journal
 from stream_stats import aggregate
 
 
-def mock(early,variant=False):
+def mock(early,variant=False,*,capacity=None,span=144):
     rng=np.random.default_rng(696)
     order=rng.permutation(FULL)
-    # Deterministically stagger 144-step resets after the first (possibly short) lifespan.
-    first=1+np.arange(FULL)%144
-    birth=np.r_[np.zeros(FULL,int),np.concatenate([first+144*k for k in range(6)])]
-    lane=np.tile(np.arange(FULL),7)
+    # Stagger the reset streams after the first lifespan.
+    first=1+np.arange(FULL)%span
+    cycles=END//span+1
+    birth=np.r_[np.zeros(FULL,int),np.concatenate([first+span*k for k in range(cycles)])]
+    lane=np.tile(np.arange(FULL),1+cycles)
     ix=np.argsort(birth,kind='stable')
     ix=ix[birth[ix]<=END]
     t,lane=birth[ix],lane[ix]
@@ -30,7 +31,11 @@ def mock(early,variant=False):
     f['reference']=dict(birth=torch.tensor(j.start[mask]),lane=torch.tensor(j.lane[mask]),
                         slot=torch.tensor(j.slot[mask]),steps=torch.tensor(j.end[mask]-j.start[mask]),
                         weight=torch.tensor(j.weight[j.slot[mask]]),values=torch.ones(len(mask),2))
-    if variant:
+    if capacity is not None:
+        assert variant
+        from capacity_order import CapacityOrder
+        rule=CapacityOrder(f['order'],3,1,early,source=capacity)
+    elif variant:
         from refit_order import RefitOrder
         rule=RefitOrder(f['order'],3,1,early)
     else:
