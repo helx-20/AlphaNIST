@@ -32,6 +32,8 @@ def run():
            for a,x in zip(AGES,y.astype(int),strict=True)}
         assert phrase in render('十档',v,stats)
         assert '尚未' in render('逐槽',{73:v[73]},None)
+        assert '(fixedCurve80.png)' not in render('逐槽',v,None)
+        assert render('逐槽',v,stats).count('(fixedCurve80.png)')==1
     assert '无法判定' in outcome(family(np.zeros(8),np.zeros((100,8))))
     assert '尚未' in outcome(None)
     print('FIXED_VERDICT_OK')
