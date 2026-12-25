@@ -13,12 +13,25 @@ from refit_order import NAMES
 from refit_check import Replay
 from refit_stats import aggregate,inference
 
-CODE='745cbf9cfa6ac9ffcd54c66bdc6e1dc6e2c0534deb9d1851d07010417989a276'
+CODE='f3467e158e79ff3df5007d1a64d64eda5eb5d32793a7481ca5a5e8d3e4e56785'
 MODEL='963cd61807e8b127db8cb97ae65e4ce056afeaadab942fdc6bb02a918a11b0fd'
 CENTER='786c75554baa06d8b445405fcbdae2b38554f118d899959ffdccd5a407701f13'
 HOLD='af1cb8d498a5b4f7562801c7bb58dab18729fc837115b9a8af36cae0996a7edc'
 LOG='9852b2ecff90822a35be6d39a301ccb048e37428e737751d20db8915b348af5b'
 FORMAL=(('First',13100),('Second',13196),('Third',13292))
+
+
+def signed_record(g,rec):
+    assert g['t'] in range(FIRST,END,32) and g['paths']>0 and g['full_gap']==0.
+    r,e=g['reference_norm'],g['difference_norm']
+    assert np.isfinite([r,e,g['full_relative']]).all() and r>=0. and e>=0.
+    assert 0<=g['nonzero_mass']<=4096*32 and type(g['both_zero']) is bool
+    if g['both_zero']:
+        assert r==e==g['full_relative']==0.
+    else:
+        assert r>0. and 0.<=g['full_relative']<.001
+        np.testing.assert_allclose(g['full_relative'],e/r,atol=1.e-15,rtol=1.e-12)
+    return dict(index=rec['index'],rank=rec['rank'],gpu=rec['gpu'],**g)
 
 
 def run(jobs,root,work,mode):
@@ -54,7 +67,7 @@ def run(jobs,root,work,mode):
     proofs=[]
     records=[]
     for label,first in parts:
-        folder,cards=locate(jobs,'Judge',label,n,'fz21',CODE)
+        folder,cards=locate(jobs,'Judge',label,n,'fz23',CODE)
         for i in range(first,first+n):
             pair=[]
             for rank in (0,1):
@@ -65,12 +78,15 @@ def run(jobs,root,work,mode):
                 raw.append(q)
                 rec.update(counts=r['counts'],union=r['union'],reference=r['refs'],quota=q['quota'])
                 records.append(rec)
-                proofs.extend(g['full_relative'] for g in r['proof'])
+                assert len({g['t'] for g in r['proof']})==len(r['proof'])
+                proofs.extend(signed_record(g,rec) for g in r['proof'])
             blocks.append(np.sum(pair,axis=0))
     x=np.stack(blocks)
     assert len(raw)==len(records)==2*len(x)==(8 if pilot else 576)
     assert len({r['initial'] for r in records})==len(records)
     assert bool(proofs)==pilot
+    if pilot:
+        assert {(g['index'],g['rank']) for g in proofs if not g['both_zero']}=={(r['index'],r['rank']) for r in records}
     detail=aggregate(raw)
     for field,name in [('reference','reference'),('openings','new'),('quota','quota'),('union','union')]:
         assert detail[field]==sum(i[name] for i in records)
@@ -81,7 +97,7 @@ def run(jobs,root,work,mode):
     return dict(mode=mode,version=CODE,policy=POLICY,head=FITTED,fit=FIT_LOG,prior=PRIOR,pin=PIN,risk=RISK,
                 nets=NETS,table=LAW,material=material,decision=decision,early=early,arms=NAMES,refit=LOG,holdout=HOLD,
                 center=center,trial=trial,window=[FIRST,STOP],horizon=END,times=list(CLOCK),checks=len(CHECK),
-                count=len(x),max_gap=max(proofs,default=None),max_copy=max(q['err'] for q in raw),
+                count=len(x),proofs=proofs,max_gap=max((t['full_relative'] for t in proofs if not t['both_zero']),default=None),max_copy=max(q['err'] for q in raw),
                 max_forecast=max(q['pred_err'] for q in raw),detail=detail,stats=stats,
                 measure=x.tolist(),records=records)
 
