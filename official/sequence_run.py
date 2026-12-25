@@ -8,7 +8,7 @@ from cycle_rollout import begin,add_paths,DIM,STEPS
 from cycle_expand import denominator,transformed,POLICY
 from early_rollout import credit
 from early_choice import copy_history,FLAGS
-from sequence_schedule import FULL,REF,ROOM,POP,Admission
+from sequence_schedule import FULL,REF,union_bound,Admission
 from freeze_rollout import make_score
 from fork_head import load_frozen,forecast,merit
 from single_cost import SignedProbe
@@ -85,7 +85,7 @@ def block(runner,copier,index,net,head,centers,scale,audit,early):
     ids=ref.clone()
     terminal=torch.zeros((FULL,len(FLAGS)),dtype=torch.bool,device=dev)
     # Two independent rows per (source, decision time), even if a source recurs later.
-    tally=torch.zeros((REF+2*ROOM,DIM),device=dev)
+    tally=torch.zeros((REF+2*union_bound(early),DIM),device=dev)
     evidence=[]
     epochs=[]
     factor,key=scale

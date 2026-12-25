@@ -128,7 +128,9 @@ class SignedProbe:
         if self.total is None:
             self.total=torch.zeros(z.shape[1],device=self.device,dtype=torch.double)
         self.mass.scatter_add_(1,path.T,(c*signs[:,None]).T)
-        self.total.add_((z*signs[:,None]).sum(0,dtype=torch.double))
+        # Preserve the full-width random draw and the trajectory order. Bound the FP64 workspace.
+        for part,sign in zip(z.split(8),signs.split(8),strict=True):
+            self.total.add_((part*sign[:,None]).sum(0,dtype=torch.double))
         self.n+=len(c)
 
     def check(self,actor,st):

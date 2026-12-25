@@ -147,7 +147,29 @@ def test(age):
 
 
 if __name__=='__main__':
+    from single_cost import SignedProbe
+    from sequence_schedule import union_bound
     torch.set_num_threads(2)
+    assert [union_bound(t) for t in (0,8,16,24)]==[336,456,456,456]
+    # Force all plans to capacity, including the maximal 24 early exclusions.
+    order=torch.arange(FULL)
+    a=r.Admission(order,16)
+    score=-order.double()
+    yes=torch.ones(FULL,dtype=torch.bool)
+    a.choose(16,yes,score)
+    p=a.choose(32,yes,score)
+    assert len(p.source)==96 and p.use[24:,2].all() and not p.use[:24,2].any()
+    g=torch.Generator().manual_seed(71)
+    st=Obj(actions=torch.zeros(1),values=torch.zeros(32,4096,1))
+    probe=SignedProbe(st,71)
+    expected=torch.zeros(17,dtype=torch.double)
+    for n in (1,8,29,128,63):
+        z=torch.randn(n,17)
+        probe.accumulate(torch.arange(n)[:,None].expand(-1,32),torch.ones(n,32),z)
+        signs=2*torch.randint(2,(n,),generator=g)-1
+        expected+=(z*signs[:,None]).sum(0,dtype=torch.double)
+    assert probe.n==229 and torch.equal(probe.signs.get_state(),g.get_state())
+    torch.testing.assert_close(probe.total,expected,rtol=1.e-12,atol=1.e-12)
     for age in (0,8,16,24):
         test(age)
     print('Direct gradients on repeated sources, early GAE, 11 storage resets, and unequal endings OK')

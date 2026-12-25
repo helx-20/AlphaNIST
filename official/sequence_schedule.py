@@ -42,6 +42,18 @@ def quota(early,age):
     return tuple(plan[TIMES.index(age)] for plan in CAPS[:(3 if early else 2)])
 
 
+def union_bound(early):
+    # At 32, the tilted plan takes the first 96. Even takes just its first 48.
+    # Early skips at most 24 previous picks, hence 72 selections stay in that 96.
+    # Afterwards use the sum of the quotas regardless of overlap or attrition.
+    assert quota(early,32)==((48,96,72) if early else (48,96))
+    first=sum(quota(early,early)) if early else 0
+    assert first in (0,24) and (not early or 72+first<=96)
+    cap=first+96+sum(sum(quota(early,t)) for t in TIMES[1:])
+    assert 0<cap<=ROOM
+    return cap
+
+
 class Pick(NamedTuple):
     source:torch.Tensor
     destination:torch.Tensor
@@ -82,7 +94,7 @@ class Admission:
             offered.append(len(left))
             selected.append(min(n,len(left)))
         s=ranked[use[ranked].any(-1)]
-        assert self.cursor+len(s)<=ROOM and not (use&self.seen).any()
+        assert self.cursor+len(s)<=union_bound(self.early) and not (use&self.seen).any()
         d=self.order[REF+self.cursor:REF+self.cursor+len(s)]
         self.seen|=use
         self.cursor+=len(s)
