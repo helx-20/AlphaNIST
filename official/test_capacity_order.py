@@ -15,8 +15,9 @@ def reject(f):
 
 
 def mock():
-    row=dict(defined=True,invalid=0,differences={})
-    for name in [s+'_minus_'+b for s in SOURCES[1:] for b in ('none','old32')]+list('abcde'):
+    row=dict(defined=True,base=1.,degenerate=[False]*11,invalid=0,differences={})
+    keys=[s+'_minus_'+b for i,s in enumerate(SOURCES) for b in ('none',*SOURCES[:i])]
+    for name in keys+['interaction']:
         row['differences'][name]=dict(joint=[-.5,-.1])
     scal=dict(raw=row,adam=copy.deepcopy(row))
     stats=dict(reps=10000,seed=7621124,family=11,invalid=0,scales=scal,viable=list(SOURCES[1:]),best=SOURCES[1])
@@ -42,10 +43,19 @@ def gates():
         a['differences'][key+'_minus_old32']['joint'][1]=0.
     s.update(best=None,viable=[])
     assert decide_source(v)=='old32'
+    reject(lambda:decide_source(dict(v,records=v['records'][::-1])))
+    a['degenerate'][4]=True
+    reject(lambda:decide_source(v))
     a['defined']=False
     s['viable']=None
+    reject(lambda:decide_source(v))
+    a.update(defined=True,degenerate=[False]*11)
+    s['invalid']=1
+    reject(lambda:decide_source(v))
+    s.update(invalid=0,viable=[])
     assert decide_source(v)=='old32'
-    reject(lambda:decide_source(dict(v,records=v['records'][::-1])))
+    a['differences']['interaction']['joint'][0]=float('nan')
+    reject(lambda:decide_source(v))
 
 
 def simulate(name):

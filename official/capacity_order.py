@@ -1,6 +1,7 @@
 """Nested cumulative nominations under four different caps on one common lane population."""
 import hashlib
 import json
+import math
 from pathlib import Path
 import torch
 from stream_order import Stream,Event,FULL,FIRST,CHECK,ROOM,REF
@@ -20,14 +21,16 @@ def decide_source(r):
     assert [(q['index'],q['rank']) for q in r['records']]==[(i,j) for i in range(13100,13388) for j in range(2)]
     s=r['stats']
     assert s['seed']==7621124 and s['family']==11 and s['reps']==10000
-    if s['viable'] is None:
-        assert s['invalid'] or not all(d['defined'] for d in s['scales'].values())
-        assert s['best'] is None
-        return SOURCES[0]
-    assert not s['invalid']
+    assert not s['invalid'] and isinstance(s['viable'],list),'indeterminate trial or invalid denominator'
+    expected={u+'_minus_'+v for i,u in enumerate(SOURCES) for v in ('none',*SOURCES[:i])}|{'interaction'}
     raw,adam=[s['scales'][m] for m in ('raw','adam')]
     for d in (raw,adam):
-        assert d['defined'] and d['invalid']==0 and len(d['differences'])==11
+        assert d['defined'] and d['invalid']==0 and set(d['differences'])==expected
+        assert d['base']>0. and math.isfinite(d['base'])
+        assert len(d['degenerate'])==11 and not any(d['degenerate'])
+        for x in d['differences'].values():
+            lo,hi=x['joint']
+            assert math.isfinite(lo) and math.isfinite(hi) and lo<=hi
     ok=[]
     for k in SOURCES[1:]:
         keys=[k+'_minus_'+other for other in ('none','old32')]
