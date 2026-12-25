@@ -37,10 +37,12 @@ def decide(alg,obs,head,rule,t,age,w,audit,*,rescore=None):
                 taken=pick.taken,pred=pred.cpu(),scores=z.cpu(),**rule.diag)
     if audit:
         record.update(x=x.cpu(),value=value.cpu())
+    elif getattr(rule,'save_values',False):
+        record['value']=value.cpu()
     return pick,record
 
 
-def measure(runner,trial,*,capacity=False,transport=False,pace=False,cut=False,mirror=False,loan=False):
+def measure(runner,trial,*,capacity=False,transport=False,pace=False,cut=False,mirror=False,loan=False,boundary=False):
     from pool_clone import MixedClone
     from weighted_ppo import validate
     from more_plan import START,TABLE
@@ -64,6 +66,7 @@ def measure(runner,trial,*,capacity=False,transport=False,pace=False,cut=False,m
     assert not (transport or pace) or capacity
     assert not (transport and pace)
     assert not cut or transport
+    assert not boundary or (transport and not cut and not mirror and not pace and not loan)
     assert not mirror or (capacity and not transport and not pace)
     assert not loan or (capacity and not transport and not pace and not mirror)
     schedule={}
@@ -77,6 +80,10 @@ def measure(runner,trial,*,capacity=False,transport=False,pace=False,cut=False,m
                 from cut_draw import install,FORMAL,PILOT
                 from cut_scores import CutScores as account
             schedule=dict(full_backward=True)
+            if boundary:
+                from boundary_order import BoundaryOrder as CapacityOrder,FORMAL,PILOT,NAMES as labels,CHECK,CLOCK,REFERENCE
+                from boundary_scores import BoundaryScores as account
+                schedule.update(checks=CHECK,clock=CLOCK,reference_count=REFERENCE)
         if mirror:
             from mirror_order import MirrorOrder as CapacityOrder,FORMAL,PILOT,NAMES as labels
             from mirror_scores import MirrorScores as account

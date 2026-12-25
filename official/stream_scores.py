@@ -70,7 +70,7 @@ class Scores:
         self.length=torch.cat((self.length,pair.new_zeros(2*n)))
         self.running=torch.cat((self.running,pair.new_ones(2*n,dtype=torch.bool)))
         self.weights=torch.cat((self.weights,w))
-        assert len(self.ref) in (128,REF)
+        assert len(self.ref) in (128,REF,640)
         assert len(self.lanes)==len(self.weights)*2<=2*(ROOM+REF-len(self.ref))
 
     def segment(self,t,actor,st,adv,age,slot,ratio,probe=None):
@@ -97,11 +97,14 @@ class Scores:
             span=t+row[block]+mask[block].sum(1)-b[block]
             assert ((span>0)&(span<=350)).all()
             w=ratio[issued[block].long()]
-            y=torch.stack([self.carry.pop(keys[j]) for j in block.tolist()]).to(span.device)
+            y=self.consume([keys[j] for j in block.tolist()],b[block],span,w)
             v=totals(y,span,w,self.centers,self.scale)
             self.baseline.append(dict(birth=b[block].cpu(),lane=lane[block].cpu(),slot=issued[block].cpu(),
                                       steps=span.cpu(),weight=w.cpu(),values=v))
             del y
+
+    def consume(self,keys,birth,span,w):
+        return torch.stack([self.carry.pop(key) for key in keys]).to(span.device)
 
     def active_rows(self,t,live,prefix):
         return self.lanes[live],prefix[live],live.tolist()

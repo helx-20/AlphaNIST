@@ -90,7 +90,7 @@ def block(runner,copier,index,head,centers,scale,audit,early,components=None,*,c
         factor,policy=scale
         assert policy==policy_digest
         bank=account(order,centers,factor)
-        assert reference_count in (128,REF)
+        assert reference_count in (128,REF,640)
         bank.ref=order[:reference_count]
         bank.full_backward=full_backward
         if full_backward:
