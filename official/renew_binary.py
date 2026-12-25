@@ -12,14 +12,15 @@ def lookup(times,ids):
     return j
 
 
-def ledger(at,slot,w,task,moves,failed,steps):
+def ledger(at,slot,w,task,moves,failed,steps,*,minimum=32,save_age=False):
     """w is the actual, float32-rounded birth weight for each draw, including unused draws."""
     assert len(at)==len(slot)==len(w) and np.all(np.diff(at)>0)
     assert np.array_equal(at[:W],np.arange(W)) and at[-1]<(steps+1)*W
     assert np.all(np.isfinite(w)&(w>0)&(w<2.0971))
     assert len(moves.shape)==2 and moves.shape[1]==11 and failed.shape[1]==7
     tick,src,dst,_,root,chosen,drop,age=moves[:,:8].astype(np.int64).T
-    assert np.array_equal(root,(tick-age)*W+src) and np.all((age>=32)&(age<=128))
+    assert minimum in (8,32)
+    assert np.array_equal(root,(tick-age)*W+src) and np.all((age>=minimum)&(age<=128))
     assert (tick<steps).all() and len(set(root))==len(root)
     s=lookup(at,root)
     y=lookup(at,tick*W+dst)
@@ -78,7 +79,12 @@ def ledger(at,slot,w,task,moves,failed,steps):
     target=flags/np.where(split,2.,1.)
     assert np.all(np.isin(target,[0.,.5,1.]))
     assert np.isclose(np.sum(w[keep]*target[keep]),failed[keep[rows],4].sum(),atol=1.e-6,rtol=1.e-12)
-    return dict(at=birth[keep],task=task[slot[keep]],w=w[keep].astype(np.float64),
+    output={}
+    if save_age:
+        ages=np.zeros(len(at),np.uint8)
+        ages[s]=age
+        output['age']=ages[keep]
+    return dict(**output,at=birth[keep],task=task[slot[keep]],w=w[keep].astype(np.float64),
                 split=split[keep],label=target[keep],single=steps0[keep],
                 extra=avg[keep],actual=extra[keep])
 
@@ -124,7 +130,7 @@ def finish(d):
                 plain=calc(n,ht,n*ht**2),
                 normalized=calc(z,sn,2*sn*d['once']-sn**2*d['square']))
 
-def worker(folder,r,arm,n):
+def worker(folder,r,arm,n,*,minimum=32,save_age=False):
     u=r['seed']
     def take(f,k):
         p=folder/(f+'-'+str(u)+'.pt')
@@ -148,10 +154,11 @@ def worker(folder,r,arm,n):
     for j,(l,h) in enumerate(zip([0,*offsets],[*offsets,len(at)],strict=True)):
         ratio=p/q[j]
         weight[l:h]=ratio[slot[l:h]]
-    table=ledger(at,slot,weight,b['slots']['cells'].numpy()%5,moves,failures,n*32)
+    table=ledger(at,slot,weight,b['slots']['cells'].numpy()%5,moves,failures,n*32,minimum=minimum,save_age=save_age)
     del b,moves,failures
     v=table.pop('task')
     born=table.pop('at')
+    ages=table.pop('age',None)
     def part(mask):
         return moments(**{k:x[mask] for k,x in table.items()})
     by_task=[part(v==i) for i in range(5)]
@@ -159,10 +166,18 @@ def worker(folder,r,arm,n):
     a,c=map(total,[by_task,by_window])
     for k in a:
         assert np.isclose(a[k],c[k],rtol=1.e-11,atol=1.e-8)
-    return dict(seed=u,n=len(at),used=len(v),tasks=by_task,periods=by_window)
+    out=dict(seed=u,n=len(at),used=len(v),tasks=by_task,periods=by_window)
+    if save_age:
+        assert np.array_equal(ages>0,table['split'])
+        out['age_parts']=[part((ages>=lo)&(ages<hi)) for lo,hi in ((0,1),(8,32),(32,64),(64,96),(96,129))]
+        rebuilt=total(out['age_parts'])
+        for k in a:
+            assert np.isclose(a[k],rebuilt[k],rtol=1.e-11,atol=1.e-8)
+    return out
 
 
-def run(root,n,*,methods=METHODS,first=74):
+def run(root,n,*,methods=METHODS,first=74,sprint_age=32,save_age=False):
+    assert sprint_age in (8,32) and (sprint_age==32 or methods.get("sprint")=="RenewSprint")
     assert first in (74,76)
     begin=72000 if first==74 else 76000
     assert n in (36,4000)
@@ -177,7 +192,8 @@ def run(root,n,*,methods=METHODS,first=74):
         assert (d['arm']=='control')==(method=='plain')
         anchors[method]=(d['initial'],d['start'],d['first'])
         folder=root/'target20'/'search'/name
-        rows=[worker(folder,r,d['arm'],n) for r in d['ranks']]
+        rows=[worker(folder,r,d['arm'],n,minimum=sprint_age if method=='sprint' else 32,save_age=save_age)
+              for r in d['ranks']]
         assert [r['seed'] for r in rows]==[first,first+1]
         tasks=[total(pair) for pair in zip(*(r['tasks'] for r in rows),strict=True)]
         periods=[finish(total(pair)) for pair in zip(*(r['periods'] for r in rows),strict=True)]

@@ -24,14 +24,15 @@ def digest(f):
     return h.hexdigest()
 
 
-def duration(events,ticks,t,lane):
+def duration(events,ticks,t,lane,*,maximum=318):
     """A fresh draw at exactly t marks a destination, never the terminal of its copy."""
+    assert maximum in (318,342)
     stride=ticks+2
     i=np.searchsorted(events,lane*stride+t,side='right')
     u=np.r_[events,(W+1)*stride][i]
     done=u//stride==lane
     d=np.where(done,u%stride,ticks)-t
-    assert (d>=1).all() and (d<=318).all()
+    assert (d>=1).all() and (d<=maximum).all()
     return d,done
 
 
@@ -76,15 +77,16 @@ def unclosed(at,steps,excluded):
     return last[~np.isin(last,excluded)]
 
 
-def summarize(moves,pred,slots,at,failed,steps,expected,*,detail=False):
+def summarize(moves,pred,slots,at,failed,steps,expected,*,detail=False,minimum=32,margin=318):
     """Summarize one worker. All identities within the worker use root at original birth."""
     t,src,dst,_,root,slot,drop,age,*_=moves.T
-    assert (age>=32).all() and (age<=128).all() and (root==W*(t-age)+src).all()
+    assert minimum in (8,32) and 350-minimum<=margin<=350
+    assert (age>=minimum).all() and (age<=128).all() and (root==W*(t-age)+src).all()
     assert len(np.unique(root))==len(t)
     stride=steps+2
     events=np.sort(at%W*stride+at//W)
-    dx,cx=duration(events,steps,t,src)
-    dy,cy=duration(events,steps,t,dst)
+    dx,cx=duration(events,steps,t,src,maximum=350-minimum)
+    dy,cy=duration(events,steps,t,dst,maximum=350-minimum)
     ids=np.asarray(failed[:,0],dtype=np.int64)
     froot=np.asarray(failed[:,1],dtype=np.int64)
     assert np.array_equal(failed[:,0],ids) and np.array_equal(failed[:,1],froot)
@@ -95,7 +97,7 @@ def summarize(moves,pred,slots,at,failed,steps,expected,*,detail=False):
     assert np.array_equal(fx&fy,np.isin(root,fu[n==2]))
     assert ((~fx)|cx).all() and ((~fy)|cy).all()
     assert int((fx&fy).sum())==int((n==2).sum())
-    full=t<=steps-318
+    full=t<=steps-margin
     assert (cx[full]&cy[full]).all()
     assert (dx+age<=350).all() and (dy+age<=350).all()
     assert len(pred)==len(moves)
@@ -154,15 +156,15 @@ def check_origins(anchors,first):
     if first==74:
         assert all(v==base for v in anchors.values())
         return
-    assert set(anchors)=={'price','plain'}
-    pa=anchors['price']
-    for a in (base,pa):
+    assert set(anchors) in ({'price','plain'},{'price','plain','sprint'})
+    assert len({a[1] for a in anchors.values()})==len(anchors)
+    for a in anchors.values():
         assert len(a[0])==len(a[2])==2 and all(len(x)==3 for x in a[2])
-    assert pa[1]!=base[1]
-    assert [a[0] for a in pa[2]]==[a[0] for a in base[2]]
+        assert [x[0] for x in a[2]]==[x[0] for x in base[2]]
 
 
-def run(root,n,*,detail=False,methods=METHODS,first=74):
+def run(root,n,*,detail=False,methods=METHODS,first=74,sprint_age=32):
+    assert sprint_age in (8,32) and (sprint_age==32 or methods.get("sprint")=="RenewSprint")
     assert first in (74,76)
     begin=72000 if first==74 else 76000
     assert n in (36,4000)
@@ -189,7 +191,8 @@ def run(root,n,*,detail=False,methods=METHODS,first=74):
             u,s=b['draw_summary']['resets'].numpy().astype(np.int64).T
             y=c['rows'].numpy()
             data=summarize(tape['moves'].numpy().astype(np.int64) if arm=='tree' else np.empty((0,11),np.int64),
-                           tape['selected'].numpy() if arm=='tree' else np.empty((0,4)),slot_task,u,y,n*32,s,detail=detail)
+                           tape['selected'].numpy() if arm=='tree' else np.empty((0,4)),slot_task,u,y,n*32,s,detail=detail,
+                           minimum=sprint_age if method=='sprint' else 32,margin=350-sprint_age)
             z=combine(data)
             if arm=='tree':
                 b1=r['branches']
@@ -214,7 +217,7 @@ def run(root,n,*,detail=False,methods=METHODS,first=74):
         out[method]=dict(receipt=digest(report),initial=record['initial'],start=record['start'],first=record['first'],
                          by_task=rows,total=total)
     check_origins({k:(v['initial'],v['start'],v['first']) for k,v in out.items()},first)
-    return dict(updates=n,tasks=TASKS,complete_margin=318,groups=out)
+    return dict(updates=n,tasks=TASKS,complete_margin=350-sprint_age,groups=out)
 
 
 if __name__=='__main__':
