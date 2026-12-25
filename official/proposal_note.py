@@ -14,11 +14,12 @@ WORDS={'better':'有利','worse':'不利','conflicting':'两个尺度冲突','un
 ORDER=('both16','within16','interaction16')
 
 
-def records(data,old,seen,pilot=False):
-    ids=list(range(PILOT,PILOT+4)) if pilot else [j for _,i in FORMAL for j in range(i,i+96)]
+def records(data,old,seen,pilot=False,*,alternative=None):
+    start,blocks,code,actual=(PILOT,FORMAL,CODE,NEW) if alternative is None else alternative
+    ids=list(range(start,start+4)) if pilot else [j for _,i in blocks for j in range(i,i+96)]
     assert data['mode']==('pilot' if pilot else 'formal') and data['count']==len(ids)
-    assert data['version']==CODE and old['version']==PREV
-    assert data['actual']==NEW and data['original']==OLD and data['backward']=='highest'
+    assert data['version']==code and old['version']==PREV
+    assert data['actual']==actual and data['original']==OLD and data['backward']=='highest'
     for k in ('policy','table','head','fit','pin','material','source','early','arms','nets','decision','center','risk',
               'refit','holdout','window','times','checks','horizon'):
         assert data[k]==old[k],k
@@ -30,11 +31,13 @@ def records(data,old,seen,pilot=False):
         assert len(values)==len(r) and seen[k].isdisjoint(values)
         seen[k].update(values)
     m=np.asarray(data['measure'])
-    rev=np.asarray(data['reverse'])
-    assert m.shape==(len(ids),17) and rev.shape==(len(ids),5)
-    assert np.isfinite(m).all() and np.isfinite(rev).all()
-    assert (rev>=0).all() and (m[:,[0,4]]>=0).all()
-    assert (rev[:,3]**2<=m[:,0]*rev[:,4]+1.e-6).all()
+    assert m.shape==(len(ids),17) and np.isfinite(m).all() and (m[:,[0,4]]>=0).all()
+    if alternative is None:
+        rev=np.asarray(data['reverse'])
+        assert rev.shape==(len(ids),5) and np.isfinite(rev).all() and (rev>=0).all()
+        assert (rev[:,3]**2<=m[:,0]*rev[:,4]+1.e-6).all()
+    else:
+        assert 'reverse' not in data
     for col,k in ((0,'reference'),(4,'new')):
         np.testing.assert_array_equal(m[:,col],[r[j][k]+r[j+1][k] for j in range(0,len(r),2)])
     d=data['detail']
@@ -63,7 +66,7 @@ def records(data,old,seen,pilot=False):
         assert len({(t['index'],t['rank'],t['t']) for t in proofs})==len(proofs)
         assert {(t['index'],t['rank']) for t in proofs if not t['both_zero']}==set(lookup)
         assert max(t['full_relative'] for t in proofs if not t['both_zero'])==data['max_gap']
-    return np.column_stack((m,rev))
+    return m if alternative is not None else np.column_stack((m,rev))
 
 
 def reconcile(a,b,s):
