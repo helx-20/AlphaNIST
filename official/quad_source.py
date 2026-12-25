@@ -61,7 +61,16 @@ def exact_mark(prefix,info):
     n=info['age']-72000
     assert n in (1000,2000,3000,4000) and info['ticks']==n*32
     seal=info['verified_at']
-    assert info['ticks']<=seal<=info['ticks']+352 and seal%32==0
+    limit=info['ticks']
+    # The last checkpoint drains in-flight episodes one simulator step at a
+    # time. Earlier ones are checked only before the next optimizer update.
+    if n==4000:
+        assert limit<=seal<=limit+350
+        assert len([s for s in lines if s.startswith('TRAIN_END ')])==1
+        assert lines[-2].startswith(f'TRAIN_END {limit} ')
+    else:
+        assert limit<=seal<=limit+352 and seal%32==0
+        assert not any(s.startswith('TRAIN_END ') for s in lines)
     seen=(seal//32-1) if n<4000 else n
     assert n<=seen<=min(4000,n+10)
     assert lines[-1].split()[-2:]==[str(info['ticks']),str(seal)]

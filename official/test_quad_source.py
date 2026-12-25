@@ -14,7 +14,7 @@ def reject(f):
     raise AssertionError('accepted an invalid prefix')
 
 
-def simulated(path,n,extra):
+def simulated(path,n,extra,tail=0):
     seen=n+extra
     actual=0.001
     lines=[f'AUDIT 32 [] lr {actual}']
@@ -23,7 +23,9 @@ def simulated(path,n,extra):
         lines.append(f'FOUR_ADAPT {i} {13369475072+i*524288} []')
         for rank in range(74,78):
             lines.append(f'POOL_UPDATE {rank} {i} 0.006 {actual}')
-    sealed=(seen+1)*32 if n<4000 else n*32
+    sealed=(seen+1)*32 if n<4000 else n*32+tail
+    if n==4000:
+        lines.append(f'TRAIN_END {n*32} [0, 3, 5, 2, 0]')
     lines.append(f'VERIFIED model {n*32} {sealed}')
     path.write_text('\n'.join(lines)+'\n')
     def measure(i):
@@ -35,7 +37,7 @@ def simulated(path,n,extra):
         return measure(k)
     d=dict(age=72000+n,ticks=n*32,lr=n/1e6,verified_at=sealed,quad=measure(seen),log=digest(path))
     with patch('quad_check.inspect',inspect):
-        if extra>10 or (n==4000 and extra):
+        if extra>10 or (n==4000 and (extra or not 0<=tail<=350)):
             reject(lambda:exact_mark(path,d))
             return
         z=exact_mark(path,d)
@@ -48,6 +50,8 @@ if __name__=='__main__':
     with TemporaryDirectory() as folder:
         for n,k in [(1000,10),(2000,0),(3000,3),(4000,0),(3000,11),(4000,1)]:
             simulated(Path(folder)/'prefix.log',n,k)
+        for tail in (-1,1,32,348,349,350,351,352):
+            simulated(Path(folder)/'prefix.log',4000,0,tail)
     if len(sys.argv)>1:
         path,v=source(Path(sys.argv[1]),'n76quad73')
         p=json.loads((path.parent/'record.json').read_bytes())
@@ -56,4 +60,10 @@ if __name__=='__main__':
         assert v['quad']['inner']==20000 and p['quad']['inner']==20200
         assert v['sha']==p['model']['sha']==digest(path)
         print('73k model, 1000 updates, 1010 verified prefix',v['sha'])
+    if len(sys.argv)>2:
+        path,v=source(Path(sys.argv[1]),'n76quad76')
+        assert v['verified_prefix']==dict(tick=128348,updates=4000)
+        assert v['quad']['steps']==2097152000 and v['quad']['inner']==80000
+        assert v['sha']==digest(path)
+        print('76k final model, drained 348 steps with zero extra updates',v['sha'])
     print('Four milestones, delayed verification, invalid boundaries and mismatched summaries OK')
