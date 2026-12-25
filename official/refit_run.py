@@ -38,7 +38,7 @@ def decide(alg,obs,head,rule,t,age,w,audit):
     return pick,record
 
 
-def measure(runner,trial,*,capacity=False):
+def measure(runner,trial,*,capacity=False,transport=False):
     from pool_clone import MixedClone
     from weighted_ppo import validate
     from more_plan import START,TABLE
@@ -59,15 +59,21 @@ def measure(runner,trial,*,capacity=False):
     start=int(os.environ['FROZEN_BEGIN'])
     blocks=int(os.environ['FROZEN_COUNT'])
     assert os.environ['FROZEN_ARM']=='judge' and PRICE==PENALTY
+    assert not transport or capacity
     if capacity:
         from functools import partial
         from capacity_order import bind,parameters,CapacityOrder,FORMAL,PILOT,NAMES as labels
+        if transport:
+            from proposal_draw import install,FORMAL,PILOT
         assert (start,blocks) in [(PILOT,4)]+[(a,96) for _,a in FORMAL]
         decision=os.environ['CAP_PARENT']
         name=bind(os.environ['CAP_FILE'],decision)
         select=partial(CapacityOrder,source=name)
         _,early=parameters(name)
         audit=start==PILOT
+        if transport:
+            assert name=='new8' and early==8
+            receipt=install(target.draw,os.environ['LAW_FILE'],os.environ['LAW_PIN'],START,TABLE,decision)
     else:
         assert (start,blocks) in ((13910,4),(13100,96),(13196,96),(13292,96))
         decision,select,labels,early,audit=MODEL,RefitOrder,NAMES,8,start==13910
@@ -101,6 +107,8 @@ def measure(runner,trial,*,capacity=False):
                      arm='judge',calibration=PIN,decision=decision)
         if capacity:
             entry.update(source=name,refit=MODEL)
+            if transport:
+                entry['proposal']=receipt
         pack=path/f'fit-{i}-{rank}.pt'
         with pack.open('xb') as f:
             torch.save(extras,f)
