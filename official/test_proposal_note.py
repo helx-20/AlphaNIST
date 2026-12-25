@@ -25,7 +25,7 @@ def test(root):
     assert old['version']==PREV
     d=deepcopy(old)
     # Re-index existing records in memory only. No collector or receipt on disk.
-    d.update(original=OLD,actual=NEW,version=CODE)
+    d.update(original=OLD,actual=NEW,version=CODE,backward='highest')
     offset=PILOT-d['records'][0]['index']
     for u in d['records']+d['proofs']:
         u['index']+=offset
@@ -35,7 +35,7 @@ def test(root):
     table=records(d,old,seen,True)
     reject(records,d,old,seen,True)
     assert table.shape==(4,22)
-    for k,v in [('actual',OLD),('original',NEW),('version',PREV),('decision','stale'),
+    for k,v in [('actual',OLD),('backward','mixed'),('original',NEW),('version',PREV),('decision','stale'),
                 ('trial','changed'),('time',0),('early',32)]:
         z=deepcopy(d)
         if k=='time':

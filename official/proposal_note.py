@@ -18,7 +18,7 @@ def records(data,old,seen,pilot=False):
     ids=list(range(PILOT,PILOT+4)) if pilot else [j for _,i in FORMAL for j in range(i,i+96)]
     assert data['mode']==('pilot' if pilot else 'formal') and data['count']==len(ids)
     assert data['version']==CODE and old['version']==PREV
-    assert data['actual']==NEW and data['original']==OLD
+    assert data['actual']==NEW and data['original']==OLD and data['backward']=='highest'
     for k in ('policy','table','head','fit','pin','material','source','early','arms','nets','decision','center','risk',
               'refit','holdout','window','times','checks','horizon'):
         assert data[k]==old[k],k
@@ -160,7 +160,8 @@ def summary(s):
 
 def render(old,fresh):
     lines=['# 改变初态抽样后，分裂能再省多少方差','',
-           '本页比较第 72,000 轮冻结策略在相同仿真步数下的策略梯度方差指标。用[两批留出换算](PROPOSAL_MOMENT_RESULT_CN.md)通过后锁定的初态概率实际抽样，五任务合在一起，目标保持五任务等权。沿用同一个重训分裂头、计价系数和中心。','']
+           '本页比较第 72,000 轮冻结策略在相同仿真步数下的策略梯度方差指标。用[两批留出换算](PROPOSAL_MOMENT_RESULT_CN.md)通过后锁定的初态概率实际抽样，五任务合在一起，目标保持五任务等权。沿用同一个重训分裂头、计价系数和中心。','',
+           '两批都用相同前向设置。旧表沿用原反传精度，新表只在求导时改用完整单精度。短测中发现的误差及被排除的版本见[精度复核](PROPOSAL_PRECISION_CN.md)。两批直接相减仍含这项实现差异。','']
     lines.extend(summary(fresh['stats']))
     lines.extend(['','## 实际采集','',
                   '| 表 | 双卡批 | 候选新开局 | 参照开局 | 去重副本 | 上限 16 实分 | 上限 32 实分 |',
