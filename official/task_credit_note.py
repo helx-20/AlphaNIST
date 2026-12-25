@@ -54,17 +54,36 @@ def render(root,stage):
         for h in labels[:j]:
             x=b['rows'][k+'_minus_'+h]
             out.append(f"| {LABEL[k]}减{LABEL[h]} | 改变分摊方式的影响之差 | {ci(x['raw'])} | {ci(x['adam'])} |")
+    out+=['','### 合计值掩盖了哪些变化','',
+          '下表将各自承担减全局分摊拆为两组任务。每格均为对应开局表、不分裂时的全局指标的百分比。'
+          '两种销为 16 mm 和 12 mm，其余三项为大齿轮、8 mm 杆和 RJ45。只看点值，合计的同时区间见上表。','',
+          '| 开局表 | 梯度尺度 | 两种销 | 其余三项 | 合计 |','|---|---|---:|---:|---:|']
+    for k in labels:
+        parts=b['parts'][k]
+        for j,axis in enumerate(('raw','adam')):
+            diff=[v[j] for v in parts['difference']]
+            assert len(diff)==5 and len(parts['local'])==5
+            for delta,local,t in zip(diff,parts['local'],TASKS,strict=True):
+                orig=a['rows'][k+'32']['by'][t][axis]['value']
+                assert abs(local[j]-orig-delta)<1.e-10
+            pins=diff[1]+diff[2]
+            rest=diff[0]+sum(diff[3:])
+            assert abs(pins+rest-b['rows'][k+'_change'][axis]['value'])<1.e-10
+            out.append(f"| {LABEL[k]} | {('原始','固定分母')[j]} | {pins:+.3%} | {rest:+.3%} | {pins+rest:+.3%} |")
     out+=['','这项敏感性分析没有改变仿真。真实限制为同任务借道时，空道可能不足，开局被替换的概率也取决于任务，需另算权重。不能据此声称换借道规则会得到表中数字。','',
           '## 实训实际分配的步数','',
-          '沿用[第一段实训账](sprintLedgerS74U4000.json)，72–76 千轮各 1,048,576,000 步，比较新版分裂与不分裂。新版实际每次上限 40，两者训练中都刷新开局概率。抽取差包含未行动就被替换的道，末尾未行动也未被替换的道不计。实际开局差等于抽取差减去被替换数。','',
-          '| 任务 | 抽取差 | 被替换 | 实际开局差 | 副本数 | 总步数差（含副本） |','|---|---:|---:|---:|---:|---:|']
-    g=load('sprintLedgerS74U4000.json')['traffic']['groups']
-    p,s=[g[k]['by_task'] for k in ('plain','sprint')]
-    assert sum(v['total_steps'] for v in p)==sum(v['total_steps'] for v in s)==1048576000
-    for t,u,v in zip(NAMES,p,s,strict=True):
-        delta=v['acted']-u['acted']
-        assert u['replaced']==0
-        out.append(f"| {t} | {delta+v['replaced']:+,} | {v['replaced']:,} | {delta:+,} | {v['selected']:,} | {v['total_steps']-u['total_steps']:+,} |")
+          '比较新版分裂与不分裂，每组每段 1,048,576,000 步。新版实际每次上限 40，两者训练中都刷新开局概率。抽取差包含未行动就被替换的道，末尾未行动也未被替换的道不计。实际开局差等于抽取差减去被替换数。','',
+          '| 训练段 | 任务 | 抽取差 | 被替换 | 实际开局差 | 副本数 | 总步数差（含副本） |','|---|---|---:|---:|---:|---:|---:|']
+    for seed,segment in ([(74,'72–76 千轮'),(76,'76–80 千轮')] if stage=='slot' else [(74,'72–76 千轮')]):
+        link=f'sprintLedgerS{seed}U4000.json'
+        g=load(link)['traffic']['groups']
+        p,s=[g[k]['by_task'] for k in ('plain','sprint')]
+        assert sum(v['total_steps'] for v in p)==sum(v['total_steps'] for v in s)==1048576000
+        assert sum(v['replaced'] for v in s)==sum(v['selected'] for v in s)
+        for t,u,v in zip(NAMES,p,s,strict=True):
+            delta=v['acted']-u['acted']
+            assert u['replaced']==0
+            out.append(f"| [{segment}]({link}) | {t} | {delta+v['replaced']:+,} | {v['replaced']:,} | {delta:+,} | {v['selected']:,} | {v['total_steps']-u['total_steps']:+,} |")
     out+=['','这是事后拆分，不能从任务贡献的变化推断实训成功率或完成速度。各表按三段分别重抽 96 个双卡批，共 10,000 次，区间不覆盖训练及选表波动。','',
           f'[贡献数据](taskCredit76{stage}.json) · [分摊敏感性](taskCost76{stage}.json) · [原件汇总](task_credit.py) · [方差复算](task_credit_stats.py) · [分摊复算](task_cost.py)']
     return '\n'.join(out)
