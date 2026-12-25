@@ -1,0 +1,130 @@
+"""Resolve each evaluation through its pinned training and replay directories."""
+from hashlib import sha256
+from importlib import import_module
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+from reach_parent import BANK
+from sprint_review import revision,REPO,GATE
+
+HERE=REPO/'official'
+TAIL='official/sprintParent76.json'
+
+
+def digest(path):
+    return sha256(path.read_bytes()).hexdigest()
+
+
+def key(k,m,a):
+    assert type(k) is int and k in (72,76) and m=='sprint'
+    assert type(a) is int and k<a<=k+4
+    return f'n{k+4}{m}{a}'
+
+
+def parse(label):
+    hit=re.fullmatch(r'n(76|80)sprint(7[3-9]|80)',label)
+    assert hit
+    k,a=map(int,hit.groups())
+    assert key(k-4,'sprint',a)==label
+    return k-4,'sprint',a
+
+
+def device(label,bank):
+    from five_banks import BANKS
+    parse(label)
+    return [0,0,1,0,1][list(BANKS).index(bank)]
+
+
+def parent(k):
+    assert k in (72,76)
+    return HERE/'reachgrowplain72.json' if k==72 else REPO/TAIL
+
+
+def resolve(k,m):
+    assert k in (72,76) and m=='sprint'
+    pin=Path(f'renew{k+4}sprintv1').resolve()
+    folder=Path('audit'+pin.name+'r2').resolve()
+    record=json.loads(parent(k).read_bytes())
+    if k==72:
+        from sprint_build import seal
+        from sprint_review import build
+        from reach_parent import validate
+        validate(record)
+        assert record['source']=='growplain'
+        rev=revision(REPO,pin)
+    else:
+        from sprint_resume import seal
+        from sprint_recheck import build,tail_revision
+        assert record['source']=='growtree' and record['job']=='RenewSprintS74U4000'
+        rev=tail_revision(REPO,pin)
+    assert record['age']==k*1000 and (pin/'reach.json').read_bytes()==parent(k).read_bytes()
+    assert seal(REPO,pin,False)==json.loads(pin.with_suffix('.json').read_bytes())
+    assert build(folder,pin,False)==json.loads(folder.with_suffix('.json').read_bytes())
+    assert (pin/'sprint.json').read_bytes()==(REPO/GATE).read_bytes()
+    return folder,pin,record,rev
+
+
+def release(k,m,a,record,rev,info,cfg):
+    key(k,m,a)
+    age=a*1000
+    assert info['stem']==f"RenewSprintS{k+2}U4000" and info['rule']=='price'
+    assert info['limit']==cfg['limit'] and info['fit']==cfg['scorer'] and cfg['train']
+    assert info['bank']==BANK and info['code']==rev and info['arm']=='tree'
+    assert info['method']=='growtree' and info['parent']==record['actor'] and info['age']==age
+    assert info['ticks']==(age-k*1000)*32 and not info['solver_faults']
+    assert info['entropy_on']==(age-k*1000) and info['entropy_off']==0
+    assert [x['at'] for x in info['changes']]==[t for t in (64000,128000) if t<=info['ticks']]
+    return dict(sha=info['model']['sha'],**{h:info[h] for h in (
+        'age','parent','log','first','initial','pilot','lr','training','entropy_on','entropy_off',
+        'changes','rule','fit','center','limit','actions')})
+
+
+def read(root,label,probe=False):
+    k,m,a=parse(label)
+    folder,pin,record,rev=resolve(k,m)
+    sys.path[:0]=[str(folder),str(pin)]
+    transfer=import_module('more_transfer')
+    plan=import_module('more_plan')
+    assert Path(transfer.__file__).resolve().parent==folder and Path(plan.__file__).resolve().parent==pin
+    assert plan.RECEIPT==record and a*1000 in plan.AGES
+    cfg=json.loads((REPO/GATE).read_bytes())
+    h=digest(parent(k))
+    if probe:
+        return plan.NAME,plan.AGES,h
+    path,info=transfer.lookup(root,'growtree',a*1000)
+    assert path.name==f'model_{a}000.pt' and path.parents[2].name==f'renew{k+4}sprint'
+    item=release(k,m,a,record,rev,info,cfg)
+    assert digest(path)==item['sha']
+    return str(path),dict(**item,receipt=h,release=digest(path.parent/'record.json'),gate=digest(REPO/GATE))
+
+
+def source(root,label):
+    k,m,a=parse(label)
+    cmd=[sys.executable,str(Path(__file__).resolve()),'read',str(root),label]
+    name,out=json.loads(subprocess.check_output(cmd))
+    path=Path(name)
+    assert path.name==f'model_{a}000.pt' and digest(path)==out['sha']
+    assert out['age']==a*1000 and out['receipt']==digest(parent(k)) and out['gate']==digest(REPO/GATE)
+    return path,out
+
+
+def job(root,host,label,seed):
+    from five_banks import BANKS
+    assert host=='original' and seed in BANKS
+    folder=root/'fiveBanks'/str(seed)
+    assert digest(folder/'bank.pt')==BANKS[seed]
+    assert not any((folder/(label+t)).exists() for t in ('.json','-summary.json'))
+    model,item=source(root,label)
+    return folder,model,item['sha'],item['log'],BANKS[seed]
+
+
+if __name__=='__main__':
+    if len(sys.argv)==4:
+        assert sys.argv[1] in ('read','probe')
+        print(json.dumps(read(Path(sys.argv[2]),sys.argv[3],sys.argv[1]=='probe'),allow_nan=False))
+    else:
+        assert len(sys.argv)==5
+        print(*job(Path(sys.argv[1]),sys.argv[2],sys.argv[3],int(sys.argv[4])))
