@@ -13,7 +13,7 @@ from capacity_order import NAMES,LIMITS,PILOT,FORMAL,bind,parameters
 from capacity_check import Replay
 from capacity_stats import aggregate,inference
 
-CODE='7c74a49ee9f4968307fefe287f07886c58e30f63e1a604a8aa7f0fce9f2d3b44'
+CODE='a119813d937039a4765e0d3ba59cd3e982e972f934d8a5366461374a94da3a6f'
 MODEL='963cd61807e8b127db8cb97ae65e4ce056afeaadab942fdc6bb02a918a11b0fd'
 CENTER='786c75554baa06d8b445405fcbdae2b38554f118d899959ffdccd5a407701f13'
 HOLD='af1cb8d498a5b4f7562801c7bb58dab18729fc837115b9a8af36cae0996a7edc'
@@ -71,7 +71,7 @@ def run(jobs,root,work,mode,decision):
     proofs=[]
     records=[]
     for label,first in parts:
-        folder,cards=locate(jobs,'Judge',label,n,'fz26',CODE)
+        folder,cards=locate(jobs,'Judge',label,n,'fz27',CODE)
         for i in range(first,first+n):
             pair=[]
             for rank in (0,1):
