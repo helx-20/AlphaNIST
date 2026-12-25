@@ -51,10 +51,18 @@ def select(now,age,spare,score,cap,offset,early):
     return chosen
 
 
-def inspect(r,f,j,early,head,audit,variant=None,*,limit=16,checks=CHECK,clock=CLOCK,policy_digest=POLICY):
+def inspect(r,f,j,early,head,audit,variant=None,*,limit=16,checks=CHECK,clock=CLOCK,policy_digest=POLICY,borrow=False):
     methods=variant.names if variant else arms(early)
     assert (r['policy'],r['early'],tuple(r['arms']))==(policy_digest,early,methods)
     assert len(j.pool)==POP
+    start=REF
+    if borrow:
+        from copy import copy
+        from loan_order import REFERENCE as start,CHECK as times,CLOCK as events
+        assert limit==64 and checks==times and clock==events and r['backward']=='highest'
+        j=copy(j)
+        j.ref=j.order[:start]
+        j.on_ref=j.pos[j.lane]<start
     base=reference(r,f['reference'],j)
     denominator=int((j.window&j.on_pool).sum())
     assert denominator==r['births']
@@ -96,7 +104,7 @@ def inspect(r,f,j,early,head,audit,variant=None,*,limit=16,checks=CHECK,clock=CL
                 assert np.isfinite(err) and err<.1,err
                 pred_err=max(pred_err,err)
         n=int((age==0).sum())
-        cap=min(limit,n//2)
+        cap=min(limit,n if borrow else n//2)
         assert n==z['fresh'] and cap==z['k']
         free=last[pool]!=birth[:,None]
         assert (last[pool]<=birth[:,None]).all()
@@ -117,7 +125,7 @@ def inspect(r,f,j,early,head,audit,variant=None,*,limit=16,checks=CHECK,clock=CL
         assert t in clock and cursor==z['offset']
         quota+=cap
         k=len(src)
-        dst=j.order[REF+cursor:REF+cursor+k]
+        dst=j.order[start+cursor:start+cursor+k]
         np.testing.assert_array_equal(z['dst'],dst)
         ia=j.at(t,src)
         ib=j.at(t,dst)
@@ -143,7 +151,7 @@ def inspect(r,f,j,early,head,audit,variant=None,*,limit=16,checks=CHECK,clock=CL
         cursor+=k
     result={k:np.concatenate([d[k] for d in rows]) for k in rows[0]}
     assert result['use'].sum(0).tolist()==r['counts'] and len(rows)==len(clock)
-    assert cursor==r['union']==len(f['steps'])==len(f['gain'])<=ROOM
+    assert cursor==r['union']==len(f['steps'])==len(f['gain'])<=ROOM+REF-start
     assert quota<=len(clock)*limit and max(r['counts'])<=quota
     for mask in result['use'].T:
         ids=result['id'][mask]

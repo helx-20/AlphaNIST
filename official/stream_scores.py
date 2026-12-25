@@ -70,7 +70,8 @@ class Scores:
         self.length=torch.cat((self.length,pair.new_zeros(2*n)))
         self.running=torch.cat((self.running,pair.new_ones(2*n,dtype=torch.bool)))
         self.weights=torch.cat((self.weights,w))
-        assert len(self.lanes)==len(self.weights)*2<=2*ROOM
+        assert len(self.ref) in (128,REF)
+        assert len(self.lanes)==len(self.weights)*2<=2*(ROOM+REF-len(self.ref))
 
     def segment(self,t,actor,st,adv,age,slot,ratio,probe=None):
         assert t>=FIRST and t%32==0 and adv.shape==slot.shape==age.shape==(32,FULL)

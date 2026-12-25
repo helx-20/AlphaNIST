@@ -65,7 +65,7 @@ def counts(ages,idx):
 
 
 @torch.no_grad()
-def block(runner,copier,index,head,centers,scale,audit,early,components=None,*,checks=CHECK,clock=CLOCK,full_backward=False,policy_digest=POLICY,noise_factory=None):
+def block(runner,copier,index,head,centers,scale,audit,early,components=None,*,checks=CHECK,clock=CLOCK,full_backward=False,policy_digest=POLICY,noise_factory=None,reference_count=REF):
     select,account,decider=(Stream,Scores,decide) if components is None else components
     from grow_source import random_stamp
     env=runner.env
@@ -90,11 +90,13 @@ def block(runner,copier,index,head,centers,scale,audit,early,components=None,*,c
         factor,policy=scale
         assert policy==policy_digest
         bank=account(order,centers,factor)
+        assert reference_count in (128,REF)
+        bank.ref=order[:reference_count]
         bank.full_backward=full_backward
         if full_backward:
             assert torch.get_float32_matmul_precision()=='high'
             entry['backward']='highest'
-        core=torch.cat((order[:REF],rule.pool))
+        core=torch.cat((order[:reference_count],rule.pool))
     else:
         core=order
         gradient=torch.zeros(DIM,device=dev,dtype=torch.double)
@@ -184,7 +186,7 @@ def block(runner,copier,index,head,centers,scale,audit,early,components=None,*,c
         size=rule.finish()
         assert len(log)==len(checks) and size==len(bank.weights)
         ref,steps,gain=bank.result()
-        assert len(ref['birth'])==counts(ages,order[:REF]) and len(gain)==size
+        assert len(ref['birth'])==counts(ages,order[:reference_count]) and len(gain)==size
         entry.update(births=counts(ages,rule.pool),refs=len(ref['birth']),union=size,
                      counts=[sum(r['taken'][j] for r in log if r['t']>=FIRST) for j in range(len(rule.methods))],
                      arms=list(rule.methods),policy=policy)
