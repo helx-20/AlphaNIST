@@ -112,6 +112,29 @@ def prepare(local,p,score,probs,age,task,origin,critic,obs):
     return local,p,features
 
 
+def signed_error(total,ref,gap,mass):
+    """A null comparison is exact only for two identically zero vectors."""
+    assert total.shape==ref.shape and total.ndim==1 and total.numel()
+    assert gap==0. and torch.isfinite(mass).all(),gap.item()
+    assert torch.isfinite(ref).all() and torch.isfinite(total).all(),'nonfinite gradient'
+    # Use element checks, not a small-norm tolerance or clamped denominator.
+    rz=not bool(torch.count_nonzero(ref))
+    tz=not bool(torch.count_nonzero(total))
+    assert rz==tz,('one-sided zero',rz,tz)
+    den=ref.norm()
+    delta=(total-ref).norm()
+    assert torch.isfinite(den) and torch.isfinite(delta),('bad norm',den.item(),delta.item())
+    if rz:
+        assert delta.item()==den.item()==0.
+        rel=0.  # Explicit convention for an exact null check, flagged below.
+    else:
+        assert den.item()>0.,'underflow'
+        rel=(delta/den).item()
+    assert 0.<=rel<.001,(gap.item(),rel,den.item(),delta.item())
+    return dict(full_gap=gap.item(),full_relative=rel,both_zero=rz,reference_norm=den.item(),
+                difference_norm=delta.item(),nonzero_mass=int(torch.count_nonzero(mass)))
+
+
 class SignedProbe:
     """Compare a signed sum of virtual paths with exact-width collected log probabilities."""
     def __init__(self,st,seed):
@@ -146,9 +169,7 @@ class SignedProbe:
                 loss=-(logp*self.mass[t]).sum()
                 dv=torch.autograd.grad(loss,pars)
                 ref.add_(torch.cat([p.flatten() for p in dv]))
-        rel=(self.total-ref).norm()/ref.norm()
-        assert gap==0. and rel<.001,(gap.item(),rel.item())
-        return dict(full_gap=gap.item(),full_relative=rel.item(),paths=self.n)
+        return dict(**signed_error(self.total,ref,gap,self.mass),paths=self.n)
 
 
 def measure_cost(alg,event,probe_seed=None):
