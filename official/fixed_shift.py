@@ -70,4 +70,4 @@ def analyze(t,seed=SEED):
             rows[law][base]=pair
     assert col==8
     return dict(valid=True,draws=len(idx),seed=seed,invalid=0,family=col,critical=crit,
-                names=NAMES,means=m[0].tolist(),products=j[0].tolist(),rows=rows)
+                names=list(NAMES),means=m[0].tolist(),products=j[0].tolist(),rows=rows)

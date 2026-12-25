@@ -40,6 +40,8 @@ def test():
                 item=r['rows'][h][g][y]
                 assert item['relative']==j[0,k,c]/j[0,l,c]-1
                 assert item['joint'][0]<item['relative']<item['joint'][1]
+    import json
+    assert json.loads(json.dumps(r,allow_nan=False))==r
     bad=x.copy()
     bad[0,2]=0.
     invalid(lambda:contributions(bad,i,d,a))
