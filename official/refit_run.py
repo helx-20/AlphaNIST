@@ -38,7 +38,7 @@ def decide(alg,obs,head,rule,t,age,w,audit):
     return pick,record
 
 
-def measure(runner,trial,*,capacity=False,transport=False):
+def measure(runner,trial,*,capacity=False,transport=False,pace=False):
     from pool_clone import MixedClone
     from weighted_ppo import validate
     from more_plan import START,TABLE
@@ -59,12 +59,17 @@ def measure(runner,trial,*,capacity=False,transport=False):
     start=int(os.environ['FROZEN_BEGIN'])
     blocks=int(os.environ['FROZEN_COUNT'])
     assert os.environ['FROZEN_ARM']=='judge' and PRICE==PENALTY
-    assert not transport or capacity
+    assert not (transport or pace) or capacity
+    assert not (transport and pace)
+    schedule={}
     if capacity:
         from functools import partial
         from capacity_order import bind,parameters,CapacityOrder,FORMAL,PILOT,NAMES as labels
         if transport:
             from proposal_draw import install,FORMAL,PILOT
+        if pace:
+            from pace_order import PaceOrder as CapacityOrder,FORMAL,PILOT,NAMES as labels,CHECK,CLOCK,new_count
+            schedule=dict(checks=CHECK,clock=CLOCK)
         assert (start,blocks) in [(PILOT,4)]+[(a,96) for _,a in FORMAL]
         decision=os.environ['CAP_PARENT']
         name=bind(os.environ['CAP_FILE'],decision)
@@ -101,7 +106,7 @@ def measure(runner,trial,*,capacity=False,transport=False):
     print('FROZEN_START',rank,START,TABLE,risk,initial,'judge',blocks,start,PIN,CENTER,MODEL,flush=True)
     for i in range(start,start+blocks):
         entry,extras=block(runner,copier,i,(old,new),centers,scale,audit,early,
-                           (select,RefitScores,decide))
+                           (select,RefitScores,decide),**schedule)
         assert get_state()==initial and entry['arms']==list(labels)
         entry.update(center=CENTER,head=OLD,actor=START,table=TABLE,risk=risk,nets=initial,
                      arm='judge',calibration=PIN,decision=decision)
@@ -109,6 +114,9 @@ def measure(runner,trial,*,capacity=False,transport=False):
             entry.update(source=name,refit=MODEL)
             if transport:
                 entry['proposal']=receipt
+            if pace:
+                entry['focus']=new_count(extras)
+                assert 0<entry['focus']<=entry['births']
         pack=path/f'fit-{i}-{rank}.pt'
         with pack.open('xb') as f:
             torch.save(extras,f)
