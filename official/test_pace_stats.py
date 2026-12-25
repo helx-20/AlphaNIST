@@ -3,7 +3,7 @@ import numpy as np
 import torch
 from copy import deepcopy
 from pace_order import CLOCK,CHECK,LAST,NAMES
-from pace_check import VerifyPace,focus
+from pace_check import VerifyPace,focus,left_boundary
 from pace_stats import aggregate,inference,verdict,PAIRS
 from stream_evidence import inspect,vector
 from stream_stats import tag
@@ -58,6 +58,12 @@ def fixture(span):
 
 
 def tests():
+    q=dict(id=np.array([12,14,14]),age=np.array([35,22,30]),c_before={(0,0)},
+           use=np.array([[0,1,0,0],[0,0,1,0],[0,1,0,0]],dtype=bool))
+    assert left_boundary(q,[12])==1
+    reject(lambda:left_boundary(q,[13]))
+    reject(lambda:left_boundary(dict(q,age=np.array([35,31,30])),[12]))
+    reject(lambda:left_boundary(dict(q,c_before={(0,0),(1,0)}),[12,14]))
     parts=[fixture(i) for i in (47,61,93,115,144)]
     a=aggregate(parts)
     assert a['openings']==sum(q['denominator'] for q in parts)

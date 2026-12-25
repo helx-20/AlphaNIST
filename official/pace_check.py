@@ -21,6 +21,8 @@ class VerifyPace(Replay):
         t=z['t']
         assert CHECK[self.tick]==t
         self.tick+=1
+        if t==FIRST:
+            self.c_before=self.seen[2].copy()
         assert cap==min(int((age==0).sum())//2,32)
         assert z['k']==cap and free.shape==(POP,4)
         # Prior use by B always implies prior use by C.
@@ -92,7 +94,23 @@ class VerifyPace(Replay):
         capacity=sums[:,0]-sums[:,1]
         assert (capacity<=quota).all()
         return dict(eligible=self.eligible,blocked=self.blocked,short=self.short,ties=self.ties,
-                    capacity=capacity,plan=sums[:,0],space=sums[:,1],usage=detail)
+                    capacity=capacity,plan=sums[:,0],space=sums[:,1],usage=detail,c_before=self.c_before)
+
+
+def left_boundary(q,pool):
+    selected=[]
+    for i in (1,2):
+        mask=q['use'][:,i]
+        key=q['id'][mask]
+        age=q['age'][mask]
+        assert len(key)==len(np.unique(key))
+        selected.append(dict(zip(key,age,strict=True)))
+    b,c=selected
+    before={birth*FULL+int(pool[lane]) for lane,birth in q['c_before']}
+    assert c.keys().isdisjoint(before)
+    assert b.keys()-c.keys()==b.keys()&before
+    assert all(c[k]<=b[k] for k in b.keys()&c.keys())
+    return len(b.keys()-c.keys())
 
 
 def focus(r,q,j,rec):
@@ -100,7 +118,7 @@ def focus(r,q,j,rec):
     actual=int(((j.start>=FIRST)&(j.start<LAST)&j.on_pool).sum())
     assert q['denominator']==full==rec['new']==r['births']
     assert r['focus']==actual and 0<actual<=full
-    rec.update(new=actual,full=full)
+    rec.update(new=actual,full=full,c_before=left_boundary(q,j.pool))
     q['denominator']=actual
     for i in range(4):
         mask=q['use'][:,i]
