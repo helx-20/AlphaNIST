@@ -15,7 +15,7 @@ from loan_order import NAMES,CHECK,CLOCK,LAST,PILOT,FORMAL
 from loan_check import VerifyLoan,focus
 from loan_stats import aggregate,inference
 
-CODE='d5031b4b13bfba2418b8ad0b677fea7e47bcd2c227515f2c779649a3956d58fc'
+CODE='d3f44dd6946ebf924314f6975f31265a5ccc1a28b1df154a6b1e8030cc588e4c'
 
 
 def run(jobs,root,work,mode,decision):
@@ -57,7 +57,7 @@ def run(jobs,root,work,mode,decision):
     proofs=[]
     records=[]
     for label,first in parts:
-        folder,cards=locate(jobs,'Judge',label,n,'fz35',CODE)
+        folder,cards=locate(jobs,'Judge',label,n,'fz36',CODE)
         for i in range(first,first+n):
             pair=[]
             for rank in (0,1):
