@@ -38,7 +38,7 @@ def decide(alg,obs,head,rule,t,age,w,audit):
     return pick,record
 
 
-def measure(runner,trial,*,capacity=False,transport=False,pace=False):
+def measure(runner,trial,*,capacity=False,transport=False,pace=False,cut=False):
     from pool_clone import MixedClone
     from weighted_ppo import validate
     from more_plan import START,TABLE
@@ -61,12 +61,17 @@ def measure(runner,trial,*,capacity=False,transport=False,pace=False):
     assert os.environ['FROZEN_ARM']=='judge' and PRICE==PENALTY
     assert not (transport or pace) or capacity
     assert not (transport and pace)
+    assert not cut or transport
     schedule={}
+    account=RefitScores
     if capacity:
         from functools import partial
         from capacity_order import bind,parameters,CapacityOrder,FORMAL,PILOT,NAMES as labels
         if transport:
             from proposal_draw import install,FORMAL,PILOT
+            if cut:
+                from cut_draw import install,FORMAL,PILOT
+                from cut_scores import CutScores as account
             schedule=dict(full_backward=True)
         if pace:
             from pace_order import PaceOrder as CapacityOrder,FORMAL,PILOT,NAMES as labels,CHECK,CLOCK,new_count
@@ -107,7 +112,7 @@ def measure(runner,trial,*,capacity=False,transport=False,pace=False):
     print('FROZEN_START',rank,START,TABLE,risk,initial,'judge',blocks,start,PIN,CENTER,MODEL,flush=True)
     for i in range(start,start+blocks):
         entry,extras=block(runner,copier,i,(old,new),centers,scale,audit,early,
-                           (select,RefitScores,decide),**schedule)
+                           (select,account,decide),**schedule)
         assert get_state()==initial and entry['arms']==list(labels)
         entry.update(center=CENTER,head=OLD,actor=START,table=TABLE,risk=risk,nets=initial,
                      arm='judge',calibration=PIN,decision=decision)
