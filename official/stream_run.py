@@ -154,7 +154,10 @@ def block(runner,copier,index,head,centers,scale,audit,early,components=None,*,c
                 paired=torch.stack((p.source,p.destination),1)
                 r['actions']=st.actions[j,paired].cpu()
                 r['dist']=[v[j,paired].cpu() for v in st.distribution_params]
-            probe=SignedProbe(st,entry['seed']+5+t,full_backward=full_backward) if audit else None
+            probe=None
+            if audit:
+                error=Path(f"rejected-{index}-{entry['rank']}-{t}.pt")
+                probe=SignedProbe(st,entry['seed']+5+t,full_backward=full_backward,evidence=error)
             bank.segment(t,alg.actor,st,adv,a,ids,draw.ratio,probe)
             if full_backward:
                 assert torch.get_float32_matmul_precision()=='high'

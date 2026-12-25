@@ -6,16 +6,27 @@ import stream_scores as s
 import torch
 
 
-def test():
+def test(mode=False,audit=True):
     s.DIM=3
     centers=(torch.tensor([.1,.2,.3],dtype=torch.float64),torch.tensor([-.1,.1,.6],dtype=torch.float64))
     scale=torch.tensor([.25,.75,2.],dtype=torch.float64)
     basis=torch.tensor([1.,3.,-2.])
     # Every action has the same log-gradient vector; the advantage specifies its coefficient.
-    def measure(actor,st,ids,c):
+    calls=[]
+    def measure(actor,st,ids,c,*,full_backward=False):
+        assert full_backward==mode
+        calls.append((len(ids),int((c!=0).sum())))
         return c.sum(1)[:,None]*basis
     s.wide_paths=measure
     score=RefitScores(torch.arange(FULL),centers,scale)
+    score.full_backward=mode
+    probe=SimpleNamespace(full_backward=mode,accumulate=lambda *args:None)
+    try:
+        s.accumulate(None,None,torch.tensor([2]),torch.zeros(1,32),[0],{},probe,full_backward=not mode)
+    except AssertionError as e:
+        assert str(e)=='inconsistent reverse mode'
+    else:
+        raise RuntimeError('mixed precision path accepted')
     ratio=torch.tensor([.25,1.25])
     term=torch.zeros(96,FULL,dtype=torch.bool)
     # Three births in lane 0. The third crosses the end of the counting window.
@@ -44,7 +55,8 @@ def test():
                 d[:i-j,p]=False
                 a[:i-j,p]=5.
         score.segment(t,None,SimpleNamespace(dones=d.unsqueeze(-1)),a,age[j:j+32],
-                      torch.zeros_like(d,dtype=torch.long),ratio)
+                      torch.zeros_like(d,dtype=torch.long),ratio,probe if audit else None)
+    assert calls[0]==(2,32) and len(calls)>=4  # 8 + 24 signed prefix terms
     ref,dt,val=score.result()
     assert sorted(zip(ref['birth'].tolist(),ref['steps'].tolist()))==[
         (354,6),(360,38),(364,20),(384,32),(398,34)]
@@ -74,4 +86,7 @@ def test():
 if __name__=='__main__':
     torch.set_num_threads(2)
     test()
+    test(True)
+    test(True,False)
+    test(False,False)
     print('Exact suffix, prefix and signed cross terms, short ages, duplicate times and dormant rows OK')

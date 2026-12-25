@@ -158,7 +158,10 @@ def signed_error(total,ref,gap,mass):
 
 class SignedProbe:
     """Compare a signed sum of virtual paths with exact-width collected log probabilities."""
-    def __init__(self,st,seed,*,full_backward=False):
+    def __init__(self,st,seed,*,full_backward=False,evidence=None):
+        self.evidence=evidence
+        self.seed=seed
+        self.tape=[]
         self.full_backward=full_backward
         self.device=st.actions.device
         self.signs=torch.Generator(device=self.device).manual_seed(seed)
@@ -169,6 +172,8 @@ class SignedProbe:
     @torch.no_grad()
     def accumulate(self,path,c,z):
         assert path.shape==c.shape and len(z)==len(c)
+        if self.evidence is not None:
+            self.tape.append((path.detach().clone(),c.detach().clone()))
         signs=2*torch.randint(2,(len(c),),device=self.device,generator=self.signs)-1
         if self.total is None:
             self.total=torch.zeros(z.shape[1],device=self.device,dtype=torch.double)
@@ -192,7 +197,27 @@ class SignedProbe:
                 with (precise() if self.full_backward else nullcontext()):
                     dv=torch.autograd.grad(loss,pars)
                 ref.add_(torch.cat([p.flatten() for p in dv]))
-        return dict(**signed_error(self.total,ref,gap,self.mass),paths=self.n)
+        try:
+            return dict(**signed_error(self.total,ref,gap,self.mass),paths=self.n)
+        except AssertionError:
+            if self.evidence is not None:
+                self.save_failure(actor,st,ref,gap)
+            raise
+
+    @torch.no_grad()
+    def save_failure(self,actor,st,ref,gap):
+        # Local job data only. Preserve exact coefficients, sign seed and the two gradients.
+        def host(y):
+            return y.detach().to('cpu',copy=True)
+        d=dict(version=1,seed=self.seed,mode=torch.get_float32_matmul_precision(),
+               full_backward=self.full_backward,n=self.n,gap=host(gap),mass=host(self.mass),
+               total=host(self.total),reference=host(ref),logp=host(st.actions_log_prob),
+               actions=host(st.actions),params=[host(v) for v in st.distribution_params],
+               observations={k:host(v) for k,v in st.observations.items()},
+               actor={k:host(v) for k,v in actor.state_dict().items()},
+               tape=[(host(path),host(c)) for path,c in self.tape])
+        with self.evidence.open('xb') as f:
+            torch.save(d,f)
 
 
 def measure_cost(alg,event,probe_seed=None):

@@ -21,13 +21,13 @@ def totals(y,dt,w,centers,scale):
 def accumulate(actor,st,lanes,coeff,keys,carry,probe=None,*,full_backward=False):
     """Each virtual row is unique. Keep full 32-step rows for the independent signed check."""
     assert len(keys)==len(lanes)==len(set(keys)) and coeff.shape==(len(lanes),32)
+    assert probe is None or probe.full_backward==full_backward,'inconsistent reverse mode'
     device=lanes.device
     for j in range(0,len(lanes),128):
         ids=lanes[j:j+128]
         c=coeff[j:j+128]
         path=ids[:,None].expand(-1,32)
         if full_backward:
-            assert probe is None or probe.full_backward
             z=wide_paths(actor,st,path,c,full_backward=True)
         else:
             z=wide_paths(actor,st,path,c)

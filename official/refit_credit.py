@@ -27,7 +27,7 @@ class RefitScores(Scores):
         if len(ids):
             keys=ids.tolist()
             assert not (set(keys)&self.prefix.keys())
-            accumulate(actor,st,lane,c,keys,self.prefix,probe)
+            accumulate(actor,st,lane,c,keys,self.prefix,probe,full_backward=self.full_backward)
         super().segment(t,actor,st,adv,age,slot,ratio,probe)
 
     def audit_part(self,j,delta,dt,w):

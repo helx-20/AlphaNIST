@@ -67,6 +67,26 @@ def test(device):
     assert torch.equal(snap,torch.get_rng_state() if device=='cpu' else torch.cuda.get_rng_state())
     assert r['paths']==136 and r['full_gap']==0. and r['full_relative']<1.e-5 and not r['both_zero']
     assert torch.get_float32_matmul_precision()=='high'
+    from pathlib import Path
+    from tempfile import TemporaryDirectory
+    with TemporaryDirectory() as folder:
+        test_file=Path(folder)/'rejected.pt'
+        bad=SignedProbe(st,88,full_backward=True,evidence=test_file)
+        bad.accumulate(paths,c,z)
+        bad.total.mul_(2.)
+        try:
+            bad.check(actor,st)
+        except AssertionError:
+            d=torch.load(test_file,map_location='cpu',weights_only=True)
+            assert d['seed']==88 and d['full_backward'] and d['mode']=='high'
+            assert torch.equal(d['mass'],bad.mass.cpu()) and torch.equal(d['total'],bad.total.cpu())
+            assert torch.equal(d['observations']['x'],obs.data['x'].cpu())
+            assert torch.equal(d['actions'],st.actions.cpu()) and torch.equal(d['logp'],st.actions_log_prob.cpu())
+            assert torch.equal(d['tape'][0][0],paths.cpu()) and torch.equal(d['tape'][0][1],c.cpu())
+            assert torch.equal(d['actor']['input.0.weight'],actor.input[0].weight.cpu())
+            torch.testing.assert_close(d['reference'],d['total']*.5,rtol=1.e-4,atol=1.e-4)
+        else:
+            raise AssertionError('corrupted gradient accepted')
     print('padded path signed error',device,r['full_relative'])
 
 
