@@ -53,6 +53,33 @@ def resolve(k,m):
     return folder,pin,parent,digest(file)
 
 
+def exact_mark(prefix,info):
+    """The integrity check waits out unfinished episodes. Exclude those later updates here."""
+    from quad_check import inspect
+    assert digest(prefix)==info['log']
+    lines=prefix.read_text().splitlines()
+    n=info['age']-72000
+    assert n in (1000,2000,3000,4000) and info['ticks']==n*32
+    seal=info['verified_at']
+    assert info['ticks']<=seal<=info['ticks']+352 and seal%32==0
+    seen=(seal//32-1) if n<4000 else n
+    assert n<=seen<=min(4000,n+10)
+    assert lines[-1].split()[-2:]==[str(info['ticks']),str(seal)]
+    rates=[]
+    for rank in (74,75,76,77):
+        rows=[r.split() for r in lines if r.startswith(f'POOL_UPDATE {rank} ')]
+        assert [int(r[2]) for r in rows]==list(range(1,seen+1))
+        rates.append([float(r[4]) for r in rows])
+    first=float(next(r for r in lines if r.startswith('AUDIT 32 ')).split(' lr ')[1])
+    assert inspect(lines,seen,first,rates)==info['quad']
+    assert rates[0][n-1]==info['lr']
+    cut=[s for s in lines if not s.startswith('FOUR_ADAPT ') or int(s.split()[1])<=n]
+    out=inspect(cut,n,first,[r[:n] for r in rates])
+    assert out['observations']==13369475072+n*524288
+    assert n!=seen or out==info['quad']
+    return dict(info,quad=out)
+
+
 def release(k,m,a,record,info):
     key(k,m,a)
     age=a*1000
@@ -86,7 +113,8 @@ def read(root,label,probe=False):
         return plan.NAME,plan.AGES,h
     path,info=transfer.lookup(root,ARMS[m],a*1000)
     assert path.name==f'model_{a}000.pt' and path.parents[2].name=='quad76'
-    item=release(k,m,a,parent,info)
+    item=release(k,m,a,parent,exact_mark(path.parent/'prefix.log',info))
+    item['verified_prefix']=dict(tick=info['verified_at'],updates=info['quad']['updates'])
     assert digest(path)==item['sha']
     return str(path),dict(**item,receipt=h,release=digest(path.parent/'record.json'))
 
