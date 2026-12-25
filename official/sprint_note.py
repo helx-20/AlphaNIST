@@ -199,7 +199,7 @@ def report(cfg,rows,full,scale):
         z=full['stats']['items']
         lines.extend([f"八点平均差为 {z[CORE+'_mean']['pp']:+.4f} 个百分点，斜率差为每千轮 {z[CORE+'_slope']['pp']:+.4f} 个百分点。后四点的差距相对前四点变化 {z[CORE+'_shift']['pp']:+.4f} 个百分点。",''])
     if full:
-        lines.extend(['![三组逐千轮成功率及新版相对不分裂的同时区间](sprintCurve80.png)','','[实际副本与用时](SPRINT_LEDGER_CN.md) · [失败开局](SPRINT_FAILURES_CN.md) · [时间换算](SPRINT_CLOCK_CN.md) · [早晚完成](SPRINT_TIMING_CN.md) · [作图程序](sprint_curve.py)',''])
+        lines.extend(['![三组逐千轮成功率及新版相对不分裂的同时区间](sprintCurve80.png)','','[两种插销与 RJ45](SPRINT_TASKS_CN.md) · [实际副本与用时](SPRINT_LEDGER_CN.md) · [失败开局](SPRINT_FAILURES_CN.md) · [时间换算](SPRINT_CLOCK_CN.md) · [早晚完成](SPRINT_TIMING_CN.md) · [作图程序](sprint_curve.py)',''])
     lines.extend([f"按[事前方案](SPRINT_CN.md)和[唯一一次选择](sprintGate76.json)，新版从第 {cfg['age']} 步起每 8 步检查一次，每卡每次最多借 {cfg['limit']} 道。旧净分从第 32 步起，每次最多 20 道。两者用相同的收益减步数成本公式。各自不超过当时可重置道数的一半，每局至多二分一次。三组都按风险重采开局。",'',
         '三组从第 72,000 轮同一策略、优化器和风险表出发，每 2,000 轮刷新开局风险，第 76,000 轮后从各自的检查点重启。原始二值奖励、熵系数 0.006。每千轮各用 262,144,000 个仿真步，含所有副本。每点用固定五库 102,400 局，五任务等权，15 秒，0.9 限幅。主表保留各模型训练出的动作标准差。','',
         '## 同轮成功率','',
