@@ -22,7 +22,9 @@ def show(folder):
     identities(rows)
     small,large,delta=[rows[k]['clean'] for k in ('small','large','small_minus_large')]
     def bounds(v):
-        return f"[{v[0]:+.3f}, {v[1]:+.3f}]"
+        def endpoint(p):
+            return f"{p:+.6f}" if 0 < abs(p) < .0005 else f"{p:+.3f}"
+        return '['+', '.join(endpoint(p) for p in v)+']'
     print('# 两份开熵模型在同一动作噪声下的表现')
     print()
     print(f"以第 68,000 轮为参照，第 84,000 轮在相同小噪声下的成功数变化为 **{small['net']:+,} 局**，相同大噪声下为 **{large['net']:+,} 局**。两者相差 {delta['net']:+,} 局，合 {delta['pp']:+.3f} 个百分点，同时 95% 区间 {bounds(delta['joint'])}。")
@@ -59,6 +61,10 @@ def show(folder):
         t=r['clean']
         print(f"|{name}|{t['net']:+d}|{t['pp']:+.3f}|{bounds(t['single'])}|{bounds(t['joint'])}|{r['safety']['net']:+d}|{r['timeout']['net']:+d}|{r['by100']['net']:+d}|")
     print()
+    limit=rows['late_network']['clean']['joint'][1]
+    if abs(limit)<.0005:
+        print(f"固定第 85,000 轮的小噪声，换上收尾后的网络和观测归一化时，同时区间上端为 {limit:+.6f} 个百分点，极接近零。只观察了一条训练路径，还不能判断这一差异能否稳定重现。")
+        print()
     print('## 各任务成功局数的变化')
     print()
     print('|比较|大齿轮|16 mm 插销|12 mm 插销|8 mm 插杆|RJ45|')
