@@ -51,8 +51,9 @@ def select(now,age,spare,score,cap,offset,early):
     return chosen
 
 
-def inspect(r,f,j,early,head,audit):
-    assert (r['policy'],r['early'],tuple(r['arms']))==(POLICY,early,arms(early))
+def inspect(r,f,j,early,head,audit,variant=None):
+    methods=variant.names if variant else arms(early)
+    assert (r['policy'],r['early'],tuple(r['arms']))==(POLICY,early,methods)
     assert len(j.pool)==POP
     base=reference(r,f['reference'],j)
     denominator=int((j.window&j.on_pool).sum())
@@ -75,28 +76,33 @@ def inspect(r,f,j,early,head,audit):
         assert (age>=0).all() and (age<350).all()
         slot=j.slot[where]
         w=j.weight[slot].astype(float)
-        h,d=z['pred'].numpy()[pool].T
-        assert h.shape==d.shape==(POP,) and (h>0.).all() and (d>=1.).all() and (d<=350.).all()
-        full=z['scores'].numpy()
-        assert full.shape==(FULL,2) and np.isfinite(full).all()
-        merit=np.column_stack((h*w*w/np.maximum(8.,d),h*w*w-PENALTY*d))
-        np.testing.assert_allclose(merit,full[pool],rtol=2.e-12,atol=1.e-7)
-        if audit:
-            assert z['x'].shape==(FULL,294) and z['value'].shape==(FULL,)
-            # CPU and GPU GEMMs may round differently. The actual rankings below use
-            # the stored pre-action GPU scores, including any original exact ties.
-            v=z['value'][pool]
-            p=forecast(head,z['x'][pool],v,torch.from_numpy(age))
-            err=float((p.log()-z['pred'][pool].log()).abs().max())
-            assert np.isfinite(err) and err<.1,err
-            pred_err=max(pred_err,err)
+        if variant:
+            h,d,full,gap=variant.forecast(z,pool,age,w,head,audit)
+            pred_err=max(pred_err,gap)
+        else:
+            h,d=z['pred'].numpy()[pool].T
+            assert h.shape==d.shape==(POP,) and (h>0.).all() and (d>=1.).all() and (d<=350.).all()
+            full=z['scores'].numpy()
+            assert full.shape==(FULL,2) and np.isfinite(full).all()
+            merit=np.column_stack((h*w*w/np.maximum(8.,d),h*w*w-PENALTY*d))
+            np.testing.assert_allclose(merit,full[pool],rtol=2.e-12,atol=1.e-7)
+            if audit:
+                assert z['x'].shape==(FULL,294) and z['value'].shape==(FULL,)
+                # CPU and GPU GEMMs may round differently. The actual rankings below use
+                # the stored pre-action GPU scores, including any original exact ties.
+                v=z['value'][pool]
+                p=forecast(head,z['x'][pool],v,torch.from_numpy(age))
+                err=float((p.log()-z['pred'][pool].log()).abs().max())
+                assert np.isfinite(err) and err<.1,err
+                pred_err=max(pred_err,err)
         n=int((age==0).sum())
         cap=min(16,n//2)
         assert n==z['fresh'] and cap==z['k']
         free=last[pool]!=birth[:,None]
         assert (last[pool]<=birth[:,None]).all()
         offset=t//32+r['index']+4*r['rank']
-        chosen=select(t,age,free,full[pool],cap,offset,early)
+        chosen=(variant.choose(z,age,free,full[pool],cap) if variant else
+                select(t,age,free,full[pool],cap,offset,early))
         last[pool]=np.where(chosen,birth[:,None],last[pool])
         loc=np.flatnonzero(chosen.any(1))
         src=pool[loc]
@@ -127,9 +133,12 @@ def inspect(r,f,j,early,head,audit):
         bad=max(z['error'],bad)
         gain=f['gain'][cursor:cursor+k].numpy()
         assert gain.shape==(k,2) and np.isfinite(gain).all()
+        pred=(variant.predict(d[loc],h[loc],w[loc]) if variant else
+              np.c_[d[loc],h[loc]*w[loc]**2])
         data=dict(age=age[loc],id=birth[loc]*FULL+src,task=j.task[slot[loc]],use=use,
-                  steps=dt,weight=w[loc],pred=np.c_[d[loc],h[loc]*w[loc]**2],
-                  vec=np.column_stack((dt.mean(1),gain)))
+                  steps=dt,weight=w[loc],pred=pred,vec=np.column_stack((dt.mean(1),gain)))
+        if variant:
+            data.update(variant.credit(f,t,cursor,k,gain))
         rows.append(data)
         cursor+=k
     result={k:np.concatenate([d[k] for d in rows]) for k in rows[0]}
@@ -143,6 +152,8 @@ def inspect(r,f,j,early,head,audit):
     assert bool(r['proof'])==audit
     for a in r['proof']:
         assert a['full_gap']==0. and 0<=a['full_relative']<.001 and a['paths']>0
+    if variant:
+        result.update(variant.verify(f,quota,r['counts'],cursor))
     return dict(base=base,denominator=denominator,quota=quota,err=bad,pred_err=pred_err,**result)
 
 

@@ -16,11 +16,11 @@ CODE='2330a66d39d2cee3b86f6182212f7316234bdf3605ed4c42dc46421d497c5fe7'
 VERSION='fz20'
 
 
-def locate(jobs,kind,label,n):
-    tag='Fz'+kind+label+VERSION
+def locate(jobs,kind,label,n,version=VERSION,code=CODE):
+    tag='Fz'+kind+label+version
     job=jobs/tag
     log=jobs.parent/'NIST-official'
-    assert sha(job/'freeze.sha')==CODE and (log/(tag+'.out')).read_text().endswith('DONE\n')
+    assert sha(job/'freeze.sha')==code and (log/(tag+'.out')).read_text().endswith('DONE\n')
     text=(log/(tag+'.log')).read_text()
     assert text.count('FROZEN_END ')==2 and text.count('FROZEN_BLOCK ')==2*n and 'SOLVER_FAULT' not in text
     cards=[(g,g+1) for g in range(0,8,2) if f'HOST_RUN {tag} {g} {g+1} 2b21af59b17d7dd645db68b61eb457d396cfbf9f ' in text]

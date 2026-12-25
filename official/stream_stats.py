@@ -19,7 +19,7 @@ def normalize(x):
     return np.concatenate((x[...,1:4]/x[...,0:1],x[...,5:]/x[...,4:5]),axis=-1)
 
 
-def product(y):
+def product(y,pairs=PAIRS,interaction=False):
     assert y.shape[-1]==15 and np.isfinite(y).all()
     a=y[...,3:].reshape(*y.shape[:-1],4,3)
     c=y[...,0,None,None]
@@ -28,13 +28,21 @@ def product(y):
     g=a[...,1:].swapaxes(-1,-2)
     assert (c>0.).all() and (d>=0.).all()
     diff=v*d-(c+d)*g
-    changes=np.stack([diff[...,i] if j<0 else diff[...,i]-diff[...,j] for i,j in PAIRS],-1)
+    effects=[diff[...,i] if j<0 else diff[...,i]-diff[...,j] for i,j in pairs]
+    if interaction:
+        effects.append((diff[...,3]-diff[...,2])-(diff[...,1]-diff[...,0]))
+    changes=np.stack(effects,-1)
     return (c*v)[...,0],changes
 
 
-def summarize(a,early,reps=REPS,seed=SEED):
+def summarize(a,early,reps=REPS,seed=SEED,layout=None):
     assert a.shape==(3,96,17)
-    names=arms(early)
+    names,pairs=(arms(early),PAIRS) if layout is None else layout
+    keys=[tag(names,*p) for p in pairs]
+    interaction=layout is not None
+    if interaction:
+        keys.append('interaction')
+    assert len(keys)==len(set(keys))
     rng=np.random.default_rng(seed)
     # Identical multinomial indices for candidate counts, reference totals, both scales and all arms.
     means=[a.sum((0,1))[None]]
@@ -43,22 +51,22 @@ def summarize(a,early,reps=REPS,seed=SEED):
         means.append(np.einsum('bki,kij->bj',w.astype(float),a,optimize=True))
     x=np.concatenate(means)
     invalid=int(((x[:,0]<=0)|(x[:,4]<=0)).sum())
-    out=dict(reps=reps,seed=seed,invalid=invalid,family=len(PAIRS),scales={},viable=None)
+    out=dict(reps=reps,seed=seed,invalid=invalid,family=len(keys),scales={},viable=None)
     if invalid:
         return out
     avg=normalize(x)
     out['mean']=avg[0].tolist()
-    den,change=product(avg)
+    den,change=product(avg,pairs,interaction)
     drop=x[0]+(a.mean(1,keepdims=True)-a).reshape(-1,17)*96./95.
-    dd,du=product(normalize(drop))
+    dd,du=product(normalize(drop),pairs,interaction)
     for k,metric in enumerate(METRICS):
         ref=den[:,k]
         u=change[:,k]
         diffs={}
         row=out['scales'][metric]=dict(defined=False,base=float(ref[0]),differences=diffs,
                          invalid=int((ref[1:]<=0).sum()),passed=None,worse=None,critical=None)
-        for col,pair in enumerate(PAIRS):
-            d=diffs[tag(names,*pair)]=dict(numerator=float(u[0,col]))
+        for col,key in enumerate(keys):
+            d=diffs[key]=dict(numerator=float(u[0,col]))
             if ref[0]>0:
                 d['value']=float(u[0,col]/ref[0])
             if dd[:,k].min()>0:
@@ -79,7 +87,7 @@ def summarize(a,early,reps=REPS,seed=SEED):
             diffs[key].update(joint=[value-h,value+h],sd=float(se[col]),
                               single=np.quantile(vals[1:,col],[.025,.975]).tolist())
         def intervals(i):
-            return [diffs[tag(names,p,q)]['joint'] for p,q in PAIRS if p==i]
+            return [diffs[tag(names,p,q)]['joint'] for p,q in pairs if p==i and (not interaction or q in (-1,0))]
         row['passed']=[names[i] for i in (1,2,3) if all(d[1]<0 for d in intervals(i))]
         row['worse']=[names[i] for i in (1,2,3) if any(d[0]>0 for d in intervals(i))]
     raw,adam=[out['scales'][m] for m in METRICS]

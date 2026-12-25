@@ -7,7 +7,7 @@ from stream_read import POLICY,Journal
 from stream_stats import aggregate
 
 
-def mock(early):
+def mock(early,variant=False):
     rng=np.random.default_rng(696)
     order=rng.permutation(FULL)
     # Deterministically stagger 144-step resets after the first (possibly short) lifespan.
@@ -30,7 +30,11 @@ def mock(early):
     f['reference']=dict(birth=torch.tensor(j.start[mask]),lane=torch.tensor(j.lane[mask]),
                         slot=torch.tensor(j.slot[mask]),steps=torch.tensor(j.end[mask]-j.start[mask]),
                         weight=torch.tensor(j.weight[j.slot[mask]]),values=torch.ones(len(mask),2))
-    rule=Stream(f['order'],3,1,early)
+    if variant:
+        from refit_order import RefitOrder
+        rule=RefitOrder(f['order'],3,1,early)
+    else:
+        rule=Stream(f['order'],3,1,early)
     f['panels']=[]
     steps=[]
     quota=[]
@@ -41,11 +45,18 @@ def mock(early):
         pred=torch.tensor(np.c_[rng.integers(500,3000,FULL),rng.integers(1,40,FULL)],dtype=torch.double)
         if t in (40,392):
             pred.fill_(1.)
-        z=score(pred,w)
+        if variant:
+            alt=pred.roll(17,0)
+            z=torch.stack((score(pred,w)[:,1],score(alt,w)[:,1]),dim=1)
+            pred=torch.stack((pred,alt),dim=1)
+        else:
+            z=score(pred,w)
         offset=rule.cursor
         p=rule.choose(t,age,z)
         row=dict(t=t,random=str(t),pred=pred,scores=z,src=p.source,ages=p.ages,
                  use=p.membership,dst=p.destination,taken=p.taken,k=p.k,fresh=p.fresh)
+        if variant:
+            row.update(rule.diag)
         f['panels'].append(row)
         if t>=FIRST:
             ids=np.stack((p.source,p.destination),1)
@@ -55,7 +66,9 @@ def mock(early):
             quota.append(p.taken)
     f['steps']=torch.tensor(np.concatenate(steps))
     f['gain']=torch.tensor(rng.random((len(f['steps']),2)))
-    r=dict(index=3,rank=1,early=early,arms=arms(early),policy=POLICY,proof=[],
+    if variant:
+        f['parts']=torch.stack((f['gain'],torch.zeros_like(f['gain'])),2)
+    r=dict(index=3,rank=1,early=early,arms=rule.methods,policy=POLICY,proof=[],
            births=int((j.window&j.on_pool).sum()),refs=len(mask),union=rule.finish(),counts=np.sum(quota,0).tolist())
     return r,f,j
 
