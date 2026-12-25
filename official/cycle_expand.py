@@ -32,16 +32,16 @@ def select(order,alive,score,estimate):
     return Allocation(src,dst,use,len(eligible),estimate[src])
 
 
-def denominator(file,actor,device):
-    assert sha256(Path(file).read_bytes()).hexdigest()==POLICY
-    s=extract(torch.load(file,map_location='cpu',weights_only=True))
+def denominator(file,actor,device,*,policy=POLICY,**expected):
+    assert sha256(Path(file).read_bytes()).hexdigest()==policy
+    s=extract(torch.load(file,map_location='cpu',weights_only=True),**expected)
     names=tuple((k,v.shape) for k,v in actor.named_parameters() if v.requires_grad)
     assert names==tuple(zip(s.names,s.shapes,strict=True))
     bias=1.-s.b2**(s.step+1)
     scale=1./((s.v*s.b2/bias).sqrt()+s.eps)
     assert scale.min()>0 and scale.max()<=1./s.eps
-    assert sha256(Path(file).read_bytes()).hexdigest()==POLICY
-    return scale.to(device=device),POLICY
+    assert sha256(Path(file).read_bytes()).hexdigest()==policy
+    return scale.to(device=device),policy
 
 
 def transformed(vectors,time,weight,left,right,scale):

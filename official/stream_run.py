@@ -65,7 +65,7 @@ def counts(ages,idx):
 
 
 @torch.no_grad()
-def block(runner,copier,index,head,centers,scale,audit,early,components=None,*,checks=CHECK,clock=CLOCK,full_backward=False):
+def block(runner,copier,index,head,centers,scale,audit,early,components=None,*,checks=CHECK,clock=CLOCK,full_backward=False,policy_digest=POLICY):
     select,account,decider=(Stream,Scores,decide) if components is None else components
     from grow_source import random_stamp
     env=runner.env
@@ -86,7 +86,7 @@ def block(runner,copier,index,head,centers,scale,audit,early,components=None,*,c
     if scoring:
         rule=select(order,index,entry['rank'],early)
         factor,policy=scale
-        assert policy==POLICY
+        assert policy==policy_digest
         bank=account(order,centers,factor)
         bank.full_backward=full_backward
         if full_backward:

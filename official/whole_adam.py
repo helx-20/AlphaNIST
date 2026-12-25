@@ -76,7 +76,7 @@ class Adam:
         return errors
 
 
-def extract(checkpoint):
+def extract(checkpoint,*,lr=LR,step=STEP):
     actor=checkpoint['actor_state_dict']
     keys=tuple(actor)
     assert keys[:4]==('obs_normalizer._mean','obs_normalizer._var','obs_normalizer._std','obs_normalizer.count')
@@ -90,11 +90,11 @@ def extract(checkpoint):
     opt=checkpoint['optimizer_state_dict']
     group,=opt['param_groups']
     assert group['params']==list(range(45)) and group['betas']==(.9,.999)
-    assert group['lr']==LR and group['eps']==1.e-8 and group['weight_decay']==0
+    assert group['lr']==lr and group['eps']==1.e-8 and group['weight_decay']==0
     assert not any(group.get(k,False) for k in ('amsgrad','maximize','decoupled_weight_decay'))
     moments=opt['state']
     assert set(moments)==set(range(45))
-    assert all(x['step'].item()==STEP for x in moments.values())
+    assert all(x['step'].item()==step for x in moments.values())
     for i,k in enumerate(names):
         d=moments[i]
         assert d['exp_avg'].shape==d['exp_avg_sq'].shape==actor[k].shape
@@ -103,7 +103,7 @@ def extract(checkpoint):
         x=torch.cat([moments[i][key].flatten() for i in range(len(names))]).double()
         assert x.numel()==DIM
         return x
-    return Adam(vector('exp_avg'),vector('exp_avg_sq'),LR,STEP,names,tuple(actor[k].shape for k in names))
+    return Adam(vector('exp_avg'),vector('exp_avg_sq'),lr,step,names,tuple(actor[k].shape for k in names))
 
 
 def transformed_gram(cube,state,width=16384):

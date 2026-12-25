@@ -22,13 +22,15 @@ HOLD='af1cb8d498a5b4f7562801c7bb58dab18729fc837115b9a8af36cae0996a7edc'
 PIN='9c55b6ca729859b10dc0597165796f34fd5cbe1611cee9216b5f6c353f2103be'
 
 
-def decide(alg,obs,head,rule,t,age,w,audit):
+def decide(alg,obs,head,rule,t,age,w,audit,*,rescore=None):
     cloud=obs['perception'].reshape(FULL,768,3)[:,::16].flatten(1)
     x=torch.cat((obs['policy'],cloud),1)
     assert x.shape==(FULL,294) and not alg.critic.is_recurrent
     value=alg.critic(obs).flatten()
     assert torch.isfinite(value).all()
     pred,z=scores(*head,x,value,age,w)
+    if rescore is not None:
+        z=rescore(pred,w,z)
     pick=rule.choose(t,age,z)
     record=dict(t=t,src=pick.source.cpu(),dst=pick.destination.cpu(),
                 use=pick.membership.cpu(),ages=pick.ages.cpu(),fresh=pick.fresh,k=pick.k,

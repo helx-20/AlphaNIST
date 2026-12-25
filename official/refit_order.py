@@ -6,14 +6,18 @@ NAMES=('old32','old8','new32','new8')
 
 
 class RefitOrder(Stream):
+    columns=2
+    layout=((32,0),(8,0),(32,1),(8,1))
+    labels=NAMES
+
     def __init__(self,order,index,rank,early):
         assert early==8
         super().__init__(order,index,rank,early)
-        self.methods=NAMES
+        self.methods=self.labels
 
     def choose(self,t,age,z):
         assert self.i<len(CHECK) and t==CHECK[self.i]
-        assert age.shape==(FULL,) and z.shape==(FULL,2) and z.dtype==torch.double
+        assert age.shape==(FULL,) and z.shape==(FULL,self.columns) and z.dtype==torch.double
         pool=self.pool
         a=age[pool].long()
         assert (a>=0).all() and (a<=min(349,t)).all() and torch.isfinite(z[pool]).all()
@@ -26,10 +30,9 @@ class RefitOrder(Stream):
         allowed=[]
         tied=[]
         ranks=z[pool].argsort(dim=0,descending=True,stable=True)
-        for j in range(4):
-            key=j//2
+        for j,(low,key) in enumerate(self.layout):
             ranked=ranks[:,key]
-            ok=eligible[:,j]&(a>=(8 if j%2 else 32))&(a<=128)
+            ok=eligible[:,j]&(a>=low)&(a<=128)
             cand=ranked[ok[ranked]]
             keep=cand[:k]
             positive=z[pool[keep],key]>0.
