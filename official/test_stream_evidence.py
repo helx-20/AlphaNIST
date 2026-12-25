@@ -7,7 +7,7 @@ from stream_read import POLICY,Journal
 from stream_stats import aggregate
 
 
-def mock(early,variant=False,*,capacity=None,span=144,dense=False,pace=False,drift=None):
+def mock(early,variant=False,*,capacity=None,span=144,dense=False,pace=False,drift=None,loan=False):
     rng=np.random.default_rng(696)
     order=rng.permutation(FULL)
     # Stagger the reset streams after the first lifespan.
@@ -27,7 +27,11 @@ def mock(early,variant=False,*,capacity=None,span=144,dense=False,pace=False,dri
            origin=torch.tensor(weights[slots[:FULL]]),initial_task=torch.tensor(tasks[slots[:FULL]]),
            order=torch.tensor(order),rng=[str(t) for t in range(0,END,32)])
     j=Journal(f,(cdf,weights,tasks))
-    mask=np.where(j.on_ref&j.window)[0][::-1].copy()
+    ref=j.on_ref
+    if loan:
+        from loan_order import REFERENCE
+        ref=j.pos[j.lane]<REFERENCE
+    mask=np.where(ref&j.window)[0][::-1].copy()
     f['reference']=dict(birth=torch.tensor(j.start[mask]),lane=torch.tensor(j.lane[mask]),
                         slot=torch.tensor(j.slot[mask]),steps=torch.tensor(j.end[mask]-j.start[mask]),
                         weight=torch.tensor(j.weight[j.slot[mask]]),values=torch.ones(len(mask),2))
@@ -38,6 +42,11 @@ def mock(early,variant=False,*,capacity=None,span=144,dense=False,pace=False,dri
         from drift_order import DriftOrder,rescore,ACTOR
         policy=ACTOR
         rule=DriftOrder(f['order'],3,1,early)
+    elif loan:
+        assert variant and capacity is None and early==8 and not dense and not pace
+        from loan_order import LoanOrder,CHECK as starts,new_count
+        checks=starts
+        rule=LoanOrder(f['order'],3,1,early,source='new8')
     elif pace:
         assert variant and capacity is None and early==8 and not dense
         from pace_order import PaceOrder,CHECK as starts,new_count
@@ -96,7 +105,9 @@ def mock(early,variant=False,*,capacity=None,span=144,dense=False,pace=False,dri
         f['parts']=torch.stack((f['gain'],torch.zeros_like(f['gain'])),2)
     r=dict(index=3,rank=1,early=early,arms=rule.methods,policy=policy,proof=[],
            births=int((j.window&j.on_pool).sum()),refs=len(mask),union=rule.finish(),counts=np.sum(quota,0).tolist())
-    if pace:
+    if loan:
+        r['backward']='highest'
+    if pace or loan:
         r['focus']=new_count(f)
     return r,f,j
 
