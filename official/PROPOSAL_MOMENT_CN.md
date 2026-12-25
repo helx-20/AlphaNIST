@@ -38,7 +38,15 @@ Q_b=\max\{l_b,\alpha\sqrt{B_b/(A_b+\lambda)}\},
 \quad\alpha^2=C/U,\quad\lambda\ge0 .
 $$
 
-固定 $\lambda$ 时按总质量一维求 $\alpha$，再解 $C-\alpha^2 U=0$。在 $\lambda=0$ 时差非负，充分大时为负。自由档满足 $A_b+\lambda=\alpha^2 B_b/Q_b^2$，卡在下限的档左边大于或等于右边。逐档检查这两条和总质量。令 $Q_b=e^{z_b}/\sum e^{z}$，目标取对数后是两个对数求和指数函数之和，约束为 $\log l_b+\log\sum e^{z}-z_b\le0$，因此满足驻点与互补条件的可行解为全局最优。这里只对上述档内均分的估计目标成立。
+固定 $\lambda$ 时按总质量一维求 $\alpha$，再解 $C-\alpha^2 U=0$。在 $\lambda=0$ 时差非负，充分大时为负。自由档满足 $A_b+\lambda=\alpha^2 B_b/Q_b^2$，卡在下限的档左边大于或等于右边。逐档检查这两条和总质量。在触及下限的档集合 $L$ 不变时，根方程左侧还可以写成
+
+$$
+F(\lambda)=\sum_{b\in L}(l_b A_b-\alpha^2 B_b/l_b)-\lambda(1-\sum_{b\in L}l_b).
+$$
+
+随 $\lambda$ 上升，维持总概率为一所需的 $\alpha$ 单调增加。$F$ 分段严格下降，换档处连续，因此根唯一，且在 $[0,\sum_b l_b A_b/(1-\sum_b l_b)]$ 内。
+
+令 $Q_b=e^{z_b}/\sum e^{z}$，目标取对数后是两个对数求和指数函数之和，约束为 $\log l_b+\log\sum e^{z}-z_b\le0$，因此满足驻点与互补条件的可行解为全局最优。这里只对上述档内均分的估计目标成立。
 
 | 记号 | 档总质量 | 档内分配 |
 |---|---|---|
