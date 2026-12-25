@@ -30,6 +30,10 @@ def test():
         d=prices(b,shadow)
         assert d['possible']==61 and d['actual']==(0 if shadow else 61) and d['shadow']==(61 if shadow else 0)
         assert d['limited_by_space']==42 and d['vetoes']==3
+        full=prices(np.tile([120,110,40,0 if shadow else 40],(143,1)),shadow)
+        assert full['possible_empty']==0 and full['possible_full']==143
+        assert full['actual_empty']==(143 if shadow else 0)
+        assert full['actual_full']==(0 if shadow else 143)
         reject(prices,b,not shadow)
         m=np.tile(b[1],(q,1))
         o=prices(m,shadow)

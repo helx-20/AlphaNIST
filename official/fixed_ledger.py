@@ -26,6 +26,12 @@ def prices(z,shadow):
     assert counts.pop('chosen')==possible
     # These describe immediate opportunities on this arm's own history. A shadow
     # nomination never changes the eligibility of that start at a later time.
+    counts['possible_empty']=counts.pop('empty')
+    counts['possible_full']=counts.pop('at_capacity')
+    counts['actual_empty']=int((z[:,3]==0).sum())
+    counts['actual_full']=int((z[:,3]==CAP).sum())
+    assert counts['actual_empty']==(len(z) if shadow else counts['possible_empty'])
+    assert counts['actual_full']==(0 if shadow else counts['possible_full'])
     counts['possible']=possible
     counts['actual']=used
     counts['shadow']=possible-used
@@ -74,6 +80,8 @@ def close(arm,shadow,n):
            ('limited_by_age_or_history','limited_by_space','vetoes','shadow','actual'))
     assert o['possible']==o['shadow']+o['actual']>0
     assert (o['actual']==0)==shadow and (o['shadow']==0)!=shadow
+    assert o['actual_empty']==(o['checks'] if shadow else o['possible_empty'])
+    assert o['actual_full']==(0 if shadow else o['possible_full'])
     assert z['total_steps']==2*W*32*n
     assert z['selected']==o['actual']==z['replaced']
     assert z['acted']+z['selected']+arm['post_final']==arm['draws']
