@@ -102,8 +102,8 @@ def timing(root,d):
     runs=load(root,'quadRates4000.json')
     print('\n## 用时和学习率\n')
     print('采样与学习按各轮日志相加，总用时取各进程中的最大值，单位为分钟。学习率使用每轮完成第 20 次优化后的值。')
-    print('\n| 组别 | 仿真步数 | 采样 | 学习与刷新 | 总用时 | 完成局数 | 原始失败 | 每万步失败数 | 轮末学习率均值 | 接近下限的轮数 |')
-    print('|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|')
+    print('\n| 组别 | 仿真步数 | 采样 | 学习与刷新 | 总用时 | 卡时 | 完成局数 | 原始失败 | 每万步失败数 | 轮末学习率均值 | 接近下限的轮数 |')
+    print('|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|')
     for j,m in enumerate(ARMS):
         r=runs[m]
         clock,t,e=r['clock'],r['total'],r['end_rates']['all']
@@ -111,8 +111,13 @@ def timing(root,d):
         assert r['model']['sha']==clock['model']['sha']==d['totals'][label(m,76)]['sha']
         assert t['steps']==r['workers']*4096*32*4000
         assert len(clock['training'])==r['workers']
-        print(f"| {TITLE[m]} | {t['steps']:,} | {clock['collect']/60:.2f} | {clock['learn']/60:.2f} | {max(clock['training'])/60:.2f} | {t['completed']:,} | {t['failed']:,} | {t['failed']*10000/t['steps']:.3f} | {e['mean']:.5g} | {e['near_floor']:,} |")
+        print(f"| {TITLE[m]} | {t['steps']:,} | {clock['collect']/60:.2f} | {clock['learn']/60:.2f} | {max(clock['training'])/60:.2f} | {sum(clock['training'])/3600:.2f} | {t['completed']:,} | {t['failed']:,} | {t['failed']*10000/t['steps']:.3f} | {e['mean']:.5g} | {e['near_floor']:,} |")
     assert runs['plain']['clock']==load(root,'renewTime76.json')['plain']
+    base,more=runs['plain'],runs['quad']
+    wall=max(more['clock']['training'])/max(base['clock']['training'])-1
+    cost=sum(more['clock']['training'])/sum(base['clock']['training'])
+    lr=more['end_rates']['all']['mean']/base['end_rates']['all']['mean']-1
+    print(f'\n卡时为各进程训练秒数相加后折合的小时数。四卡总用时相对双卡变化 {wall:+.1%}，卡时为双卡的 {cost:.2f} 倍。轮末学习率均值变化 {lr:+.1%}，该比例无法代表累计更新幅度。')
     q=runs['quad']['trace']
     assert q==d['training'][label('quad',76)]['quad'] and q['inner']==80000
     print('\n学习率不高于 1.0001×10⁻⁵ 计为接近下限。双卡仅保留每轮末值，不能从末值还原轮内 KL 或学习率。两次训练在同一机器的不同时段运行。')
