@@ -13,7 +13,7 @@ from cut_draw import GATE,SLOT,FIT,REVIEW
 from cut_report import Tables,TRIAL
 from capacity_order import NAMES as ORIGINAL
 
-CODE='299c1dc52f65a42d26a8b6208c876771f417905385c8447df23dfea31dae08d3'
+CODE='321fe2ad9c4b3b050af22fe354e5f88e79a998c0f8403adebed4e33689e5357e'
 PINS={'ten':('fz41',NEW),'slot':('fz42',SLOT)}
 
 
