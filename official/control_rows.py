@@ -16,7 +16,7 @@ def layout(actor):
 
 
 @torch.no_grad()
-def contributions(actor,obs,action,mean,sigma,direction=None,probe=()):
+def contributions(actor,obs,action,mean,sigma,direction=None,probe=(),*,gram=None):
     """Rows within each group belong to one path. The projection is optional."""
     pars,idx,p=layout(actor)
     sd=actor.distribution.std_param
@@ -54,6 +54,8 @@ def contributions(actor,obs,action,mean,sigma,direction=None,probe=()):
     with torch.enable_grad(),precise():
         adj=torch.autograd.grad(mu,[z[2] for z in events],dm,retain_graph=bool(probe))
     q=ds.double().square().sum(1)
+    if gram is not None:
+        gram.begin(ds)
     r=torch.zeros_like(q)
     checks=[]
     with precise():
@@ -61,6 +63,8 @@ def contributions(actor,obs,action,mean,sigma,direction=None,probe=()):
             r+=(ds.reshape(m,stride,-1).double()*param(sd)[:,None,:]).sum(2).flatten()
         for (layer,x,_),a in zip(events,adj,strict=True):
             if isinstance(layer,nn.Linear):
+                if gram is not None:
+                    gram.linear(x,a,layer.bias is not None)
                 q+=(x.double().square().sum(1)+(layer.bias is not None))*a.double().square().sum(1)
                 if direction is not None:
                     v=torch.bmm(x.reshape(m,stride,-1),param(layer.weight).transpose(1,2))
@@ -72,6 +76,8 @@ def contributions(actor,obs,action,mean,sigma,direction=None,probe=()):
                 assert layer.normalized_shape==(x.shape[1],)
                 u=torch.nn.functional.layer_norm(x,layer.normalized_shape,eps=layer.eps)
                 ax=a.double()*u
+                if gram is not None:
+                    gram.norm(ax,a,layer.bias is not None)
                 q+=ax.square().sum(1)
                 if layer.bias is not None:
                     q+=a.double().square().sum(1)

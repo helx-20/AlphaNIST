@@ -42,7 +42,7 @@ def decide(alg,obs,head,rule,t,age,w,audit,*,rescore=None):
     return pick,record
 
 
-def measure(runner,trial,*,capacity=False,transport=False,pace=False,cut=False,mirror=False,loan=False,boundary=False,control=False):
+def measure(runner,trial,*,capacity=False,transport=False,pace=False,cut=False,mirror=False,loan=False,boundary=False,control=False,future=False):
     from pool_clone import MixedClone
     from weighted_ppo import validate
     from more_plan import START,TABLE
@@ -69,6 +69,7 @@ def measure(runner,trial,*,capacity=False,transport=False,pace=False,cut=False,m
     assert not boundary or (transport and not cut and not mirror and not pace and not loan)
     assert not mirror or (capacity and not transport and not pace)
     assert not loan or (capacity and not transport and not pace and not mirror)
+    assert not future or control
     assert not control or (transport and not any([boundary,cut,mirror,pace,loan]))
     schedule={}
     account=RefitScores
@@ -81,7 +82,9 @@ def measure(runner,trial,*,capacity=False,transport=False,pace=False,cut=False,m
                 from cut_draw import install,FORMAL,PILOT
                 from cut_scores import CutScores as account
             schedule=dict(full_backward=True)
-            if control:
+            if future:
+                from future_credit import FORMAL,PILOT,configure
+            elif control:
                 from control_credit import FORMAL,PILOT,configure
             if boundary:
                 from boundary_order import BoundaryOrder as CapacityOrder,FORMAL,PILOT,NAMES as labels,CHECK,CLOCK,REFERENCE
