@@ -5,6 +5,17 @@ from mirror_scores import MirrorScores
 from stream_order import FIRST,END,FULL
 
 
+def observed_scores(old,new,x,v,age,weight,*,observe=None):
+    """Keep the sealed training head byte-identical. Replay only its frozen input transform."""
+    from refit_head import scores
+    from fork_head import representation
+    predictions=scores(old,new,x,v,age,weight)
+    if observe is not None:
+        u=representation(old['model'],x,v,age)
+        observe.update(risk81=u[:,256:259].float().cpu().contiguous(),value81=v.detach().cpu().clone())
+    return predictions
+
+
 def summarize(y,w,reason,scale,sums):
     """Full episodes from ordinary reference lanes only. No weighting in the first output."""
     n,p=y.shape

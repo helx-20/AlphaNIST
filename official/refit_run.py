@@ -31,7 +31,8 @@ def decide(alg,obs,head,rule,t,age,w,audit,*,rescore=None,capture=False):
     snapshot={}
     if capture:
         from stream_order import CLOCK
-        pred,z=scores(*head,x,value,age,w,observe=snapshot if t in CLOCK else None)
+        from failure_capture import observed_scores
+        pred,z=observed_scores(*head,x,value,age,w,observe=snapshot if t in CLOCK else None)
     else:
         pred,z=scores(*head,x,value,age,w)
     if rescore is not None:

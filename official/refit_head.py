@@ -25,14 +25,11 @@ def fields(net,x,v,age):
     return extend(representation(net,x,v,age),age)
 
 
-def scores(old,new,x,v,age,weight,*,observe=None):
+def scores(old,new,x,v,age,weight):
     """Evaluate both heads from exactly the same frozen activations."""
     u=representation(old['model'],x,v,age)
     a=predict_xy(old['params'],u)
     b=predict_xy(new['params'],extend(u,age))
-    if observe is not None:
-        # Detach a compact copy of the existing three probabilities. This is never a decision input.
-        observe.update(risk81=u[:,256:259].float().cpu().contiguous(),value81=v.detach().cpu().clone())
     pred=torch.stack((a,b),dim=1)
     w=weight.double()
     torch._assert_async(((w>0.)&(w<2.097)).all(),'bad old-law weight')

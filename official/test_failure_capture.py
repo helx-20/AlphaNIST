@@ -24,7 +24,8 @@ def snapshot():
     state=torch.random.get_rng_state()
     out={}
     original=scores(h,h,x,v,t,w)
-    saved=scores(h,h,x,v,t,w,observe=out)
+    from failure_capture import observed_scores
+    saved=observed_scores(h,h,x,v,t,w,observe=out)
     assert all(torch.equal(u,r) for u,r in zip(original,saved,strict=True))
     assert torch.equal(out['risk81'].double(),representation(data,x,v,t)[:,256:259])
     assert torch.equal(out['value81'],v)
