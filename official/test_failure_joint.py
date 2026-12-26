@@ -8,7 +8,7 @@ from test_failure_stats import fixture
 def inputs(j,mode):
     law=LAWS[j]
     first=FIRST[j+1]+(810 if mode=='pilot' else 0)
-    n=4 if mode=='pilot' else 288
+    n=4 if mode=='pilot' else 96
     x=fixture(n,634+j)
     a,p,g,u,m,h=split(x)
     m[:,[5,8]]=g[:,[0,2]]

@@ -76,8 +76,8 @@ def check():
     np.testing.assert_allclose(v[:,0]+v[:,2],v[:,4],atol=1.e-12)
     for k,r in zip(values(a*6),values(a),strict=True):
         np.testing.assert_allclose(k,r,atol=1.e-13)
-    z=inference(a,b,size=10,reps=530)
-    assert z==inference(a,b,size=10,reps=530)
+    z=inference(a,b,size=30,reps=530)
+    assert z==inference(a,b,size=30,reps=530)
     assert len(names()[0])==8 and len(names()[1])==40 and len(names()[2])==12
     ts=values(b.sum(0,keepdims=True))[2]
     tt=values(a.sum(0,keepdims=True))[2]

@@ -45,6 +45,11 @@ def run(jobs,root,work,mode,decision,*,transport=None):
         law=transport.prepare(root,work,seen,law,center,source,material)
         identifier,version,label=transport.identifier,transport.code,transport.label
         probe,formal=transport.pilot,transport.parts
+    reduced=transport is not None and identifier in ('fz41','fz42')
+    if reduced:
+        assert tuple(name for name,_ in formal)==('First','Second','Third')
+        assert [i for name,i in formal]==[dict(fz41=27100,fz42=28100)[identifier]+96*k for k in range(3)]
+        formal=formal[:1]
     parts=[('Pilot',probe)] if pilot else formal
     n=4 if pilot else 96
     if not pilot:
@@ -81,7 +86,7 @@ def run(jobs,root,work,mode,decision,*,transport=None):
                 proofs.extend(signed_record(g,rec) for g in r['proof'])
             blocks.append(np.sum(pair,axis=0))
     x=np.stack(blocks)
-    assert len(raw)==len(records)==2*len(x)==(8 if pilot else 576)
+    assert len(raw)==len(records)==2*len(x)==(8 if pilot else (192 if reduced else 576))
     assert len({r['initial'] for r in records})==len(records)
     assert bool(proofs)==pilot
     if pilot:

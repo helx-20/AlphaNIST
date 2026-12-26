@@ -91,7 +91,7 @@ def read(root,mode,pins):
         assert f['mirror']==pins[2*j]
         pilot=mode=='pilot'
         k=FIRST[j+1]+(810 if pilot else 0)
-        n=4 if pilot else 288
+        n=4 if pilot else 96
         assert m['count']==n
         assert [r['index'] for r in f['rows']]==list(range(k,k+n))
         for field in ['file','sha','initial','rng']:
