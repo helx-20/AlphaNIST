@@ -22,13 +22,18 @@ HOLD='af1cb8d498a5b4f7562801c7bb58dab18729fc837115b9a8af36cae0996a7edc'
 PIN='9c55b6ca729859b10dc0597165796f34fd5cbe1611cee9216b5f6c353f2103be'
 
 
-def decide(alg,obs,head,rule,t,age,w,audit,*,rescore=None):
+def decide(alg,obs,head,rule,t,age,w,audit,*,rescore=None,capture=False):
     cloud=obs['perception'].reshape(FULL,768,3)[:,::16].flatten(1)
     x=torch.cat((obs['policy'],cloud),1)
     assert x.shape==(FULL,294) and not alg.critic.is_recurrent
     value=alg.critic(obs).flatten()
     assert torch.isfinite(value).all()
-    pred,z=scores(*head,x,value,age,w)
+    snapshot={}
+    if capture:
+        from stream_order import CLOCK
+        pred,z=scores(*head,x,value,age,w,observe=snapshot if t in CLOCK else None)
+    else:
+        pred,z=scores(*head,x,value,age,w)
     if rescore is not None:
         z=rescore(pred,w,z)
     pick=rule.choose(t,age,z)
@@ -39,6 +44,7 @@ def decide(alg,obs,head,rule,t,age,w,audit,*,rescore=None):
         record.update(x=x.cpu(),value=value.cpu())
     elif getattr(rule,'save_values',False):
         record['value']=value.cpu()
+    record.update(snapshot)
     return pick,record
 
 
@@ -72,6 +78,7 @@ def measure(runner,trial,*,capacity=False,transport=False,pace=False,cut=False,m
     assert not future or control
     assert not control or (transport and not any([boundary,cut,mirror,pace,loan]))
     schedule={}
+    decider=decide
     account=RefitScores
     if capacity:
         from functools import partial
@@ -98,6 +105,10 @@ def measure(runner,trial,*,capacity=False,transport=False,pace=False,cut=False,m
                 from mirror_tables import blocks_for
                 FORMAL,PILOT=blocks_for(cut)
             schedule=dict(full_backward=True,noise_factory=MirrorNoise)
+            if transport:
+                from failure_capture import observe
+                account,schedule['noise_factory']=observe()
+                decider=partial(decide,capture=True)
         if loan:
             from twin_credit import TwinScores as account
             from loan_order import LoanOrder as CapacityOrder,FORMAL,PILOT,NAMES as labels,CHECK,CLOCK,new_count,REFERENCE
@@ -143,7 +154,7 @@ def measure(runner,trial,*,capacity=False,transport=False,pace=False,cut=False,m
     print('FROZEN_START',rank,START,TABLE,risk,initial,'judge',blocks,start,PIN,CENTER,MODEL,flush=True)
     for i in range(start,start+blocks):
         entry,extras=block(runner,copier,i,(old,new),centers,scale,audit,early,
-                           (select,account,decide),**schedule)
+                           (select,account,decider),**schedule)
         assert get_state()==initial and entry['arms']==list(labels)
         entry.update(center=CENTER,head=OLD,actor=START,table=TABLE,risk=risk,nets=initial,
                      arm='judge',calibration=PIN,decision=decision)
