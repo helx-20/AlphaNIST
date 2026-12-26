@@ -5,6 +5,7 @@ import sys
 import numpy as np
 import torch
 from failure_bits import identify,binary,incidence
+from failure_group import Grouped
 from failure_means import Cross,FIELDS,CLASSES,energy,uniform
 from mirror_table_read import Reset,TRIAL,CODE
 from mirror_report import run,CENTER,sha
@@ -31,11 +32,13 @@ class Observe(Reset):
         super().__init__(work,kind,prior)
         self.by_block=[]
         self.means=means
+        self.groups=Grouped()
         self.pending=None
 
     def add(self,r,z,j,q):
         super().add(r,z,j,q)
         result,w,overlap,pool=identify(z,j,q)
+        self.groups.add(r,z,j,self.law)
         assert pool[:,0].sum()==q['denominator']
         rec=z['reference']
         a=z['failure']
@@ -73,7 +76,7 @@ class Observe(Reset):
         np.testing.assert_allclose(counts[:,:,3].sum(0),cross['weighted_steps'],rtol=1.e-11)
         return dict(mode=mode,table=self.kind,mirror=receipt,version=CODE,policy=POLICY,center=CENTER,
                     labels=CLASSES,fields=FIELDS,columns=COLUMNS,pool_fields=['n','steps','w','w2'],
-                    uniform_fields=['step','mass','fails','squared'],rows=self.by_block,cross=cross)
+                    uniform_fields=['step','mass','fails','squared'],rows=self.by_block,cross=cross,grouped=self.groups.finish(self.by_block))
 
 
 def read(jobs,root,work,kind,mode,prior,sig):
