@@ -44,6 +44,8 @@ def render(d,fit):
     print()
     print(finding(d,'joint'))
     print()
+    print('![成功局的梯度大小与三种开局方案的相对变化](failureReview81.png)')
+    print()
     print('两张候选表都只用十档分布下的 96 个双卡批拟合。下文用独立采集的逐槽分布 96 批估计换表后的表现，'
           '没有在这两张新表上重新训练。每个原开局只看未分裂的原道。中途分裂的直接试验见[成功与失败的梯度对照](FAILURE_JOINT_RESULT_CN.md)。')
     print()
