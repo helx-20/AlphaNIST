@@ -67,7 +67,7 @@ def measure(runner,trial,*,capacity=False,transport=False,pace=False,cut=False,m
     assert not (transport and pace)
     assert not cut or transport
     assert not boundary or (transport and not cut and not mirror and not pace and not loan)
-    assert not mirror or (capacity and not transport and not pace)
+    assert not mirror or (capacity and not pace)
     assert not loan or (capacity and not transport and not pace and not mirror)
     assert not future or control
     assert not control or (transport and not any([boundary,cut,mirror,pace,loan]))
@@ -94,6 +94,9 @@ def measure(runner,trial,*,capacity=False,transport=False,pace=False,cut=False,m
             from mirror_order import MirrorOrder as CapacityOrder,FORMAL,PILOT,NAMES as labels
             from mirror_scores import MirrorScores as account
             from mirror_noise import MirrorNoise
+            if transport:
+                from mirror_tables import blocks_for
+                FORMAL,PILOT=blocks_for(cut)
             schedule=dict(full_backward=True,noise_factory=MirrorNoise)
         if loan:
             from twin_credit import TwinScores as account
