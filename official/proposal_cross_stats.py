@@ -41,6 +41,11 @@ def intervals(pp,boot):
     return dict(family=9,defined=int(valid.sum()),critical=c,rows=rows)
 
 
+def with_draw_metadata(values):
+    assert not {'seed','reps','clusters'}.intersection(values)
+    return dict(seed=SEED,reps=REPS,clusters=list(SIZES),**values)
+
+
 def analyze(x,slots):
     check_slots(slots)
     assert x.shape==(5,5,4096,8,4) and x.dtype==np.bool_
@@ -59,4 +64,4 @@ def analyze(x,slots):
     control=family(points[:,3]-points[:,2],boot[:,:,3]-boot[:,:,2])
     report=dict(seed=SEED,reps=REPS,clusters=list(SIZES),counts=x.sum((0,1,2)).tolist(),
                 arms=list(ARMS),delta=differences(points).tolist(),**intervals(points,boot))
-    return report,control
+    return report,with_draw_metadata(control)

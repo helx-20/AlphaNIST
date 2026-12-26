@@ -5,7 +5,8 @@ import json
 import numpy as np
 from pathlib import Path
 from proposal_cross import AGES,KEYS,ARMS,HISTORY,read,counts,labels,primary,differences
-from proposal_cross_stats import intervals
+from proposal_cross_stats import intervals,with_draw_metadata
+from stream_note import match
 
 
 def reject(fn):
@@ -47,6 +48,17 @@ def fixture(folder):
 def run(folder):
     d,f,t=fixture(folder)
     primary(t,d,f)
+    stats=json.loads((folder/'fixedFull80.json').read_bytes())['stats']
+    rows={k:v for k,v in stats.items() if k not in ('seed','reps','clusters')}
+    reject(lambda:match(rows,stats))
+    full=with_draw_metadata(rows)
+    match(full,stats)
+    reject(lambda:with_draw_metadata(full))
+    for k,v in [('seed',1),('reps',1),('clusters',[1]*5)]:
+        reject(lambda:match({**full,k:v},stats))
+    wrong=deepcopy(full)
+    wrong['rows']['slope']['se']+=.001
+    reject(lambda:match(wrong,stats))
     assert t['defined']==0 and all(v['pp']==0. for v in t['rows'].values())
     bad=deepcopy(t)
     bad['rows']['change_shift']['pp']=1.
