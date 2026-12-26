@@ -54,6 +54,33 @@ def load(root):
     return d
 
 
+def size_balance(classes,key):
+    """Re-express the published uncentered share in weighted per-episode units."""
+    hit=[classes[k] for k in ('safety','timeout')]
+    s=classes['success']
+    n=sum(h['count'] for h in hit)
+    fail2=sum(h['count']*h['weighted_rms'][key]**2 for h in hit)/n
+    ratio=s['weighted_rms'][key]/fail2**.5
+    boundary=(n/s['count'])**.5
+    share=ratio**2/(ratio**2+boundary**2)
+    np.testing.assert_allclose(share,s['part'][key],atol=1.e-11,rtol=1.e-10)
+    return ratio,boundary,share
+
+
+def balance(d):
+    print('### 成功局的单局梯度要多小，累计贡献才会小于失败局\n')
+    print('把梯度先乘以各自的开局权重，再分别对成功局和所有失败局取均方根。若两者之比为 r，'
+          '成功与失败各有 S、F 局，则成功局占未中心化二阶矩的比例为 $Sr^2/(Sr^2+F)$。'
+          '两类各占一半时，r 等于失败局数除以成功局数后开平方。这里把上面的占比换个单位表示，不新增检验。\n')
+    header('开局表','成功局数 / 失败局数','各占一半时的 r','实测 r，原始','实测 r，固定 Adam 分母')
+    for t in LAWS:
+        c=d['tables'][t]['moments']['classes']
+        x,y=[size_balance(c,i) for i in range(2)]
+        count=sum(c[j]['count'] for j in CLASSES[1:])
+        line(LABEL[t],f"{c['success']['count']:,} / {count:,}",fixed(x[1]),fixed(x[0]),fixed(y[0]))
+    print()
+
+
 def energy(d):
     print('## 成功局的梯度有多大\n')
     print('只看独立预留的普通参照道。每局把所有动作的策略得分乘以各自动作的优势，再沿时间加总成向量。用平方范数的均值开方衡量典型大小，能保留各局方向抵消之前的波动。两张表有各自的开局概率。\n')
@@ -70,6 +97,7 @@ def energy(d):
     for t in LAWS:
         line(LABEL[t],*[interval(rows[t+':'+k]) for k in ENERGIES])
     print('\n原始和固定 Adam 两列分别使用原策略梯度和固定分母缩放后的梯度。按步中心化时，先用两份独立估计的每步梯度均值分别扣除局长贡献，再算内积。这两列对应此前冻结试验的指标。单局交叉项可能为负。\n')
+    balance(d)
     print('### 平均梯度能否相互抵消\n')
     print('先按结局分别加总带权梯度，取不同双卡批之间的内积，分母用不同批的总局数乘积之和。成功、失败都按全体开局计。前三项之和为总平均向量的平方估计，最后一列为每局带权梯度的平方均值。这些量使用未中心化的向量。\n')
     header('开局表与尺度','成功部分平方','失败部分平方','两倍交叉项','总均值平方','每局二阶矩')
