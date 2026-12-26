@@ -4,6 +4,15 @@ from failure_means import FIELDS,Cross,energy
 
 
 def run():
+    from failure_means import uniform
+    q=np.array([.25,.75])
+    slot=np.array([0,1,1,1])
+    y=np.array([1,0,1,2])
+    w=np.array([1.6,.8,.8,.8])
+    r=uniform(y,slot,np.array([7,12,12,12]),w,q)
+    np.testing.assert_allclose(r,[38.,4.,10./3.,3.2])
+    np.testing.assert_allclose(uniform(y,slot,np.ones(4),w,np.array([.5,.5])),
+                               [4.,4.,3.,(w[y!=0]**2).sum()])
     rng=np.random.default_rng(8101)
     p=43
     a,b=rng.standard_normal((2,p))

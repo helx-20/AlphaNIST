@@ -24,6 +24,18 @@ def energy(code,steps,w,norm,base,vec):
     return tab
 
 
+def uniform(code,slot,step,w,q):
+    """Estimate unsplit uniform-slot costs, preserving the original five-task target."""
+    assert code.shape==slot.shape==step.shape==w.shape and np.isin(code,(0,1,2)).all()
+    assert (slot>=0).all() and (slot<len(q)).all()
+    u=1./(len(q)*q[slot].astype(np.float64))
+    assert np.isfinite(u).all() and (u>0).all() and (u<=2.+1.e-8).all()
+    fail=code!=0
+    s=w.astype(np.float64)
+    assert (s>0).all() and np.isfinite(s).all()
+    return np.array([u@step,u.sum(),u[fail].sum(),(s[fail]**2/u[fail]).sum()])
+
+
 class Cross:
     """Use pairs of distinct double-card batches. Include batches with no failures."""
     def __init__(self,scale,a,b):

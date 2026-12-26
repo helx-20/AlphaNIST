@@ -5,7 +5,7 @@ import sys
 import numpy as np
 import torch
 from failure_bits import identify,binary,incidence
-from failure_means import Cross,FIELDS,CLASSES,energy
+from failure_means import Cross,FIELDS,CLASSES,energy,uniform
 from mirror_table_read import Reset,TRIAL,CODE
 from mirror_report import run,CENTER,sha
 from whole_adam import extract,POLICY,DIM
@@ -40,22 +40,23 @@ class Observe(Reset):
         rec=z['reference']
         a=z['failure']
         vec=a['vectors'].numpy()
+        u=uniform(result,rec['slot'].numpy(),rec['steps'].numpy(),rec['weight'].numpy(),self.law.q)
         table=energy(result,rec['steps'].numpy(),rec['weight'].numpy(),a['norm'].numpy(),
                      rec['values'].numpy(),vec)
         gain=np.r_[binary(q['outcome'],q['steps'],w),incidence(q['outcome'])]
         np.testing.assert_allclose(q['base'],table.sum(0)[[0,1,11,12]],atol=1.e-7,rtol=1.e-10)
         if r['rank']==0:
             assert self.pending is None
-            self.pending=r['index'],table,vec,gain,overlap,pool
+            self.pending=r['index'],table,vec,gain,overlap,pool,u
         else:
             assert r['rank']==1
-            index,left,v,g,o,p=self.pending
+            index,left,v,g,o,p,prev=self.pending
             assert index==r['index']
             self.pending=None
             table+=left
             self.means.add(v+vec,table)
             self.by_block.append(dict(index=index,counts=table.tolist(),binary=(gain+g).tolist(),
-                                      pool=(p+pool).tolist(),overlap=o+overlap))
+                                      pool=(p+pool).tolist(),overlap=o+overlap,uniform=(prev+u).tolist()))
 
     def join(self,record,mode,receipt):
         assert len(self.by_block)==record['count'] and self.pending is None
@@ -65,12 +66,14 @@ class Observe(Reset):
         shots=np.asarray([b['binary'] for b in self.by_block])
         np.testing.assert_allclose(counts.sum(1)[:,[0,1,11,12]],x[:,:4],atol=1.e-6,rtol=1.e-10)
         np.testing.assert_array_equal(shots[:,[0,2]],x[:,[5,8]])
+        ua=np.array([b['uniform'] for b in self.by_block])
+        np.testing.assert_allclose(ua[:,:2],np.array(record['uniform'])[:,[0,3]],rtol=1.e-12)
         cross=self.means.finish()
         assert cross['roots']==record['detail']['reference']
         np.testing.assert_allclose(counts[:,:,3].sum(0),cross['weighted_steps'],rtol=1.e-11)
         return dict(mode=mode,table=self.kind,mirror=receipt,version=CODE,policy=POLICY,center=CENTER,
                     labels=CLASSES,fields=FIELDS,columns=COLUMNS,pool_fields=['n','steps','w','w2'],
-                    rows=self.by_block,cross=cross)
+                    uniform_fields=['step','mass','fails','squared'],rows=self.by_block,cross=cross)
 
 
 def read(jobs,root,work,kind,mode,prior,sig):
