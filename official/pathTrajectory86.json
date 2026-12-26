@@ -1,0 +1,973 @@
+{
+ "actor": "95cc37b7206a80ddf1cd6890c95b71652fabf048fad1bb41a540fafec4fad0fd",
+ "orders": [
+  "clean",
+  "timeout",
+  "safety"
+ ],
+ "bits": [
+  "edge",
+  "lost",
+  "entered_and_failed"
+ ],
+ "sources": {
+  "path_geometry.py": "2b579d26395768bb98e68ae29d0a43826785e367d8a4d06a9cd427abaddda212",
+  "PATH_RULE_CN.md": "0b86f706f67b9220bf01efbfdf939b3ab9f886dbc3499e1aecfaf766b93eb1dd"
+ },
+ "archives": {
+  "StableA-valid": {
+   "index": "497ca826ba8e441841e24744c447445751030bea8c3a8fe8bf738f6b837f23c8",
+   "bank": "b298a8bf04d87fc00871ce39c68f4c968a079f57a6779b726bfbdb7d593a4627",
+   "inputs": {
+    "batch-181000.pt": "316aa37d5db05da7d59a235d21f2367392fc491190e84e928fe55133e223930d",
+    "batch-181001.pt": "ff7d51e3791fb25c8f6a3d6c42d678e761fbcbdc9ffa672360c8b59c53a4f3bf",
+    "batch-181002.pt": "e218b0b9a02696f5b0377f6b6b08405d401eb57680f05b2c54b7e1fffeee2073",
+    "batch-181003.pt": "de900a8b4d550828a4983bacc0aea5734dd9b792a75229377c019f88b78c9312",
+    "batch-181004.pt": "43a7153c60d36c5b9551ded77daa0e18adedf8a1c7ddfce3665cdbd1f4f42698",
+    "batch-181005.pt": "d6d6fa98d056cfc642aa7d08dda84230ce06be52f2f723eefa893c452dea75c5",
+    "batch-181006.pt": "34ec6e1491e992f173b4d53456793df15f182d6c566424583ab0da0bdd3c7b58",
+    "batch-181007.pt": "e441a77acd7f903704d2648283bc98deaa1b9603f6280d7549c0a1db85af929a"
+   },
+   "observed_initial_error": [
+    [
+     7.859705372544046e-07,
+     4.155244678252096e-07,
+     4.823160821842976e-07
+    ],
+    [
+     2.564205219560683e-05,
+     1.0195732116691225e-05,
+     0.0020580164452158214
+    ],
+    [
+     3.582429192339198e-05,
+     1.588797569274103e-05,
+     0.028262998759467806
+    ]
+   ],
+   "summary": {
+    "all": {
+     "n": 20480,
+     "slots": 7520,
+     "entered": 16266,
+     "frames": 1280385,
+     "counts": [
+      [
+       7011,
+       8919,
+       364,
+       3925,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       59,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      [
+       184,
+       3,
+       0,
+       0,
+       3,
+       1,
+       4,
+       5
+      ]
+     ],
+     "groups": {
+      "marked": {
+       "success": 13208,
+       "failed": 18,
+       "repeats": 12098,
+       "singles": 1110,
+       "slots": 4655,
+       "other_failed_rate": 0.013664793078745798
+      },
+      "other": {
+       "success": 7011,
+       "failed": 243,
+       "repeats": 6462,
+       "singles": 549,
+       "slots": 3068,
+       "other_failed_rate": 0.0034741566078613424
+      },
+      "edge": {
+       "success": 12844,
+       "failed": 11,
+       "repeats": 11758,
+       "singles": 1086,
+       "slots": 4623,
+       "other_failed_rate": 0.013760843680898112
+      },
+      "lost": {
+       "success": 4289,
+       "failed": 10,
+       "repeats": 3934,
+       "singles": 355,
+       "slots": 2444,
+       "other_failed_rate": 0.016882731740382982
+      }
+     },
+     "alert": 13223,
+     "remaining8": 1430
+    },
+    "gear_mesh_large": {
+     "n": 4096,
+     "slots": 1488,
+     "entered": 3306,
+     "frames": 140940,
+     "counts": [
+      [
+       951,
+       2297,
+       39,
+       758,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       4,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       47,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ],
+     "groups": {
+      "marked": {
+       "success": 3094,
+       "failed": 0,
+       "repeats": 2843,
+       "singles": 251,
+       "slots": 985,
+       "other_failed_rate": 0.011630906319615428
+      },
+      "other": {
+       "success": 951,
+       "failed": 51,
+       "repeats": 892,
+       "singles": 59,
+       "slots": 441,
+       "other_failed_rate": 0.0020926756352765323
+      },
+      "edge": {
+       "success": 3055,
+       "failed": 0,
+       "repeats": 2806,
+       "singles": 249,
+       "slots": 985,
+       "other_failed_rate": 0.011606082204799239
+      },
+      "lost": {
+       "success": 797,
+       "failed": 0,
+       "repeats": 734,
+       "singles": 63,
+       "slots": 513,
+       "other_failed_rate": 0.014645776566757493
+      }
+     },
+     "alert": 3094,
+     "remaining8": 105
+    },
+    "peg_insert_16mm": {
+     "n": 4096,
+     "slots": 1449,
+     "entered": 2241,
+     "frames": 249116,
+     "counts": [
+      [
+       2423,
+       1355,
+       92,
+       192,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       8,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       25,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0
+      ]
+     ],
+     "groups": {
+      "marked": {
+       "success": 1639,
+       "failed": 1,
+       "repeats": 1510,
+       "singles": 129,
+       "slots": 773,
+       "other_failed_rate": 0.007406181015452539
+      },
+      "other": {
+       "success": 2423,
+       "failed": 33,
+       "repeats": 2246,
+       "singles": 177,
+       "slots": 1005,
+       "other_failed_rate": 0.005840011872959335
+      },
+      "edge": {
+       "success": 1547,
+       "failed": 0,
+       "repeats": 1426,
+       "singles": 121,
+       "slots": 760,
+       "other_failed_rate": 0.007246376811594202
+      },
+      "lost": {
+       "success": 284,
+       "failed": 0,
+       "repeats": 259,
+       "singles": 25,
+       "slots": 222,
+       "other_failed_rate": 0.006306306306306306
+      }
+     },
+     "alert": 1639,
+     "remaining8": 48
+    },
+    "peg_insert_12mm": {
+     "n": 4096,
+     "slots": 1498,
+     "entered": 2767,
+     "frames": 263101,
+     "counts": [
+      [
+       2160,
+       1563,
+       90,
+       262,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       3,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       17,
+       0,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0
+      ]
+     ],
+     "groups": {
+      "marked": {
+       "success": 1915,
+       "failed": 1,
+       "repeats": 1747,
+       "singles": 168,
+       "slots": 828,
+       "other_failed_rate": 0.008700629650829994
+      },
+      "other": {
+       "success": 2160,
+       "failed": 20,
+       "repeats": 1996,
+       "singles": 164,
+       "slots": 931,
+       "other_failed_rate": 0.0025718102872411487
+      },
+      "edge": {
+       "success": 1825,
+       "failed": 0,
+       "repeats": 1663,
+       "singles": 162,
+       "slots": 812,
+       "other_failed_rate": 0.009140108238123872
+      },
+      "lost": {
+       "success": 352,
+       "failed": 1,
+       "repeats": 321,
+       "singles": 31,
+       "slots": 267,
+       "other_failed_rate": 0.0024402907580477673
+      }
+     },
+     "alert": 1916,
+     "remaining8": 43
+    },
+    "rod_insert_8mm": {
+     "n": 4096,
+     "slots": 1544,
+     "entered": 3994,
+     "frames": 233804,
+     "counts": [
+      [
+       1073,
+       2301,
+       32,
+       650,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       16,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       20,
+       1,
+       0,
+       0,
+       1,
+       1,
+       0,
+       1
+      ]
+     ],
+     "groups": {
+      "marked": {
+       "success": 2983,
+       "failed": 4,
+       "repeats": 2734,
+       "singles": 249,
+       "slots": 955,
+       "other_failed_rate": 0.007656669105096317
+      },
+      "other": {
+       "success": 1073,
+       "failed": 36,
+       "repeats": 963,
+       "singles": 110,
+       "slots": 469,
+       "other_failed_rate": 0.0017307026652821043
+      },
+      "edge": {
+       "success": 2951,
+       "failed": 3,
+       "repeats": 2703,
+       "singles": 248,
+       "slots": 955,
+       "other_failed_rate": 0.007621161672216056
+      },
+      "lost": {
+       "success": 682,
+       "failed": 1,
+       "repeats": 627,
+       "singles": 55,
+       "slots": 484,
+       "other_failed_rate": 0.008904837852206273
+      }
+     },
+     "alert": 2986,
+     "remaining8": 203
+    },
+    "rj45": {
+     "n": 4096,
+     "slots": 1541,
+     "entered": 3958,
+     "frames": 393424,
+     "counts": [
+      [
+       404,
+       1403,
+       111,
+       2063,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       28,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      [
+       75,
+       2,
+       0,
+       0,
+       1,
+       0,
+       3,
+       4
+      ]
+     ],
+     "groups": {
+      "marked": {
+       "success": 3577,
+       "failed": 12,
+       "repeats": 3264,
+       "singles": 313,
+       "slots": 1114,
+       "other_failed_rate": 0.02602124183006536
+      },
+      "other": {
+       "success": 404,
+       "failed": 103,
+       "repeats": 365,
+       "singles": 39,
+       "slots": 222,
+       "other_failed_rate": 0.0018264840182648401
+      },
+      "edge": {
+       "success": 3466,
+       "failed": 8,
+       "repeats": 3160,
+       "singles": 306,
+       "slots": 1111,
+       "other_failed_rate": 0.02629746835443038
+      },
+      "lost": {
+       "success": 2174,
+       "failed": 8,
+       "repeats": 1993,
+       "singles": 181,
+       "slots": 958,
+       "other_failed_rate": 0.02391704298377655
+      }
+     },
+     "alert": 3588,
+     "remaining8": 1031
+    }
+   }
+  },
+  "StableA-diag": {
+   "index": "abea296fda3a284944552f18570617a74effff2843376e9adbddc8f5cdc2f53a",
+   "bank": "9be4b3f0c09cc1550d21a297bb23cb2dc708ec10f76f1086eb1b72fceadf53c2",
+   "inputs": {
+    "batch-182000.pt": "6614b7c95ae0edf4db204b6e3f50c690a9cdcfb395823f78e32088e8388d617e",
+    "batch-182001.pt": "6391a6ec34cd5ee726d189ccbbd3a374935196ab5227d75dcb14afb1629a8e3d",
+    "batch-182002.pt": "fe9c36de64a501e7eac8f7743c5d3872157a698b4e0223e22324ac50b8e3e6ac",
+    "batch-182003.pt": "8360ebb326843350bd7512cf5f756932b5d27ad029025b0e56b7f8869e80fcfa",
+    "batch-182004.pt": "23e44bdc9ef5416edd78fbdb88f6b3a5a694e6b1433bb31bb7e71ceeeb47ebd3",
+    "batch-182005.pt": "7ca19644d944d486f7e2abbc11b2016643b4c17bce717408d4cd6d3d19fc856c",
+    "batch-182006.pt": "cd3157ed0bbde22f3949e3815646746eebc5e5119e5a532836793ce946f2c049",
+    "batch-182007.pt": "e68ff4d83741f067ed91b7bc8991f5e809a44485290476a071bce91a9b364781"
+   },
+   "observed_initial_error": [
+    [
+     7.871530799726661e-07,
+     4.21054195611989e-07,
+     4.875661774317308e-07
+    ],
+    [
+     2.530003418654836e-05,
+     9.897708892814272e-06,
+     0.0020120080402765694
+    ],
+    [
+     3.497897512394488e-05,
+     1.7556905746451967e-05,
+     0.057227343854541424
+    ]
+   ],
+   "summary": {
+    "all": {
+     "n": 20480,
+     "slots": 7524,
+     "entered": 16097,
+     "frames": 1301860,
+     "counts": [
+      [
+       6973,
+       9125,
+       334,
+       3743,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       55,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      [
+       231,
+       2,
+       0,
+       0,
+       6,
+       2,
+       3,
+       5
+      ]
+     ],
+     "groups": {
+      "marked": {
+       "success": 13202,
+       "failed": 19,
+       "repeats": 12110,
+       "singles": 1092,
+       "slots": 4682,
+       "other_failed_rate": 0.01669812433643978
+      },
+      "other": {
+       "success": 6973,
+       "failed": 286,
+       "repeats": 6414,
+       "singles": 559,
+       "slots": 3054,
+       "other_failed_rate": 0.005222207373750872
+      },
+      "edge": {
+       "success": 12868,
+       "failed": 10,
+       "repeats": 11808,
+       "singles": 1060,
+       "slots": 4640,
+       "other_failed_rate": 0.01679773196541489
+      },
+      "lost": {
+       "success": 4077,
+       "failed": 9,
+       "repeats": 3732,
+       "singles": 345,
+       "slots": 2413,
+       "other_failed_rate": 0.019832976062879603
+      }
+     },
+     "alert": 13215,
+     "remaining8": 1320
+    },
+    "gear_mesh_large": {
+     "n": 4096,
+     "slots": 1515,
+     "entered": 3277,
+     "frames": 143943,
+     "counts": [
+      [
+       889,
+       2399,
+       33,
+       716,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       3,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       55,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     ],
+     "groups": {
+      "marked": {
+       "success": 3148,
+       "failed": 1,
+       "repeats": 2907,
+       "singles": 241,
+       "slots": 1018,
+       "other_failed_rate": 0.014619883040935672
+      },
+      "other": {
+       "success": 889,
+       "failed": 58,
+       "repeats": 812,
+       "singles": 77,
+       "slots": 417,
+       "other_failed_rate": 0.0007389162561576356
+      },
+      "edge": {
+       "success": 3115,
+       "failed": 1,
+       "repeats": 2878,
+       "singles": 237,
+       "slots": 1018,
+       "other_failed_rate": 0.014767199444058373
+      },
+      "lost": {
+       "success": 749,
+       "failed": 1,
+       "repeats": 695,
+       "singles": 54,
+       "slots": 514,
+       "other_failed_rate": 0.0141726618705036
+      }
+     },
+     "alert": 3149,
+     "remaining8": 88
+    },
+    "peg_insert_16mm": {
+     "n": 4096,
+     "slots": 1447,
+     "entered": 2179,
+     "frames": 253531,
+     "counts": [
+      [
+       2414,
+       1372,
+       75,
+       186,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       8,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       40,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0
+      ]
+     ],
+     "groups": {
+      "marked": {
+       "success": 1633,
+       "failed": 1,
+       "repeats": 1513,
+       "singles": 120,
+       "slots": 782,
+       "other_failed_rate": 0.013217196991156012
+      },
+      "other": {
+       "success": 2414,
+       "failed": 48,
+       "repeats": 2232,
+       "singles": 182,
+       "slots": 995,
+       "other_failed_rate": 0.006725763782215395
+      },
+      "edge": {
+       "success": 1558,
+       "failed": 0,
+       "repeats": 1444,
+       "singles": 114,
+       "slots": 761,
+       "other_failed_rate": 0.013387086136393615
+      },
+      "lost": {
+       "success": 261,
+       "failed": 0,
+       "repeats": 241,
+       "singles": 20,
+       "slots": 215,
+       "other_failed_rate": 0.022614107883817427
+      }
+     },
+     "alert": 1633,
+     "remaining8": 59
+    },
+    "peg_insert_12mm": {
+     "n": 4096,
+     "slots": 1489,
+     "entered": 2707,
+     "frames": 277653,
+     "counts": [
+      [
+       2132,
+       1598,
+       85,
+       254,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       7,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       18,
+       0,
+       0,
+       0,
+       2,
+       0,
+       0,
+       0
+      ]
+     ],
+     "groups": {
+      "marked": {
+       "success": 1937,
+       "failed": 2,
+       "repeats": 1783,
+       "singles": 154,
+       "slots": 842,
+       "other_failed_rate": 0.008309964479341934
+      },
+      "other": {
+       "success": 2132,
+       "failed": 25,
+       "repeats": 1960,
+       "singles": 172,
+       "slots": 954,
+       "other_failed_rate": 0.0057057823129251705
+      },
+      "edge": {
+       "success": 1852,
+       "failed": 0,
+       "repeats": 1707,
+       "singles": 145,
+       "slots": 823,
+       "other_failed_rate": 0.008533489552821714
+      },
+      "lost": {
+       "success": 339,
+       "failed": 0,
+       "repeats": 308,
+       "singles": 31,
+       "slots": 265,
+       "other_failed_rate": 0.002435064935064935
+      }
+     },
+     "alert": 1937,
+     "remaining8": 34
+    },
+    "rod_insert_8mm": {
+     "n": 4096,
+     "slots": 1515,
+     "entered": 3995,
+     "frames": 225818,
+     "counts": [
+      [
+       1151,
+       2267,
+       22,
+       622,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       6,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       23,
+       0,
+       0,
+       0,
+       3,
+       1,
+       0,
+       1
+      ]
+     ],
+     "groups": {
+      "marked": {
+       "success": 2911,
+       "failed": 5,
+       "repeats": 2650,
+       "singles": 261,
+       "slots": 912,
+       "other_failed_rate": 0.00761006289308176
+      },
+      "other": {
+       "success": 1151,
+       "failed": 29,
+       "repeats": 1057,
+       "singles": 94,
+       "slots": 494,
+       "other_failed_rate": 0.0029959003468937244
+      },
+      "edge": {
+       "success": 2889,
+       "failed": 2,
+       "repeats": 2631,
+       "singles": 258,
+       "slots": 910,
+       "other_failed_rate": 0.007665019637653616
+      },
+      "lost": {
+       "success": 644,
+       "failed": 1,
+       "repeats": 597,
+       "singles": 47,
+       "slots": 454,
+       "other_failed_rate": 0.008012283640424344
+      }
+     },
+     "alert": 2913,
+     "remaining8": 175
+    },
+    "rj45": {
+     "n": 4096,
+     "slots": 1558,
+     "entered": 3939,
+     "frames": 400915,
+     "counts": [
+      [
+       387,
+       1489,
+       119,
+       1965,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       31,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      [
+       95,
+       2,
+       0,
+       0,
+       0,
+       1,
+       3,
+       3
+      ]
+     ],
+     "groups": {
+      "marked": {
+       "success": 3573,
+       "failed": 10,
+       "repeats": 3257,
+       "singles": 316,
+       "slots": 1128,
+       "other_failed_rate": 0.03215638112782725
+      },
+      "other": {
+       "success": 387,
+       "failed": 126,
+       "repeats": 353,
+       "singles": 34,
+       "slots": 194,
+       "other_failed_rate": 0.010009442870632672
+      },
+      "edge": {
+       "success": 3454,
+       "failed": 7,
+       "repeats": 3148,
+       "singles": 306,
+       "slots": 1128,
+       "other_failed_rate": 0.03233269800931809
+      },
+      "lost": {
+       "success": 2084,
+       "failed": 7,
+       "repeats": 1891,
+       "singles": 193,
+       "slots": 965,
+       "other_failed_rate": 0.02812444914507315
+      }
+     },
+     "alert": 3583,
+     "remaining8": 964
+    }
+   }
+  }
+ }
+}
