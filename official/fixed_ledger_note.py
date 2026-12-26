@@ -139,13 +139,32 @@ def combine_legs(rows):
     return out
 
 
+def check_transition(before,after):
+    assert before['first']==74 and after['first']==76
+    assert before['gate']==after['gate'] and before['law']==after['law']
+    for tag in TAGS:
+        m=before['arms'][tag]['model']
+        arm=after['arms'][tag]
+        assert isinstance(m,dict) and isinstance(m['sha'],str)
+        assert len(m['sha'])==64 and int(m['sha'],16)>=0
+        assert m['sha']==arm['start']
+        assert m['optimizer_steps']==1520020 and arm['model']['optimizer_steps']==1600020
+
+
+def verify_replay(record):
+    item=record['refresh'][0]
+    assert item['sha']=='49ed1c106b88b182fc73a2843a43ed850506af7b973be6fe16598350e959e34d'
+    assert item['fit']['current']=='b6e61371dced0c6601637ab6e103b71990b58e025e6afa26e5869aa37acad214'
+    assert item['fit']['at']==64000 and item['tv']==0.
+    assert record['refresh'][1]['fit']['previous']==item['fit']['current']
+
+
 def show(root,first):
     assert first in (74,76)
     rows=[cohort(root,f) for f in range(74,first+1,2)]
     assert len({z['gate'] for z in rows})==1
     if len(rows)==2:
-        for tag in TAGS:
-            assert rows[0]['arms'][tag]['model']==rows[1]['arms'][tag]['start']
+        check_transition(*rows)
     summary=combine_legs(rows)
     steps=summary[TAGS[0]]['total']['total_steps']
     def difference(key,s):
@@ -162,6 +181,14 @@ def show(root,first):
     print()
     print('两组均保留熵奖励和风险重拟合。每次重拟合时核对开局抽样表不变。'
           '下表的训练步数包含所有副本，排除每段先跑的 36 轮检查。')
+    if first==76:
+        record=json.loads((root/'RenewFixedplainS76U4000.json').read_bytes())
+        verify_replay(record)
+        print()
+        print('不分裂组第 78,000 轮的风险模型，训练后首次 CPU 复算没有逐位重现拟合摘要。'
+              '在新进程中用原数据、相同代码和参数复算通过，风险文件摘要以 49ed1c10 开头，模型参数摘要以 b6e61371 开头。'
+              '这里没有记录首次分歧的具体字段，无法断定成因。风险刷新只作记录，'
+              '两组在各次刷新前后实际使用的开局表完全相同。[以往的复算对照](REFRESH_REPEAT_CN.md)')
     print()
     print('## 抽样记录和耗时')
     print()
