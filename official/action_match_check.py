@@ -60,8 +60,10 @@ def analyze(d):
 
 
 def inspect(folder,tag):
-    pilot=tag.startswith('Match85Pilot')
-    assert tag.startswith(('Match85Pilot','Match85Formal'))
+    import re
+    assert re.fullmatch(r'(Match|Local)85(Pilot|Formal)[a-z]',tag)
+    pilot='Pilot' in tag
+    local=tag.startswith('Local85')
     start,count=(31310,2) if pilot else (31400,16)
     base=folder/tag
     log=Path(tag+'.log')
@@ -72,6 +74,24 @@ def inspect(folder,tag):
     assert digest(base/'code/action_probe.py')==PIN
     code=digest(base/'code/action_match.py')
     assert digest(Path(__file__).with_name('action_match.py'))==code
+    assert text.count('Environment spacing   : '+('0.0' if local else '2.0'))==2
+    assert text.count('LOCAL_CHECK 4096')==(2 if local else 0)
+    origin={}
+    if local:
+        stamp=digest(base/'code/action_origin.py')
+        assert stamp==digest(Path(__file__).with_name('action_origin.py'))
+        refs=[]
+        for seed in (74,75):
+            file=base/PANEL/f'local-{seed}.json'
+            item=json.loads(file.read_bytes())
+            assert (item['seed'],item['n'])==(seed,262144)
+            assert item['reference']=='242054cd0010fae58c48d80e89ff604fa877b1950a543c9a50cad11d20882d1a'
+            assert item['repeated']<=1.e-4 and text.count(f"LOCAL_SCORES {seed} {item['repeated']} ")==1
+            if not pilot:
+                prior=json.loads(Path('shortLocal85.json').read_bytes())
+                assert prior['origin']==stamp and prior['probes'][seed-74]['current']==item['current']
+            refs.append(dict(**item,sha=digest(file)))
+        origin={'origin':stamp,'probes':refs}
     rows=[]
     proofs=[]
     for i in range(start,start+count):
@@ -82,6 +102,7 @@ def inspect(folder,tag):
             assert meta['mode']=='middle' and meta['solver']==0 and (i,rank)==(meta['index'],meta['rank'])
             z=read(base/PANEL/f'fit-{i}-{rank}.pt',meta['file'])
             check(z)
+            assert (z['origins']==0).all().item()==local
             n=meta['n']
             alive=int(z['alive'][:,-1].sum())
             assert len(z['task'])==n and text.count(f'FROZEN_BLOCK {rank} {i} middle {n} {alive} ')==1
@@ -90,7 +111,7 @@ def inspect(folder,tag):
     assert len(set(p[3] for p in proofs))==count*2
     d={k:torch.cat([r[k] for r in rows]).numpy() for k in rows[0]}
     return dict(actor=ACTOR,table=TABLE,tag=tag,source=code,probe=PIN,log=digest(log),proofs=proofs,
-                fields=['n','nonzero','median','p95','maximum'],arms=analyze(d))
+                fields=['n','nonzero','median','p95','maximum'],arms=analyze(d),**origin)
 
 
 if __name__=='__main__':
