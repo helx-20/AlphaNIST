@@ -99,6 +99,8 @@ def calibration(root):
     print(f"""
 两类样本有重叠。同批所有配对、时点共同重抽，种子 {z['seed']}，10,000 次重抽，八项同时 95% 临界倍数 {z['critical']:.5f}。在至少一路未结束的子集中，有一路已经结束时，实测成败也会提供信号。两路未结束的子集单独核对预测。
 
+**在两路都未结束时，原幅度给得过大。** 两种后段方案的估计差和实测差平均乘积都为正，但用原幅度比直接预测零差误差更大。合并至少一路未结束的样本时方向反转，需要分开看实测成败和纯预测的贡献。
+
 ## 逐时点账目
 
 | 共享方式 | 剩余步数 | 两路均未结束 | 只结束一路 | 两路均结束 | 未闭合对中方向正确 / 相反 / 零乘积 |
@@ -113,6 +115,29 @@ def calibration(root):
     print('相乘为零也包括两路最终成败相同的情况。冻结校验不等于训练中策略持续改变时的准确率。')
     print()
     print('[逐批计数](bootSamples85.json) · [统计量](bootStats85.json) · [段末测量](action_boot.py) · [重抽代码](action_stats.py)')
+
+    from action_scale import main
+    s=main(root)
+    assert s==json.loads((root/'bootScale85.json').read_bytes())
+    assert (raw[:,:,0,2]>2*raw[:,:,0,1]).all()
+    print(f"""
+## 两路未结束时缩小估计差
+
+以下为已看过合计后的探索。只在两路都未结束时拟合，前 48 批按后段类型分别取 c=ΣXY/ΣX²，再限制在 0 到 1。后 48 批比较 cX、X 和 0。误差为预测最终两路成败差的均方误差，表中误差及差值均乘 1,000。系数固定，后段两种配对同时重抽 10,000 次，种子 {s['seed']}，四项同时临界倍数 {s['critical']:.5f}。
+
+| 后段 | 系数 | 留出对数 | 猜零 | 原幅 | 缩小 | 缩小减原幅 | 缩小减猜零 |
+|---|---:|---:|---:|---:|---:|---:|---:|""")
+    for j,key in enumerate(('AB','AC')):
+        comp=s['comparisons']
+        orig=comp[key+'_scaled_minus_raw']
+        zero=comp[key+'_scaled_minus_zero']
+        assert orig['interval'][1]<0. and (zero['interval'][1]<0.)==(j==1)
+        a,b,c=[1000.*x[j] for x in s['mse']]
+        print(f"| {labels[j]} | {s['coef'][j]:.3f} | {fmt(s['held'][j][0])} | {a:.3f} | {b:.3f} | {c:.3f} | {show(orig,1000.)} | {show(zero,1000.)} |")
+    print()
+    print('两组缩小后都比原幅好。与猜零相比，独立后段略好，后段共享未分清。这里的 0 只代表不添加成功差，基础策略梯度仍保留。此项不改变四组事先定好的训练设置。')
+    print()
+    print('[缩放复算](action_scale.py) · [分批结果](bootScale85.json)')
 
 
 if __name__=='__main__':
