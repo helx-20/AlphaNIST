@@ -8,7 +8,7 @@ from future_stats import TESTS,MAIN,BOTH,AXES,NAMES,COUNT,REPS,SEED,describe
 from control_fit import WIDTH,PENALTY,CUTOFF
 from future_report import CODE,NEW,MODEL,CENTER
 
-INDEX={'pilot':(26910,4),'fit':(26100,96),'formal':(26100,288)}
+INDEX={'pilot':(26910,4),'fit':(26100,96),'formal':(26100,192)}
 
 
 def compare(a,b):
@@ -70,8 +70,8 @@ def validate(folder):
     rec=d['records'][192:]
     y=d['held']
     u=np.asarray(y['measure'])
-    assert u.shape==(192,COUNT) and np.isfinite(u).all()
-    expected=np.asarray([[v['reference'],v['births'],v['steps']] for v in rec]).reshape(192,2,3).sum(1)
+    assert u.shape==(96,COUNT) and np.isfinite(u).all()
+    expected=np.asarray([[v['reference'],v['births'],v['steps']] for v in rec]).reshape(96,2,3).sum(1)
     np.testing.assert_array_equal(u[:,[0,7,26]],expected)
     assert y['reference']==sum(r['reference'] for r in rec)
     assert y['openings']==sum(r['births'] for r in rec)
@@ -122,7 +122,7 @@ def render(p,f,q,sig):
     print()
     print('## 同一份分裂名单')
     print()
-    print(f"192 个留出双卡批共有 {d['reference']:,} 个独立参照开局、{d['openings']:,} 个候选新开局，选中 {sel:,} 个副本。每个参照局平均 {d['C']:.3f} 步。额外步数平摊到每个候选新开局为 {d['D']:.3f} 步。")
+    print(f"按[缩减后的方案](FAILURE_OPT_CN.md)，首段 96 个留出双卡批共有 {d['reference']:,} 个独立参照开局、{d['openings']:,} 个候选新开局，选中 {sel:,} 个副本。每个参照局平均 {d['C']:.3f} 步。额外步数平摊到每个候选新开局为 {d['D']:.3f} 步。")
     print()
     print('N 保留原始优势，B 扣当前状态能预见的误差，H 扣后续动作噪声带来的误差，BH 把两项都扣掉。后缀 0 表示不分裂，1 表示分裂。每列以相同尺度下 N0 为 100，越低越好。')
     print()
@@ -141,7 +141,7 @@ def render(p,f,q,sig):
     for key in TESTS:
         print('| '+labels.get(key,key.replace('-','−'))+' | '+' | '.join(cell(v[key][k]) for k in AXES)+' |')
     print()
-    print(f"两段留出数据各 96 批，段内按双卡批配对重抽 10,000 次。{s['defined']} 项可计算区间，95% 同时区间临界倍数 {s['critical']:.5f}。主比较和合用判断分别要求组内每一项原始上端小于零且固定 Adam 分母下端不大于零。退化项不作判定。")
+    print(f"只使用首个留出段，段内按双卡批配对重抽 10,000 次。{s['defined']} 项可计算区间，95% 同时区间临界倍数 {s['critical']:.5f}。主比较和合用判断分别要求组内每一项原始上端小于零且固定 Adam 分母下端不大于零。退化项不作判定。")
     print()
     print('## 为什么校正会改变分裂收益')
     print()

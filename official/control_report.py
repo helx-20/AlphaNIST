@@ -74,7 +74,7 @@ def run(jobs,root,work,mode,decision,gate,expected):
         assert all(h[k]==json.loads(json.dumps(v)) for k,v in common.items())
         assert h['mode']=='fit' and h['count']==96 and h['prior']==priors
         priors['fit']=expected[2]
-    parts={'pilot':(('Pilot',PILOT),),'fit':FORMAL[:1],'formal':FORMAL}[mode]
+    parts={'pilot':(('Pilot',PILOT),),'fit':FORMAL[:1],'formal':FORMAL[:2]}[mode]
     n=4 if pilot else 96
     records=[]
     proofs=[]

@@ -9,7 +9,7 @@ def fixture():
     z=[]
     truth=[]
     fit=dict(constant=.4,weighted=.15)
-    for i in range(192):
+    for i in range(96):
         raw=rng.normal(size=(18,2,3,7))
         raw[:,:,0]+=raw[:,:,2]*.7+raw[:,:,1]*.2
         forks=raw[:3].copy()+rng.normal(size=(3,2,3,7))*.4

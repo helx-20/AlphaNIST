@@ -54,11 +54,10 @@ def scores(x,fit):
 
 
 def bootstrap(x,fit):
-    assert x.shape==(192,COUNT)
+    assert x.shape==(96,COUNT)
     rng=np.random.default_rng(SEED)
     sample=np.zeros((REPS,COUNT))
-    for a in np.split(x,2):
-        sample+=rng.multinomial(96,np.full(96,1/96.),size=REPS)@a
+    sample+=rng.multinomial(96,np.full(96,1/96.),size=REPS)@x
     real=scores(x.sum(0,keepdims=True),fit)[0][0]
     sim=scores(sample,fit)[0]
     assert sim.shape==(REPS,len(TESTS),2) and np.isfinite(sim).all()
@@ -84,7 +83,7 @@ def bootstrap(x,fit):
 
 def describe(x,fit,formal):
     x=np.asarray(x,dtype=float)
-    assert x.shape==(192 if formal else 4,COUNT)
+    assert x.shape==(96 if formal else 4,COUNT)
     total=x.sum(0)
     gap,j,C,D,V,G,uni=scores(total[None,:],fit)
     diag={}

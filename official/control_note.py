@@ -8,7 +8,7 @@ from control_stats import TESTS,MAIN,AXES,NAMES,COUNT,REPS,SEED,describe
 from control_fit import WIDTH,PENALTY,CUTOFF
 from control_report import CODE,NEW,MODEL,CENTER
 
-INDEX={'pilot':(25910,4),'fit':(25100,96),'formal':(25100,288)}
+INDEX={'pilot':(25910,4),'fit':(25100,96),'formal':(25100,192)}
 
 
 def compare(a,b):
@@ -58,8 +58,8 @@ def validate(folder):
     rec=d['records'][192:]
     y=d['held']
     u=np.asarray(y['measure'])
-    assert u.shape==(192,COUNT) and np.isfinite(u).all()
-    expected=np.asarray([[v['reference'],v['births'],v['steps']] for v in rec]).reshape(192,2,3).sum(1)
+    assert u.shape==(96,COUNT) and np.isfinite(u).all()
+    expected=np.asarray([[v['reference'],v['births'],v['steps']] for v in rec]).reshape(96,2,3).sum(1)
     np.testing.assert_array_equal(u[:,[0,7,26]],expected)
     assert y['reference']==sum(r['reference'] for r in rec)
     assert y['openings']==sum(r['births'] for r in rec)
@@ -108,7 +108,7 @@ def render(p,f,q,sig):
     print()
     print('## 同一批开局的对照')
     print()
-    print(f"192 个留出双卡批共有 {d['reference']:,} 个独立参照开局、{d['openings']:,} 个候选开局，选中 {sel:,} 个副本。参照每局平均 {d['C']:.3f} 步，副本平均摊到每个候选开局 {d['D']:.3f} 步。")
+    print(f"按[缩减后的方案](FAILURE_OPT_CN.md)，首段 96 个留出双卡批共有 {d['reference']:,} 个独立参照开局、{d['openings']:,} 个候选开局，选中 {sel:,} 个副本。参照每局平均 {d['C']:.3f} 步，副本平均摊到每个候选开局 {d['D']:.3f} 步。")
     print()
     print('N 保留原始优势。M 减拟合批的加权优势均值。K 减使整局原始方差最小的拟合常数。B 用含截距的状态校正。0 为不分裂，1 为同一份分裂名单。下表每列以该尺度的 N0 为 100，越小越好。')
     print()
@@ -127,7 +127,7 @@ def render(p,f,q,sig):
         label={'interaction':'(B1−B0)−(N1−N0)','B1-uniform':'B1 相对均匀开局'}.get(key,key.replace('-','−'))
         print('| '+label+' | '+' | '.join(cell(v[key][k]) for k in AXES)+' |')
     print()
-    print(f"在两个留出段内分别按双卡批重抽 10,000 次，两种尺度共用编号。{s['defined']} 项可计算区间，95% 同时区间的临界倍数为 {s['critical']:.5f}。三项主比较都要求原始上端小于零且固定 Adam 分母下端不大于零。区间退化则不作判定。")
+    print(f"在首个留出段内按双卡批重抽 10,000 次，两种尺度共用编号。{s['defined']} 项可计算区间，95% 同时区间的临界倍数为 {s['critical']:.5f}。三项主比较都要求原始上端小于零且固定 Adam 分母下端不大于零。区间退化则不作判定。")
     print()
     print('## 拟合和交叉项核查')
     print()
