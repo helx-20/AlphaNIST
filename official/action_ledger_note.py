@@ -200,4 +200,7 @@ if __name__=='__main__':
     root=Path(sys.argv[1])
     assert len(sys.argv)==3 and sys.argv[2] in ('76','80')
     seeds=(74,76) if sys.argv[2]=='80' else (74,)
+    from action_time import render as clock_report
     render([ledger(root,u) for u in seeds],[(76+2*(u-74),f'actionEndpointsS{u}U4000.json') for u in seeds])
+    print()
+    clock_report(root,seeds)
