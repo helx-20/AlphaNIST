@@ -31,6 +31,30 @@ class EndIndex:
         return self.code[pos]
 
 
+def population(idx,j):
+    """Sensitivity only. Original candidate lanes retain their ordinary action marginal."""
+    take=j.on_pool&j.window
+    step=j.clocks(take)
+    reason=idx.at(j.start[take],j.lane[take],step)
+    w=j.weight[j.slot[take]].astype(float)
+    assert ((reason!=2)|(step==350)).all() and (w>0).all()
+    return np.stack([np.array([ok.sum(),step[ok].sum(),w[ok].sum(),w[ok]@w[ok]])
+                     for ok in [reason==k for k in range(3)]])
+
+
+def incidence(out):
+    """Gain in affected roots vs a random single path from the same pair."""
+    assert out.ndim==2 and out.shape[1]==3 and np.isin(out,(0,1,2)).all()
+    fail=out!=0
+    extra=[]
+    for i,j in [(0,1),(0,2),(1,2)]:
+        a,b=fail[:,i],fail[:,j]
+        change=(a|b).sum()-(a.sum()+b.sum())/2
+        assert change==(a!=b).sum()/2
+        extra.append(change)
+    return np.array([extra[0],(extra[1]+extra[2])/2])
+
+
 def identify(f,j,q):
     a=f['failure']
     idx=EndIndex(a['end'].numpy(),a['bits'].numpy(),f['resets'].numpy())
@@ -63,7 +87,7 @@ def identify(f,j,q):
     assert (j.start[pos]<=times).all() and (j.end[pos]==times+q['steps'][:,0]).all()
     w=j.weight[j.slot[pos]].astype(np.float64)
     assert (w>0).all() and np.isfinite(w).all()
-    return code,w,idx.overlap
+    return code,w,idx.overlap,population(idx,j)
 
 
 def binary(out,steps,w):

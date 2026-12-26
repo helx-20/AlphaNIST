@@ -27,7 +27,16 @@ def run():
     rejects(lambda:EndIndex(end,bits+1,reset))
     rejects(lambda:EndIndex(end,bits,reset[:-1]))
     rejects(lambda:EndIndex(end[::-1],bits,reset))
+    from failure_bits import population,incidence
+    from types import SimpleNamespace
+    mini=SimpleNamespace(on_pool=np.ones(5,bool),window=np.array([1,0,1,1,0],bool),
+                         start=times,lane=lanes,clocks=lambda mask:spans[mask],
+                         weight=np.array([2.,.5,1.]),slot=np.array([1,0,0,2,1]))
+    np.testing.assert_array_equal(population(a,mini),[[1,1,.5,.25],[1,1,2.,4.],[1,350,1.,1.]])
     rows=np.array(list(product(range(3),repeat=3)))
+    np.testing.assert_array_equal(incidence(rows),[6.,6.])
+    np.testing.assert_array_equal(incidence(np.array([[0,1,0]])),[.5,.25])
+    np.testing.assert_array_equal(incidence(np.array([[2,1,0]])),[0.,.5])
     w=np.linspace(.17,1.99,len(rows))
     lengths=np.arange(1,rows.size+1).reshape(-1,3)
     x=binary(rows,lengths,w)
