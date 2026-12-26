@@ -45,6 +45,9 @@ def verify(root):
     age=lanes*0
     flags=torch.zeros(n,dtype=torch.bool,device=device)
     count=0
+    gen=torch.Generator(device=device)
+    zero=torch.zeros((n,8),device=device)
+    ones=torch.ones_like(zero)
     for t in range(64):
         if t in (8,32):
             left=0 if t==8 else 500
@@ -60,7 +63,26 @@ def verify(root):
         transformed=paired.act(t,alg,lambda x:PPO.act(alg,x),batch,roots,age)
         assert torch.equal(state(device),after)
         changed=(raw!=transformed).any(dim=1)
-        assert torch.equal(changed,paired.copy)
+        # Rebuild the direction with the designed lane numbers only.
+        oracle=flags.clone()
+        index=lanes.clone()
+        if 8<=t<32:
+            oracle[100:140]=True
+            index[100:140]=lanes[:40]
+        if t>=32:
+            oracle[101:140:2]=True
+            index[101:140:2]=lanes[1:40:2]
+        if 32<=t<47:
+            oracle[100:180:2]=True
+            index[100:180:2]=lanes[500:540]
+        assert torch.equal(changed,oracle) and torch.equal(oracle,paired.copy)
+        # A within-mask source permutation would also preserve the count.
+        eps=torch.normal(zero,ones,generator=gen.set_state(before))
+        assert torch.equal(gen.get_state(),after)
+        mu,sd=alg.transition.distribution_params
+        assert torch.equal(raw,mu+sd*eps)
+        eps[oracle]=-eps[index[oracle]]
+        assert torch.equal(transformed,mu+sd*eps)
         count+=int(changed.sum())
         done=flags.clone()
         if t==31:
