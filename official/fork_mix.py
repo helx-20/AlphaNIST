@@ -130,6 +130,12 @@ def rank(folder,r,cut,span):
     return mass,windows(at,slot,tasks,moves,failed,cut,span)
 
 
+def job_stem(group,tag,seed,n):
+    assert tag in ARMS[group] and seed in (74,76) and n in (36,4000)
+    disk='riskretry' if (group,tag,seed)==(89,'riskmean',76) else tag
+    return f'Renew{disk.capitalize()}S{seed}U{n}'
+
+
 def collect(root,group,seed=74,n=4000):
     import torch
     torch.set_num_threads(2)
@@ -137,7 +143,7 @@ def collect(root,group,seed=74,n=4000):
     cut,span=(64000,3200) if n==4000 else (512,512)
     results={}
     for tag in ARMS[group]:
-        stem=f'Renew{tag.capitalize()}S{seed}U{n}'
+        stem=job_stem(group,tag,seed,n)
         file=Path(stem+'.json')
         r=json.loads(file.read_bytes())
         assert r['stem']==stem and r['solver_faults']==0 and r['entropy_on']==n and r['ticks']==32*n

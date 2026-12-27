@@ -92,10 +92,16 @@ def rank(folder,tag,n,r,p):
                 noise_steps=int(z['tail_steps'].sum()) if s['shared'] else 0)
 
 
+def job_stem(tag,first,n):
+    assert tag in ARMS and first in (74,76) and n in (36,4000)
+    disk='riskretry' if (tag,first)==('riskmean',76) else tag
+    return f'Renew{disk.capitalize()}S{first}U{n}'
+
+
 def verify(r,tag,first,n):
     assert first in (74,76) and n in (36,4000) and tag in ARMS
     k=72 if first==74 else 76
-    assert r['stem']==f'Renew{tag.capitalize()}S{first}U{n}' and r['age']==1000*k+n
+    assert r['stem']==job_stem(tag,first,n) and r['age']==1000*k+n
     assert r['method']=='growtree' and r['arm']=='tree' and r['limit']==40
     assert r['updates']==r['entropy_on']==n and r['entropy_off']==r['solver_faults']==0
     assert r['parent']==r['start'] and r['ranking']==('1+p*(1-p)' if tag=='riskmean' else '1+1e6*sum(b^2)')
@@ -121,7 +127,7 @@ def run(root,first,n):
     torch.set_num_threads(2)
     bundle={}
     for tag in ARMS:
-        name=f'Renew{tag.capitalize()}S{first}U{n}'
+        name=job_stem(tag,first,n)
         f=Path(name+'.json')
         r=json.loads(f.read_bytes())
         verify(r,tag,first,n)

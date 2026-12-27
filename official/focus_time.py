@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 import numpy as np
 from renew_time import read_log
-from focus_train_end import ARMS,verify,digest
+from focus_train_end import ARMS,verify,digest,job_stem
 
 RUNS=('plain','warnbase','warnloss',*ARMS)
 TITLE=('不分裂','A 风险','C 风险加成败差','E 动作','F 动作加成败差','G 动作加线性项','H 风险加线性项')
@@ -14,6 +14,8 @@ STEPS=2*4096*32*4000
 
 def name(tag,s):
     assert s in (74,76) and tag in RUNS
+    if tag in ARMS:
+        return job_stem(tag,s,4000)
     return ('SearchGrowplain' if tag=='plain' else 'Renew'+tag.capitalize())+f'S{s}U4000'
 
 
@@ -60,7 +62,9 @@ def read(root,s,names=RUNS):
 def collect(root,s):
     p=root/f'redoHoursS{s}.json'
     x=load(p)
-    assert x['code']==digest(root/'focus_time.py') and x['parser']==digest(root/'renew_time.py')
+    # The audited S74 receipt predates H's second-stage retry.
+    code='dad6fedb1247a6eb9d1837904f3b048ea5358249004924431077093cdb743ba8' if s==74 else digest(root/'focus_time.py')
+    assert x['code']==code and x['parser']==digest(root/'renew_time.py')
     assert x['first']==s and x['steps']==STEPS and tuple(x['records'])==RUNS
     for tag,v in x['records'].items():
         check(root,tag,s,v)

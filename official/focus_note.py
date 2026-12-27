@@ -88,6 +88,9 @@ def load(root):
         assert d['start']==72000 and len(d['pairs'])==21
         assert all(len(r['logs'])==len(r['models'])==7 for r in d['records'])
         assert d['order']==[native.label(m,k) for m in METHODS]
+        if k>76:
+            assert d['files']['FOCUS_RETRY_CN.md']==native.retry.PLAN==digest(root/'FOCUS_RETRY_CN.md')
+            native.link_retry(k,d['training'],read(root/native.reference(76)))
         z=read(root/f'redoMotion{k}.json')
         assert z['age']==k and z['samples']==9600 and set(z['rows'])==set(METHODS)
         assert z['code']==digest(root/'focus_motion.py')
@@ -193,7 +196,7 @@ def render(stats,book,times,root):
 
 所有组从同一个 72,000 轮模型继续开熵训练，各用 {book['E']['steps']:,} 个仿真步，分两段各 4,000 轮。每个模型复用同一批五库的 102,400 局，保留各自的动作噪声，七关节限幅 0.9，限时 15 秒。只算没有安全失败的成功。**没有把推理时的额外修正加到这些模型上。** 以下区间只涵盖测试初态抽样，无法反映更换训练种子的波动。
 
-E、G 按[复跑规则](FOCUS_REDO_CN.md)各取一条从 72,000 轮开始的完整曲线。早期漂移和[限幅诊断](FOCUS_CAP_RESULT_CN.md)用的 E、G 是首次训练的模型，只用于查明原因。另见[训练中各任务的构成变化](FOCUS_MIX80_CN.md)。
+E、G 按[复跑规则](FOCUS_REDO_CN.md)各取一条从 72,000 轮开始的完整曲线。H 在 76,000 轮保留原父模型，四个后续点评测均来自[第二段复跑](FOCUS_RETRY_CN.md)。早期漂移和[限幅诊断](FOCUS_CAP_RESULT_CN.md)用的 E、G 是首次训练的模型，只用于查明原因。另见[训练中各任务的构成变化](FOCUS_MIX80_CN.md)。
 
 ![五库原始曲线和组间配对差](focus89.png)
 

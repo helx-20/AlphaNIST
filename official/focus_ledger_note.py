@@ -4,7 +4,7 @@ from pathlib import Path
 from math import sqrt
 import numpy as np
 from action_train_end import FIELDS,TALLY,check_sum
-from focus_train_end import ARMS,LINEAR,FIELDS_U,PREVIOUS,BUNDLE,TASKS,RESULT,LEFT,W,MARGIN,digest,verify
+from focus_train_end import job_stem,ARMS,LINEAR,FIELDS_U,PREVIOUS,BUNDLE,TASKS,RESULT,LEFT,W,MARGIN,digest,verify
 
 IDS=dict(zip(ARMS,'EFGH',strict=True))
 NAMES=('大齿轮','16 毫米方销','12 毫米方销','8 毫米圆杆','RJ45')
@@ -59,13 +59,14 @@ def ledger(root,first,n=4000):
     f=root/f'redoEndpointsS{first}U{n}.json'
     data=read(f)
     assert digest(root/'FOCUS_TRAIN_CN.md')==LOCK
-    assert data['code']==digest(root/'focus_train_end.py') and data['previous']==PREVIOUS
+    code='4ea6a74cde2f47ec3faf387fbe173ed5c183a23dd8f753ac80a326c1cd326554' if first==74 else digest(root/'focus_train_end.py')
+    assert data['code']==code and data['previous']==PREVIOUS
     assert digest(root/'action_train_end.py')==PREVIOUS
     assert data['first']==first and data['updates']==n and data['margin']==MARGIN
     assert tuple(data['groups'])==ARMS and tuple(data['tasks'])==TASKS and tuple(data['labels'])==RESULT
     records={}
     for tag,z in data['groups'].items():
-        name=f'Renew{tag.capitalize()}S{first}U{n}'
+        name=job_stem(tag,first,n)
         path=root/(name+'.json')
         assert z['stem']==name and digest(path)==z['proof']
         r=read(path)
@@ -154,6 +155,9 @@ def render(batch):
     print()
     print(f"E 和 G 使用[完整复跑](FOCUS_REDO_CN.md)记录。四组从相同的 72,000 轮模型到 {end:,},000 轮，每组训练 {s['E']['steps']:,} 步。E、F、G 按动作敏感度选源，H 按风险选源。E 没有附加项，F 给前八步加成败差。G 和 H 给每步都加线性动作项。全部按[预先登记的方式](FOCUS_TRAIN_CN.md)训练。")
     print()
+    if end==80:
+        print('H 后四点全部来自[同一父模型的整段复跑](FOCUS_RETRY_CN.md)，首段保持不变。')
+        print()
     print('## 训练中实际发生的分裂')
     print()
     print('只在分裂时点距本段末尾至少 350 步的配对上比较最终结局。两路一成一败才算分歧，两路失败类型不同仍算同为失败。以下分歧还包括后续噪声和仿真分歧的影响。它们不能单独说明前八步重要。')

@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import sys
 import numpy as np
-from fork_mix import ARMS,COUNT,W,TASKS,validate,decompose,digest
+from fork_mix import job_stem,ARMS,COUNT,W,TASKS,validate,decompose,digest
 
 NAMES=('大齿轮','16 毫米方销','12 毫米方销','8 毫米圆杆','RJ45')
 IDS={89:'EFGH',93:'IJKL'}
@@ -17,14 +17,15 @@ def read(p):
 def load(root,group,seed):
     f=f'{PREFIX[group]}MixS{seed}U4000.json'
     data=read(root/f)
-    assert data['code']==digest(root/'fork_mix.py')
+    code='3240a29204ef2f1fa3ec4702c2bac1a7f474b4ffca39ba19e77be3f7c5d5bfa0' if (group,seed)==(89,74) else digest(root/'fork_mix.py')
+    assert data['code']==code
     assert tuple(data['tasks'])==TASKS and tuple(data['fields'])==COUNT
     assert (data['group'],data['seed'],data['updates'],data['cut'],data['span'])==(group,seed,4000,64000,3200)
     assert tuple(data['runs'])==ARMS[group]
     out={}
     for t,i in zip(ARMS[group],IDS[group],strict=True):
         r=data['runs'][t]
-        assert r['file']==f'Renew{t.capitalize()}S{seed}U4000.json'
+        assert r['file']==job_stem(group,t,seed,4000)+'.json'
         path=root/r['file']
         assert digest(path)==r['source']
         receipt=read(path)
@@ -65,6 +66,9 @@ def render(root,group,end):
     p('# 更新开局抽样表前后，训练成功率为什么会变？')
     p()
     if group==89:
+        if end==80:
+            p('H 的第二段取[完整复跑](FOCUS_RETRY_CN.md)记录。')
+            p()
         p('E 只按动作敏感度选源，F 在 E 上增加两路成败差。G 和 H 都在每步加入线性动作项，G 按动作敏感度选源，H 按风险选源。')
     else:
         p('I、J 使用全维反馈，K、L 使用方向反馈。I、K 的目标是起点均值，J、L 的目标是沿起点建议移动一步。')
