@@ -73,7 +73,8 @@ def run(root):
                     right=d+'_'+n
                     net=p[left]['clean']['net'] if left in p else -p[right]['clean']['net']
                     np.testing.assert_allclose(stats['items'][key]['pp'],net/1024.,rtol=0,atol=1.e-10)
-    return dict(**sheet,seal=native.LOCK,pairs=pairs,stats=stats)
+    from aim_switch import cells
+    return dict(**sheet,seal=native.LOCK,pairs=pairs,stats=stats,switches=cells(raw))
 
 
 if __name__=='__main__':

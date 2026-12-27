@@ -261,6 +261,10 @@ E 和 G 两个对照沿用[完整复跑曲线](FOCUS_REDO_CN.md)。
         line(HEAD[i],*(cell(ix[m+'_'+h],4) for h in KEYS),result)
     from action_parts import report as parts
     parts(c,IDS,LEGEND,frame,line,diffs,stats,EFFECTS)
+    if root is not None:
+        from aim_switch import report as switches
+        detail=read(root/'aimFull80.json')
+        switches(detail['switches'],detail['pairs'],totals[0],frame,line)
     p('\n## 哪些任务改变了成功率')
     p('\n每格为八个检查点的平均局数差。每个任务每个检查点有 20,480 局，负值表示减少。安全失败优先，故右三列相加为零。下表只作描述。')
     frame('比较','任务','成功','安全失败','纯超时')
