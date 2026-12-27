@@ -111,7 +111,7 @@ def load(root):
             assert abs(sum(q['executed7']['motion']**2/5 for q in v['metrics'][1:])-obs['executed7']['motion']**2)<1.e-9
             assert z['seal']==native.LOCK and len(v['axis'])==6
             if j<3:
-                old=f'focusMotion{k}.json'
+                old=f'redoMotion{k}.json'
                 assert z['files']=={old:digest(root/old)}
                 assert {key:value for key,value in v.items() if key!='axis'}==read(root/old)['rows'][m]
                 assert row==prior['totals'][n] and t==prior['training'][n]
@@ -229,6 +229,8 @@ def render(stats,book,times,root):
         p(f"\n**{name}（{key}）**。{verdict(stats,key,ctrl)}。相对同类零目标（{ctrl}）、只按动作选源（E）、不分裂（P）的八点平均差依次为 "+'、'.join(cell(ix[key+'_'+b+'_mean'],4) for b in (ctrl,'E','P'))+' 个百分点。')
     p(f"""
 从相同的 72,000 轮策略出发，开熵续训两段各 4,000 轮，每组 {book['I']['steps']:,} 个仿真步。每个检查点用相同五库的 102,400 局。保留策略自己的噪声，七关节限幅 0.9，要求 15 秒内成功且没有安全失败。测试时只使用训练得到的策略，未附加任何动作修正。区间只覆盖测试初态抽样，未覆盖训练种子的差异。
+
+E 和 G 两个对照沿用[完整复跑曲线](FOCUS_REDO_CN.md)。
 
 ![原始成功率和同轮配对差](aim93.png)
 

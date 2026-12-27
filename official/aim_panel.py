@@ -25,7 +25,7 @@ HERE=src.HERE
 AGES=old.AGES
 NEW=tuple(ACTIVE)
 assert NEW==('aimzero','aimstep','rayzero','raystep')
-REF=('plain','focusbase','focusmean')
+REF=('plain','baseredo','meanredo')
 ARMS=(*REF,*NEW)
 
 
@@ -78,6 +78,8 @@ def validate(a,train,previous):
         assert [z[0] for z in x['first']]==[z[0] for z in s['first']]
     if a<=76:
         assert previous is None
+        for m in NEW:
+            old.check_stream(train[label(m,a)]['actions'])
         assert all(s[k]==v[k]==b[k] for v in fresh for k in ('parent','receipt','first','initial'))
     else:
         assert previous and len({r['receipt'] for r in train.values()})==len(ARMS)
@@ -127,7 +129,7 @@ def collect(root,a):
         for k,col in [('clean','by_task'),('safety','safety'),('timeout','timeout')]:
             assert z[k].sum((0,2)).tolist()==ans['totals'][n][col]
         panel[m]=z
-    for k in ('focusbase_plain','focusmean_plain','focusmean_focusbase'):
+    for k in ('baseredo_plain','meanredo_plain','meanredo_baseredo'):
         l,r=k.split('_')
         assert pair(panel[l],panel[r])==d['pairs'][k]
     ans['pairs']={f'{x}_{y}':pair(panel[x],panel[y]) for j,x in enumerate(ARMS)

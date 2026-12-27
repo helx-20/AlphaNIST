@@ -88,7 +88,7 @@ def load(root):
         assert d['start']==72000 and len(d['pairs'])==21
         assert all(len(r['logs'])==len(r['models'])==7 for r in d['records'])
         assert d['order']==[native.label(m,k) for m in METHODS]
-        z=read(root/f'focusMotion{k}.json')
+        z=read(root/f'redoMotion{k}.json')
         assert z['age']==k and z['samples']==9600 and set(z['rows'])==set(METHODS)
         assert z['code']==digest(root/'focus_motion.py')
         if times:
@@ -104,7 +104,7 @@ def load(root):
             assert len(v['sd'])==8 and min(v['sd'])>0 and len(v['metrics'])==6
             obs=v['metrics'][0]
             assert abs(sum(q['executed7']['motion']**2/5 for q in v['metrics'][1:])-obs['executed7']['motion']**2)<1.e-9
-            if i==0 and j>=3:
+            if i==0 and m in ('focuspair','riskmean'):
                 assert base[IDS[j]][1][1000]['original']==obs
             assert row['success']==c[0,:,j,i].sum()
             for h,name in enumerate(('by_task','safety','timeout')):
@@ -193,6 +193,8 @@ def render(stats,book,times,root):
 
 所有组从同一个 72,000 轮模型继续开熵训练，各用 {book['E']['steps']:,} 个仿真步，分两段各 4,000 轮。每个模型复用同一批五库的 102,400 局，保留各自的动作噪声，七关节限幅 0.9，限时 15 秒。只算没有安全失败的成功。**没有把推理时的额外修正加到这些模型上。** 以下区间只涵盖测试初态抽样，无法反映更换训练种子的波动。
 
+E、G 按[复跑规则](FOCUS_REDO_CN.md)各取一条从 72,000 轮开始的完整曲线。早期漂移和[限幅诊断](FOCUS_CAP_RESULT_CN.md)用的 E、G 是首次训练的模型，只用于查明原因。另见[训练中各任务的构成变化](FOCUS_MIX80_CN.md)。
+
 ![五库原始曲线和组间配对差](focus89.png)
 
 ## 分开看选源和更新
@@ -209,7 +211,7 @@ A、P、C 复用[原先的轨迹](ACTION_RESULT_CN.md)，E、F、G、H 是这次
     frame('千轮',*(IDS[j] for j in LEGEND),'E − A，局','G − E，局','G − P，局')
     for i,k in enumerate(AGES):
         y=totals[0,:,i]
-        line(f'[{k}](focusPoint{k}.json)',*(f'{q:.3f}%' for q in rates[list(LEGEND),i]),
+        line(f'[{k}](redoPoint{k}.json)',*(f'{q:.3f}%' for q in rates[list(LEGEND),i]),
              *(f'{y[a]-y[b]:+,}' for a,b in LINES[:3]))
     y=totals[0].mean(1)
     line('八点平均',*(f'{v:.4f}%' for v in rates[list(LEGEND)].mean(1)),*(f'{y[a]-y[b]:+.2f}' for a,b in LINES[:3]))
@@ -233,7 +235,7 @@ A、P、C 复用[原先的轨迹](ACTION_RESULT_CN.md)，E、F、G、H 是这次
     p('\n[前千轮重放](FOCUS_DRIFT_CN.md)显示，局部建议的长度有限，累积的策略位移可能很大。以下沿用相同 9,600 个历史输入，计算七关节限幅后的期望动作相对 72 千轮的改变。逐维按起点标准差折算，再取向量长度的均方根。它解释同一输入给出什么动作，未度量线上状态分布。')
     frame('千轮',*(IDS[j] for j in LEGEND))
     for i,k in enumerate(AGES):
-        line(f'[{k}](focusMotion{k}.json)',*(f'{v:.3f}' for v in z[i,list(LEGEND),0]))
+        line(f'[{k}](redoMotion{k}.json)',*(f'{v:.3f}' for v in z[i,list(LEGEND),0]))
     p('\n80 千轮时的投影占比是上表距离平方中可由起点的一次建议乘统一系数解释的部分。限幅列给出七个关节至少一个触及限幅的模型概率。KL 散度按八维限幅前的当前高斯分布相对起点计算，拆成均值项和噪声尺度项，夹爪列为按起点标准差折算的均值改变量均方根。')
     frame('组别','投影占比','限幅概率','均值项','尺度项','夹爪')
     for j in LEGEND:

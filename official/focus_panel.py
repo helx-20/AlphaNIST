@@ -15,7 +15,7 @@ from replica_metric import check_slots
 from state_risk import digest
 import action_panel as old
 import focus_source as src
-from focus_live import ARMS as ACTIVE
+import redo_source as repeat
 from slot_probe import read
 
 GATE='1c847d940007ec7b6ff06e7c61cbf540a9545421173c2f3d6062a511bc1d12b5'
@@ -24,14 +24,34 @@ PRIOR='actionFull80.json'
 PREV='889f87fa3df1654174094bfeedcf8b50bdac1229740ebfb62e4c37d040c06f53'
 HERE=src.HERE
 AGES=old.AGES
-NEW=tuple(ACTIVE)
-assert NEW==('focusbase','focuspair','focusmean','riskmean')
+NEW=('baseredo','focuspair','meanredo','riskmean')
+assert tuple(repeat.ARMS)==NEW[::2]
 REF=('warnbase','plain','warnloss')
 ARMS=(*REF,*NEW)
 
 
+RERUN='FOCUS_REDO_CN.md'
+REDO='2741d112468f83bacef510d4b52ef8a127ab767203028944a33a1787c09b78bc'
+STREAM='SearchGrowplainS74U4000.json'
+SEED_FILE='b750cbb49f412496fcd491dd120af97731c402bbf1174684f07f3f743676adb7'
+
+
+def check_stream(actions):
+    # A later physical action can differ after the first split. The draws must match.
+    assert digest(HERE/STREAM)==SEED_FILE
+    control=json.loads((HERE/STREAM).read_bytes())
+    assert control['stem']==STREAM[:-5] and control['updates']==4000
+    assert len(actions)==len(control['actions'])==2
+    for i,(x,y) in enumerate(zip(actions,control['actions'],strict=True)):
+        assert len(x['before'])==len(x['after'])==len(x['actions'])==32
+        assert x['seed']==y['seed']==74+i and x['actions'][0]==y['actions'][0]
+        assert all(x[k]==y[k] for k in ('before','after','update'))
+
+
 def origin(m,a):
     assert a in AGES and m in ARMS
+    if m in repeat.ARMS:
+        return repeat
     return src if m in NEW else old.origin(m,a)
 
 
@@ -41,7 +61,7 @@ def label(m,a):
 
 def reference(a):
     assert a in AGES
-    return Path(f'focusPoint{a}.json')
+    return Path(f'redoPoint{a}.json')
 
 
 def originals():
@@ -49,6 +69,7 @@ def originals():
     assert old_panel['gate']==digest(src.REPO/src.GATE)==GATE
     assert old_panel['seal']==old.LOCK and set(old_panel['pairs'])==set(map(str,AGES))
     assert digest(HERE/'FOCUS_TRAIN_CN.md')==LOCK
+    assert digest(HERE/RERUN)==REDO
     return old_panel
 
 
@@ -59,6 +80,9 @@ def evidence(a):
     verify(row)
     assert row['ages']==[a] and row['order']==[label(m,a) for m in ARMS]
     assert row['gate']==GATE and row['seal']==LOCK
+    assert row['files'][RERUN]==REDO==digest(HERE/RERUN)
+    if a<=76:
+        assert row['files'][STREAM]==SEED_FILE==digest(HERE/STREAM)
     return row
 
 
@@ -78,6 +102,8 @@ def validate(a,train,previous):
         assert [z[0] for z in x['first']]==[z[0] for z in s['first']]
     if a<=76:
         assert previous is None
+        for m in NEW:
+            check_stream(train[label(m,a)]['actions'])
         assert all(s[k]==v[k]==b[k] for v in fresh for k in ('parent','receipt','first','initial'))
     else:
         assert previous and len({r['receipt'] for r in train.values()})==len(ARMS)
@@ -89,6 +115,9 @@ def collect(root,a):
     d=originals()
     names=[label(m,a) for m in ARMS]
     files={PRIOR:digest(Path(PRIOR)),'FOCUS_TRAIN_CN.md':LOCK,'sprintGate76.json':GATE}
+    files[RERUN]=REDO
+    if a<=76:
+        files[STREAM]=SEED_FILE
     previous=None
     if a>76:
         previous=evidence(76)

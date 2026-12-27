@@ -14,7 +14,7 @@ def fixture():
     vals={}
     for m,t in f.ORDER:
         p=.989+.0015*rng.standard_normal()
-        if m in ('focusmean','riskmean'):
+        if m in ('meanredo','riskmean'):
             p=.72+.015*rng.standard_normal()
         y=rng.random(slots.shape)
         r=(y>=p).astype(int)+(y>=.5*(1+p))
@@ -48,13 +48,14 @@ def test():
     reject(stats,lambda z:z['counts'][0][0].__setitem__(0,-1))
     reject(stats,lambda z:z['order'].reverse())
     q=f.read(Path(__file__).resolve().parent/'focusMotion73.json')
+    q['rows']=dict(zip(f.METHODS,q['rows'].values(),strict=True))
     fake_times=[dict(q,age=i) for i in f.AGES]
     report=io.StringIO()
     with patch('focus_note.runtime'),contextlib.redirect_stdout(report):
         f.render(stats,{'E':{'steps':2097152000}},fake_times,None)
     s=report.getvalue()
     for i in f.AGES:
-        assert s.count(f'(focusPoint{i}.json)')==1 and s.count(f'(focusMotion{i}.json)')==1
+        assert s.count(f'(redoPoint{i}.json)')==1 and s.count(f'(redoMotion{i}.json)')==1
     for i in f.EFFECTS:
         assert all(f.cell(stats['items'][i+'_'+h],4) in s for h in f.KEYS)
         assert all(f.cell(stats['items'][f'{i}_{j}']) in s for j in f.AGES)

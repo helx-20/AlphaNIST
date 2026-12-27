@@ -4,7 +4,7 @@ import numpy as np
 from probe_stats import intervals, AGES, RESULTS
 from sprint_stats import design,labels
 
-METHODS=('plain','focusbase','focusmean','aimzero','aimstep','rayzero','raystep')
+METHODS=('plain','baseredo','meanredo','aimzero','aimstep','rayzero','raystep')
 ORDER=tuple(product(METHODS,AGES))
 EFFECTS=('J_I','L_K','J_P','L_P','I_E','K_E','J_E','L_E','J_G','L_G','J_L','interaction')
 NAMES=tuple(f'{m}_{k}' for m,k in product(EFFECTS,labels(8)))

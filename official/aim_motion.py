@@ -65,7 +65,7 @@ def run(root,a):
     u,cap=direction(b)
     rows={}
     files={}
-    earlier=read(f'focusMotion{a}.json',files)
+    earlier=read(f'redoMotion{a}.json',files)
     assert earlier['inputs']==INPUT and earlier['initial']==BASE and earlier['age']==a
     assert earlier['code']==digest(HERE/'focus_motion.py')
     for m in ARMS:

@@ -14,7 +14,7 @@ def fixture():
     vals={}
     for m,t in f.ORDER:
         p=.989+.0015*rng.standard_normal()
-        if m in ('focusmean',):
+        if m in ('meanredo',):
             p=.72+.015*rng.standard_normal()
         y=rng.random(slots.shape)
         r=(y>=p).astype(int)+(y>=.5*(1+p))
