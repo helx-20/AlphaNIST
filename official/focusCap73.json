@@ -1,0 +1,5723 @@
+{
+ "files": {
+  "FOCUS_CAP_CN.md": "170ac46bf221d74ad37cca38134f739d195a5d8e620975554fb68ac99aeaf6d2",
+  "focusPoint73.json": "ad82eff042a34a315f34e74c6cb0b76373c94ee24e8012ee3d7fef0b4cc6ecf2",
+  "cap_source.py": "60a849c35ccb6217739aca4082b8657e1153987c9c31cc3ccedbb187da992857",
+  "cap_instrument.py": "7ff65b9d4ece2882ae79fddecc1b87ec89c7083c4a4b5514d3553ff1bbd6f498",
+  "evaluate.py": "310fa6c92500076645eccd835138dd66ad4358b98ee0e55330ac05e3bc0e3502",
+  "guard.py": "523566090bb2a6c50d38f367e45e9911a798cd98e56e71387c1d48e3f3348e41",
+  "cap_audit.py": "c61c39c0e641b38d2c1b3fa9421d70b24320cc4ee9633bf5906a8a6e4ecb1d64",
+  "focusTerminal73.json": "003ace23116c63d8b68c6d41b94fb87d573cd46fa7b8509c098acf2b3d9cf3af"
+ },
+ "age": 73000,
+ "task_names": [
+  "gear_mesh_large",
+  "peg_insert_16mm",
+  "peg_insert_12mm",
+  "rod_insert_8mm",
+  "rj45"
+ ],
+ "axis": [
+  "clean",
+  "safety",
+  "timeout"
+ ],
+ "arms": {
+  "focusbase": {
+   "banks": [
+    {
+     "seed": 2454100,
+     "bank": "1727fade06416cbb068da51629c87abd0cedefb3c05275aa7e72841d76b825b9",
+     "sha": "36ae6e41a071fb4021b3beaca7c62bf1a9076695a2aea9b9de973f0ebe63aaf8",
+     "old": {
+      "sha": "36ae6e41a071fb4021b3beaca7c62bf1a9076695a2aea9b9de973f0ebe63aaf8",
+      "record": "8564cdb0100df66a0f8a4f7d13ab021135e82e46dde377bbfbc58e58fbc0d09d",
+      "log": "8a357a752a740e748313791a6878ca9526a7f5c2b5dc3ff3c9bdb354110ef9e0",
+      "gpu": 1,
+      "summary": "667f9a066502cae5206e08c9f7b3ab479cb22db4642fac55908a54d23d4e7f4c"
+     },
+     "new": {
+      "sha": "36ae6e41a071fb4021b3beaca7c62bf1a9076695a2aea9b9de973f0ebe63aaf8",
+      "record": "ba080e2ce675d5e510a3603c52e9cc4f44786c51e75e27ce35e4425828def4a1",
+      "log": "dd45ba81d12b763fdffb54cb55497d9b16afa87049c7d10ac0352ecc8c374cc9",
+      "gpu": 1,
+      "summary": "980f387f64fe60e292ed58b93feebd5590107287c98d685a34e4bf8d521db42c"
+     },
+     "tasks": [
+      {
+       "n": 4096,
+       "table": [
+        [
+         3979,
+         45,
+         0
+        ],
+        [
+         40,
+         31,
+         0
+        ],
+        [
+         1,
+         0,
+         0
+        ]
+       ],
+       "old": [
+        4024,
+        71,
+        1
+       ],
+       "new": [
+        4020,
+        76,
+        0
+       ],
+       "time_to_hazard": {
+        "n": 0,
+        "same_later_none": [
+         0,
+         0,
+         0
+        ],
+        "joints": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "multi": 0,
+        "hazards": [
+         0,
+         0,
+         0
+        ],
+        "multi_hazard": 0,
+        "step_sum": 0,
+        "end_sum": 0
+       },
+       "all_episodes": {
+        "n": 4096,
+        "same_later_none": [
+         4,
+         2720,
+         1372
+        ],
+        "joints": [
+         22,
+         260,
+         142,
+         79,
+         15,
+         5,
+         2209
+        ],
+        "multi": 8,
+        "hazards": [
+         12,
+         48,
+         16
+        ],
+        "multi_hazard": 0,
+        "step_sum": 10622,
+        "end_sum": 98979
+       },
+       "changed_no_cross": 9,
+       "unmatched_length_no_cross": 591,
+       "steps": [
+        120566,
+        119382
+       ]
+      },
+      {
+       "n": 4096,
+       "table": [
+        [
+         4025,
+         50,
+         1
+        ],
+        [
+         16,
+         3,
+         0
+        ],
+        [
+         1,
+         0,
+         0
+        ]
+       ],
+       "old": [
+        4076,
+        19,
+        1
+       ],
+       "new": [
+        4042,
+        53,
+        1
+       ],
+       "time_to_hazard": {
+        "n": 0,
+        "same_later_none": [
+         0,
+         0,
+         0
+        ],
+        "joints": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "multi": 0,
+        "hazards": [
+         0,
+         0,
+         0
+        ],
+        "multi_hazard": 0,
+        "step_sum": 0,
+        "end_sum": 0
+       },
+       "all_episodes": {
+        "n": 4096,
+        "same_later_none": [
+         25,
+         3275,
+         796
+        ],
+        "joints": [
+         219,
+         425,
+         318,
+         5,
+         21,
+         4,
+         2353
+        ],
+        "multi": 45,
+        "hazards": [
+         32,
+         20,
+         1
+        ],
+        "multi_hazard": 0,
+        "step_sum": 16600,
+        "end_sum": 212870
+       },
+       "changed_no_cross": 0,
+       "unmatched_length_no_cross": 6,
+       "steps": [
+        217810,
+        213812
+       ]
+      },
+      {
+       "n": 4096,
+       "table": [
+        [
+         4040,
+         37,
+         2
+        ],
+        [
+         11,
+         4,
+         0
+        ],
+        [
+         1,
+         0,
+         1
+        ]
+       ],
+       "old": [
+        4079,
+        15,
+        2
+       ],
+       "new": [
+        4052,
+        41,
+        3
+       ],
+       "time_to_hazard": {
+        "n": 0,
+        "same_later_none": [
+         0,
+         0,
+         0
+        ],
+        "joints": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "multi": 0,
+        "hazards": [
+         0,
+         0,
+         0
+        ],
+        "multi_hazard": 0,
+        "step_sum": 0,
+        "end_sum": 0
+       },
+       "all_episodes": {
+        "n": 4096,
+        "same_later_none": [
+         40,
+         3152,
+         904
+        ],
+        "joints": [
+         301,
+         275,
+         215,
+         9,
+         14,
+         0,
+         2405
+        ],
+        "multi": 27,
+        "hazards": [
+         22,
+         19,
+         0
+        ],
+        "multi_hazard": 0,
+        "step_sum": 18008,
+        "end_sum": 220008
+       },
+       "changed_no_cross": 0,
+       "unmatched_length_no_cross": 2,
+       "steps": [
+        223354,
+        221042
+       ]
+      },
+      {
+       "n": 4096,
+       "table": [
+        [
+         4039,
+         30,
+         2
+        ],
+        [
+         20,
+         5,
+         0
+        ],
+        [
+         0,
+         0,
+         0
+        ]
+       ],
+       "old": [
+        4071,
+        25,
+        0
+       ],
+       "new": [
+        4059,
+        35,
+        2
+       ],
+       "time_to_hazard": {
+        "n": 0,
+        "same_later_none": [
+         0,
+         0,
+         0
+        ],
+        "joints": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "multi": 0,
+        "hazards": [
+         0,
+         0,
+         0
+        ],
+        "multi_hazard": 0,
+        "step_sum": 0,
+        "end_sum": 0
+       },
+       "all_episodes": {
+        "n": 4096,
+        "same_later_none": [
+         19,
+         3265,
+         812
+        ],
+        "joints": [
+         268,
+         381,
+         475,
+         6,
+         34,
+         2,
+         2174
+        ],
+        "multi": 55,
+        "hazards": [
+         20,
+         14,
+         1
+        ],
+        "multi_hazard": 0,
+        "step_sum": 15618,
+        "end_sum": 188915
+       },
+       "changed_no_cross": 1,
+       "unmatched_length_no_cross": 14,
+       "steps": [
+        193442,
+        190221
+       ]
+      },
+      {
+       "n": 4096,
+       "table": [
+        [
+         3890,
+         101,
+         3
+        ],
+        [
+         77,
+         16,
+         0
+        ],
+        [
+         5,
+         0,
+         4
+        ]
+       ],
+       "old": [
+        3994,
+        93,
+        9
+       ],
+       "new": [
+        3972,
+        117,
+        7
+       ],
+       "time_to_hazard": {
+        "n": 0,
+        "same_later_none": [
+         0,
+         0,
+         0
+        ],
+        "joints": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "multi": 0,
+        "hazards": [
+         0,
+         0,
+         0
+        ],
+        "multi_hazard": 0,
+        "step_sum": 0,
+        "end_sum": 0
+       },
+       "all_episodes": {
+        "n": 4096,
+        "same_later_none": [
+         8,
+         3194,
+         894
+        ],
+        "joints": [
+         21,
+         450,
+         115,
+         9,
+         15,
+         4,
+         2604
+        ],
+        "multi": 16,
+        "hazards": [
+         19,
+         97,
+         1
+        ],
+        "multi_hazard": 0,
+        "step_sum": 19648,
+        "end_sum": 290924
+       },
+       "changed_no_cross": 9,
+       "unmatched_length_no_cross": 494,
+       "steps": [
+        307503,
+        303572
+       ]
+      }
+     ],
+     "full": {
+      "n": 20480,
+      "table": [
+       [
+        19973,
+        263,
+        8
+       ],
+       [
+        164,
+        59,
+        0
+       ],
+       [
+        8,
+        0,
+        5
+       ]
+      ],
+      "old": [
+       20244,
+       223,
+       13
+      ],
+      "new": [
+       20145,
+       322,
+       13
+      ],
+      "time_to_hazard": {
+       "n": 0,
+       "same_later_none": [
+        0,
+        0,
+        0
+       ],
+       "joints": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "multi": 0,
+       "hazards": [
+        0,
+        0,
+        0
+       ],
+       "multi_hazard": 0,
+       "step_sum": 0,
+       "end_sum": 0
+      },
+      "all_episodes": {
+       "n": 20480,
+       "same_later_none": [
+        96,
+        15606,
+        4778
+       ],
+       "joints": [
+        831,
+        1791,
+        1265,
+        108,
+        99,
+        15,
+        11745
+       ],
+       "multi": 151,
+       "hazards": [
+        105,
+        198,
+        19
+       ],
+       "multi_hazard": 0,
+       "step_sum": 80496,
+       "end_sum": 1011696
+      },
+      "changed_no_cross": 19,
+      "unmatched_length_no_cross": 1107,
+      "steps": [
+       1062675,
+       1048029
+      ]
+     }
+    },
+    {
+     "seed": 2454300,
+     "bank": "8159e9c56b21436577b0b80b2002eb571915ad2270216055837cf26a30f6762d",
+     "sha": "36ae6e41a071fb4021b3beaca7c62bf1a9076695a2aea9b9de973f0ebe63aaf8",
+     "old": {
+      "sha": "36ae6e41a071fb4021b3beaca7c62bf1a9076695a2aea9b9de973f0ebe63aaf8",
+      "record": "af12b7e1418fe681170679562128c8c0d06b80e53ded80786353d1dcd4dc5d25",
+      "log": "de462e0305d10d6ab1f12e523b820b3ec0f305579d785de8af32a1d8dc27fc10",
+      "gpu": 1,
+      "summary": "93ec096408fccb1d31f31e87a6c7832e40070cc07540160f1ffe0be67a2faf6e"
+     },
+     "new": {
+      "sha": "36ae6e41a071fb4021b3beaca7c62bf1a9076695a2aea9b9de973f0ebe63aaf8",
+      "record": "9ea55ae3496b0a1deac3d2f9647db5ae9e639b8f45e89ad81d4b05a5cf2cdc77",
+      "log": "1b2cbd78feac1e3e42e438c33f5824649f74e4b02d0b710ad0058be8f5a27bdc",
+      "gpu": 1,
+      "summary": "fe44c2badad6967e151ea9a44966306071b5f005008976f625989f95b9ec2867"
+     },
+     "tasks": [
+      {
+       "n": 4096,
+       "table": [
+        [
+         4012,
+         37,
+         0
+        ],
+        [
+         19,
+         27,
+         0
+        ],
+        [
+         1,
+         0,
+         0
+        ]
+       ],
+       "old": [
+        4049,
+        46,
+        1
+       ],
+       "new": [
+        4032,
+        64,
+        0
+       ],
+       "time_to_hazard": {
+        "n": 0,
+        "same_later_none": [
+         0,
+         0,
+         0
+        ],
+        "joints": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "multi": 0,
+        "hazards": [
+         0,
+         0,
+         0
+        ],
+        "multi_hazard": 0,
+        "step_sum": 0,
+        "end_sum": 0
+       },
+       "all_episodes": {
+        "n": 4096,
+        "same_later_none": [
+         2,
+         2620,
+         1474
+        ],
+        "joints": [
+         19,
+         272,
+         150,
+         61,
+         6,
+         1,
+         2126
+        ],
+        "multi": 13,
+        "hazards": [
+         6,
+         54,
+         4
+        ],
+        "multi_hazard": 0,
+        "step_sum": 9987,
+        "end_sum": 94017
+       },
+       "changed_no_cross": 10,
+       "unmatched_length_no_cross": 622,
+       "steps": [
+        116465,
+        115187
+       ]
+      },
+      {
+       "n": 4096,
+       "table": [
+        [
+         4028,
+         35,
+         1
+        ],
+        [
+         20,
+         10,
+         0
+        ],
+        [
+         2,
+         0,
+         0
+        ]
+       ],
+       "old": [
+        4064,
+        30,
+        2
+       ],
+       "new": [
+        4050,
+        45,
+        1
+       ],
+       "time_to_hazard": {
+        "n": 0,
+        "same_later_none": [
+         0,
+         0,
+         0
+        ],
+        "joints": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "multi": 0,
+        "hazards": [
+         0,
+         0,
+         0
+        ],
+        "multi_hazard": 0,
+        "step_sum": 0,
+        "end_sum": 0
+       },
+       "all_episodes": {
+        "n": 4096,
+        "same_later_none": [
+         10,
+         3250,
+         836
+        ],
+        "joints": [
+         231,
+         486,
+         322,
+         8,
+         16,
+         2,
+         2229
+        ],
+        "multi": 34,
+        "hazards": [
+         19,
+         24,
+         2
+        ],
+        "multi_hazard": 0,
+        "step_sum": 16024,
+        "end_sum": 212706
+       },
+       "changed_no_cross": 1,
+       "unmatched_length_no_cross": 10,
+       "steps": [
+        216163,
+        213785
+       ]
+      },
+      {
+       "n": 4096,
+       "table": [
+        [
+         4032,
+         36,
+         2
+        ],
+        [
+         12,
+         5,
+         0
+        ],
+        [
+         5,
+         1,
+         3
+        ]
+       ],
+       "old": [
+        4070,
+        17,
+        9
+       ],
+       "new": [
+        4049,
+        42,
+        5
+       ],
+       "time_to_hazard": {
+        "n": 1,
+        "same_later_none": [
+         0,
+         1,
+         0
+        ],
+        "joints": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         1
+        ],
+        "multi": 0,
+        "hazards": [
+         1,
+         0,
+         0
+        ],
+        "multi_hazard": 0,
+        "step_sum": 1,
+        "end_sum": 90
+       },
+       "all_episodes": {
+        "n": 4096,
+        "same_later_none": [
+         44,
+         3171,
+         881
+        ],
+        "joints": [
+         260,
+         303,
+         259,
+         7,
+         13,
+         0,
+         2403
+        ],
+        "multi": 30,
+        "hazards": [
+         23,
+         18,
+         1
+        ],
+        "multi_hazard": 0,
+        "step_sum": 17979,
+        "end_sum": 222745
+       },
+       "changed_no_cross": 1,
+       "unmatched_length_no_cross": 8,
+       "steps": [
+        229221,
+        223764
+       ]
+      },
+      {
+       "n": 4096,
+       "table": [
+        [
+         4027,
+         37,
+         2
+        ],
+        [
+         14,
+         8,
+         0
+        ],
+        [
+         1,
+         0,
+         7
+        ]
+       ],
+       "old": [
+        4066,
+        22,
+        8
+       ],
+       "new": [
+        4042,
+        45,
+        9
+       ],
+       "time_to_hazard": {
+        "n": 0,
+        "same_later_none": [
+         0,
+         0,
+         0
+        ],
+        "joints": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "multi": 0,
+        "hazards": [
+         0,
+         0,
+         0
+        ],
+        "multi_hazard": 0,
+        "step_sum": 0,
+        "end_sum": 0
+       },
+       "all_episodes": {
+        "n": 4096,
+        "same_later_none": [
+         43,
+         3266,
+         787
+        ],
+        "joints": [
+         290,
+         481,
+         473,
+         4,
+         33,
+         1,
+         2088
+        ],
+        "multi": 61,
+        "hazards": [
+         17,
+         22,
+         6
+        ],
+        "multi_hazard": 0,
+        "step_sum": 16786,
+        "end_sum": 192064
+       },
+       "changed_no_cross": 0,
+       "unmatched_length_no_cross": 13,
+       "steps": [
+        193603,
+        193612
+       ]
+      },
+      {
+       "n": 4096,
+       "table": [
+        [
+         3902,
+         88,
+         7
+        ],
+        [
+         76,
+         11,
+         0
+        ],
+        [
+         10,
+         0,
+         2
+        ]
+       ],
+       "old": [
+        3997,
+        87,
+        12
+       ],
+       "new": [
+        3988,
+        99,
+        9
+       ],
+       "time_to_hazard": {
+        "n": 0,
+        "same_later_none": [
+         0,
+         0,
+         0
+        ],
+        "joints": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "multi": 0,
+        "hazards": [
+         0,
+         0,
+         0
+        ],
+        "multi_hazard": 0,
+        "step_sum": 0,
+        "end_sum": 0
+       },
+       "all_episodes": {
+        "n": 4096,
+        "same_later_none": [
+         0,
+         3199,
+         897
+        ],
+        "joints": [
+         16,
+         453,
+         85,
+         7,
+         20,
+         2,
+         2639
+        ],
+        "multi": 23,
+        "hazards": [
+         19,
+         80,
+         0
+        ],
+        "multi_hazard": 0,
+        "step_sum": 19524,
+        "end_sum": 295921
+       },
+       "changed_no_cross": 11,
+       "unmatched_length_no_cross": 483,
+       "steps": [
+        308999,
+        307094
+       ]
+      }
+     ],
+     "full": {
+      "n": 20480,
+      "table": [
+       [
+        20001,
+        233,
+        12
+       ],
+       [
+        141,
+        61,
+        0
+       ],
+       [
+        19,
+        1,
+        12
+       ]
+      ],
+      "old": [
+       20246,
+       202,
+       32
+      ],
+      "new": [
+       20161,
+       295,
+       24
+      ],
+      "time_to_hazard": {
+       "n": 1,
+       "same_later_none": [
+        0,
+        1,
+        0
+       ],
+       "joints": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+       ],
+       "multi": 0,
+       "hazards": [
+        1,
+        0,
+        0
+       ],
+       "multi_hazard": 0,
+       "step_sum": 1,
+       "end_sum": 90
+      },
+      "all_episodes": {
+       "n": 20480,
+       "same_later_none": [
+        99,
+        15506,
+        4875
+       ],
+       "joints": [
+        816,
+        1995,
+        1289,
+        87,
+        88,
+        6,
+        11485
+       ],
+       "multi": 161,
+       "hazards": [
+        84,
+        198,
+        13
+       ],
+       "multi_hazard": 0,
+       "step_sum": 80300,
+       "end_sum": 1017453
+      },
+      "changed_no_cross": 23,
+      "unmatched_length_no_cross": 1136,
+      "steps": [
+       1064451,
+       1053442
+      ]
+     }
+    }
+   ],
+   "matched": {
+    "tables": {
+     "old350": [
+      [
+       1703,
+       1656,
+       36,
+       11,
+       178806
+      ],
+      [
+       1559,
+       1556,
+       3,
+       0,
+       13653
+      ],
+      [
+       889,
+       838,
+       51,
+       0,
+       74801
+      ],
+      [
+       578,
+       561,
+       16,
+       1,
+       49133
+      ],
+      [
+       803,
+       794,
+       9,
+       0,
+       58513
+      ],
+      [
+       728,
+       710,
+       17,
+       1,
+       56624
+      ],
+      [
+       1932,
+       1874,
+       48,
+       10,
+       184420
+      ]
+     ],
+     "old375": [
+      [
+       1703,
+       1658,
+       36,
+       9,
+       179058
+      ],
+      [
+       1559,
+       1556,
+       3,
+       0,
+       13653
+      ],
+      [
+       889,
+       838,
+       51,
+       0,
+       74801
+      ],
+      [
+       578,
+       561,
+       16,
+       1,
+       49158
+      ],
+      [
+       803,
+       794,
+       9,
+       0,
+       58513
+      ],
+      [
+       728,
+       710,
+       17,
+       1,
+       56649
+      ],
+      [
+       1932,
+       1874,
+       48,
+       10,
+       184670
+      ]
+     ],
+     "new350": [
+      [
+       1703,
+       1654,
+       42,
+       7,
+       176825
+      ],
+      [
+       1559,
+       1556,
+       3,
+       0,
+       13429
+      ],
+      [
+       889,
+       828,
+       60,
+       1,
+       74360
+      ],
+      [
+       578,
+       559,
+       19,
+       0,
+       49201
+      ],
+      [
+       803,
+       779,
+       23,
+       1,
+       57808
+      ],
+      [
+       728,
+       710,
+       18,
+       0,
+       55524
+      ],
+      [
+       1932,
+       1874,
+       51,
+       7,
+       183119
+      ]
+     ],
+     "new375": [
+      [
+       1703,
+       1654,
+       42,
+       7,
+       177000
+      ],
+      [
+       1559,
+       1556,
+       3,
+       0,
+       13429
+      ],
+      [
+       889,
+       828,
+       60,
+       1,
+       74385
+      ],
+      [
+       578,
+       559,
+       19,
+       0,
+       49201
+      ],
+      [
+       803,
+       779,
+       23,
+       1,
+       57833
+      ],
+      [
+       728,
+       710,
+       18,
+       0,
+       55524
+      ],
+      [
+       1932,
+       1874,
+       51,
+       7,
+       183294
+      ]
+     ]
+    },
+    "raw": [
+     0.961253736142474,
+     0.035479651269009566,
+     0.0032666125885164317
+    ],
+    "at_mix": {
+     "old350": [
+      0.9752197265625,
+      0.02197265625,
+      0.0028076171875
+     ],
+     "old375": [
+      0.9754638671875,
+      0.02197265625,
+      0.0025634765625
+     ],
+     "new350": [
+      0.9716796875,
+      0.0263671875,
+      0.0019531249999999998
+     ],
+     "new375": [
+      0.9716796875,
+      0.0263671875,
+      0.0019531249999999998
+     ],
+     "training": [
+      0.9672133649554802,
+      0.03001561712427128,
+      0.0027710179202485637
+     ]
+    },
+    "train_to_standard": [
+     [
+      0.005959628813006157,
+      -0.005464034144738287,
+      -0.0004955946682678679
+     ],
+     [
+      0.004466322544519841,
+      -0.0036484296242712787,
+      -0.000817892920248564
+     ],
+     [
+      0.0035400390625,
+      -0.00439453125,
+      0.0008544921875000002
+     ],
+     [
+      0.000244140625,
+      0.0,
+      -0.000244140625
+     ]
+    ]
+   },
+   "tasks": [
+    {
+     "n": 8192,
+     "table": [
+      [
+       7991,
+       82,
+       0
+      ],
+      [
+       59,
+       58,
+       0
+      ],
+      [
+       2,
+       0,
+       0
+      ]
+     ],
+     "old": [
+      8073,
+      117,
+      2
+     ],
+     "new": [
+      8052,
+      140,
+      0
+     ],
+     "time_to_hazard": {
+      "n": 0,
+      "same_later_none": [
+       0,
+       0,
+       0
+      ],
+      "joints": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "multi": 0,
+      "hazards": [
+       0,
+       0,
+       0
+      ],
+      "multi_hazard": 0,
+      "step_sum": 0,
+      "end_sum": 0
+     },
+     "all_episodes": {
+      "n": 8192,
+      "same_later_none": [
+       6,
+       5340,
+       2846
+      ],
+      "joints": [
+       41,
+       532,
+       292,
+       140,
+       21,
+       6,
+       4335
+      ],
+      "multi": 21,
+      "hazards": [
+       18,
+       102,
+       20
+      ],
+      "multi_hazard": 0,
+      "step_sum": 20609,
+      "end_sum": 192996
+     },
+     "changed_no_cross": 19,
+     "unmatched_length_no_cross": 1213,
+     "steps": [
+      237031,
+      234569
+     ]
+    },
+    {
+     "n": 8192,
+     "table": [
+      [
+       8053,
+       85,
+       2
+      ],
+      [
+       36,
+       13,
+       0
+      ],
+      [
+       3,
+       0,
+       0
+      ]
+     ],
+     "old": [
+      8140,
+      49,
+      3
+     ],
+     "new": [
+      8092,
+      98,
+      2
+     ],
+     "time_to_hazard": {
+      "n": 0,
+      "same_later_none": [
+       0,
+       0,
+       0
+      ],
+      "joints": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "multi": 0,
+      "hazards": [
+       0,
+       0,
+       0
+      ],
+      "multi_hazard": 0,
+      "step_sum": 0,
+      "end_sum": 0
+     },
+     "all_episodes": {
+      "n": 8192,
+      "same_later_none": [
+       35,
+       6525,
+       1632
+      ],
+      "joints": [
+       450,
+       911,
+       640,
+       13,
+       37,
+       6,
+       4582
+      ],
+      "multi": 79,
+      "hazards": [
+       51,
+       44,
+       3
+      ],
+      "multi_hazard": 0,
+      "step_sum": 32624,
+      "end_sum": 425576
+     },
+     "changed_no_cross": 1,
+     "unmatched_length_no_cross": 16,
+     "steps": [
+      433973,
+      427597
+     ]
+    },
+    {
+     "n": 8192,
+     "table": [
+      [
+       8072,
+       73,
+       4
+      ],
+      [
+       23,
+       9,
+       0
+      ],
+      [
+       6,
+       1,
+       4
+      ]
+     ],
+     "old": [
+      8149,
+      32,
+      11
+     ],
+     "new": [
+      8101,
+      83,
+      8
+     ],
+     "time_to_hazard": {
+      "n": 1,
+      "same_later_none": [
+       0,
+       1,
+       0
+      ],
+      "joints": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "multi": 0,
+      "hazards": [
+       1,
+       0,
+       0
+      ],
+      "multi_hazard": 0,
+      "step_sum": 1,
+      "end_sum": 90
+     },
+     "all_episodes": {
+      "n": 8192,
+      "same_later_none": [
+       84,
+       6323,
+       1785
+      ],
+      "joints": [
+       561,
+       578,
+       474,
+       16,
+       27,
+       0,
+       4808
+      ],
+      "multi": 57,
+      "hazards": [
+       45,
+       37,
+       1
+      ],
+      "multi_hazard": 0,
+      "step_sum": 35987,
+      "end_sum": 442753
+     },
+     "changed_no_cross": 1,
+     "unmatched_length_no_cross": 10,
+     "steps": [
+      452575,
+      444806
+     ]
+    },
+    {
+     "n": 8192,
+     "table": [
+      [
+       8066,
+       67,
+       4
+      ],
+      [
+       34,
+       13,
+       0
+      ],
+      [
+       1,
+       0,
+       7
+      ]
+     ],
+     "old": [
+      8137,
+      47,
+      8
+     ],
+     "new": [
+      8101,
+      80,
+      11
+     ],
+     "time_to_hazard": {
+      "n": 0,
+      "same_later_none": [
+       0,
+       0,
+       0
+      ],
+      "joints": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "multi": 0,
+      "hazards": [
+       0,
+       0,
+       0
+      ],
+      "multi_hazard": 0,
+      "step_sum": 0,
+      "end_sum": 0
+     },
+     "all_episodes": {
+      "n": 8192,
+      "same_later_none": [
+       62,
+       6531,
+       1599
+      ],
+      "joints": [
+       558,
+       862,
+       948,
+       10,
+       67,
+       3,
+       4262
+      ],
+      "multi": 116,
+      "hazards": [
+       37,
+       36,
+       7
+      ],
+      "multi_hazard": 0,
+      "step_sum": 32404,
+      "end_sum": 380979
+     },
+     "changed_no_cross": 1,
+     "unmatched_length_no_cross": 27,
+     "steps": [
+      387045,
+      383833
+     ]
+    },
+    {
+     "n": 8192,
+     "table": [
+      [
+       7792,
+       189,
+       10
+      ],
+      [
+       153,
+       27,
+       0
+      ],
+      [
+       15,
+       0,
+       6
+      ]
+     ],
+     "old": [
+      7991,
+      180,
+      21
+     ],
+     "new": [
+      7960,
+      216,
+      16
+     ],
+     "time_to_hazard": {
+      "n": 0,
+      "same_later_none": [
+       0,
+       0,
+       0
+      ],
+      "joints": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "multi": 0,
+      "hazards": [
+       0,
+       0,
+       0
+      ],
+      "multi_hazard": 0,
+      "step_sum": 0,
+      "end_sum": 0
+     },
+     "all_episodes": {
+      "n": 8192,
+      "same_later_none": [
+       8,
+       6393,
+       1791
+      ],
+      "joints": [
+       37,
+       903,
+       200,
+       16,
+       35,
+       6,
+       5243
+      ],
+      "multi": 39,
+      "hazards": [
+       38,
+       177,
+       1
+      ],
+      "multi_hazard": 0,
+      "step_sum": 39172,
+      "end_sum": 586845
+     },
+     "changed_no_cross": 20,
+     "unmatched_length_no_cross": 977,
+     "steps": [
+      616502,
+      610666
+     ]
+    }
+   ],
+   "full": {
+    "n": 40960,
+    "table": [
+     [
+      39974,
+      496,
+      20
+     ],
+     [
+      305,
+      120,
+      0
+     ],
+     [
+      27,
+      1,
+      17
+     ]
+    ],
+    "old": [
+     40490,
+     425,
+     45
+    ],
+    "new": [
+     40306,
+     617,
+     37
+    ],
+    "time_to_hazard": {
+     "n": 1,
+     "same_later_none": [
+      0,
+      1,
+      0
+     ],
+     "joints": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "multi": 0,
+     "hazards": [
+      1,
+      0,
+      0
+     ],
+     "multi_hazard": 0,
+     "step_sum": 1,
+     "end_sum": 90
+    },
+    "all_episodes": {
+     "n": 40960,
+     "same_later_none": [
+      195,
+      31112,
+      9653
+     ],
+     "joints": [
+      1647,
+      3786,
+      2554,
+      195,
+      187,
+      21,
+      23230
+     ],
+     "multi": 312,
+     "hazards": [
+      189,
+      396,
+      32
+     ],
+     "multi_hazard": 0,
+     "step_sum": 160796,
+     "end_sum": 2029149
+    },
+    "changed_no_cross": 42,
+    "unmatched_length_no_cross": 2243,
+    "steps": [
+     2127126,
+     2101471
+    ]
+   }
+  },
+  "focusmean": {
+   "banks": [
+    {
+     "seed": 2454100,
+     "bank": "1727fade06416cbb068da51629c87abd0cedefb3c05275aa7e72841d76b825b9",
+     "sha": "3b93f294755e46dda6a3ff121694b9601bdd52e9e8a555b99202adf7bcf7064c",
+     "old": {
+      "sha": "3b93f294755e46dda6a3ff121694b9601bdd52e9e8a555b99202adf7bcf7064c",
+      "record": "0dd25f5f9f5c9fbe82f4acdd1e10ed6efccdd6a6aee977e5282c0a1a52df453f",
+      "log": "a99f620d33b32eddb5494990f8879cff02a4b309291b8958d8f9d261040f8169",
+      "gpu": 1,
+      "summary": "46cc2ce33f18a1a103b3cea9374a66947471bcf81583fdb7e4d2c4fad7738103"
+     },
+     "new": {
+      "sha": "3b93f294755e46dda6a3ff121694b9601bdd52e9e8a555b99202adf7bcf7064c",
+      "record": "02d1adfa01cb7e25c1340bfbd0b805e772baef350e415344216bc189256f033a",
+      "log": "5c7ef829fe316bdb0368409ae46f9b774022e375cc610e5e82bdc3098333d463",
+      "gpu": 1,
+      "summary": "fe90d4638e28b273695ce8daa01cec5fbdd8236285e943d016a625e351ede5fc"
+     },
+     "tasks": [
+      {
+       "n": 4096,
+       "table": [
+        [
+         3905,
+         98,
+         5
+        ],
+        [
+         30,
+         34,
+         0
+        ],
+        [
+         13,
+         8,
+         3
+        ]
+       ],
+       "old": [
+        4008,
+        64,
+        24
+       ],
+       "new": [
+        3948,
+        140,
+        8
+       ],
+       "time_to_hazard": {
+        "n": 8,
+        "same_later_none": [
+         0,
+         8,
+         0
+        ],
+        "joints": [
+         0,
+         0,
+         0,
+         1,
+         1,
+         1,
+         5
+        ],
+        "multi": 0,
+        "hazards": [
+         8,
+         0,
+         0
+        ],
+        "multi_hazard": 0,
+        "step_sum": 273,
+        "end_sum": 649
+       },
+       "all_episodes": {
+        "n": 4096,
+        "same_later_none": [
+         41,
+         1571,
+         2484
+        ],
+        "joints": [
+         109,
+         268,
+         27,
+         400,
+         58,
+         37,
+         751
+        ],
+        "multi": 38,
+        "hazards": [
+         90,
+         25,
+         25
+        ],
+        "multi_hazard": 0,
+        "step_sum": 34392,
+        "end_sum": 132955
+       },
+       "changed_no_cross": 32,
+       "unmatched_length_no_cross": 1679,
+       "steps": [
+        269959,
+        261201
+       ]
+      },
+      {
+       "n": 4096,
+       "table": [
+        [
+         3899,
+         125,
+         19
+        ],
+        [
+         23,
+         8,
+         0
+        ],
+        [
+         15,
+         5,
+         2
+        ]
+       ],
+       "old": [
+        4043,
+        31,
+        22
+       ],
+       "new": [
+        3937,
+        138,
+        21
+       ],
+       "time_to_hazard": {
+        "n": 5,
+        "same_later_none": [
+         1,
+         4,
+         0
+        ],
+        "joints": [
+         0,
+         1,
+         0,
+         0,
+         0,
+         1,
+         3
+        ],
+        "multi": 0,
+        "hazards": [
+         5,
+         0,
+         0
+        ],
+        "multi_hazard": 0,
+        "step_sum": 450,
+        "end_sum": 494
+       },
+       "all_episodes": {
+        "n": 4096,
+        "same_later_none": [
+         30,
+         1839,
+         2227
+        ],
+        "joints": [
+         235,
+         467,
+         31,
+         32,
+         105,
+         61,
+         993
+        ],
+        "multi": 55,
+        "hazards": [
+         113,
+         25,
+         0
+        ],
+        "multi_hazard": 0,
+        "step_sum": 47149,
+        "end_sum": 220353
+       },
+       "changed_no_cross": 19,
+       "unmatched_length_no_cross": 1312,
+       "steps": [
+        374300,
+        360967
+       ]
+      },
+      {
+       "n": 4096,
+       "table": [
+        [
+         3938,
+         85,
+         29
+        ],
+        [
+         11,
+         4,
+         0
+        ],
+        [
+         22,
+         1,
+         6
+        ]
+       ],
+       "old": [
+        4052,
+        15,
+        29
+       ],
+       "new": [
+        3971,
+        90,
+        35
+       ],
+       "time_to_hazard": {
+        "n": 1,
+        "same_later_none": [
+         0,
+         1,
+         0
+        ],
+        "joints": [
+         1,
+         0,
+         0,
+         0,
+         1,
+         0,
+         1
+        ],
+        "multi": 1,
+        "hazards": [
+         1,
+         0,
+         0
+        ],
+        "multi_hazard": 0,
+        "step_sum": 1,
+        "end_sum": 2
+       },
+       "all_episodes": {
+        "n": 4096,
+        "same_later_none": [
+         27,
+         1775,
+         2294
+        ],
+        "joints": [
+         319,
+         491,
+         33,
+         48,
+         88,
+         49,
+         823
+        ],
+        "multi": 48,
+        "hazards": [
+         66,
+         21,
+         3
+        ],
+        "multi_hazard": 0,
+        "step_sum": 55480,
+        "end_sum": 223945
+       },
+       "changed_no_cross": 18,
+       "unmatched_length_no_cross": 1266,
+       "steps": [
+        375231,
+        368893
+       ]
+      },
+      {
+       "n": 4096,
+       "table": [
+        [
+         3966,
+         81,
+         5
+        ],
+        [
+         16,
+         3,
+         0
+        ],
+        [
+         12,
+         5,
+         8
+        ]
+       ],
+       "old": [
+        4052,
+        19,
+        25
+       ],
+       "new": [
+        3994,
+        89,
+        13
+       ],
+       "time_to_hazard": {
+        "n": 5,
+        "same_later_none": [
+         2,
+         3,
+         0
+        ],
+        "joints": [
+         0,
+         1,
+         0,
+         0,
+         0,
+         1,
+         3
+        ],
+        "multi": 0,
+        "hazards": [
+         5,
+         0,
+         0
+        ],
+        "multi_hazard": 0,
+        "step_sum": 305,
+        "end_sum": 540
+       },
+       "all_episodes": {
+        "n": 4096,
+        "same_later_none": [
+         30,
+         1465,
+         2601
+        ],
+        "joints": [
+         277,
+         248,
+         118,
+         28,
+         51,
+         54,
+         766
+        ],
+        "multi": 47,
+        "hazards": [
+         77,
+         12,
+         0
+        ],
+        "multi_hazard": 0,
+        "step_sum": 37752,
+        "end_sum": 161148
+       },
+       "changed_no_cross": 16,
+       "unmatched_length_no_cross": 1614,
+       "steps": [
+        327520,
+        318614
+       ]
+      },
+      {
+       "n": 4096,
+       "table": [
+        [
+         1012,
+         451,
+         1
+        ],
+        [
+         22,
+         116,
+         0
+        ],
+        [
+         90,
+         2391,
+         13
+        ]
+       ],
+       "old": [
+        1464,
+        138,
+        2494
+       ],
+       "new": [
+        1124,
+        2958,
+        14
+       ],
+       "time_to_hazard": {
+        "n": 2391,
+        "same_later_none": [
+         400,
+         1987,
+         4
+        ],
+        "joints": [
+         52,
+         296,
+         26,
+         1,
+         373,
+         110,
+         1674
+        ],
+        "multi": 145,
+        "hazards": [
+         2373,
+         16,
+         2
+        ],
+        "multi_hazard": 0,
+        "step_sum": 32485,
+        "end_sum": 79114
+       },
+       "all_episodes": {
+        "n": 4096,
+        "same_later_none": [
+         517,
+         2935,
+         644
+        ],
+        "joints": [
+         105,
+         530,
+         118,
+         9,
+         498,
+         152,
+         2227
+        ],
+        "multi": 186,
+        "hazards": [
+         2909,
+         49,
+         2
+        ],
+        "multi_hazard": 2,
+        "step_sum": 59891,
+        "end_sum": 178531
+       },
+       "changed_no_cross": 18,
+       "unmatched_length_no_cross": 304,
+       "steps": [
+        1098884,
+        185279
+       ]
+      }
+     ],
+     "full": {
+      "n": 20480,
+      "table": [
+       [
+        16720,
+        840,
+        59
+       ],
+       [
+        102,
+        165,
+        0
+       ],
+       [
+        152,
+        2410,
+        32
+       ]
+      ],
+      "old": [
+       17619,
+       267,
+       2594
+      ],
+      "new": [
+       16974,
+       3415,
+       91
+      ],
+      "time_to_hazard": {
+       "n": 2410,
+       "same_later_none": [
+        403,
+        2003,
+        4
+       ],
+       "joints": [
+        53,
+        298,
+        26,
+        2,
+        375,
+        113,
+        1686
+       ],
+       "multi": 146,
+       "hazards": [
+        2392,
+        16,
+        2
+       ],
+       "multi_hazard": 0,
+       "step_sum": 33514,
+       "end_sum": 80799
+      },
+      "all_episodes": {
+       "n": 20480,
+       "same_later_none": [
+        645,
+        9585,
+        10250
+       ],
+       "joints": [
+        1045,
+        2004,
+        327,
+        517,
+        800,
+        353,
+        5560
+       ],
+       "multi": 374,
+       "hazards": [
+        3255,
+        132,
+        30
+       ],
+       "multi_hazard": 2,
+       "step_sum": 234664,
+       "end_sum": 916932
+      },
+      "changed_no_cross": 103,
+      "unmatched_length_no_cross": 6175,
+      "steps": [
+       2445894,
+       1494954
+      ]
+     }
+    },
+    {
+     "seed": 2454300,
+     "bank": "8159e9c56b21436577b0b80b2002eb571915ad2270216055837cf26a30f6762d",
+     "sha": "3b93f294755e46dda6a3ff121694b9601bdd52e9e8a555b99202adf7bcf7064c",
+     "old": {
+      "sha": "3b93f294755e46dda6a3ff121694b9601bdd52e9e8a555b99202adf7bcf7064c",
+      "record": "e44419e207dcdec196d1d59c81eccbd83567df0e8a8252c031f7bd092fcadcbe",
+      "log": "ebd17a26a28539752aabca9b2ff7a9cdfc62cd3bc4b90e5260467b13cb5ddf5e",
+      "gpu": 1,
+      "summary": "1b436817378a171c84a9f5fc16b355d5595d82d0eb5bd0668bdd6998699e1bf6"
+     },
+     "new": {
+      "sha": "3b93f294755e46dda6a3ff121694b9601bdd52e9e8a555b99202adf7bcf7064c",
+      "record": "2af517a8e6a738a7106aac7f821af7e4508bc70b019ea79c5032ddbc102122ff",
+      "log": "f8b684d015125b6286a0b6ad2595c43ab7bb55606273cbd1f8cf81f22fbc7612",
+      "gpu": 1,
+      "summary": "25c279a384702ba34d81c4e29d5d7e5b5304c0a8b652661d89b9fd2953504c84"
+     },
+     "tasks": [
+      {
+       "n": 4096,
+       "table": [
+        [
+         3943,
+         77,
+         4
+        ],
+        [
+         34,
+         11,
+         1
+        ],
+        [
+         12,
+         9,
+         5
+        ]
+       ],
+       "old": [
+        4024,
+        46,
+        26
+       ],
+       "new": [
+        3989,
+        97,
+        10
+       ],
+       "time_to_hazard": {
+        "n": 9,
+        "same_later_none": [
+         1,
+         8,
+         0
+        ],
+        "joints": [
+         0,
+         1,
+         0,
+         2,
+         0,
+         1,
+         5
+        ],
+        "multi": 0,
+        "hazards": [
+         9,
+         0,
+         0
+        ],
+        "multi_hazard": 0,
+        "step_sum": 476,
+        "end_sum": 650
+       },
+       "all_episodes": {
+        "n": 4096,
+        "same_later_none": [
+         19,
+         1408,
+         2669
+        ],
+        "joints": [
+         83,
+         226,
+         26,
+         359,
+         29,
+         35,
+         694
+        ],
+        "multi": 25,
+        "hazards": [
+         67,
+         26,
+         4
+        ],
+        "multi_hazard": 0,
+        "step_sum": 28826,
+        "end_sum": 116171
+       },
+       "changed_no_cross": 29,
+       "unmatched_length_no_cross": 1823,
+       "steps": [
+        259390,
+        249870
+       ]
+      },
+      {
+       "n": 4096,
+       "table": [
+        [
+         3925,
+         101,
+         13
+        ],
+        [
+         18,
+         10,
+         0
+        ],
+        [
+         15,
+         4,
+         10
+        ]
+       ],
+       "old": [
+        4039,
+        28,
+        29
+       ],
+       "new": [
+        3958,
+        115,
+        23
+       ],
+       "time_to_hazard": {
+        "n": 4,
+        "same_later_none": [
+         1,
+         3,
+         0
+        ],
+        "joints": [
+         0,
+         1,
+         0,
+         0,
+         1,
+         0,
+         2
+        ],
+        "multi": 0,
+        "hazards": [
+         4,
+         0,
+         0
+        ],
+        "multi_hazard": 0,
+        "step_sum": 154,
+        "end_sum": 347
+       },
+       "all_episodes": {
+        "n": 4096,
+        "same_later_none": [
+         26,
+         1818,
+         2252
+        ],
+        "joints": [
+         306,
+         393,
+         32,
+         53,
+         100,
+         52,
+         957
+        ],
+        "multi": 47,
+        "hazards": [
+         96,
+         18,
+         1
+        ],
+        "multi_hazard": 0,
+        "step_sum": 51151,
+        "end_sum": 215902
+       },
+       "changed_no_cross": 12,
+       "unmatched_length_no_cross": 1323,
+       "steps": [
+        367318,
+        357213
+       ]
+      },
+      {
+       "n": 4096,
+       "table": [
+        [
+         3958,
+         78,
+         9
+        ],
+        [
+         19,
+         4,
+         1
+        ],
+        [
+         21,
+         4,
+         2
+        ]
+       ],
+       "old": [
+        4045,
+        24,
+        27
+       ],
+       "new": [
+        3998,
+        86,
+        12
+       ],
+       "time_to_hazard": {
+        "n": 4,
+        "same_later_none": [
+         0,
+         4,
+         0
+        ],
+        "joints": [
+         0,
+         0,
+         0,
+         0,
+         2,
+         2,
+         0
+        ],
+        "multi": 0,
+        "hazards": [
+         4,
+         0,
+         0
+        ],
+        "multi_hazard": 0,
+        "step_sum": 209,
+        "end_sum": 297
+       },
+       "all_episodes": {
+        "n": 4096,
+        "same_later_none": [
+         28,
+         1774,
+         2294
+        ],
+        "joints": [
+         297,
+         434,
+         37,
+         52,
+         118,
+         51,
+         850
+        ],
+        "multi": 37,
+        "hazards": [
+         62,
+         20,
+         4
+        ],
+        "multi_hazard": 0,
+        "step_sum": 57668,
+        "end_sum": 219387
+       },
+       "changed_no_cross": 27,
+       "unmatched_length_no_cross": 1286,
+       "steps": [
+        377343,
+        367619
+       ]
+      },
+      {
+       "n": 4096,
+       "table": [
+        [
+         3929,
+         100,
+         7
+        ],
+        [
+         20,
+         10,
+         0
+        ],
+        [
+         10,
+         11,
+         9
+        ]
+       ],
+       "old": [
+        4036,
+        30,
+        30
+       ],
+       "new": [
+        3959,
+        121,
+        16
+       ],
+       "time_to_hazard": {
+        "n": 11,
+        "same_later_none": [
+         0,
+         11,
+         0
+        ],
+        "joints": [
+         0,
+         3,
+         0,
+         0,
+         0,
+         1,
+         7
+        ],
+        "multi": 0,
+        "hazards": [
+         10,
+         1,
+         0
+        ],
+        "multi_hazard": 0,
+        "step_sum": 305,
+        "end_sum": 868
+       },
+       "all_episodes": {
+        "n": 4096,
+        "same_later_none": [
+         37,
+         1545,
+         2514
+        ],
+        "joints": [
+         328,
+         242,
+         123,
+         16,
+         74,
+         59,
+         766
+        ],
+        "multi": 26,
+        "hazards": [
+         89,
+         24,
+         8
+        ],
+        "multi_hazard": 0,
+        "step_sum": 40093,
+        "end_sum": 164821
+       },
+       "changed_no_cross": 26,
+       "unmatched_length_no_cross": 1557,
+       "steps": [
+        332486,
+        315797
+       ]
+      },
+      {
+       "n": 4096,
+       "table": [
+        [
+         1006,
+         438,
+         3
+        ],
+        [
+         27,
+         100,
+         1
+        ],
+        [
+         100,
+         2413,
+         8
+        ]
+       ],
+       "old": [
+        1447,
+        128,
+        2521
+       ],
+       "new": [
+        1133,
+        2951,
+        12
+       ],
+       "time_to_hazard": {
+        "n": 2413,
+        "same_later_none": [
+         404,
+         2004,
+         5
+        ],
+        "joints": [
+         53,
+         354,
+         37,
+         3,
+         368,
+         96,
+         1632
+        ],
+        "multi": 134,
+        "hazards": [
+         2400,
+         11,
+         2
+        ],
+        "multi_hazard": 0,
+        "step_sum": 31957,
+        "end_sum": 77481
+       },
+       "all_episodes": {
+        "n": 4096,
+        "same_later_none": [
+         531,
+         2892,
+         673
+        ],
+        "joints": [
+         102,
+         591,
+         121,
+         12,
+         482,
+         140,
+         2153
+        ],
+        "multi": 177,
+        "hazards": [
+         2908,
+         39,
+         5
+        ],
+        "multi_hazard": 1,
+        "step_sum": 56634,
+        "end_sum": 170027
+       },
+       "changed_no_cross": 17,
+       "unmatched_length_no_cross": 301,
+       "steps": [
+        1099178,
+        175425
+       ]
+      }
+     ],
+     "full": {
+      "n": 20480,
+      "table": [
+       [
+        16761,
+        794,
+        36
+       ],
+       [
+        118,
+        135,
+        3
+       ],
+       [
+        158,
+        2441,
+        34
+       ]
+      ],
+      "old": [
+       17591,
+       256,
+       2633
+      ],
+      "new": [
+       17037,
+       3370,
+       73
+      ],
+      "time_to_hazard": {
+       "n": 2441,
+       "same_later_none": [
+        406,
+        2030,
+        5
+       ],
+       "joints": [
+        53,
+        359,
+        37,
+        5,
+        371,
+        100,
+        1646
+       ],
+       "multi": 134,
+       "hazards": [
+        2427,
+        12,
+        2
+       ],
+       "multi_hazard": 0,
+       "step_sum": 33101,
+       "end_sum": 79643
+      },
+      "all_episodes": {
+       "n": 20480,
+       "same_later_none": [
+        641,
+        9437,
+        10402
+       ],
+       "joints": [
+        1116,
+        1886,
+        339,
+        492,
+        803,
+        337,
+        5420
+       ],
+       "multi": 312,
+       "hazards": [
+        3222,
+        127,
+        22
+       ],
+       "multi_hazard": 1,
+       "step_sum": 234372,
+       "end_sum": 886308
+      },
+      "changed_no_cross": 111,
+      "unmatched_length_no_cross": 6290,
+      "steps": [
+       2435715,
+       1465924
+      ]
+     }
+    }
+   ],
+   "matched": {
+    "tables": {
+     "old350": [
+      [
+       1703,
+       370,
+       99,
+       1234,
+       520591
+      ],
+      [
+       1559,
+       1506,
+       7,
+       46,
+       26718
+      ],
+      [
+       889,
+       129,
+       32,
+       728,
+       276214
+      ],
+      [
+       578,
+       216,
+       33,
+       329,
+       152558
+      ],
+      [
+       803,
+       201,
+       27,
+       575,
+       243267
+      ],
+      [
+       728,
+       139,
+       17,
+       572,
+       231199
+      ],
+      [
+       1932,
+       315,
+       41,
+       1576,
+       621581
+      ]
+     ],
+     "old375": [
+      [
+       1703,
+       382,
+       103,
+       1218,
+       551245
+      ],
+      [
+       1559,
+       1506,
+       7,
+       46,
+       27868
+      ],
+      [
+       889,
+       132,
+       33,
+       724,
+       294374
+      ],
+      [
+       578,
+       221,
+       33,
+       324,
+       160729
+      ],
+      [
+       803,
+       204,
+       28,
+       571,
+       257579
+      ],
+      [
+       728,
+       144,
+       19,
+       565,
+       245379
+      ],
+      [
+       1932,
+       322,
+       43,
+       1567,
+       660888
+      ]
+     ],
+     "new350": [
+      [
+       1703,
+       179,
+       1516,
+       8,
+       96921
+      ],
+      [
+       1559,
+       1464,
+       95,
+       0,
+       11832
+      ],
+      [
+       889,
+       90,
+       799,
+       0,
+       31103
+      ],
+      [
+       578,
+       166,
+       407,
+       5,
+       47226
+      ],
+      [
+       803,
+       130,
+       668,
+       5,
+       50240
+      ],
+      [
+       728,
+       91,
+       632,
+       5,
+       41762
+      ],
+      [
+       1932,
+       133,
+       1790,
+       9,
+       80890
+      ]
+     ],
+     "new375": [
+      [
+       1703,
+       180,
+       1516,
+       7,
+       97102
+      ],
+      [
+       1559,
+       1464,
+       95,
+       0,
+       11832
+      ],
+      [
+       889,
+       90,
+       799,
+       0,
+       31103
+      ],
+      [
+       578,
+       166,
+       407,
+       5,
+       47351
+      ],
+      [
+       803,
+       131,
+       668,
+       4,
+       50361
+      ],
+      [
+       728,
+       91,
+       633,
+       4,
+       41867
+      ],
+      [
+       1932,
+       135,
+       1791,
+       6,
+       81088
+      ]
+     ]
+    },
+    "raw": [
+     0.18121532418094197,
+     0.8130846798687887,
+     0.005699995950269307
+    ],
+    "at_mix": {
+     "old350": [
+      0.35107421875,
+      0.03125,
+      0.61767578125
+     ],
+     "old375": [
+      0.3553466796875,
+      0.032470703125,
+      0.6121826171875
+     ],
+     "new350": [
+      0.2750244140625,
+      0.7210693359375,
+      0.00390625
+     ],
+     "new375": [
+      0.2755126953125,
+      0.7213134765625,
+      0.003173828125
+     ],
+     "training": [
+      0.2746840955855504,
+      0.7201890564432272,
+      0.0051268479712224015
+     ]
+    },
+    "train_to_standard": [
+     [
+      0.09346877140460844,
+      -0.09289562342556157,
+      -0.0005731479790469056
+     ],
+     [
+      0.00034031847694959705,
+      0.0008802794942728287,
+      -0.0012205979712224015
+     ],
+     [
+      0.0760498046875,
+      -0.6898193359375,
+      0.61376953125
+     ],
+     [
+      0.0042724609375,
+      0.001220703125,
+      -0.0054931640625
+     ]
+    ]
+   },
+   "tasks": [
+    {
+     "n": 8192,
+     "table": [
+      [
+       7848,
+       175,
+       9
+      ],
+      [
+       64,
+       45,
+       1
+      ],
+      [
+       25,
+       17,
+       8
+      ]
+     ],
+     "old": [
+      8032,
+      110,
+      50
+     ],
+     "new": [
+      7937,
+      237,
+      18
+     ],
+     "time_to_hazard": {
+      "n": 17,
+      "same_later_none": [
+       1,
+       16,
+       0
+      ],
+      "joints": [
+       0,
+       1,
+       0,
+       3,
+       1,
+       2,
+       10
+      ],
+      "multi": 0,
+      "hazards": [
+       17,
+       0,
+       0
+      ],
+      "multi_hazard": 0,
+      "step_sum": 749,
+      "end_sum": 1299
+     },
+     "all_episodes": {
+      "n": 8192,
+      "same_later_none": [
+       60,
+       2979,
+       5153
+      ],
+      "joints": [
+       192,
+       494,
+       53,
+       759,
+       87,
+       72,
+       1445
+      ],
+      "multi": 63,
+      "hazards": [
+       157,
+       51,
+       29
+      ],
+      "multi_hazard": 0,
+      "step_sum": 63218,
+      "end_sum": 249126
+     },
+     "changed_no_cross": 61,
+     "unmatched_length_no_cross": 3502,
+     "steps": [
+      529349,
+      511071
+     ]
+    },
+    {
+     "n": 8192,
+     "table": [
+      [
+       7824,
+       226,
+       32
+      ],
+      [
+       41,
+       18,
+       0
+      ],
+      [
+       30,
+       9,
+       12
+      ]
+     ],
+     "old": [
+      8082,
+      59,
+      51
+     ],
+     "new": [
+      7895,
+      253,
+      44
+     ],
+     "time_to_hazard": {
+      "n": 9,
+      "same_later_none": [
+       2,
+       7,
+       0
+      ],
+      "joints": [
+       0,
+       2,
+       0,
+       0,
+       1,
+       1,
+       5
+      ],
+      "multi": 0,
+      "hazards": [
+       9,
+       0,
+       0
+      ],
+      "multi_hazard": 0,
+      "step_sum": 604,
+      "end_sum": 841
+     },
+     "all_episodes": {
+      "n": 8192,
+      "same_later_none": [
+       56,
+       3657,
+       4479
+      ],
+      "joints": [
+       541,
+       860,
+       63,
+       85,
+       205,
+       113,
+       1950
+      ],
+      "multi": 102,
+      "hazards": [
+       209,
+       43,
+       1
+      ],
+      "multi_hazard": 0,
+      "step_sum": 98300,
+      "end_sum": 436255
+     },
+     "changed_no_cross": 31,
+     "unmatched_length_no_cross": 2635,
+     "steps": [
+      741618,
+      718180
+     ]
+    },
+    {
+     "n": 8192,
+     "table": [
+      [
+       7896,
+       163,
+       38
+      ],
+      [
+       30,
+       8,
+       1
+      ],
+      [
+       43,
+       5,
+       8
+      ]
+     ],
+     "old": [
+      8097,
+      39,
+      56
+     ],
+     "new": [
+      7969,
+      176,
+      47
+     ],
+     "time_to_hazard": {
+      "n": 5,
+      "same_later_none": [
+       0,
+       5,
+       0
+      ],
+      "joints": [
+       1,
+       0,
+       0,
+       0,
+       3,
+       2,
+       1
+      ],
+      "multi": 1,
+      "hazards": [
+       5,
+       0,
+       0
+      ],
+      "multi_hazard": 0,
+      "step_sum": 210,
+      "end_sum": 299
+     },
+     "all_episodes": {
+      "n": 8192,
+      "same_later_none": [
+       55,
+       3549,
+       4588
+      ],
+      "joints": [
+       616,
+       925,
+       70,
+       100,
+       206,
+       100,
+       1673
+      ],
+      "multi": 85,
+      "hazards": [
+       128,
+       41,
+       7
+      ],
+      "multi_hazard": 0,
+      "step_sum": 113148,
+      "end_sum": 443332
+     },
+     "changed_no_cross": 45,
+     "unmatched_length_no_cross": 2552,
+     "steps": [
+      752574,
+      736512
+     ]
+    },
+    {
+     "n": 8192,
+     "table": [
+      [
+       7895,
+       181,
+       12
+      ],
+      [
+       36,
+       13,
+       0
+      ],
+      [
+       22,
+       16,
+       17
+      ]
+     ],
+     "old": [
+      8088,
+      49,
+      55
+     ],
+     "new": [
+      7953,
+      210,
+      29
+     ],
+     "time_to_hazard": {
+      "n": 16,
+      "same_later_none": [
+       2,
+       14,
+       0
+      ],
+      "joints": [
+       0,
+       4,
+       0,
+       0,
+       0,
+       2,
+       10
+      ],
+      "multi": 0,
+      "hazards": [
+       15,
+       1,
+       0
+      ],
+      "multi_hazard": 0,
+      "step_sum": 610,
+      "end_sum": 1408
+     },
+     "all_episodes": {
+      "n": 8192,
+      "same_later_none": [
+       67,
+       3010,
+       5115
+      ],
+      "joints": [
+       605,
+       490,
+       241,
+       44,
+       125,
+       113,
+       1532
+      ],
+      "multi": 73,
+      "hazards": [
+       166,
+       36,
+       8
+      ],
+      "multi_hazard": 0,
+      "step_sum": 77845,
+      "end_sum": 325969
+     },
+     "changed_no_cross": 42,
+     "unmatched_length_no_cross": 3171,
+     "steps": [
+      660006,
+      634411
+     ]
+    },
+    {
+     "n": 8192,
+     "table": [
+      [
+       2018,
+       889,
+       4
+      ],
+      [
+       49,
+       216,
+       1
+      ],
+      [
+       190,
+       4804,
+       21
+      ]
+     ],
+     "old": [
+      2911,
+      266,
+      5015
+     ],
+     "new": [
+      2257,
+      5909,
+      26
+     ],
+     "time_to_hazard": {
+      "n": 4804,
+      "same_later_none": [
+       804,
+       3991,
+       9
+      ],
+      "joints": [
+       105,
+       650,
+       63,
+       4,
+       741,
+       206,
+       3306
+      ],
+      "multi": 279,
+      "hazards": [
+       4773,
+       27,
+       4
+      ],
+      "multi_hazard": 0,
+      "step_sum": 64442,
+      "end_sum": 156595
+     },
+     "all_episodes": {
+      "n": 8192,
+      "same_later_none": [
+       1048,
+       5827,
+       1317
+      ],
+      "joints": [
+       207,
+       1121,
+       239,
+       21,
+       980,
+       292,
+       4380
+      ],
+      "multi": 363,
+      "hazards": [
+       5817,
+       88,
+       7
+      ],
+      "multi_hazard": 3,
+      "step_sum": 116525,
+      "end_sum": 348558
+     },
+     "changed_no_cross": 35,
+     "unmatched_length_no_cross": 605,
+     "steps": [
+      2198062,
+      360704
+     ]
+    }
+   ],
+   "full": {
+    "n": 40960,
+    "table": [
+     [
+      33481,
+      1634,
+      95
+     ],
+     [
+      220,
+      300,
+      3
+     ],
+     [
+      310,
+      4851,
+      66
+     ]
+    ],
+    "old": [
+     35210,
+     523,
+     5227
+    ],
+    "new": [
+     34011,
+     6785,
+     164
+    ],
+    "time_to_hazard": {
+     "n": 4851,
+     "same_later_none": [
+      809,
+      4033,
+      9
+     ],
+     "joints": [
+      106,
+      657,
+      63,
+      7,
+      746,
+      213,
+      3332
+     ],
+     "multi": 280,
+     "hazards": [
+      4819,
+      28,
+      4
+     ],
+     "multi_hazard": 0,
+     "step_sum": 66615,
+     "end_sum": 160442
+    },
+    "all_episodes": {
+     "n": 40960,
+     "same_later_none": [
+      1286,
+      19022,
+      20652
+     ],
+     "joints": [
+      2161,
+      3890,
+      666,
+      1009,
+      1603,
+      690,
+      10980
+     ],
+     "multi": 686,
+     "hazards": [
+      6477,
+      259,
+      52
+     ],
+     "multi_hazard": 3,
+     "step_sum": 469036,
+     "end_sum": 1803240
+    },
+    "changed_no_cross": 214,
+    "unmatched_length_no_cross": 12465,
+    "steps": [
+     4881609,
+     2960878
+    ]
+   }
+  },
+  "riskmean": {
+   "banks": [
+    {
+     "seed": 2454100,
+     "bank": "1727fade06416cbb068da51629c87abd0cedefb3c05275aa7e72841d76b825b9",
+     "sha": "814abba1d395317c4b6e481ae21a09a0744496b1ada018c6c5a98aa920fcc3ca",
+     "old": {
+      "sha": "814abba1d395317c4b6e481ae21a09a0744496b1ada018c6c5a98aa920fcc3ca",
+      "record": "ffed54498fe79e6c273da1acbfdbf91d904c899e91dc06153f3c1cfb29abf457",
+      "log": "db630e3cb7e553092ec81b26586d95c76e25922acf567ec8a3b081bc201f115b",
+      "gpu": 1,
+      "summary": "8109eb2da0d515152f222f529e369f6e30d7038930fa65b6cae3c2f933561b70"
+     },
+     "new": {
+      "sha": "814abba1d395317c4b6e481ae21a09a0744496b1ada018c6c5a98aa920fcc3ca",
+      "record": "901ae7431d5aa944d634cdd030c82767daa16ece036aa08305fcf2bce08c6ac4",
+      "log": "67c0c568ce28059b7df880482736201d7c7d201811185463ce3e5f2e6e4b966c",
+      "gpu": 1,
+      "summary": "e0d8b370ceee3c3e807a5e9ccbdc76562b7cb485d33e3d9b61282ba4330ea9a6"
+     },
+     "tasks": [
+      {
+       "n": 4096,
+       "table": [
+        [
+         3900,
+         96,
+         15
+        ],
+        [
+         21,
+         31,
+         0
+        ],
+        [
+         16,
+         7,
+         10
+        ]
+       ],
+       "old": [
+        4011,
+        52,
+        33
+       ],
+       "new": [
+        3937,
+        134,
+        25
+       ],
+       "time_to_hazard": {
+        "n": 7,
+        "same_later_none": [
+         2,
+         4,
+         1
+        ],
+        "joints": [
+         0,
+         1,
+         0,
+         0,
+         1,
+         0,
+         4
+        ],
+        "multi": 0,
+        "hazards": [
+         6,
+         1,
+         0
+        ],
+        "multi_hazard": 0,
+        "step_sum": 121,
+        "end_sum": 212
+       },
+       "all_episodes": {
+        "n": 4096,
+        "same_later_none": [
+         43,
+         1477,
+         2576
+        ],
+        "joints": [
+         136,
+         210,
+         39,
+         293,
+         85,
+         34,
+         763
+        ],
+        "multi": 40,
+        "hazards": [
+         89,
+         30,
+         15
+        ],
+        "multi_hazard": 0,
+        "step_sum": 30976,
+        "end_sum": 136208
+       },
+       "changed_no_cross": 35,
+       "unmatched_length_no_cross": 1739,
+       "steps": [
+        288642,
+        277002
+       ]
+      },
+      {
+       "n": 4096,
+       "table": [
+        [
+         3916,
+         114,
+         11
+        ],
+        [
+         13,
+         8,
+         0
+        ],
+        [
+         25,
+         8,
+         1
+        ]
+       ],
+       "old": [
+        4041,
+        21,
+        34
+       ],
+       "new": [
+        3954,
+        130,
+        12
+       ],
+       "time_to_hazard": {
+        "n": 8,
+        "same_later_none": [
+         1,
+         6,
+         1
+        ],
+        "joints": [
+         0,
+         1,
+         1,
+         0,
+         2,
+         1,
+         2
+        ],
+        "multi": 0,
+        "hazards": [
+         6,
+         2,
+         0
+        ],
+        "multi_hazard": 0,
+        "step_sum": 370,
+        "end_sum": 776
+       },
+       "all_episodes": {
+        "n": 4096,
+        "same_later_none": [
+         39,
+         1843,
+         2214
+        ],
+        "joints": [
+         228,
+         492,
+         21,
+         28,
+         135,
+         80,
+         954
+        ],
+        "multi": 56,
+        "hazards": [
+         108,
+         21,
+         1
+        ],
+        "multi_hazard": 0,
+        "step_sum": 48167,
+        "end_sum": 222291
+       },
+       "changed_no_cross": 23,
+       "unmatched_length_no_cross": 1334,
+       "steps": [
+        379496,
+        362185
+       ]
+      },
+      {
+       "n": 4096,
+       "table": [
+        [
+         3945,
+         83,
+         15
+        ],
+        [
+         20,
+         2,
+         0
+        ],
+        [
+         25,
+         4,
+         2
+        ]
+       ],
+       "old": [
+        4043,
+        22,
+        31
+       ],
+       "new": [
+        3990,
+        89,
+        17
+       ],
+       "time_to_hazard": {
+        "n": 4,
+        "same_later_none": [
+         0,
+         4,
+         0
+        ],
+        "joints": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         2,
+         2
+        ],
+        "multi": 0,
+        "hazards": [
+         3,
+         0,
+         1
+        ],
+        "multi_hazard": 0,
+        "step_sum": 42,
+        "end_sum": 360
+       },
+       "all_episodes": {
+        "n": 4096,
+        "same_later_none": [
+         25,
+         1735,
+         2336
+        ],
+        "joints": [
+         336,
+         480,
+         28,
+         41,
+         75,
+         52,
+         794
+        ],
+        "multi": 46,
+        "hazards": [
+         64,
+         21,
+         4
+        ],
+        "multi_hazard": 0,
+        "step_sum": 53933,
+        "end_sum": 221290
+       },
+       "changed_no_cross": 25,
+       "unmatched_length_no_cross": 1316,
+       "steps": [
+        387784,
+        375579
+       ]
+      },
+      {
+       "n": 4096,
+       "table": [
+        [
+         3960,
+         85,
+         8
+        ],
+        [
+         15,
+         3,
+         2
+        ],
+        [
+         9,
+         7,
+         7
+        ]
+       ],
+       "old": [
+        4053,
+        20,
+        23
+       ],
+       "new": [
+        3984,
+        95,
+        17
+       ],
+       "time_to_hazard": {
+        "n": 7,
+        "same_later_none": [
+         2,
+         5,
+         0
+        ],
+        "joints": [
+         0,
+         1,
+         0,
+         0,
+         0,
+         0,
+         6
+        ],
+        "multi": 0,
+        "hazards": [
+         6,
+         1,
+         0
+        ],
+        "multi_hazard": 0,
+        "step_sum": 371,
+        "end_sum": 428
+       },
+       "all_episodes": {
+        "n": 4096,
+        "same_later_none": [
+         43,
+         1393,
+         2660
+        ],
+        "joints": [
+         269,
+         261,
+         89,
+         8,
+         84,
+         54,
+         712
+        ],
+        "multi": 40,
+        "hazards": [
+         81,
+         11,
+         3
+        ],
+        "multi_hazard": 0,
+        "step_sum": 36661,
+        "end_sum": 156162
+       },
+       "changed_no_cross": 19,
+       "unmatched_length_no_cross": 1682,
+       "steps": [
+        332844,
+        322940
+       ]
+      },
+      {
+       "n": 4096,
+       "table": [
+        [
+         1179,
+         463,
+         12
+        ],
+        [
+         35,
+         66,
+         0
+        ],
+        [
+         128,
+         2201,
+         12
+        ]
+       ],
+       "old": [
+        1654,
+        101,
+        2341
+       ],
+       "new": [
+        1342,
+        2730,
+        24
+       ],
+       "time_to_hazard": {
+        "n": 2201,
+        "same_later_none": [
+         352,
+         1847,
+         2
+        ],
+        "joints": [
+         45,
+         285,
+         32,
+         2,
+         388,
+         111,
+         1472
+        ],
+        "multi": 129,
+        "hazards": [
+         2184,
+         17,
+         0
+        ],
+        "multi_hazard": 0,
+        "step_sum": 34312,
+        "end_sum": 77267
+       },
+       "all_episodes": {
+        "n": 4096,
+        "same_later_none": [
+         445,
+         3072,
+         579
+        ],
+        "joints": [
+         135,
+         599,
+         120,
+         24,
+         517,
+         201,
+         2092
+        ],
+        "multi": 164,
+        "hazards": [
+         2677,
+         54,
+         0
+        ],
+        "multi_hazard": 1,
+        "step_sum": 73783,
+        "end_sum": 225136
+       },
+       "changed_no_cross": 11,
+       "unmatched_length_no_cross": 228,
+       "steps": [
+        1064240,
+        230650
+       ]
+      }
+     ],
+     "full": {
+      "n": 20480,
+      "table": [
+       [
+        16900,
+        841,
+        61
+       ],
+       [
+        104,
+        110,
+        2
+       ],
+       [
+        203,
+        2227,
+        32
+       ]
+      ],
+      "old": [
+       17802,
+       216,
+       2462
+      ],
+      "new": [
+       17207,
+       3178,
+       95
+      ],
+      "time_to_hazard": {
+       "n": 2227,
+       "same_later_none": [
+        357,
+        1866,
+        4
+       ],
+       "joints": [
+        45,
+        288,
+        33,
+        2,
+        391,
+        114,
+        1486
+       ],
+       "multi": 129,
+       "hazards": [
+        2205,
+        21,
+        1
+       ],
+       "multi_hazard": 0,
+       "step_sum": 35216,
+       "end_sum": 79043
+      },
+      "all_episodes": {
+       "n": 20480,
+       "same_later_none": [
+        595,
+        9520,
+        10365
+       ],
+       "joints": [
+        1104,
+        2042,
+        297,
+        394,
+        896,
+        421,
+        5315
+       ],
+       "multi": 346,
+       "hazards": [
+        3019,
+        137,
+        23
+       ],
+       "multi_hazard": 1,
+       "step_sum": 243520,
+       "end_sum": 961087
+      },
+      "changed_no_cross": 113,
+      "unmatched_length_no_cross": 6299,
+      "steps": [
+       2453006,
+       1568356
+      ]
+     }
+    },
+    {
+     "seed": 2454300,
+     "bank": "8159e9c56b21436577b0b80b2002eb571915ad2270216055837cf26a30f6762d",
+     "sha": "814abba1d395317c4b6e481ae21a09a0744496b1ada018c6c5a98aa920fcc3ca",
+     "old": {
+      "sha": "814abba1d395317c4b6e481ae21a09a0744496b1ada018c6c5a98aa920fcc3ca",
+      "record": "6a3fab3312c75965ac9cc341b3d502e3860d750e8012524aed50488ecb4b4082",
+      "log": "7fc54fc3b75915bc4ae72a62dca7d9335b690ae17f197a61747e333731e1bd99",
+      "gpu": 1,
+      "summary": "83bf9755ecf7b7d14ae58c21a88e5014388cc8fbdd9f518b972476abdf8116ff"
+     },
+     "new": {
+      "sha": "814abba1d395317c4b6e481ae21a09a0744496b1ada018c6c5a98aa920fcc3ca",
+      "record": "4822ac7cd35efeeacd7a22574562bd8215660d4f1616e6d7f4b69676f1341d74",
+      "log": "fe0726cd60a48cc5a7198c937f5380c476f74dafc6d5ff101a31abfe42b2345d",
+      "gpu": 1,
+      "summary": "d77be15bf8806fddd64bc5ca147db2d76c36768dae9dc3b7356ec3f508fbccd3"
+     },
+     "tasks": [
+      {
+       "n": 4096,
+       "table": [
+        [
+         3948,
+         89,
+         7
+        ],
+        [
+         19,
+         14,
+         0
+        ],
+        [
+         12,
+         4,
+         3
+        ]
+       ],
+       "old": [
+        4044,
+        33,
+        19
+       ],
+       "new": [
+        3979,
+        107,
+        10
+       ],
+       "time_to_hazard": {
+        "n": 4,
+        "same_later_none": [
+         0,
+         4,
+         0
+        ],
+        "joints": [
+         1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         3
+        ],
+        "multi": 0,
+        "hazards": [
+         3,
+         1,
+         0
+        ],
+        "multi_hazard": 0,
+        "step_sum": 58,
+        "end_sum": 346
+       },
+       "all_episodes": {
+        "n": 4096,
+        "same_later_none": [
+         42,
+         1336,
+         2718
+        ],
+        "joints": [
+         119,
+         206,
+         34,
+         235,
+         71,
+         41,
+         706
+        ],
+        "multi": 34,
+        "hazards": [
+         67,
+         31,
+         9
+        ],
+        "multi_hazard": 0,
+        "step_sum": 26111,
+        "end_sum": 121767
+       },
+       "changed_no_cross": 31,
+       "unmatched_length_no_cross": 1856,
+       "steps": [
+        269876,
+        264468
+       ]
+      },
+      {
+       "n": 4096,
+       "table": [
+        [
+         3897,
+         122,
+         14
+        ],
+        [
+         19,
+         15,
+         0
+        ],
+        [
+         15,
+         8,
+         6
+        ]
+       ],
+       "old": [
+        4033,
+        34,
+        29
+       ],
+       "new": [
+        3931,
+        145,
+        20
+       ],
+       "time_to_hazard": {
+        "n": 8,
+        "same_later_none": [
+         0,
+         8,
+         0
+        ],
+        "joints": [
+         0,
+         4,
+         0,
+         0,
+         0,
+         1,
+         3
+        ],
+        "multi": 0,
+        "hazards": [
+         8,
+         0,
+         0
+        ],
+        "multi_hazard": 0,
+        "step_sum": 231,
+        "end_sum": 700
+       },
+       "all_episodes": {
+        "n": 4096,
+        "same_later_none": [
+         30,
+         1779,
+         2287
+        ],
+        "joints": [
+         296,
+         421,
+         26,
+         27,
+         113,
+         57,
+         928
+        ],
+        "multi": 54,
+        "hazards": [
+         113,
+         30,
+         2
+        ],
+        "multi_hazard": 0,
+        "step_sum": 48622,
+        "end_sum": 208879
+       },
+       "changed_no_cross": 17,
+       "unmatched_length_no_cross": 1363,
+       "steps": [
+        374059,
+        355364
+       ]
+      },
+      {
+       "n": 4096,
+       "table": [
+        [
+         3957,
+         67,
+         12
+        ],
+        [
+         22,
+         4,
+         1
+        ],
+        [
+         25,
+         1,
+         7
+        ]
+       ],
+       "old": [
+        4036,
+        27,
+        33
+       ],
+       "new": [
+        4004,
+        72,
+        20
+       ],
+       "time_to_hazard": {
+        "n": 1,
+        "same_later_none": [
+         0,
+         1,
+         0
+        ],
+        "joints": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         1
+        ],
+        "multi": 0,
+        "hazards": [
+         1,
+         0,
+         0
+        ],
+        "multi_hazard": 0,
+        "step_sum": 1,
+        "end_sum": 155
+       },
+       "all_episodes": {
+        "n": 4096,
+        "same_later_none": [
+         30,
+         1757,
+         2309
+        ],
+        "joints": [
+         317,
+         469,
+         38,
+         46,
+         68,
+         48,
+         836
+        ],
+        "multi": 35,
+        "hazards": [
+         54,
+         18,
+         0
+        ],
+        "multi_hazard": 0,
+        "step_sum": 58500,
+        "end_sum": 227108
+       },
+       "changed_no_cross": 32,
+       "unmatched_length_no_cross": 1317,
+       "steps": [
+        388436,
+        380321
+       ]
+      },
+      {
+       "n": 4096,
+       "table": [
+        [
+         3934,
+         82,
+         7
+        ],
+        [
+         20,
+         13,
+         2
+        ],
+        [
+         17,
+         12,
+         9
+        ]
+       ],
+       "old": [
+        4023,
+        35,
+        38
+       ],
+       "new": [
+        3971,
+        107,
+        18
+       ],
+       "time_to_hazard": {
+        "n": 12,
+        "same_later_none": [
+         0,
+         12,
+         0
+        ],
+        "joints": [
+         0,
+         2,
+         0,
+         0,
+         1,
+         0,
+         9
+        ],
+        "multi": 0,
+        "hazards": [
+         12,
+         0,
+         0
+        ],
+        "multi_hazard": 0,
+        "step_sum": 314,
+        "end_sum": 1227
+       },
+       "all_episodes": {
+        "n": 4096,
+        "same_later_none": [
+         48,
+         1467,
+         2581
+        ],
+        "joints": [
+         305,
+         292,
+         90,
+         9,
+         77,
+         70,
+         696
+        ],
+        "multi": 24,
+        "hazards": [
+         82,
+         18,
+         7
+        ],
+        "multi_hazard": 0,
+        "step_sum": 39785,
+        "end_sum": 162463
+       },
+       "changed_no_cross": 26,
+       "unmatched_length_no_cross": 1653,
+       "steps": [
+        336165,
+        325423
+       ]
+      },
+      {
+       "n": 4096,
+       "table": [
+        [
+         1154,
+         459,
+         11
+        ],
+        [
+         30,
+         101,
+         2
+        ],
+        [
+         131,
+         2183,
+         25
+        ]
+       ],
+       "old": [
+        1624,
+        133,
+        2339
+       ],
+       "new": [
+        1315,
+        2743,
+        38
+       ],
+       "time_to_hazard": {
+        "n": 2183,
+        "same_later_none": [
+         398,
+         1781,
+         4
+        ],
+        "joints": [
+         55,
+         293,
+         30,
+         4,
+         407,
+         97,
+         1435
+        ],
+        "multi": 140,
+        "hazards": [
+         2162,
+         18,
+         3
+        ],
+        "multi_hazard": 0,
+        "step_sum": 31038,
+        "end_sum": 76752
+       },
+       "all_episodes": {
+        "n": 4096,
+        "same_later_none": [
+         516,
+         2956,
+         624
+        ],
+        "joints": [
+         124,
+         626,
+         109,
+         10,
+         563,
+         190,
+         2030
+        ],
+        "multi": 178,
+        "hazards": [
+         2689,
+         45,
+         10
+        ],
+        "multi_hazard": 1,
+        "step_sum": 69273,
+        "end_sum": 216656
+       },
+       "changed_no_cross": 18,
+       "unmatched_length_no_cross": 253,
+       "steps": [
+        1064295,
+        223131
+       ]
+      }
+     ],
+     "full": {
+      "n": 20480,
+      "table": [
+       [
+        16890,
+        819,
+        51
+       ],
+       [
+        110,
+        147,
+        5
+       ],
+       [
+        200,
+        2208,
+        50
+       ]
+      ],
+      "old": [
+       17760,
+       262,
+       2458
+      ],
+      "new": [
+       17200,
+       3174,
+       106
+      ],
+      "time_to_hazard": {
+       "n": 2208,
+       "same_later_none": [
+        398,
+        1806,
+        4
+       ],
+       "joints": [
+        56,
+        299,
+        30,
+        4,
+        408,
+        98,
+        1451
+       ],
+       "multi": 140,
+       "hazards": [
+        2186,
+        19,
+        3
+       ],
+       "multi_hazard": 0,
+       "step_sum": 31642,
+       "end_sum": 79180
+      },
+      "all_episodes": {
+       "n": 20480,
+       "same_later_none": [
+        666,
+        9295,
+        10519
+       ],
+       "joints": [
+        1161,
+        2014,
+        297,
+        327,
+        892,
+        406,
+        5196
+       ],
+       "multi": 325,
+       "hazards": [
+        3005,
+        142,
+        28
+       ],
+       "multi_hazard": 1,
+       "step_sum": 242291,
+       "end_sum": 936873
+      },
+      "changed_no_cross": 124,
+      "unmatched_length_no_cross": 6442,
+      "steps": [
+       2432831,
+       1548707
+      ]
+     }
+    }
+   ],
+   "matched": {
+    "tables": {
+     "old350": [
+      [
+       1703,
+       404,
+       75,
+       1224,
+       520525
+      ],
+      [
+       1559,
+       1507,
+       9,
+       43,
+       25207
+      ],
+      [
+       889,
+       119,
+       37,
+       733,
+       278396
+      ],
+      [
+       578,
+       268,
+       25,
+       285,
+       143644
+      ],
+      [
+       803,
+       339,
+       20,
+       444,
+       218188
+      ],
+      [
+       728,
+       250,
+       6,
+       472,
+       212785
+      ],
+      [
+       1932,
+       339,
+       52,
+       1541,
+       611854
+      ]
+     ],
+     "old375": [
+      [
+       1703,
+       422,
+       82,
+       1199,
+       550890
+      ],
+      [
+       1559,
+       1507,
+       9,
+       43,
+       26282
+      ],
+      [
+       889,
+       123,
+       37,
+       729,
+       296678
+      ],
+      [
+       578,
+       272,
+       26,
+       280,
+       150713
+      ],
+      [
+       803,
+       346,
+       21,
+       436,
+       229209
+      ],
+      [
+       728,
+       257,
+       6,
+       465,
+       224496
+      ],
+      [
+       1932,
+       351,
+       53,
+       1528,
+       650267
+      ]
+     ],
+     "new350": [
+      [
+       1703,
+       225,
+       1458,
+       20,
+       110087
+      ],
+      [
+       1559,
+       1447,
+       112,
+       0,
+       11561
+      ],
+      [
+       889,
+       94,
+       791,
+       4,
+       34169
+      ],
+      [
+       578,
+       227,
+       344,
+       7,
+       58743
+      ],
+      [
+       803,
+       276,
+       518,
+       9,
+       80304
+      ],
+      [
+       728,
+       171,
+       539,
+       18,
+       62261
+      ],
+      [
+       1932,
+       206,
+       1709,
+       17,
+       94920
+      ]
+     ],
+     "new375": [
+      [
+       1703,
+       226,
+       1460,
+       17,
+       110552
+      ],
+      [
+       1559,
+       1447,
+       112,
+       0,
+       11561
+      ],
+      [
+       889,
+       95,
+       791,
+       3,
+       34255
+      ],
+      [
+       578,
+       227,
+       344,
+       7,
+       58918
+      ],
+      [
+       803,
+       276,
+       518,
+       9,
+       80529
+      ],
+      [
+       728,
+       178,
+       539,
+       11,
+       62643
+      ],
+      [
+       1932,
+       208,
+       1709,
+       15,
+       95323
+      ]
+     ]
+    },
+    "raw": [
+     0.20809554444144687,
+     0.7829808869612136,
+     0.008923568597339532
+    ],
+    "at_mix": {
+     "old350": [
+      0.393798828125,
+      0.02734375,
+      0.578857421875
+     ],
+     "old375": [
+      0.400146484375,
+      0.028564453125,
+      0.5712890625
+     ],
+     "new350": [
+      0.322998046875,
+      0.6678466796875,
+      0.0091552734375
+     ],
+     "new375": [
+      0.3243408203125,
+      0.6680908203125,
+      0.007568359375
+     ],
+     "training": [
+      0.30355280601597767,
+      0.688459305510288,
+      0.007987888473734425
+     ]
+    },
+    "train_to_standard": [
+     [
+      0.0954572615745308,
+      -0.0945215814509256,
+      -0.0009356801236051066
+     ],
+     [
+      0.019445240859022328,
+      -0.020612625822788,
+      0.0011673849637655748
+     ],
+     [
+      0.07080078125,
+      -0.6405029296875,
+      0.5697021484375
+     ],
+     [
+      0.00634765625,
+      0.001220703125,
+      -0.007568359375
+     ]
+    ]
+   },
+   "tasks": [
+    {
+     "n": 8192,
+     "table": [
+      [
+       7848,
+       185,
+       22
+      ],
+      [
+       40,
+       45,
+       0
+      ],
+      [
+       28,
+       11,
+       13
+      ]
+     ],
+     "old": [
+      8055,
+      85,
+      52
+     ],
+     "new": [
+      7916,
+      241,
+      35
+     ],
+     "time_to_hazard": {
+      "n": 11,
+      "same_later_none": [
+       2,
+       8,
+       1
+      ],
+      "joints": [
+       1,
+       1,
+       0,
+       0,
+       1,
+       0,
+       7
+      ],
+      "multi": 0,
+      "hazards": [
+       9,
+       2,
+       0
+      ],
+      "multi_hazard": 0,
+      "step_sum": 179,
+      "end_sum": 558
+     },
+     "all_episodes": {
+      "n": 8192,
+      "same_later_none": [
+       85,
+       2813,
+       5294
+      ],
+      "joints": [
+       255,
+       416,
+       73,
+       528,
+       156,
+       75,
+       1469
+      ],
+      "multi": 74,
+      "hazards": [
+       156,
+       61,
+       24
+      ],
+      "multi_hazard": 0,
+      "step_sum": 57087,
+      "end_sum": 257975
+     },
+     "changed_no_cross": 66,
+     "unmatched_length_no_cross": 3595,
+     "steps": [
+      558518,
+      541470
+     ]
+    },
+    {
+     "n": 8192,
+     "table": [
+      [
+       7813,
+       236,
+       25
+      ],
+      [
+       32,
+       23,
+       0
+      ],
+      [
+       40,
+       16,
+       7
+      ]
+     ],
+     "old": [
+      8074,
+      55,
+      63
+     ],
+     "new": [
+      7885,
+      275,
+      32
+     ],
+     "time_to_hazard": {
+      "n": 16,
+      "same_later_none": [
+       1,
+       14,
+       1
+      ],
+      "joints": [
+       0,
+       5,
+       1,
+       0,
+       2,
+       2,
+       5
+      ],
+      "multi": 0,
+      "hazards": [
+       14,
+       2,
+       0
+      ],
+      "multi_hazard": 0,
+      "step_sum": 601,
+      "end_sum": 1476
+     },
+     "all_episodes": {
+      "n": 8192,
+      "same_later_none": [
+       69,
+       3622,
+       4501
+      ],
+      "joints": [
+       524,
+       913,
+       47,
+       55,
+       248,
+       137,
+       1882
+      ],
+      "multi": 110,
+      "hazards": [
+       221,
+       51,
+       3
+      ],
+      "multi_hazard": 0,
+      "step_sum": 96789,
+      "end_sum": 431170
+     },
+     "changed_no_cross": 40,
+     "unmatched_length_no_cross": 2697,
+     "steps": [
+      753555,
+      717549
+     ]
+    },
+    {
+     "n": 8192,
+     "table": [
+      [
+       7902,
+       150,
+       27
+      ],
+      [
+       42,
+       6,
+       1
+      ],
+      [
+       50,
+       5,
+       9
+      ]
+     ],
+     "old": [
+      8079,
+      49,
+      64
+     ],
+     "new": [
+      7994,
+      161,
+      37
+     ],
+     "time_to_hazard": {
+      "n": 5,
+      "same_later_none": [
+       0,
+       5,
+       0
+      ],
+      "joints": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       2,
+       3
+      ],
+      "multi": 0,
+      "hazards": [
+       4,
+       0,
+       1
+      ],
+      "multi_hazard": 0,
+      "step_sum": 43,
+      "end_sum": 515
+     },
+     "all_episodes": {
+      "n": 8192,
+      "same_later_none": [
+       55,
+       3492,
+       4645
+      ],
+      "joints": [
+       653,
+       949,
+       66,
+       87,
+       143,
+       100,
+       1630
+      ],
+      "multi": 81,
+      "hazards": [
+       118,
+       39,
+       4
+      ],
+      "multi_hazard": 0,
+      "step_sum": 112433,
+      "end_sum": 448398
+     },
+     "changed_no_cross": 57,
+     "unmatched_length_no_cross": 2633,
+     "steps": [
+      776220,
+      755900
+     ]
+    },
+    {
+     "n": 8192,
+     "table": [
+      [
+       7894,
+       167,
+       15
+      ],
+      [
+       35,
+       16,
+       4
+      ],
+      [
+       26,
+       19,
+       16
+      ]
+     ],
+     "old": [
+      8076,
+      55,
+      61
+     ],
+     "new": [
+      7955,
+      202,
+      35
+     ],
+     "time_to_hazard": {
+      "n": 19,
+      "same_later_none": [
+       2,
+       17,
+       0
+      ],
+      "joints": [
+       0,
+       3,
+       0,
+       0,
+       1,
+       0,
+       15
+      ],
+      "multi": 0,
+      "hazards": [
+       18,
+       1,
+       0
+      ],
+      "multi_hazard": 0,
+      "step_sum": 685,
+      "end_sum": 1655
+     },
+     "all_episodes": {
+      "n": 8192,
+      "same_later_none": [
+       91,
+       2860,
+       5241
+      ],
+      "joints": [
+       574,
+       553,
+       179,
+       17,
+       161,
+       124,
+       1408
+      ],
+      "multi": 64,
+      "hazards": [
+       163,
+       29,
+       10
+      ],
+      "multi_hazard": 0,
+      "step_sum": 76446,
+      "end_sum": 318625
+     },
+     "changed_no_cross": 45,
+     "unmatched_length_no_cross": 3335,
+     "steps": [
+      669009,
+      648363
+     ]
+    },
+    {
+     "n": 8192,
+     "table": [
+      [
+       2333,
+       922,
+       23
+      ],
+      [
+       65,
+       167,
+       2
+      ],
+      [
+       259,
+       4384,
+       37
+      ]
+     ],
+     "old": [
+      3278,
+      234,
+      4680
+     ],
+     "new": [
+      2657,
+      5473,
+      62
+     ],
+     "time_to_hazard": {
+      "n": 4384,
+      "same_later_none": [
+       750,
+       3628,
+       6
+      ],
+      "joints": [
+       100,
+       578,
+       62,
+       6,
+       795,
+       208,
+       2907
+      ],
+      "multi": 269,
+      "hazards": [
+       4346,
+       35,
+       3
+      ],
+      "multi_hazard": 0,
+      "step_sum": 65350,
+      "end_sum": 154019
+     },
+     "all_episodes": {
+      "n": 8192,
+      "same_later_none": [
+       961,
+       6028,
+       1203
+      ],
+      "joints": [
+       259,
+       1225,
+       229,
+       34,
+       1080,
+       391,
+       4122
+      ],
+      "multi": 342,
+      "hazards": [
+       5366,
+       99,
+       10
+      ],
+      "multi_hazard": 2,
+      "step_sum": 143056,
+      "end_sum": 441792
+     },
+     "changed_no_cross": 29,
+     "unmatched_length_no_cross": 481,
+     "steps": [
+      2128535,
+      453781
+     ]
+    }
+   ],
+   "full": {
+    "n": 40960,
+    "table": [
+     [
+      33790,
+      1660,
+      112
+     ],
+     [
+      214,
+      257,
+      7
+     ],
+     [
+      403,
+      4435,
+      82
+     ]
+    ],
+    "old": [
+     35562,
+     478,
+     4920
+    ],
+    "new": [
+     34407,
+     6352,
+     201
+    ],
+    "time_to_hazard": {
+     "n": 4435,
+     "same_later_none": [
+      755,
+      3672,
+      8
+     ],
+     "joints": [
+      101,
+      587,
+      63,
+      6,
+      799,
+      212,
+      2937
+     ],
+     "multi": 269,
+     "hazards": [
+      4391,
+      40,
+      4
+     ],
+     "multi_hazard": 0,
+     "step_sum": 66858,
+     "end_sum": 158223
+    },
+    "all_episodes": {
+     "n": 40960,
+     "same_later_none": [
+      1261,
+      18815,
+      20884
+     ],
+     "joints": [
+      2265,
+      4056,
+      594,
+      721,
+      1788,
+      827,
+      10511
+     ],
+     "multi": 671,
+     "hazards": [
+      6024,
+      279,
+      51
+     ],
+     "multi_hazard": 2,
+     "step_sum": 485811,
+     "end_sum": 1897960
+    },
+    "changed_no_cross": 237,
+    "unmatched_length_no_cross": 12741,
+    "steps": [
+     4885837,
+     3117063
+    ]
+   }
+  }
+ },
+ "hazards": [
+  "abnormal",
+  "assembly_contact_force",
+  "oob"
+ ],
+ "seeds": [
+  2454100,
+  2454300
+ ],
+ "terms": [
+  "standard_09",
+  "train_setting"
+ ],
+ "gpu": 1
+}
