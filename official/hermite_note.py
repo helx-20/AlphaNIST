@@ -98,6 +98,7 @@ def render(d,links):
     alpha=stats['alpha']
     lines=['# 在单条轨迹的每一步降噪，能把方差减半吗？','',
            answer(stats,'raw'),'',answer(stats,'adam'),'',
+           *([f"**留出检验的是重新拟合的状态基线。** 选中模型只根据动作之前的信息预测一个数 cₜ，随状态变化。动作一次、二次系数和解析补回项均为零。实际未分裂估计为 Σ w Sₜ(Aₜ − {alpha:.6f} cₜ)。含动作项的两个候选在选型批没胜出，未用留出批评价。",''] if v['width']==1 else []),
            f"在 72,000 轮策略上锁定一个逐步校正模型。用 {stats['reference']:,} 个完整参照局估计整局波动，另按 {stats['openings']:,} 个新开局折算分裂成本。所有方案复用[同一批冻结实验](FOCUS_VARIANCE_RESULT_CN.md)后两段，不为校正追加仿真。负数表示波动减小。这里不测续训成功率。",'',
            '![原始梯度和固定 Adam 分母下的方差变化与区间](hermite95.png)','','## 同样仿真步数的总效果','',
            '下表统一相对未校正、不分裂。分裂的额外步数已计入。主判据看原始梯度同时区间的上端是否低于 −50%。','',
@@ -127,7 +128,7 @@ def render(d,links):
     lines+=['','## 选型与复算','',
             f"首段 64 个双卡批、{fit['scale']['rows']:,} 条动作拟合。另 16 批、{fit['validation']:,} 条动作选型，随后 16 批校准。验证选中 {v['width']} 个输出的第 {v['epoch']} 轮，锁定 α = {alpha:.8g}。",'',
             '| 网络预测内容 | 输出数 | 最佳轮次 | 验证集投影平方 / 预测二阶矩 |','|---|---:|---:|---:|']
-    for width,name in [(1,'常数'),(9,'常数和一次项'),(45,'常数、一次项和二次项')]:
+    for width,name in [(1,'状态基线'),(9,'基线和一次项'),(45,'基线、一次项和二次项')]:
         valid=[z for z in fit['history'] if z['width']==width and z['score'] is not None]
         if valid:
             best=choose(valid)
