@@ -209,6 +209,12 @@ def render(stats,book):
             print('\n| 比较 | 77 千轮 | 78 千轮 | 79 千轮 | 80 千轮 |\n|---|---:|---:|---:|---:|')
         for i,m in enumerate(EFFECTS):
             print('| '+HEAD[i]+' | '+' | '.join(cell(ix[f'{m}_{k}']) for k in AGES[j:j+4])+' |')
+
+    print("""
+## 审计修订说明
+
+76,000 轮起后四千轮的收尾审计中，warnloss 组只在最后一步参照比对处被拒：审计要求每条训练道首次更新的 32 步 CUDA 随机数状态链与两份冻结纯对照（SearchGrowplainS76U36、SearchGrowplainS76U4000）之一逐位相同。环境启动预收集状态表时消耗的 CUDA 随机数次数随接受率浮动，训练起始的随机状态因此有几种可能；该组 seed 77 道起于两份对照都没有出现的第三种状态。经 @helx-20 同意，另行固定 auditrenew80warnlossv1r2：仅在该步增加一种情形——两份 S76 纯对照都不匹配时，与上一代纯对照 QuadGrowplainS74U4000（control 臂、同一 IsaacLab 提交、同一状态表，4000 次更新）的同一 seed 道比对，仍要求 32 步 before/after 及更新前指纹逐位相同。其余审计模块、训练规则、抽样表和开局抽样均未改动；修订版审计重跑 warnbase、warntail、warnpair 三组所得回执与原先逐字节相同。本报告全部数字只依赖八点面板，不受这次修订影响。
+""")
     print()
     print('[逐点原始计数与同时区间](actionFull80.json) · [五库核对](action_panel.py) · [重抽与斜率](action_effects.py) · [48 个模型复算](action_full.py) · [报告代码](action_note.py)')
 
