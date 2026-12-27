@@ -4,7 +4,7 @@ import json,sys
 import numpy as np
 from action_train_end import (digest,W,MARGIN,LEFT,FIELDS,TASKS,RESULT,endpoints,flags,check_sum,sums)
 
-ARMS=('focusbase','focuspair','focusmean','riskmean')
+ARMS=('baseredo','focuspair','meanredo','riskmean')
 LINEAR=ARMS[2:]
 FIELDS_U=('n','positive','negative','limited','u2','h','h2','ah','a2','sign_change')
 BUNDLE='773e62f7a01fad1bb2b0a0d0fc415f52b309b242273d7537271be63c5f440601'

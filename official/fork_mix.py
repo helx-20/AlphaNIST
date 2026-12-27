@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 from action_train_end import W,MARGIN,TASKS,find,digest
 
-ARMS={89:('focusbase','focuspair','focusmean','riskmean'),
+ARMS={89:('baseredo','focuspair','meanredo','riskmean'),
       93:('aimzero','aimstep','rayzero','raystep')}
 COUNT=('offers','dropped','opened','opened_prior','copies','carry_in','carry_out',
        'completed','copy_completed','clean','safety','timeout','steps')

@@ -58,7 +58,7 @@ def read(root,s,names=RUNS):
 
 
 def collect(root,s):
-    p=root/f'focusHoursS{s}.json'
+    p=root/f'redoHoursS{s}.json'
     x=load(p)
     assert x['code']==digest(root/'focus_time.py') and x['parser']==digest(root/'renew_time.py')
     assert x['first']==s and x['steps']==STEPS and tuple(x['records'])==RUNS
@@ -93,7 +93,7 @@ def render(root,seeds):
     for label,row in zip(TITLE,m,strict=True):
         print('| '+label+' | '+' | '.join(f'{v:.3f}' for v in row[:4])+f' | {row[4]/10000:.2f} | {(row[0]/m[0,0]-1)*100:+.2f}% |')
     print()
-    print(' · '.join(f'[进程种子 {s}、{s+1}](focusHoursS{s}.json)' for s in seeds)+' · [时间核对](focus_time.py)')
+    print(' · '.join(f'[进程种子 {s}、{s+1}](redoHoursS{s}.json)' for s in seeds)+' · [时间核对](focus_time.py)')
 
 
 if __name__=='__main__':

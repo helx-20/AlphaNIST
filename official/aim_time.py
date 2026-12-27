@@ -6,7 +6,7 @@ import numpy as np
 from renew_time import read_log
 from aim_train_end import ARMS,verify,digest
 
-RUNS=('plain','focusbase','focusmean',*ARMS)
+RUNS=('plain','baseredo','meanredo',*ARMS)
 TITLE=('P 不分裂','E 仅选源','G 直接线性项','I 全维零目标','J 全维建议','K 方向零目标','L 方向建议')
 START='ca3791cc5c99c418b90de1cbdbc31dbf0edd687ebb518340951896cc274bbef0'
 STEPS=2*4096*32*4000

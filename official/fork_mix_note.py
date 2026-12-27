@@ -7,7 +7,7 @@ from fork_mix import ARMS,COUNT,W,TASKS,validate,decompose,digest
 
 NAMES=('大齿轮','16 毫米方销','12 毫米方销','8 毫米圆杆','RJ45')
 IDS={89:'EFGH',93:'IJKL'}
-PREFIX={89:'focus',93:'aim'}
+PREFIX={89:'redo',93:'aim'}
 
 
 def read(p):

@@ -56,7 +56,7 @@ def inspect(v,f,rank,tag):
 
 
 def ledger(root,first,n=4000):
-    f=root/f'focusEndpointsS{first}U{n}.json'
+    f=root/f'redoEndpointsS{first}U{n}.json'
     data=read(f)
     assert digest(root/'FOCUS_TRAIN_CN.md')==LOCK
     assert data['code']==digest(root/'focus_train_end.py') and data['previous']==PREVIOUS
@@ -152,7 +152,7 @@ def render(batch):
     end=76 if len(batch)==1 else 80
     print('# 哪些分裂能在更新时看到完整成败？')
     print()
-    print(f"四组从相同的 72,000 轮模型到 {end:,},000 轮，每组训练 {s['E']['steps']:,} 步。E、F、G 按动作敏感度选源，H 按风险选源。E 没有附加项，F 给前八步加成败差。G 和 H 给每步都加线性动作项。全部按[预先登记的方式](FOCUS_TRAIN_CN.md)训练。")
+    print(f"E 和 G 使用[完整复跑](FOCUS_REDO_CN.md)记录。四组从相同的 72,000 轮模型到 {end:,},000 轮，每组训练 {s['E']['steps']:,} 步。E、F、G 按动作敏感度选源，H 按风险选源。E 没有附加项，F 给前八步加成败差。G 和 H 给每步都加线性动作项。全部按[预先登记的方式](FOCUS_TRAIN_CN.md)训练。")
     print()
     print('## 训练中实际发生的分裂')
     print()
@@ -213,7 +213,7 @@ def render(batch):
         assert total('failed')==total('safety')+total('timeout')
         print(f"| {IDS[tag]} | {total('completed'):,} | {total('safety'):,} | {total('timeout'):,} | {total('steps'):,} |")
     print()
-    print(' · '.join(f'[{s}、{s+1} 训练汇总](focusEndpointsS{s}U4000.json)' for s in (74,76)[:len(batch)])+' · [结局还原](focus_train_end.py) · [表格复算](focus_ledger_note.py)')
+    print(' · '.join(f'[{s}、{s+1} 训练汇总](redoEndpointsS{s}U4000.json)' for s in (74,76)[:len(batch)])+' · [结局还原](focus_train_end.py) · [表格复算](focus_ledger_note.py)')
 
 
 if __name__=='__main__':
