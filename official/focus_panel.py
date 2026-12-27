@@ -16,6 +16,7 @@ from state_risk import digest
 import action_panel as old
 import focus_source as src
 import redo_source as repeat
+import retry_source as retry
 from slot_probe import read
 
 GATE='1c847d940007ec7b6ff06e7c61cbf540a9545421173c2f3d6062a511bc1d12b5'
@@ -50,6 +51,8 @@ def check_stream(actions):
 
 def origin(m,a):
     assert a in AGES and m in ARMS
+    if m=='riskmean' and a>76:
+        return retry
     if m in repeat.ARMS:
         return repeat
     return src if m in NEW else old.origin(m,a)
@@ -83,7 +86,20 @@ def evidence(a):
     assert row['files'][RERUN]==REDO==digest(HERE/RERUN)
     if a<=76:
         assert row['files'][STREAM]==SEED_FILE==digest(HERE/STREAM)
+        assert 'FOCUS_RETRY_CN.md' not in row['files']
+    else:
+        assert row['files']['FOCUS_RETRY_CN.md']==retry.PLAN==digest(HERE/'FOCUS_RETRY_CN.md')
+        link_retry(a,row['training'],evidence(76))
     return row
+
+
+def link_retry(a,train,previous):
+    n=label('riskmean',a)
+    assert n==f'f80riskretry{a}' and f'f80riskmean{a}' not in train
+    assert train[n]['receipt']==retry.PARENT==digest(HERE/'riskmeanParent76.json')
+    parent=json.loads((HERE/'riskmeanParent76.json').read_bytes())
+    assert parent['actor']==previous['totals']['f76riskmean76']['sha']==train[n]['parent']
+    assert parent['method']=='riskmean' and parent['job']=='RenewRiskmeanS74U4000'
 
 
 def validate(a,train,previous):
@@ -107,6 +123,7 @@ def validate(a,train,previous):
         assert all(s[k]==v[k]==b[k] for v in fresh for k in ('parent','receipt','first','initial'))
     else:
         assert previous and len({r['receipt'] for r in train.values()})==len(ARMS)
+        link_retry(a,train,previous)
         for m in ARMS:
             assert train[label(m,a)]['parent']==previous['totals'][label(m,76)]['sha']
 
@@ -120,6 +137,8 @@ def collect(root,a):
         files[STREAM]=SEED_FILE
     previous=None
     if a>76:
+        assert retry.PLAN==digest(HERE/'FOCUS_RETRY_CN.md')
+        files['FOCUS_RETRY_CN.md']=retry.PLAN
         previous=evidence(76)
         same(previous,old.evidence(76),[label(m,76) for m in REF])
         files[reference(76).name]=digest(reference(76))
