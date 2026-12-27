@@ -56,6 +56,8 @@ def render(root):
     print()
     print('前两个检查点都用 P 的噪声时，保留建议目标、单独打开分裂的变化为 '+metric(scores['J_J0'])+' 个百分点，'+verdict(scores['J_J0'])+'。')
     print()
+    print('![回调后的总差、网络项和噪声项](aimNoise93.png)')
+    print()
     print('## 保留原网络，互换同轮八维噪声')
     print()
     print('P 与 J 取各自策略的均值和归一化。括号前为网络，括号内为标准差来源。最后两列列出前七维即七关节的平均标准差，评测实际替换全部八维。')

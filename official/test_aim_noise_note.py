@@ -21,4 +21,8 @@ if __name__=='__main__':
         with redirect_stdout(txt):
             render(root)
         assert len(txt.getvalue().splitlines())>=50
+        from aim_noise_chart import draw
+        image=root/'test.png'
+        draw(image,x)
+        assert image.read_bytes()[:8]==b'\x89PNG\r\n\x1a\n'
     print('OK crossover rendering')
