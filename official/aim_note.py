@@ -257,6 +257,8 @@ def render(stats,book,times,root):
     for i,m in enumerate(EFFECTS):
         result=outcome(stats,m) if m!='interaction' else '两对增益的比较'
         line(HEAD[i],*(cell(ix[m+'_'+h],4) for h in KEYS),result)
+    from action_parts import report as parts
+    parts(c,IDS,LEGEND,frame,line,diffs,stats,EFFECTS)
     p('\n## 哪些任务改变了成功率')
     p('\n每格为八个检查点的平均局数差。每个任务每个检查点有 20,480 局，负值表示减少。安全失败优先，故右三列相加为零。下表只作描述。')
     frame('比较','任务','成功','安全失败','纯超时')

@@ -219,8 +219,10 @@ A、P、C 复用[原先的轨迹](ACTION_RESULT_CN.md)，E、F、G、H 是这次
     frame('比较','平均差','斜率差','后半变化','八点判断')
     for i,m in enumerate(EFFECTS):
         line(HEAD[i],*(cell(ix[m+'_'+h],4) for h in KEYS),outcome(stats,m))
+    from action_parts import report as parts
+    parts(c,IDS,LEGEND,frame,line,diffs,stats,EFFECTS)
     p('\n## 失败发生在哪些任务')
-    p('\n每格为平均每千轮多出的局数，负数表示减少。每个任务每个检查点有 20,480 局，安全失败优先于成功。右三列相加为零。这些分解只用于解释总量。')
+    p('\n每格为八个检查点的平均局数差，负数表示减少。每个任务每个检查点有 20,480 局，安全失败优先于成功。右三列相加为零。这些分解只用于解释总量。')
     frame('比较','任务','成功','安全失败','纯超时')
     for i in (0,1,2,3,5,6,9,10):
         assert abs(net[i,0].sum()/1024.-ix[EFFECTS[i]+'_mean']['pp'])<1.e-10
@@ -237,7 +239,7 @@ A、P、C 复用[原先的轨迹](ACTION_RESULT_CN.md)，E、F、G、H 是这次
     for j in LEGEND:
         _,a,b,r,t,u=z[-1,j]
         line(TEXT[j],f'{a:.2%}',f'{b:.2%}',f'{r:.4f}',f'{t:.4f}',f'{u:.3f}')
-    p('\n[训练账](FOCUS_LEDGER80_CN.md)列出分裂发生次数、两路最终结局、更新时已知的成败和优势变号情况。这些数据包含不同开局和可用名额的影响，不宜把一成一败直接解释成某个动作造成的变化。\n')
+    p('\n[第 73 千轮执行限幅对照](FOCUS_CAP_RESULT_CN.md)说明了切换执行设置时 RJ45 失败类型的变化。[开局占比和刷新](FOCUS_MIX80_CN.md)解释训练曲线在刷新前后的跳变。[训练账](FOCUS_LEDGER80_CN.md)列出分裂发生次数、两路最终结局、更新时已知的成败和优势变号情况。这些数据包含不同开局和可用名额的影响，不宜把一成一败直接解释成某个动作造成的变化。\n')
     runtime(root,[74,76])
     p('\n## 逐点差与同时区间')
     p(f'\n每库每任务内按初态槽有放回重抽，保留槽内所有道，按重抽局数还原各层比率。25 层等权，37,530 个槽，各组和轮次共用同一次重抽。种子 89123，5,000 次，全部 132 项共用最大绝对标准化偏差的 95% 临界值 {stats["critical"]:.6f}。')
