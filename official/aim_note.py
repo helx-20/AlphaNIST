@@ -293,6 +293,7 @@ E 和 G 两个对照沿用[完整复跑曲线](FOCUS_REDO_CN.md)。
         frame('比较',*(f'{k} 千轮' for k in AGES[j:j+4]))
         for i,m in enumerate(EFFECTS):
             line(HEAD[i],*(cell(ix[f'{m}_{k}']) for k in AGES[j:j+4]))
+    p('\n同样的 9,600 个输入上，另核了[两组之差和正组本身离建议有多远](AIM_MATCH_CN.md)，并在起点噪声下[直接执行全维目标](AIM_TARGET_RESULT_CN.md)。')
     p('\n[逐局配对汇总](aimFull80.json) · [五库核验](aim_panel.py) · [统计计算](aim_effects.py) · [56 个模型复算](aim_full.py) · [报告](aim_note.py) · [绘图](aim_chart.py)')
 
 

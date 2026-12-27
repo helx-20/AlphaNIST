@@ -63,7 +63,9 @@ def run(root,a):
     p=representation(risk,torch.cat((obs['policy'],cloud),1),critic,age)[:,256:258]
     b=coefficients(model,obs['policy'],mu.float(),critic,p,age,task)
     u,cap=direction(b)
+    from aim_match import collect
     rows={}
+    outputs={}
     files={}
     earlier=read(f'redoMotion{a}.json',files)
     assert earlier['inputs']==INPUT and earlier['initial']==BASE and earlier['age']==a
@@ -73,6 +75,7 @@ def run(root,a):
         f,v=origin(m,a).source(root,name)
         assert digest(f)==v['sha'] and v['age']==a*1000
         out=inference(net,obs,load(f)['actor_state_dict'])
+        outputs[m]=out
         rows[m]=dict(label=name,sha=v['sha'],sd=out[1].tolist(),metrics=measure((mu,sd),out,u,task))
         if m in REF:
             assert rows[m]==earlier['rows'][m]
@@ -82,7 +85,8 @@ def run(root,a):
         rows[m]['axis']=axis
     assert len(set(v['sha'] for v in rows.values()))==len(ARMS)
     return dict(age=a,files=files,code=digest(Path(__file__)),samples=len(task),inputs=INPUT,initial=BASE,origin=SNAP,
-                seal=LOCK,head=BUNDLE,risk=FORK,sd=sd.tolist(),limited=int(cap.sum()),rows=rows)
+                seal=LOCK,head=BUNDLE,risk=FORK,sd=sd.tolist(),limited=int(cap.sum()),rows=rows,
+                response=collect((mu,sd),outputs,u,task,rows))
 
 
 if __name__=='__main__':
