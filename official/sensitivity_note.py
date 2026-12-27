@@ -84,6 +84,7 @@ def report(w):
         print(f"| {head(name)} | {c:.6f} | {g/doc['episodes']*1.e4:.4f} |")
     print(f"\n封存的是**{head(chosen['name'])}**，系数 {chosen['factor']:.6f}。所有候选均按真实成败选型。两台机器共用一份封存文件，摘要 {doc['bundle'][:12]}。")
     print('\n## 核对入口')
+    print('\n首次汇总时记录摘要覆盖了旧风险的平方误差描述列，计算在生成区间前停止。第二版用不同字段保存两者，在相同原始文件上重算。两机共 256 份卡记录除补回这列外，其余数值和摘要全部一致。')
     print('\n[拟合说明](SENSITIVITY_FIT_CN.md) · [选型](sensitivityChoice88.json) · [八卡机](sensitivityHold88r2.json) · [原机](sensitivityCheck88r2.json) · [联合区间](sensitivityResult88.json) · [计算](sensitivity_stats.py)')
     print('\n| 分工 | 局数 | 有效步 | 成功 | 安全失败 | 纯超时 |')
     print('|---|---:|---:|---:|---:|---:|')
