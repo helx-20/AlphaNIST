@@ -112,6 +112,40 @@ def stats(array,nt):
     return dict(tasks=tasks,full=full)
 
 
+def matched(rj,inputs,train):
+    from action_terminal import count
+    assert len(rj)%4096==0
+    n=len(rj)//4096
+    ix=np.tile(np.arange(2560)>=2048,n*8)
+    train=np.asarray(train)
+    assert train.shape==(7,5) and np.array_equal(train[:,0],train[:,1:4].sum(1))
+    assert (train[:,0]>0).all()
+    cells={}
+    for suffix,k in [('old',0),('new',1)]:
+        flags=inputs[k][ix].astype(bool)
+        length=inputs[k+2][ix]
+        for limit in (350,375):
+            cells[suffix+str(limit)]=count(rj,flags,length,limit)
+    sizes=cells['old375'][:,0]
+    assert (sizes>0).all() and sum(sizes)==4096*n
+    def mean(t):
+        return (sizes/sizes.sum()@(t[:,1:4]/t[:,0,None])).tolist()
+    for c in cells.values():
+        assert np.array_equal(sizes,c[:,0])
+        np.testing.assert_allclose(mean(c),c[:,1:4].sum(0)/sum(sizes))
+    same={k:mean(t) for k,t in cells.items()}
+    same['training']=mean(train)
+    original=train[:,1:4].sum(0)/train[:,0].sum()
+    # Each difference uses the same recorded reference. The last is a residual, not a cause.
+    chain=[original,*map(np.asarray,[same[x] for x in ('training','new350','old350','old375')])]
+    delta=np.diff(chain,axis=0)
+    np.testing.assert_allclose(delta.sum(0),chain[-1]-chain[0],atol=1.e-14)
+    for r in chain:
+        assert np.isclose(r.sum(),1.)
+    return dict(tables={k:v.tolist() for k,v in cells.items()},raw=original.tolist(),
+                at_mix=same,train_to_standard=delta.tolist())
+
+
 def one(root,m,seed,panel):
     label=base.key(72,m,73)
     key='u'+label
@@ -123,21 +157,32 @@ def one(root,m,seed,panel):
     row=stats(inputs,1)
     x=entry['models'][label]
     assert [item['old'] for item in row['tasks']]==[list(t) for t in zip(x['by_task'],x['safety'],x['timeout'],strict=True)]
-    return dict(seed=seed,bank=entry['bank'],sha=source[2],old=ha,new=hb,**row),inputs
+    tags=np.array([v for trial in a['trials'] for v in trial['tag'][-512:]])
+    return dict(seed=seed,bank=entry['bank'],sha=source[2],old=ha,new=hb,**row),inputs,tags
 
 
 def run(root):
     files={name:digest(HERE/name) for name in ['FOCUS_CAP_CN.md','focusPoint73.json','cap_source.py','cap_instrument.py','evaluate.py','guard.py','cap_audit.py']}
     assert list(files.values())[:-1]==[LOCK,PANEL,CHECK,EXEC,EVAL,GUARD]
     panel=json.loads((HERE/'focusPoint73.json').read_bytes())
+    fname='focusTerminal73.json'
+    files[fname]=digest(HERE/fname)
+    assert files[fname]=='003ace23116c63d8b68c6d41b94fb87d573cd46fa7b8509c098acf2b3d9cf3af'
+    train=json.loads((HERE/fname).read_bytes())
+    assert train['files']=={'focusPoint73.json':PANEL} and tuple(train['tags'])==TAGS
+    assert train['columns']==['completed','clean','safety','timeout','steps']
     results={}
     for m in ARMS:
-        records,arrays=zip(*(one(root,m,s,panel) for s in SEEDS),strict=True)
+        records,arrays,tags=zip(*(one(root,m,s,panel) for s in SEEDS),strict=True)
         both=tuple(np.concatenate(col) for col in zip(*arrays,strict=True))
         combined=stats(both,2)
         for j,t in enumerate(combined['tasks']):
             assert np.array_equal(sum(np.array(r['tasks'][j]['table']) for r in records),t['table'])
-        results[m]=dict(banks=records,**combined)
+        match=matched(np.concatenate(tags),both,train['results'][m]['training'])
+        for t in ('old','new'):
+            z=np.asarray(match['tables'][t+'375']).sum(0)[1:4]
+            assert z.tolist()==combined['tasks'][-1][t]
+        results[m]=dict(banks=records,matched=match,**combined)
     return dict(files=files,age=73000,task_names=panel['tasks'],axis=OUT,arms=results,
                 hazards=FLAGS[:3],seeds=SEEDS,terms=['standard_09','train_setting'],gpu=1)
 

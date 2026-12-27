@@ -98,6 +98,31 @@ def render(root):
         for b in [*a['banks'],a]:
             r=b['tasks'][-1]
             out.append(f'| {t} | {b.get("seed","两库")} | {show(r,1)} | {show(r,2)} | {show(r,0)} | {show(b["full"],0)} |')
+    out+=['','## 把时限和七类初态占比对齐后，安全失败率还差多少？','',
+          '这是看过第一库后补做的核对。训练取第 72,901–73,000 轮，计算每类初态中安全失败占完成数的比例，再按这两库的 RJ45 初态频率加权。两套评测结果都把第 350 步之后才结束的局改记为纯超时。末两列均为评测减去按两库占比重算的训练值，单位为百分点。','',
+          '| 组别 | 训练原值 | 训练换占比 | 标准 350 步 | 训练设置 350 步 | 原差距 | 换设置后差距 |',
+          '|---|---:|---:|---:|---:|---:|---:|']
+    for t,a in results:
+        b=a['matched']
+        m=b['at_mix']
+        train,old,new=[m[k][1] for k in ('training','old350','new350')]
+        np.testing.assert_allclose(np.sum(b['train_to_standard'],0),np.asarray(m['old375'])-b['raw'],atol=1.e-14)
+        assert np.isclose(old-train,(old-new)+(new-train))
+        assert np.isclose(m['new375'][1],a['tasks'][-1]['new'][1]/8192)
+        out.append(f'| {t} | {100*b["raw"][1]:.2f}% | {100*train:.2f}% | {100*old:.2f}% | {100*new:.2f}% | {100*(old-train):+.2f} | {100*(new-train):+.2f} |')
+    out+=['','只对齐了大类占比和统计截止时刻。不同的训练初态、分裂副本、跨窗完成和策略变化都可能影响剩余差距。']
+    raw=json.loads((root/'focusPoint73.json').read_bytes())
+    out+=['','## 触及限幅的频率','',
+          '下表只用原来 0.9 限幅下的记录。两个测试库、五任务合计每组 40,960 局。每步七个关节只要有一个原始指令超限就计一步，不重复计关节。每局超限步数是总数除以局数，超限比例则除以实际动作步数。纯超时很多时，后一个分母可能变大。两者都不表示超限后必然失败。','',
+          '| 组别 | 总步数 | 超限步数 | 每局超限步数 | 超限步数占比 |',
+          '|---|---:|---:|---:|---:|']
+    for (t,a),m in zip(results,ARMS,strict=True):
+        tab=[item['models'][f'f76{m}73'] for item in raw['records'] if item['seed'] in SEEDS]
+        assert len(tab)==2 and [r['record'] for r in tab]==[b['old']['record'] for b in a['banks']]
+        steps=sum(b['actions'] for b in tab)
+        hits=sum(b['over_cap'] for b in tab)
+        assert steps==a['full']['steps'][0] and 0<=hits<=steps
+        out.append(f'| {t} | {steps:,} | {hits:,} | {hits/a["full"]["n"]:.2f} | {100*hits/steps:.2f}% |')
     out+=['','这两库在原五库中已用于比较，且先看到异常后才选模型。这里只解释冻结模型换执行设置时发生了什么。真实训练还有变化的策略、初态、分裂与 350 步时限。该诊断不替代原五库成绩。','',
           '[原五库与训练拆分](FOCUS_TERMINAL_CN.md) · [分任务数据与摘要](focusCap73.json) · [核对脚本](cap_audit.py)','']
     return '\n'.join(out)

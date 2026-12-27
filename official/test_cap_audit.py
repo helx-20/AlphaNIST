@@ -40,6 +40,27 @@ def test_tally():
     reject(transitions,xx,b,la,lb,h)
 
 
+def test_match():
+    from cap_audit import matched
+    n=20480
+    rj=np.arange(4096)%7
+    old=np.zeros((n,5),int)
+    old[:,2]=1
+    new=old.copy()
+    new[:,3]=1
+    new[:,2]=0
+    tick=np.where(np.arange(n)%2,350,351)
+    train=np.array([[10,4,6,0,1000]]*7)
+    train[0]=[200,180,10,10,8888]
+    d=matched(rj,(old,new,tick,tick,None),train)
+    x=d['at_mix']
+    np.testing.assert_allclose(x['old350'],[0,.5,.5])
+    np.testing.assert_allclose(x['new350'],[.5,0,.5])
+    assert np.isclose(x['training'][1],.6-.55*(rj==0).mean()) and np.isclose(d['raw'][1],46/260)
+    np.testing.assert_allclose(d['train_to_standard'][2],[-.5,.5,0])
+    reject(matched,rj*0,(old,new,tick,tick,None),train)
+
+
 def test_pair():
     def trial(n):
         return dict(seed=123,model='unit',sha='sha',initial='init',names=['rj45'],flags=['x'],
@@ -56,5 +77,6 @@ def test_pair():
 
 if __name__=='__main__':
     test_tally()
+    test_match()
     test_pair()
     print('paired outcomes, crossings and mismatches verified')
