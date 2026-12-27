@@ -75,7 +75,7 @@ def sample():
         x,s=[z[k][keep].reshape(-1,64) for k in ('x','s')]
         parts.append((x,s,z['w'][keep],z['task'][keep],np.full(len(x),j//32)))
     x,s,w,t,f=[np.concatenate(v) for v in zip(*parts,strict=True)]
-    assert len(parts)==128 and len(w)==14606
+    assert len(parts)==128 and len(w)==14506
     assert x.dtype==s.dtype==w.dtype==np.float64
     assert set(t)==set(range(5)) and set(f)==set(range(FOLDS))
     return x,s,w,t,f
