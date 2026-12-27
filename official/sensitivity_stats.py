@@ -73,7 +73,7 @@ def inspect_card(row,meta):
     assert (row['rank'],row['i'],row['raw'])==(meta['rank'],meta['i'],meta['raw'])
     assert row['n']==WIDTH and row['steps']==meta['rows'] and 0<=row['fail']<=WIDTH
     assert 0.<row['w']<=2.097*WIDTH and 0.<=row['wfail']<=row['w']
-    assert min(row[k] for k in ('forecast','power','raw','state'))>=0
+    assert min(row[k] for k in ('forecast','power','raw_loss','state'))>=0
     assert abs(row['g']-row['start']-row['middle']-row['late'])<1.e-9
     tasks=np.array(row['task'])
     assert tasks.shape==(5,3) and (tasks[:,:2]>=0).all() and (tasks[:,0]>=tasks[:,1]).all()
@@ -92,7 +92,7 @@ def inspect_card(row,meta):
 
 
 def read(w,part,ix,stamp,sha,meta):
-    f=w/f'sensitivity{part.capitalize()}88.json'
+    f=w/f'sensitivity{part.capitalize()}88r2.json'
     doc=json.loads(f.read_bytes())
     assert (doc['part'],doc['policy'],doc['source'],doc['plan'],doc['input'])==(part,ACT,SOURCE,PLAN,stamp)
     assert doc['choice']==sha and (doc['model'],doc['bundle'])==(meta['choice']['name'],meta['bundle'])
@@ -103,7 +103,7 @@ def read(w,part,ix,stamp,sha,meta):
         inspect_card(card,original)
     matrix=np.stack([vector(a) for a in rows],0).reshape(64,2,22).sum(1)
     assert matrix[:,0].sum()==ix['n'] and matrix[:,1].sum()==sum(ix['totals'][1:])
-    detail={k:sum(z[k] for z in rows) for k in (*FIELDS,'steps','raw','state','forecast','power','sum_h','globalH')}
+    detail={k:sum(z[k] for z in rows) for k in (*FIELDS,'steps','raw_loss','state','forecast','power','sum_h','globalH')}
     detail['task']=np.array([a['task'] for a in rows]).sum(0).tolist()
     for rule in RULES:
         detail[rule]={k:sum(a[rule][k] for a in rows) for k in rows[0][rule]}

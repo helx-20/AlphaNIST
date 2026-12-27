@@ -55,6 +55,7 @@ def check():
         assert np.array_equal(np.bincount(phase),np.full(8,10))
         act=choose(length,phase,orders,b,a*(1.-a),3)
         data=account(length,f,w,task,a,p,h,b,seed,3)
+        assert 'raw' not in data and isinstance(data['raw_loss'],float)
         start=np.cumsum(length)-length
         for rule in RULES:
             z=scalar(length,phase,orders,b,a*(1.-a),3,rule)

@@ -89,7 +89,7 @@ def account(length,failed,weight,task,risk,pred,h,b2,seed,limit=LIMIT):
     out=dict(n=n,steps=rows,fail=int(failed.sum()),w=float(weight.sum()),wfail=float((weight*failed).sum()),
              g=float(outcome.sum()),old=float(g_old.sum()),wg=float((weight*outcome).sum()),
              start=float(g[t<8].sum()),middle=float(g[(t>=8)&(t<136)].sum()),late=float(g[t>=136].sum()),
-             state=float(((pred-fail)**2).sum()),raw=float(((risk-fail)**2).sum()),
+             state=float(((pred-fail)**2).sum()),raw_loss=float(((risk-fail)**2).sum()),
              power=float((h*h).sum()),forecast=float(b2.sum()),sum_h=float(h.sum()),
              globalH=float((2.*(pred[start]-failed)*aggregate(h)-aggregate(h)**2).sum()))
     assert np.isclose(out['g'],out['start']+out['middle']+out['late'],rtol=1.e-11,atol=1.e-11)
@@ -131,7 +131,7 @@ def validate(w,root,base,law,part,seal,dev):
     assert sum(a['steps'] for a in rows)==ix['rows'] and sum(a['fail'] for a in rows)==sum(ix['totals'][1:])
     info=dict(part=part,policy=ACT,source=SOURCE,plan=PLAN,input=stamp,model=name,choice=seal,
               bundle=out['bundle'],operator=digest(Path(__file__)),rows=rows)
-    f=w/f'sensitivity{part.capitalize()}88.json'
+    f=w/f'sensitivity{part.capitalize()}88r2.json'
     print('ACCOUNTED',part,receipt(f,info),flush=True)
 
 
