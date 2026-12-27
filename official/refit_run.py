@@ -49,7 +49,7 @@ def decide(alg,obs,head,rule,t,age,w,audit,*,rescore=None,capture=False):
     return pick,record
 
 
-def measure(runner,trial,*,capacity=False,transport=False,pace=False,cut=False,mirror=False,loan=False,boundary=False,control=False,future=False):
+def measure(runner,trial,*,capacity=False,transport=False,pace=False,cut=False,mirror=False,loan=False,boundary=False,control=False,future=False,focus=False):
     from pool_clone import MixedClone
     from weighted_ppo import validate
     from more_plan import START,TABLE
@@ -76,6 +76,7 @@ def measure(runner,trial,*,capacity=False,transport=False,pace=False,cut=False,m
     assert not boundary or (transport and not cut and not mirror and not pace and not loan)
     assert not mirror or (capacity and not pace)
     assert not loan or (capacity and not transport and not pace and not mirror)
+    assert not focus or loan
     assert not future or control
     assert not control or (transport and not any([boundary,cut,mirror,pace,loan]))
     schedule={}
@@ -114,6 +115,14 @@ def measure(runner,trial,*,capacity=False,transport=False,pace=False,cut=False,m
             from twin_credit import TwinScores as account
             from loan_order import LoanOrder as CapacityOrder,FORMAL,PILOT,NAMES as labels,CHECK,CLOCK,new_count,REFERENCE
             schedule=dict(checks=CHECK,clock=CLOCK,full_backward=True,reference_count=REFERENCE)
+        if focus:
+            from variance_order import VarianceOrder as CapacityOrder,FORMAL,PILOT,NAMES as labels,CHECK,CLOCK
+            from variance_tape import VarianceScores as account,export
+            from focus_live import read_model
+            from stream_order import REF
+            from variance_order import decide as focus_decide
+            decider=partial(focus_decide,sensor=read_model(device),acc=copier.acc)
+            schedule=dict(checks=CHECK,clock=CLOCK,full_backward=True,reference_count=REF)
         if pace:
             from pace_order import PaceOrder as CapacityOrder,FORMAL,PILOT,NAMES as labels,CHECK,CLOCK,new_count
             schedule=dict(checks=CHECK,clock=CLOCK)
@@ -166,6 +175,8 @@ def measure(runner,trial,*,capacity=False,transport=False,pace=False,cut=False,m
             if pace or loan:
                 entry['focus']=new_count(extras)
                 assert 0<entry['focus']<=entry['births']
+        if focus:
+            entry.update(export(path,i,rank,extras))
         pack=path/f'fit-{i}-{rank}.pt'
         with pack.open('xb') as f:
             torch.save(extras,f)

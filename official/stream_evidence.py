@@ -66,7 +66,7 @@ def inspect(r,f,j,early,head,audit,variant=None,*,limit=16,checks=CHECK,clock=CL
     base=reference(r,f['reference'],j)
     denominator=int((j.window&j.on_pool).sum())
     assert denominator==r['births']
-    last=np.full((FULL,4),-1,dtype=np.int64)
+    last=np.full((FULL,len(methods)),-1,dtype=np.int64)
     rows=[]
     cursor=0
     bad=pred_err=0.
