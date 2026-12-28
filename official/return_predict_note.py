@@ -90,6 +90,18 @@ def report(root,n):
         p=combine(r,range(3))
         a=[sum(v[k] for v in r) for k in ('written','unused','once')]+[p[k] for k in ('states','tie','skipped')]
         print('|',arm,'|',' | '.join(f'{x:,}' for x in a),'|')
+    print('\n按现有抽法，最早两次重开都结束后，还有多少次读档能用上标签？分母含所有用于建立标签的重开，且仅计入能看完结局的开局。\n')
+    print('| 数据 | 全部重开 | 建立标签中 | 同刻或过早 | 能参考已知标签 | 占全部重开 |')
+    print('|---|---:|---:|---:|---:|---:|')
+    for name,arm in NAMES.items():
+        r=data[arm]
+        total=sum(sum(p['all']['coin_outcomes'][1]) for p in base['arms'][name]['ranks'])
+        u=combine(r,range(3))
+        early=sum(p['once'] for p in r)+2*u['states']
+        future=total-early-u['skipped']
+        assert future>=u['next'].sum()+u['eligible']
+        print(f"| {arm} | {total:,} | {early:,} | {u['skipped']:,} | {future:,} | {pct(future,total)} |")
+    print('\n若改动重开规则，后续的抽样次数、存档覆盖和轨迹都可能变化。这里仅清点当前记录。')
     print('\n| 数据 | 前两次 | 存档数 | 再有一次以上 | 再有两次以上（占本档） | 下一次重开成功 | 后一对翻转 |')
     print('|---|---|---:|---:|---:|---:|---:|')
     for arm,r in data.items():
