@@ -12,7 +12,7 @@ TRAIN='ca85061c5b88f49a4369e77dfc3857e8aa1e7bdf'
 REV='eb33ac5ef99bd01fc821cacf2dedf345d587dec9'
 SEALS={'formed':'ecb4c0f3a84f4fcbac5dfae37dd7b8d9f95706a5ecdda906fc0ed80f291f60a0',
        'mixed':'332411a2ee37df1190c0692d4067b7617eaa83f4811e595e5b5be4b416accdc8'}
-PROOF='f40cd2d14e4185c233cc9ef898eed02747c4fa6c5b47597c86cf56630e309146'
+PROOF='f6d47180760e9086e1cc8e09c2e4111601083a509b738ba54263c613722481e8'
 
 
 def digest(path):
@@ -40,7 +40,7 @@ def device(label,bank):
 
 def resolve(m):
     assert m in SEALS
-    q=Path('packetprooff68d33b').resolve()
+    q=Path('packetproof05f4c1b').resolve()
     pin=Path('packet86'+m+'v1').resolve()
     audit=Path('auditreachgrowplain84v1r1').resolve()
     assert digest(pin.with_suffix('.sha'))==SEALS[m] and digest(q/'PROOF')==PROOF
