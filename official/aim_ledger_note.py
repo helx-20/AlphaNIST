@@ -149,16 +149,16 @@ def blocks(batch):
 def feedback(batch):
     print('## 均值朝哪个方向变化')
     print()
-    print('在每步真实训练观测上，将当前与起点策略的八维均值之差逐维除以起点标准差。各组自己走过的状态不同。沿建议轴的有符号位移和单次建议长度列均值，其他距离列均方根。轴误差相对该组目标，I、K 的目标为零。越过单次建议的比例只在建议非零的行内计算。轴平方占比把同向和反向都包括在内。')
+    print('在每步真实训练观测上，将当前与起点策略的八维均值之差逐维除以起点标准差。各组自己走过的状态不同。沿建议轴的有符号位移和单次建议长度列均值，其他距离列均方根。轴误差相对该组目标，I、K 的目标为零。“不动时轴误差”指在同一观测上执行起点均值时相对该组目标的均方根误差。沿轴均值接近建议长度仍可能逐个观测都偏得很远。越过单次建议的比例只在建议非零的行内计算。轴平方占比把同向和反向都包括在内。')
     print()
-    print('| 组别 | 训练轮次 | 总位移 | 沿轴均值 | 建议长度 | 轴误差 | 正交位移 | 轴平方占比 | 越过单次建议 |')
-    print('|---|---|---:|---:|---:|---:|---:|---:|---:|')
+    print('| 组别 | 训练轮次 | 总位移 | 沿轴均值 | 建议长度 | 不动时轴误差 | 轴误差 | 正交位移 | 轴平方占比 | 越过单次建议 |')
+    print('|---|---|---:|---:|---:|---:|---:|---:|---:|---:|')
     for k,span,g in blocks(batch):
         def avg(field):
             return g[field]/g['n']
         def rms(field):
             return sqrt(avg(field))
-        print(f"| {k} | {span} | {rms('d2'):.4f} | {avg('d_parallel'):+.4f} | {avg('length'):.4f} | {rms('axis_residual2'):.4f} | {rms('orthogonal2'):.4f} | {ratio(g['parallel2'],g['d2'])} | {ratio(g['above_step'],g['defined'])} |")
+        print(f"| {k} | {span} | {rms('d2'):.4f} | {avg('d_parallel'):+.4f} | {avg('length'):.4f} | {rms('desired2') if k in ('J','L') else 0.:.4f} | {rms('axis_residual2'):.4f} | {rms('orthogonal2'):.4f} | {ratio(g['parallel2'],g['d2'])} | {ratio(g['above_step'],g['defined'])} |")
     print()
     print('## 附加反馈的实际强度')
     print()
