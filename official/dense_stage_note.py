@@ -83,6 +83,17 @@ def ci(x):
     return f'{x["pp"]:+.3f} [{a:+.3f}, {b:+.3f}]'
 
 
+def task_rows(records,l,r):
+    result=[]
+    for a in AGED:
+        left,right=records[l,a],records[r,a]
+        v=np.subtract(left['by_task'],right['by_task'])
+        assert v.shape==(5,) and v.dtype.kind=='i' and v.sum()==left['success']-right['success']
+        assert np.array_equal(v,np.add(right['safety'],right['timeout'])-np.add(left['safety'],left['timeout']))
+        result.append((a,v))
+    return [*result,('合计',np.sum([v for a,v in result],axis=0))]
+
+
 def summary(q,names,pairs,records,mode):
     back=mode=='return'
     cand=names[3:] if back else names
@@ -120,6 +131,12 @@ def summary(q,names,pairs,records,mode):
     print('\n每个模型测五库共 102,400 局。每个库内按五任务分层，对 37,530 个初态槽配对重抽 5,000 次，'
           '同一槽的所有测试道、组别和检查点同步保留。'
           f'临界倍数 {q["critical"]:.5f}。这些区间仅反映测试抽样误差，不含重新训练的变异。')
+    print('\n## 五个任务各多成功多少局\n')
+    print('同轮左组减右组。各任务每个点 20,480 局。末行是四点合计，重复初态未去重。任务拆分只描述差异来源，不另作显著性判定。\n')
+    heading(['比较','千轮',*TASKS,'合计'])
+    for l,r in pairs:
+        for a,vec in task_rows(records,l,r):
+            row([l+'−'+r,str(a),*(f'{x:+,}' for x in vec),f'{sum(vec):+,}'])
     print('\n## 末点失败分布\n')
     print('前五列为各任务内失败总数，每项各测 20,480 局。最后两列将全体失败按结局拆开。\n')
     heading(['组',*TASKS,'安全失败','纯超时'])
