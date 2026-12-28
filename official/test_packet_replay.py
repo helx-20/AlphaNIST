@@ -99,6 +99,36 @@ def main():
             s=f'VERIFIED /dir/model_{84000+u}.pt {u*128} {u*128+100}\n'.encode()
             assert cut(s+b'extra\n',84000+u)==s
             rejected(lambda:cut(s+s,84000+u))
+    from packet_state import stream_match,SEEDS
+    from copy import deepcopy
+    aa=[dict(seed=s,actions=list(range(32)),before=list(range(32)),after=list(range(1,33)),update=44) for s in SEEDS]
+    bb=deepcopy(aa)
+    bb[0]['actions'][1]=-1
+    assert stream_match(aa,bb)[0]==dict(seed=80,changed=1,first=1)
+    for key,j in [('actions',0),('before',31),('after',12)]:
+        cc=deepcopy(bb)
+        cc[1][key][j]=-1
+        rejected(lambda:stream_match(aa,cc,False))
+    bb[0]['update']=33
+    rejected(lambda:stream_match(aa,bb))
+    stream_match(aa,bb,False)
+    from packet_begin import checked
+    def try_guard(seed,change=None):
+        log=[]
+        emit=checked(lambda *r:log.append(r),aa)
+        for j in range(32):
+            emit('GROW_ACTION',seed,j,j if change!=('before',j) else -1,j+1,-1 if j or change=='first' else j)
+        emit('GROW_BEFORE_UPDATE',seed,43 if change=='end' else 44)
+        assert log[-1]==('PACKET_STREAM_OK',seed,32)
+    for seed in SEEDS:
+        try_guard(seed)
+        for change in ('first','end',('before',31)):
+            try:
+                try_guard(seed,change)
+            except RuntimeError as e:
+                assert 'random stream mismatch' in str(e)
+            else:
+                raise AssertionError('RNG mismatch accepted')
     print('4x32 replay, 8 corruptions, 6 log cutoffs passed')
 
 

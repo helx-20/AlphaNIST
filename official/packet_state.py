@@ -68,6 +68,23 @@ def rollout(lines,seeds):
     return out
 
 
+def stream_match(a,b,check_end=True):
+    """Physical observations can differ after t=0. Audit every available RNG bracket."""
+    assert len(a)==len(b)==len(SEEDS)
+    differences=[]
+    for s,x,y in zip(SEEDS,a,b,strict=True):
+        assert x['seed']==y['seed']==s
+        for k in ('before','after'):
+            assert len(x[k])==32 and x[k]==y[k],(s,k)
+        if check_end:
+            assert x['update']==y['update'],(s,'update')
+        assert len(x['actions'])==len(y['actions'])==32
+        d=[i for i,(p,q) in enumerate(zip(x['actions'],y['actions'],strict=True)) if p!=q]
+        assert 0 not in d,(s,'first action')
+        differences.append(dict(seed=s,changed=len(d),first=d[0] if d else None))
+    return differences
+
+
 def refits(lines,entry,n,seen):
     times=[2048,4608] if n==PILOT else [256000]
     due=[t for t in times if t<=seen*128]
@@ -168,7 +185,8 @@ def trace(raw,name,age,pilot=None):
         assert pilot['start']==entry['actor'] and pilot['solver_faults']==0 and pilot['first']==first
         assert pilot['reference']['table']==entry['table'] and pilot['reference']['sha']==REFERENCE
         assert pilot['initial']==initial and pilot['arm']==arm and pilot['code']==TRAIN
-        assert pilot['actions']==rollout(lines,SEEDS) and pilot['method']==name
+        stream_match(pilot['actions'],rollout(lines,SEEDS))
+        assert pilot['method']==name
     assert rates[0]==rates[1] and [float(v) for _,v in audits]==[lr]+rates[0][:-1]
     assert min(rates[0])>=9.9999997e-6 and max(rates[0])<=.010001 and np.isfinite(rates).all()
     changes=refits(lines,entry,n,seen)

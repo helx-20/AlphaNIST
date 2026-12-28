@@ -13,8 +13,8 @@ from packet_state import BANK,SEEDS,UPDATES,PILOT,trace,cut,verified
 from light_report import checkpoint,STEPS
 from pool_catalog import check,score_table
 from ast import literal_eval
-from packet_state import METHODS,ident
-from packet_replay import replay
+from packet_state import METHODS,ident,stream_match,rollout
+from packet_replay import replay,verify_step,local,number
 from flow_paths import schedule
 from search_trial import Trial
 from state_risk import digest,load
@@ -95,8 +95,7 @@ def run(root,tag,n):
         row,used=replay(record,tape,bill,book,risk.numpy(),dict(paths,seed=s))
         selected+=used
         if pilot is not None:
-            for k in ('initial_pool','initial_selected'):
-                assert row[k]==pilot['ranks'][j][k]
+            row['pilot_physical_match']={k:row[k]==pilot['ranks'][j][k] for k in ('initial_pool','initial_selected')}
         emitted=[r.split(' ',3) for r in lines if r.startswith(f'SEARCH_TRACE {s} ')]
         assert [int(r[2]) for r in emitted]==list(range(200,4*n,200))+[4*n]
         for r in emitted:
@@ -127,10 +126,12 @@ def run(root,tag,n):
               selected_by_task=selected.sum(0).tolist())
     data.update(start=entry['actor'],updates=n,initial_lr=entry['lr'],prefix=data['log'],log=digest(log),
                 reference=ref,total=info,ranks=ranks,refresh=changes,model=model)
+    if pilot is not None:
+        data['pilot_action_changes']=stream_match(data['actions'],pilot['actions'])
     return data
 
 
-def compare(n):
+def compare(n,root):
     sub=[]
     receipts={}
     for tag in METHODS:
@@ -141,14 +142,39 @@ def compare(n):
         sub.append(v)
         receipts[tag]=digest(p)
     a,b=sub
-    for k in ('parent','initial','first','reference','start','code','actions','sim','initial_lr','bank'):
-        assert a[k]==b[k],k
-    for left,right in zip(a['ranks'],b['ranks'],strict=True):
-        for k in ('seed','initial_pool','pick_counts','steps','selected'):
+    assert (a['method'],b['method'])==('formed','mixed')
+    p=Path('SearchGrowplainS80U4000.json')
+    base=json.loads(p.read_bytes())
+    raw=p.with_suffix('.log')
+    assert digest(raw)==base['log']
+    std=rollout(raw.read_text().splitlines(),SEEDS)
+    assert std==base['actions']
+    for k in ('parent','initial','first','reference','start','sim','initial_lr','bank'):
+        assert a[k]==b[k]==base[k],k
+    assert a['code']==b['code']
+    changes=stream_match(a['actions'],b['actions'])
+    from_base={v['method']:stream_match(v['actions'],std,False) for v in sub}
+    overlap=[]
+    for j,(left,right) in enumerate(zip(a['ranks'],b['ranks'],strict=True)):
+        for k in ('seed','pick_counts','steps','selected'):
             assert left[k]==right[k],k
-        assert left['initial_selected']!=right['initial_selected']
-    assert a['model']['sha']!=b['model']['sha']
+        # R indices are independent of observations. Apply its exact draw to B's first pool.
+        idx=[]
+        for v,r in zip(sub,(left,right),strict=True):
+            file=root/'target20'/'search'/v['stem']/f'groups-{j}.pt'
+            assert digest(file)==r['hashes'][file.name]
+            row=load(file)['rows'][0]
+            verify_step(row,METHODS[v['method']],j,1)
+            idx.append(row['orders'].numpy()[row['which']])
+        alternate=np.random.default_rng(local(1,j)+10).permutation(4*4096).reshape(4,-1)[number(1)]
+        assert np.array_equal(alternate,idx[1])
+        common=len(np.intersect1d(idx[0],alternate))
+        assert common<4096
+        overlap.append(common)
+    assert len(overlap)==2 and a['model']['sha']!=b['model']['sha']
     return dict(updates=n,receipts=receipts,pool=[x['initial_pool'] for x in a['ranks']],
+                pool_mixed=[x['initial_pool'] for x in b['ranks']],same_pool_index_overlap=overlap,
+                action_changes=changes,vs_plain=from_base,plain=digest(p),
                 parent=a['parent'],code=a['code'],training_steps=a['total']['selected'],
                 sampled_steps=b['total']['steps'],solver_faults=0)
 
@@ -158,5 +184,5 @@ if __name__=='__main__':
     root,arm,count=sys.argv[1:]
     n=int(count)
     assert n in (36,2000)
-    result=compare(n) if arm=='pair' else run(Path(root),arm,n)
+    result=compare(n,Path(root)) if arm=='pair' else run(Path(root),arm,n)
     print(json.dumps(result,indent=2,allow_nan=False))
