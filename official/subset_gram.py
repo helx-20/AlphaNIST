@@ -6,6 +6,7 @@ import numpy as np
 
 from dense_gram import digest,locate_std,TABLES,START,NETS
 from balance_meter import N,DIM,STEPS
+from subset_rows import inspect
 from subset_config import METHODS,schedule,TUNING,serial
 from shuffle_replay import perm_seed
 from energy_select import scatter,control
@@ -163,6 +164,7 @@ def summarize(folder,run,i):
             if m!='subset':
                 assert abs(sum(v['mass'] for v in y['entries'])/(x['mass']*x['rows'])-1)<1e-10
             for a in y['entries']:
+                inspect(a)
                 assert a['std']>0 and 0<a['mass']<N*32*2.8 and 0<=a['gap']<.05
                 assert 0<=a['relative_sweep']<.01
                 assert 0<a['shuffle']==scatter(a['row_square'],a['mean_square'],N*32)
@@ -186,6 +188,14 @@ def summarize(folder,run,i):
     p,h,e=[np.array(w[k]) for k in ('order','dispersion','second')]
     assert p.shape==h.shape==e.shape==(3,) and p.min()>0 and h.min()>0
     np.testing.assert_allclose(p/2+h+delta.square().sum(-1).numpy(),e,rtol=1e-10,atol=1e-17)
+    for card,raw in zip(compact,rows,strict=True):
+        for m in METHODS:
+            entries=card['entries'][m]
+            four=np.asarray([v['account'] for v in entries]).sum(0)
+            k=np.ones(5) if m!='subset' else np.arange(5)
+            for col,field in [(1,'failed'),(2,'mass')]:
+                expected=k@np.asarray([s[field] for s in card['coverage']])
+                np.testing.assert_allclose(four[1,:,col],expected,rtol=1.e-8)
     shuffle=[sum(np.mean([a['shuffle'] for a in x['groups'][m]['entries']]) for x in rows)/4 for m in METHODS]
     details=[{k:t for k,t in rows[0]['groups'][m].items() if k!='entries'} for m in METHODS]
     assert rows[0]['initial']!=rows[1]['initial'] and rows[0]['first_rng']!=rows[1]['first_rng']

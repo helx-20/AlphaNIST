@@ -8,7 +8,8 @@ import torch
 import torch.distributed as dist
 from balance_meter import N,DIM,STEPS,WARM,tables,sample,sweep
 from balance_pool import staged,partitions
-from energy_feature import Power,noise
+from energy_feature import noise
+from subset_rows import Observe
 from energy_meter import profile
 from subset_config import METHODS,schedule,serial,TUNING
 from subset_feature import Wide,kernel
@@ -62,7 +63,7 @@ def evaluate(alg,pool,r,pilot):
     from target_training import fingerprint
     st=alg.storage
     dev=st.actions.device
-    proj=Power(alg.actor)
+    proj=Observe(alg.actor)
     large=Wide(alg.actor)
     wide=[]
     widen=[]
@@ -92,6 +93,7 @@ def evaluate(alg,pool,r,pilot):
                 ready.append(err)
             g,actual,_,_=proj.read(alg,draws,pool,False)
             detail=noise(g,actual,pool.t)
+            detail['account']=proj.account(st,draws,actual)
             assert detail['shuffle']>0
             dist.all_reduce(g)
             g.mul_(.5)

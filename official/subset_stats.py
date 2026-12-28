@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import sys
 import numpy as np
+from subset_rows import report
 import energy_stats
 import balance_update_stats
 from dense_meter_stats import summarize
@@ -116,7 +117,8 @@ def run(path):
     np.testing.assert_allclose(before[:,0].sum(),weight.sum(),rtol=1.e-10)
     np.testing.assert_allclose(after[:,0].sum(),k@weight.sum(1),rtol=1.e-10)
     trace=np.asarray([c['selection']['trace'] for c in cards]).sum(0)
-    audit=dict(before=before.sum(0).tolist(),after=after.sum(0).tolist(),trace=trace.tolist(),
+    totals=[np.sum([line['account'] for c in cards for line in c['entries'][m]],0) for m in METHODS]
+    audit=dict(account=report(totals),before=before.sum(0).tolist(),after=after.sum(0).tolist(),trace=trace.tolist(),
                settings=TUNING,count=count.tolist(),failed=fail.tolist(),mass=weight.tolist(),energy=energy.tolist(),
                average_replaced=float(np.mean([g['replaced'] for g in groups])),
                power_fraction=float(k@energy/energy.sum()),
