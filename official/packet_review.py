@@ -97,9 +97,9 @@ def run(root,tag,n):
         if pilot is not None:
             for k in ('initial_pool','initial_selected'):
                 assert row[k]==pilot['ranks'][j][k]
-        trace=[r.split(' ',3) for r in lines if r.startswith(f'SEARCH_TRACE {s} ')]
-        assert [int(r[2]) for r in trace]==list(range(200,4*n,200))+[4*n]
-        for r in trace:
+        emitted=[r.split(' ',3) for r in lines if r.startswith(f'SEARCH_TRACE {s} ')]
+        assert [int(r[2]) for r in emitted]==list(range(200,4*n,200))+[4*n]
+        for r in emitted:
             k,z,*rest=literal_eval(r[-1])
             assert k==int(r[2])*32*4096 and 0<=z<=k and rest==[0,0,0.]
         row.update(seed=s,physical_ticks=steps,hashes={p.name:digest(p) for p in files})
