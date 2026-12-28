@@ -47,6 +47,14 @@ def report(root):
     for n,k in zip(('少发生第 1–8 步安全失败','少发生第 9–32 步安全失败','少发生之后的安全失败','少发生纯超时','多救回起点失败','少新增失败'),r['fields'],strict=True):
         row([n,*(show(p+'_'+k) for p in r['pairs'])])
     print('\n## 为什么需要同时看原库对照\n')
+    print('同一组结果换参照，改善集中在不同阶段。下表按原噪声每点平均局数列两种差，正数表示少失败，前 32 步中的大齿轮已经计入前 32 步。这里只描述分布，不对跨表分项另作显著性检验。\n')
+    heading(['参照','安全失败减少，前 32 步','其中大齿轮','安全失败减少，第 33 步起','超时减少','总计'])
+    for k,ref in enumerate(['原库续训 P','加一倍从头走 M']):
+        gap=counts[1:,:,k]-counts[1:,:,4]
+        assert gap.sum()==counts[0,:,4].sum()-counts[0,:,k].sum()
+        parts=[gap[:2].sum(),gap[:2,0].sum(),gap[2].sum(),gap[3].sum(),gap.sum()]
+        row([ref,*[f'{v:+.2f}' for v in parts]])
+    print()
     print('MR 相对 M 在 RJ45 的第 33 步及以后每点少失败 59.75 局。这部分失败数从原库 P 的 286.25 升到 M 的 356.25，再回到 MR 的 296.50。以原库为参照，重开主要抵消了加份后这一项的退步。下表按任务拆开 MR 减 M，未逐任务检验。\n')
     heading(['任务','前八步','9–32 步','之后','纯超时','合计','救回起点失败','避免新增失败'])
     for name,x in zip(TASKS,by[:,1],strict=True):
