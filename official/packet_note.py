@@ -130,6 +130,8 @@ def main(root):
           '。首动作和所核验的随机状态一致，物理轨迹可以不同。投影用保存并还原随机状态的方式隔离，'
           '没有消耗训练随机流，原方案中“投影用独立随机流”的表述过强。'
           '冻结时约 64% 的整批梯度方差降幅不能直接换算为训练收益。')
+    print('\n[按任务拆开入选差](PACKET_COUNTS_CN.md)时，先扣除两条线各自候选池的差异，再看实际抽到的失败终止帧数偏离各自期望多少。'
+          '[逐百轮记录](BALANCE_TRACK_CN.md)另列分组优化的投影误差。')
     print('\n[配对结果](packetFull86.json) · [第 85 千轮](packetPoint85.json) · [第 86 千轮](packetPoint86.json) · '
           '[训练记录核验](PacketPair86U2000.json) · [平衡组](FormedGrowplainS80U2000.json) · [随机组](MixedGrowplainS80U2000.json)')
 

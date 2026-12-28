@@ -63,7 +63,10 @@ def report(root,kind,n=2000):
     values=totals(a,b)
     z=values[-1]
     def delta(t):
-        return ('多' if t>0 else '少')+f'{abs(float(t)):,.2f} 个' if t else '一样多'
+        if not t:
+            return '一样多'
+        qty=f'{abs(int(t)):,}' if int(t)==t else f'{abs(float(t)):,.2f}'
+        return ('多 ' if t>0 else '少 ')+qty+' 个'
     print(f'两组各采集 {n*4*32*8192:,} 步，用 {n*32*8192:,} 步更新。'
           f'平衡组入选 {z[0]:,} 个失败终止帧，随机组入选 {z[1]:,} 个，前者比后者{delta(z[2])}。'
           f'按各自候选池的四分之一算，平衡组应比随机组{delta(z[3])}。实际抽签带来的额外差值为 {float(z[6]):+,.2f} 个。\n')
