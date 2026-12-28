@@ -1,0 +1,124 @@
+{
+  "stage": "base",
+  "n": 4000,
+  "inputs": {
+    "BackplainGrowplainS80U4000.json": "958e93d75f6a13990444bbec9e9944e76b7f5ce52dbdd3d5f0f4a52e761faa4a",
+    "SearchGrowplainS80U4000.json": "b1646cf7bb4a9818c729067b4ccab0eed4a87a998f870ec09de8dac4b234a095",
+    "BackmildGrowplainS80U4000.json": "268e5fcdce40afd5030a311a16b3e015a102da61478730410087e9d4171a0931",
+    "twinClockbackmild4000.json": "ed20a210160a443e797cf656d1c30661fb63304761261c89aeb7020411cabe4b",
+    "MildbagGrowplainS80U4000.json": "8c790e637f67c831316ae807bb51c4307f180586344a7dba954a24254a335a8a",
+    "BackdeepGrowplainS80U4000.json": "2adfdd64125700f712713fe628e1a0eceb86cfa4b7dacfc5e4298e167dd93551",
+    "DeepbagGrowplainS80U4000.json": "b9f75a7ea11376fe6b8d7adc999f34c6f0e2e02df5db5485b1c08f8bf05dab15"
+  },
+  "checks": {
+    "PR_P": [
+      {
+        "seed": 80,
+        "same_initial_rng": true,
+        "same_initial_action": true,
+        "before_matches": 32,
+        "after_matches": 32,
+        "same_pre_update": true,
+        "common_prefix": 1
+      },
+      {
+        "seed": 81,
+        "same_initial_rng": true,
+        "same_initial_action": true,
+        "before_matches": 32,
+        "after_matches": 32,
+        "same_pre_update": true,
+        "common_prefix": 1
+      }
+    ],
+    "MR_M": [
+      {
+        "seed": 80,
+        "same_initial_rng": true,
+        "same_initial_action": true,
+        "before_matches": 32,
+        "after_matches": 32,
+        "same_pre_update": true,
+        "common_prefix": 1
+      },
+      {
+        "seed": 81,
+        "same_initial_rng": true,
+        "same_initial_action": true,
+        "before_matches": 32,
+        "after_matches": 32,
+        "same_pre_update": true,
+        "common_prefix": 1
+      }
+    ],
+    "DR_D": [
+      {
+        "seed": 80,
+        "same_initial_rng": false,
+        "same_initial_action": false,
+        "before_matches": 0,
+        "after_matches": 0,
+        "same_pre_update": false,
+        "common_prefix": 0
+      },
+      {
+        "seed": 81,
+        "same_initial_rng": true,
+        "same_initial_action": true,
+        "before_matches": 32,
+        "after_matches": 32,
+        "same_pre_update": true,
+        "common_prefix": 1
+      }
+    ]
+  },
+  "timing": {
+    "MR": {
+      "arm": "backmild",
+      "updates": 4000,
+      "parent": "717eed02bbddefb080e384a385ffe933de99440543e45f0d3f15dca675290cfa",
+      "actor": "5ca1da35e548d94c26dd6e4dac62277baefd7721932e399c617ec19581b78556",
+      "sha": "268e5fcdce40afd5030a311a16b3e015a102da61478730410087e9d4171a0931",
+      "ranks": [
+        {
+          "seed": 80,
+          "first_permitted": 10,
+          "first_offer": 35,
+          "first_play": 39,
+          "starts": 8967620,
+          "eligible": 2849608,
+          "played": 1426212,
+          "restart_steps": 62483725,
+          "steps": 524288000,
+          "unplayed": 24,
+          "writes": 144429,
+          "clears": 65034
+        },
+        {
+          "seed": 81,
+          "first_permitted": 10,
+          "first_offer": 15,
+          "first_play": 30,
+          "starts": 8966637,
+          "eligible": 2844416,
+          "played": 1422271,
+          "restart_steps": 62330468,
+          "steps": 524288000,
+          "unplayed": 15,
+          "writes": 144170,
+          "clears": 64774
+        }
+      ],
+      "total": {
+        "starts": 17934257,
+        "eligible": 5694024,
+        "played": 2848483,
+        "steps": 1048576000,
+        "restart_steps": 124814193
+      },
+      "eligible_rate": 0.31749427924446494,
+      "played_rate": 0.15882916141995734,
+      "step_rate": 0.11903209018707275
+    }
+  }
+}

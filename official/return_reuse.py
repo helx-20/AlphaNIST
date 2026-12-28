@@ -6,7 +6,7 @@ import torch
 from dense_exposure import ARMS,PARENT,BANK,WIDTH,checked,earlier,failed_rows,digest
 
 
-def eligible(reset,row,label,width,ticks,tasks,seed):
+def eligible(reset,row,label,width,ticks,tasks,seed,timeline=None):
     """Slot and time form a lexicographic event key. At reset r, only e<=r-2 may be used."""
     assert 350<ticks and len(label)==len(reset)-width and label.shape[1]==2
     slot=reset[:,1].astype(np.int64)
@@ -36,6 +36,18 @@ def eligible(reset,row,label,width,ticks,tasks,seed):
     choose=np.r_[np.zeros(width,bool),toss]&match
     assert np.array_equal(offset,np.where(choose,h[j],0))
     assert np.array_equal(source,np.where(choose,c[j],-1))
+    if timeline is not None:
+        assert isinstance(timeline,dict) and not timeline
+        def earliest(a):
+            return int(np.min(a)) if len(a) else None
+        first_after=earliest(stamp[first[height>0]]+2)
+        begun=when<ticks
+        timeline.update(first_permitted=first_after,first_offer=earliest(when[match&begun]),
+                        first_play=earliest(when[choose&begun]),starts=int(begun.sum()),
+                        eligible=int((match&begun).sum()),played=int((choose&begun).sum()))
+        assert first_after is None or first_after>=10
+        if timeline['first_play'] is not None:
+            assert first_after<=timeline['first_offer']<=timeline['first_play']<ticks
     y=np.zeros(len(reset),dtype=np.int8)
     y[np.searchsorted(reset[:,0],row[:,1].astype(np.int64))]=2-d['safety']
     # Every lane must have a later reset for its start to be a completed episode.

@@ -24,6 +24,15 @@ def test():
     def run(sources=sources):
         return eligible(reset,fails,sources,2,800,np.array([1,2]),seed)
     d=run()
+    tm={}
+    alt=eligible(reset,fails,sources,2,800,np.array([1,2]),seed,timeline=tm)
+    assert all(np.array_equal(alt[k],d[k]) for k in d)
+    assert tm==dict(first_permitted=11,first_offer=11,first_play=11,starts=24,eligible=12,
+                    played=int(pick[2:12].sum()+pick[16:18].sum()))
+    tm={}
+    empty=eligible(reset,np.zeros((0,7)),np.tile([-1,0],(len(sources),1)),
+                   2,800,np.array([1,2]),seed,timeline=tm)
+    assert tm==dict(first_permitted=None,first_offer=None,first_play=None,starts=24,eligible=0,played=0)
     assert d['write'].tolist()==[19,599] and d['prior'].tolist()==[2,192]
     assert d['draw'].tolist()==[11,11,13,13,16,16,20,20,23,23,450,450]
     assert d['coins'].tolist()==np.r_[pick[2:12],pick[16:18]].tolist()
