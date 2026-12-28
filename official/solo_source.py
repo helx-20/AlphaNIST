@@ -46,7 +46,7 @@ def parent(k,m):
 def resolve(k,m):
     assert k==72 and m in ARMS
     pin=Path(f'renew{k+4}{m}v1').resolve()
-    folder=Path('audit'+pin.name+'r1').resolve()
+    folder=Path('audit'+pin.name+'r2').resolve()
     record=json.loads(parent(k,m).read_bytes())
     from solo_build import seal
     from solo_review import build

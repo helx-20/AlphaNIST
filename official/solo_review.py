@@ -60,6 +60,17 @@ def files(pin):
     edit(data,'more_state.py',('    return dict(rule=RULE,fit=FIT,',
          """    assert all(int(x.split()[2])==0 for x in rows('SPLIT_TOTAL'))
     return dict(rule=RULE,fit=FIT,"""))
+    # Only the counter trace uses the no-copy schema. Keep the tree records
+    # and independently replay every active lane, candidate score and reset.
+    edit(data,'more_audit.py',
+         ("name='softtime' if tr.arm=='tree' else 'ordinary'", "name='ordinary'"),
+         ("assert r['branches']['copies']==r['branches']['skipped'] and r['branches']['copies']>0",
+          "assert r['branches']['copies']==r['branches']['skipped']==0"),
+         ("assert r['branches']['cross_task']>0",
+          """assert r['branches']['cross_task']==0
+            assert r['branches']['potential']>0
+            assert r['branches']['empty']==r['branches']['decisions']==n*4-1
+            assert r['unique_failed_starts']==r['raw_failures']"""))
     edit(data,'global_replay.py',('    assert qty.max()<=2 and tree',
          """    assert qty.max()==1 and tree
     assert not count[[0,1,3]].any() and (fail_units==12).all()"""))

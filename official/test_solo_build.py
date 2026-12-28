@@ -10,6 +10,45 @@ from solo_review import files
 from solo_source import key,parse
 
 
+def counters(info):
+    from types import SimpleNamespace
+    from search_training import traces
+    from copy import deepcopy
+    tree=ast.parse(info['more_audit.py'])
+    run,=[x for x in tree.body if isinstance(x,ast.FunctionDef) and x.name=='run']
+    start,=[x for x in run.body if isinstance(x,ast.Assign) and isinstance(x.value,ast.Call)
+            and getattr(x.value.func,'id','')=='traces']
+    finish,=[x for x in run.body if isinstance(x,ast.If)
+             and ast.unparse(x.test)=="tr.arm == 'tree'"]
+    check=compile(ast.Module(body=[start,finish],type_ignores=[]),'solo counters','exec')
+    for n in (36,4000):
+        lines=[f'JOINT_COUNTS {32*n} [0, 0] [0, 0]',f'SPLIT_FINAL {32*n} 0 [0, 0]']
+        for seed in (74,75):
+            lines.append(f'SEARCH_START solo {seed} 0.006 {n}')
+            for u in [*range(200,n,200),n]:
+                lines.append(f'SEARCH_TRACE {seed} {u} [{u*32*4096}, {u*100}, 0, 0, 0.0]')
+        valid=dict(branches=dict(copies=0,skipped=0,cross_task=0,potential=1,
+                   decisions=n*4-1,empty=n*4-1),raw_failures=5,unique_failed_starts=5)
+        def verify(a,b):
+            exec(check,dict(SimpleNamespace=SimpleNamespace,traces=traces,
+                 tr=SimpleNamespace(stem='solo',arm='tree'),SEEDS=(74,75),n=n,lines=a,ranks=b))
+        verify(lines,[valid,valid])
+        for k in [*valid['branches'],'failures','trace']:
+            r=deepcopy(valid)
+            bad=list(lines)
+            if k=='trace':
+                bad[-1]=bad[-1].replace(', 0, 0, 0.0]',', 1, 1, 1.0]')
+            elif k=='failures':
+                r['raw_failures']+=1
+            else:
+                r['branches'][k]^=1
+            try:
+                verify(bad,[valid,r])
+            except AssertionError:
+                continue
+            raise AssertionError(k)
+
+
 def test():
     torch.set_num_threads(2)
     rng=torch.Generator().manual_seed(93123)
@@ -31,6 +70,7 @@ def test():
             dest.with_suffix('.json').write_text(json.dumps(record))
             with patch('solo_review.revision',return_value='3'*40):
                 info=files(dest)
+            counters(info)
             assert b'k=0' in info['renew_check.py'] and b'assert moves.shape==(0,11)' in info['aim_check.py']
             src=spec_from_file_location('localtest',dest/'aim_live.py')
             live=module_from_spec(src)
