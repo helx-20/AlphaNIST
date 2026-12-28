@@ -43,6 +43,13 @@ def validate(root,d):
     assert d['files']['AIM_REDUCED_CN.md']==src.PLAN
     for f,h in d['files'].items():
         assert Path(f).name==f and digest(root/f)==h
+    repeat=root/'aimReducedRepeat93.json'
+    assert digest(repeat)=='7145be5d4880185dee45cabf53fdc5fe274a7bb67c3ff5d587134794764d640c'
+    check=json.loads(repeat.read_bytes())
+    assert check['controls']==src.PIN
+    assert [(r['age'],r['different'],r['net']) for r in check['rows']]==[(74,881,3),(78,806,-16)]
+    assert check['mean_shift']==-13/4096.
+    assert all(r['main_success']==d['totals'][r['main']]['success'] for r in check['rows'])
     assert tuple(d['tasks'])==tuple(TASKS)
     q,_=reconcile(d['analysis'])
     old=json.loads((root/src.CONTROL).read_bytes())
@@ -105,6 +112,7 @@ def render(p,reps=5000):
         values=[e['N'][0,i],*e['S'][:,i]]
         lines.append(f'| {name} | '+' | '.join(f'{np.mean(v):+.2f}' for v in values)+' |')
     lines+=['',f"按[事前方案](AIM_REDUCED_CN.md)复用常规组四份既有结果，新增四个回调模型的小噪声评测。固定五库共 37,530 个初态槽，按库与任务分层，槽内保留所有道和所有模型，配对重抽 {reps:,} 次。临界倍数为 {stats['critical']:.5f}。七关节 0.9 限幅，15 秒内成功且无安全失败。",'',
+            '两次执行相同策略，个别局也会改变。第 74、78 千轮另有两份常规组旧记录，逐张量、初态、随机种子和卡序均相同，结局分别有 881、806 局不同。相互抵消后只差 +3、−16 局（主表减另一份）。若同时换用这两份旧记录，六成网络差的四点均值会移动 −0.0032 个百分点。此项仅解释复现误差，主表沿用事前指定原件。[逐局复查](aimReducedRepeat93.json)','',
             '沿用反复使用的测试库。区间只反映初态抽样差异，不计训练和仿真重复误差。这是两套完整方法的比较，无法单独归因于分裂，也不用于选择噪声倍率。','',
             '[五库记录与统计](aimReduced93.json) · [常规组复核](aimReducedControls93.json) · [统计代码](aim_reduced.py)']
     return '\n'.join(lines)
