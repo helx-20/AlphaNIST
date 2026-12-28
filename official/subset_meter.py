@@ -46,7 +46,8 @@ def updates(alg,pool,r,pilot):
             assert steps(alg)==1680020 and st.step==32 and lr==alg.learning_rate
             for h,y in enumerate(pair):
                 x[i,j,h].copy_(y)
-            lines.append(dict(ids=tag,**audit,updates=[fingerprint([y]) for y in pair]))
+            lines.append(dict(ids=tag,mass=float(draws.weights.double().sum()),failure=int(draws.failed.sum()),
+                              **audit,updates=[fingerprint([y]) for y in pair]))
             st.clear()
         logs['groups'][method]=lines
     for j in range(4):

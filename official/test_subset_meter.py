@@ -79,6 +79,9 @@ def mock():
         with patch.multiple(study,steps=lambda a:1680020,replay=replay):
             y=study.updates(alg,pool,rec,True)
             assert y.dtype==torch.float64 and y.shape==(3,dim)
+            for method in study.METHODS:
+                for a,b in zip(rec['replay']['groups'][method],rec['groups'][method]['entries'],strict=True):
+                    assert (a['mass'],a['failure'],a['ids'])==(b['mass'],b['failure'],b['order'])
     assert g.shape==(3,2,dim)
     for v in rec['groups'].values():
         assert max(x['relative_sweep'] for x in v['entries'])<1e-5

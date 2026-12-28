@@ -34,6 +34,8 @@ def check_update(parent,run,i,rank):
             assert stamp(e['ids']) and len(e['updates'])==2 and all(map(stamp,e['updates']))
             assert len(set(e['updates']))==2
             assert 0<e['mass']<N*32*2.8 and 0<=e['failure']<=N*32
+            line=parent['groups'][m]['entries'][j]
+            assert (e['mass'],e['failure'])==(line['mass'],line['failure'])
             rec=e['records']
             assert len(rec)==2+(run=='pilot')
             assert len({z['normalization'] for z in rec})==1
