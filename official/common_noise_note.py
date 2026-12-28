@@ -2,7 +2,8 @@
 from pathlib import Path
 import sys
 import numpy as np
-from dense_stage_note import read,heading,row,TASKS
+from dense_stage_note import read,heading,row
+from fixed_five import TASKS
 from common_noise_panel import ORDER,SEED,PLAN,SOURCES,PAIR,effects,verify
 
 def entry(v):

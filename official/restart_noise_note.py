@@ -2,7 +2,8 @@
 from pathlib import Path
 import sys
 import numpy as np
-from dense_stage_note import read,heading,row,TASKS
+from dense_stage_note import read,heading,row
+from fixed_five import TASKS
 from restart_noise_panel import NAMES8,SCALES,SEED,PLAN,PAST,verify
 
 def report(root):
