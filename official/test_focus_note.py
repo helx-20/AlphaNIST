@@ -54,6 +54,12 @@ def test():
     with patch('focus_note.runtime'),contextlib.redirect_stdout(report):
         f.render(stats,{'E':{'steps':2097152000}},fake_times,None)
     s=report.getvalue()
+    q=np.asarray(stats['counts']).reshape(3,5,7,8)
+    table=f.fork_delta(q)
+    assert '加入成败差后，能否超过不分裂？' in s
+    for j,mask in enumerate(([4],range(4),range(5))):
+        a,p,b,e,w,_,_=q[0,list(mask)].sum((0,2))
+        np.testing.assert_array_equal(table[j],[e-a,w-e,b-a,(w-b)-(e-a),w-b,w-p])
     for i in f.AGES:
         assert s.count(f'(redoPoint{i}.json)')==1 and s.count(f'(redoMotion{i}.json)')==1
     for i in f.EFFECTS:

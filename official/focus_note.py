@@ -162,6 +162,17 @@ def averaged(c):
     return z
 
 
+def fork_delta(c):
+    """Change of source with and without outcome contrast, then compare the full method with P."""
+    assert c.shape==(3,5,7,8) and IDS=='APCEFGH'
+    a,p,b,e,f,_,_=c[0].astype(np.int64).sum(-1).T
+    v=np.stack([e-a,f-e,b-a,(f-e)-(b-a),f-b,f-p],axis=-1)
+    np.testing.assert_array_equal(v[:,0]+v[:,3],v[:,4])
+    m=averaged(c)
+    np.testing.assert_array_equal(v[:,[0,1,3,4,5]],8*m[[0,5,8,6,10],0].T)
+    return np.stack([v[-1],v[:-1].sum(0),v.sum(0)])
+
+
 def distances(times):
     assert [z['age'] for z in times]==list(AGES)
     d=[]
@@ -226,6 +237,11 @@ A、P、C 复用[原先的轨迹](ACTION_RESULT_CN.md)，E、F、G、H 是这次
         line(HEAD[i],*(cell(ix[m+'_'+h],4) for h in KEYS),outcome(stats,m))
     from action_parts import report as parts
     parts(c,IDS,LEGEND,frame,line,diffs,stats,EFFECTS)
+    p('\n## 加入成败差后，能否超过不分裂？')
+    p('\n下表把八个点的成功局数差相加，同一批测试初态重复使用。E−A 和 F−C 分别是加入成败差之前和之后，按动作选源相对按风险选源的差距。两列的变化等于 (F−E)−(C−A)。最后一列与常规不分裂直接比较。各任务只作描述，整体判断看上方 F−P 的平均差区间。')
+    frame('八点累计，局','E − A','F − E','C − A','成败差交互','F − C','F − P')
+    for name,ar in zip(('RJ45','其余四项','五项合计'),fork_delta(c),strict=True):
+        line(name,*(f'{v:+,}' for v in ar))
     p('\n## 失败发生在哪些任务')
     p('\n每格为八个检查点的平均局数差，负数表示减少。每个任务每个检查点有 20,480 局，安全失败优先于成功。右三列相加为零。这些分解只用于解释总量。')
     frame('比较','任务','成功','安全失败','纯超时')
