@@ -31,7 +31,8 @@ def compare(stage,entries,slots,reps=5000):
 
 
 def compute(root,stage):
-    f=Path('clockScaleCheck97'+stage+'.json')
+    assert stage=='clock'
+    f=Path('clockScaleCheck97.json')
     before=f.read_bytes()
     assert before==(spec.HERE/f.name).read_bytes()
     report,panel,slots=inspect(root,stage,True)
