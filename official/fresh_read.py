@@ -86,7 +86,7 @@ def controls(folder,record):
     return control,reset,np.bincount(t,minlength=TICKS+1)[:LAST+1]
 
 
-def one(folder,row,log,data,task,group,m,base,all_at,code):
+def one(folder,row,log,data,task,group,m,base,all_at,code,sink=None):
     seed=row['seed']
     tape=checked(folder/f'pool-{seed}.pt',row['tape'])
     info=checked(folder/f'coverage-control-{seed}.pt',row['coverage'])
@@ -133,11 +133,13 @@ def one(folder,row,log,data,task,group,m,base,all_at,code):
     w=sample(base,q,t[:n],slot[:n],available,anchors[:n]>0,HALF)
     rates=table(task,group,slot[:n],t[:n],y,w,all_at,HALF)
     assert int(rates[0,...,2].sum())==int(take.sum())
+    if sink is not None:
+        sink(key,t,task[slot[:n]],group[slot[:n]],anchors,j,d,y,w,all_at)
     return rates,dict(seed=seed,draws=n,offered=int(available.sum()),read=int((anchors[:n]>0).sum()),
                       fresh_failures=int(take.sum()),max_weight=float(w.max()))
 
 
-def collect(root,k,code):
+def collect(root,k,code,sink=None):
     folder=root/'target20/search'
     task,group,m,base=setup(folder)
     d,inputs=receipts(k,code)
@@ -145,7 +147,7 @@ def collect(root,k,code):
     controls2=[controls(path,r) for r in d['ranks']]
     cnt=sum(x[-1] for x in controls2)
     assert cnt.shape==(LAST+1,) and cnt.min()>0
-    out=[one(path,r,c,x,task,group,m,base,cnt,code)
+    out=[one(path,r,c,x,task,group,m,base,cnt,code,sink=sink)
           for r,(c,x,_) in zip(d['ranks'],controls2,strict=True)]
     table0=out[0][0]+out[1][0]
     denom=[[int(cnt[:HALF+1].sum()),int(cnt[HALF+1:].sum())],[HALF+1,LAST-HALF]]
