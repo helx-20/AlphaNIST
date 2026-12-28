@@ -2,7 +2,7 @@
 from pathlib import Path
 from hashlib import sha256
 import sys,json
-from long_parent import ARMS,BANK
+from long_parent import ARMS,BANK,CODE88
 from restart_stream import NAMES
 
 CODES=('P','M','MR')
@@ -28,6 +28,17 @@ def comparisons(test,base,short,guarded):
     return dict(seed=test['seed'],vs_plain_before=a,vs_plain_after=b,vs_pilot=p,
                 vs_plain_at_update=test['update']==base['update'],
                 guarded=guarded,first_action_matches_pilot=p['actions']['first_change']!=1)
+
+
+def training_entry(entry,actor,m,a,audit):
+    # The legacy evaluation for the original arm omitted the release revision.
+    # Check the exact training file attested in next103plain92 before supplying it.
+    if a==92 and m=='P':
+        assert actor=='s92plain92' and 'code' not in entry
+        assert audit=='25c8d626cd0e35efffe3c2b8bba6a38a0d48012e393ec5bea1bad49a6e1d3bdc'
+        return dict(entry,code=CODE88)
+    assert 'code' in entry
+    return entry
 
 
 def collect(root,a):
@@ -58,7 +69,7 @@ def collect(root,a):
                 assert all(u!=v for u,v in zip(x['before'],x['after'],strict=True))
             data[m,n]=r
         trial=data[m,36]
-        entry=t['training'][actor]
+        entry=training_entry(t['training'][actor],actor,m,a,info[stem+'4000.json'])
         assert info[stem+'36.json']==entry['pilot']
         assert entry['sha']==r['model']['sha'] and entry['log']==r['prefix']
         assert entry['sha']==t['totals'][actor]['sha']

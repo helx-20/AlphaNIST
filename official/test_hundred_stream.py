@@ -4,7 +4,25 @@ import sys
 from hundred_stream import collect,comparisons
 
 
+def legacy():
+    import json
+    from hundred_stream import training_entry
+    r=json.loads((Path(__file__).resolve().parent/'next103plain92.json').read_bytes())
+    good=({},'s92plain92','P',92,r['audit'])
+    assert training_entry(*good)=={'code':r['code']}
+    for k,v in enumerate([{'code':r['code']},'s92tree92','M',96,'f'*64]):
+        bad=list(good)
+        bad[k]=v
+        try:
+            training_entry(*bad)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError(k)
+
+
 def test():
+    legacy()
     r={'seed':84,'before':list(range(32)),'after':list(range(1,33)),
        'actions':list(range(8,40)),'update':'T'}
     for key in ('before','after','actions'):
