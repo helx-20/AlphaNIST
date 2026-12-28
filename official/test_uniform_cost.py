@@ -61,6 +61,19 @@ def paired():
     c=compare(z[96:],u[96:],.5,reps=250)
     assert c['family']==16 and c['critical']>1.
     reject(lambda:compare(z[-180:],u[-180:],.5,reps=10))
+    # One noisy gain estimate exceeds its independent reference in one block.
+    extreme=z.copy()
+    extreme[96,18]=2.*z[96,10]*z[96,2]/z[96,0]
+    x=old(extreme)
+    reject(lambda:totals(x,u))
+    for b,v,alpha in [(x,u,None),(extreme[96:],u[96:],.5)]:
+        result=compare(b,v,alpha,reps=250)
+        full=totals(b.sum(0,keepdims=True),v.sum(0,keepdims=True),alpha)[0]
+        measured=[r['value'] for r in result['scales']['adam'].values()]
+        np.testing.assert_allclose(measured,full[0,1])
+    # A negative remainder on the full sample is still a failure.
+    x[:,7]=2.*x[:,3]*x[:,4]/x[:,0]
+    reject(lambda:compare(x,u,reps=10))
     bad=u.copy()
     bad[2,0]=np.inf
     reject(lambda:compare(data,bad,reps=10))

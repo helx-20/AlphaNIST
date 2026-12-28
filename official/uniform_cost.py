@@ -12,8 +12,14 @@ CONTROL=tuple('control_'+x for x in ARMS)
 SEEDS=(94261229,95261229)
 
 
-def totals(z,u,alpha=None):
-    """One row per draw, shared paired denominators within each row."""
+def check_inputs(z,u,alpha=None):
+    """The two pools are independent. V minus G need not be positive in one block."""
+    assert z.ndim==2 and np.isfinite(z).all() and len(z)>0
+    if alpha is not None:
+        assert np.isfinite(alpha) and z.shape[1]==ROOM
+        h=z[:,6:].reshape(len(z),4,2,4)
+        assert (h[...,2:]>=0.).all() and (h[:,0,:,2]>0.).all()
+        assert (h[:,0,:,0]-2.*alpha*h[:,0,:,1]+alpha**2*h[:,0,:,2]>0.).all()
     a=z if alpha is None else old(z)
     assert a.ndim==2 and a.shape[1]==14 and u.shape==(len(a),5)
     assert np.isfinite(u).all() and (u>0.).all()
@@ -22,12 +28,19 @@ def totals(z,u,alpha=None):
     assert (u[:,4]<=u[:,3]*2.0000001).all()
     ess=u[:,3]**2/(u[:,4]*count)
     assert (ess<=1.+1.e-10).all()
+    y=normalize(a)
+    c,g,r,_=ratios(y)
+    assert np.isfinite(c).all() and np.isfinite(g).all() and np.isfinite(r).all()
+    return a,count,ess,y,r
+
+
+def totals(z,u,alpha=None):
+    """Each row is a whole sample or a paired draw of the complete sample."""
+    a,count,ess,y,relative=check_inputs(z,u,alpha)
     base=u[:,:3]/count[:,None]
     ju=base[:,0:1]*base[:,1:3]
-    y=normalize(a)
     j0=y[:,0:1]*y[:,1:3]
     scale=j0/ju
-    relative=ratios(y)[2]
     orig=np.concatenate((scale[:,:,None],scale[:,:,None]*(1.+relative)),2)
     if alpha is not None:
         cv=calculate(z,alpha)[0]
@@ -46,7 +59,7 @@ def compare(data,move,alpha=None,reps=10000):
     assert data.shape==(n,d) and move.shape==(n,5)
     x=np.c_[data,move]
     # Check individual paired blocks as well as resampled aggregates.
-    totals(data,move,alpha)
+    check_inputs(data,move,alpha)
     z=resample(x.reshape(-1,96,d+5),seed,reps)
     r,detail=totals(z[:,:d],z[:,d:],alpha)
     results=simultaneous(r,names,seed)
@@ -74,7 +87,7 @@ def inputs(directory,mode):
     for i,r in enumerate(x):
         assert int(r[0])==sum(v[3] for v in u['cards'][2*i:2*i+2])
         assert int(r[4])==sum(v['new'] for v in f['records'][2*i:2*i+2])
-    totals(x,move)
+    check_inputs(x,move)
     return x,move,sig,moved,u['limits']
 
 
