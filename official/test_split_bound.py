@@ -81,6 +81,20 @@ def quadratic():
             assert abs(expected(a)-expected(b)-pred)<1.e-14
 
 
+def sharp():
+    for k,c,r in product((2,3,5,9),(0.,.1,.5,1.),(0.,.25,.36,.7,1.)):
+        t=np.diag([r,0.])
+        u=np.diag([0.,1-r])
+        raw=t+u
+        diff=raw-(1+(k-1)*c)*(u+t/k)
+        a=(k-1)*(1-c)*r/k
+        b=(k-1)*c*(1-r)
+        for low,high in ((-.5,2.),(1.,3.),(1.,1.)):
+            np.testing.assert_allclose(np.trace(np.diag([low,high])@diff),low*a-high*b,atol=2.e-15)
+            np.testing.assert_allclose(np.trace(np.diag([high,low])@diff),high*a-low*b,atol=2.e-15)
+        assert abs(np.trace(diff)-saved(c,r,k))<1.e-12
+
+
 def optimize():
     for a,b in product(range(1,100),repeat=2):
         c,r=a/100,b/100
@@ -100,5 +114,6 @@ if __name__=='__main__':
     scalar()
     selective()
     quadratic()
+    sharp()
     optimize()
     print('exact 12 vs 10 exercise, selective coupling, curvature bounds and 9801 cost pairs passed')
