@@ -36,7 +36,7 @@ def report(root):
         assert yes==r['passes'][q]
         net=int(xs[4]['net']+xs[5]['net'])
         assert net==(94,157)[j]
-        print(f"固定起点和终点标准差向量，换策略分别多成功 {xs[0]['net']:+.0f}、{xs[1]['net']:+.0f} 局。"+('两项同时区间都在零以上。' if yes else '还不能确认两种固定噪声下策略都提升。')+f"策略和噪声一起从起点换到终点，净增 {net} 局。\n")
+        print(f"固定起点和终点标准差向量，换策略分别多成功 {xs[0]['net']:.0f}、{xs[1]['net']:.0f} 局。"+('两项同时区间都在零以上。' if yes else '还不能确认两种固定噪声下策略都提升。')+f"策略和噪声一起从起点换到终点，净增 {net} 局。\n")
         heading(['策略','噪声来源','成功率','失败','安全失败','超时'])
         for k,(s,d) in zip(NAMES8[j*4:j*4+4],[('起点','起点'),('终点','起点'),('起点','终点'),('终点','终点')],strict=True):
             h=r['totals'][k]
@@ -47,7 +47,7 @@ def report(root):
         for name,v in zip(names,xs,strict=True):
             a,b,c=np.array(v['parts']).sum(1)
             assert a==v['net'] and a+b+c==0
-            row([name,f'{a:+.1f}',entry(v),f'{-b:+.1f}',f'{-c:+.1f}'])
+            row([name,f'{a:+.1f}',entry(v),f'{-b:+.1f}' if b else '0.0',f'{-c:+.1f}' if c else '0.0'])
         print()
         heading(['两种顺序的平均','大齿轮','16 毫米销','12 毫米销','8 毫米杆','RJ45'])
         for name,v in zip(names[4:6],xs[4:6],strict=True):
