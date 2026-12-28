@@ -10,6 +10,7 @@ def test_boundaries():
     def get(z=h):
         return segment(x,z,y,ticks=350,width=2,n=3)
     a=get()
+    assert np.array_equal(a,segment(x.astype(np.int32),h,y,ticks=350,width=2,n=3))
     assert a.sum((0,1))[:7].tolist()==[700,4,4,3,2,3,0]
     assert a[0,:,0].tolist()==[337,0,350] and a[1,:,0].tolist()==[0,12,1]
     np.testing.assert_allclose(a.sum((0,1))[7:],[5.5,1.9,3.,1.])

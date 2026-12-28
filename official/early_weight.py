@@ -26,7 +26,8 @@ def segment(resets,prior,rows,ticks=TICKS,width=WIDTH,n=SLOTS):
     assert np.array_equal(resets[:width,0],np.arange(width))
     assert ((slot>=0)&(slot<n)).all() and (prior[:width]==0).all()
     assert (prior>=0).all() and (prior<=342).all()
-    end=ends(resets[:,0],width)
+    assert resets.dtype in (np.int32,np.int64)
+    end=ends(resets[:,0].astype(np.int64,copy=False),width)
     duration=np.where(end<0,ticks,end)-t
     assert duration.sum()==width*ticks and duration.min()>=0 and (duration+prior<=350).all()
     assert (end>=0).sum()==len(resets)-width
