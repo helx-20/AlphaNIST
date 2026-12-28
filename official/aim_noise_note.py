@@ -2,7 +2,7 @@
 from pathlib import Path
 import sys,json
 import numpy as np
-from aim_noise_stats import NAMES,FOUR,TWO,AGES,ORDER
+from aim_noise_stats import NAMES,FOUR,TWO,AGES,ORDER,decode
 from state_risk import digest
 
 TITLES=('原噪声的回调组减常规组','固定常规组噪声，比较网络','固定回调组噪声，比较网络',
@@ -94,6 +94,29 @@ def render(root):
         x=[np.asarray(v[key]).sum(0).mean() for v in st['detail']]
         assert abs(sum(x))<1.e-8
         print('| '+LABEL[key]+' | '+' | '.join(f'{v:+.2f}' for v in x)+' |')
+    print()
+    print('## 两次净增相同，也可能是不同的局')
+    print()
+    print('在同一初态、同一道上比较。挽回指原先失败、替换后成功，丢失指原先成功、替换后失败。两者之差才是净增。前两列都只换噪声，后两列都只换网络和观测归一化。每格依次列挽回、丢失和净增。')
+    print()
+    print('| 千轮 | 常规网络换噪声 | 回调网络换噪声 | 常规噪声换网络 | 回调噪声换网络 |')
+    print('|---|---:|---:|---:|---:|')
+    tab=decode(st['cross'],c)
+    for key,row in tab.items():
+        np.testing.assert_array_equal(row['net'].T,np.asarray(st['detail'][0][key]))
+    for i,a in enumerate(AGES):
+        def cell(key):
+            u,v,z=(tab[key][k][i].sum() for k in ('saved','lost','net'))
+            return f'{u:,} / {v:,} / {z:+,}'
+        print('| '+str(a)+' | '+' | '.join(cell(k) for k in ('noise_P','noise_J','network_P','network_J'))+' |')
+    print()
+    print('下面列出固定两种噪声时更换网络的净增。每格依次为常规噪声、回调噪声，同一行中不同任务的变化可能互相抵消。')
+    print()
+    print('| 千轮 | 大齿轮 | 16 毫米方销 | 12 毫米方销 | 8 毫米圆杆 | RJ45 |')
+    print('|---|---:|---:|---:|---:|---:|')
+    for i,a in enumerate(AGES):
+        u,v=(tab[k]['net'][i] for k in ('network_P','network_J'))
+        print('| '+str(a)+' | '+' | '.join(f'{xx:+,} / {yy:+,}' for xx,yy in zip(u,v,strict=True))+' |')
     print()
     print('## 核对范围')
     print()

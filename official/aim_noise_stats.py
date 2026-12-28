@@ -64,6 +64,46 @@ def effects(x):
     return out
 
 
+CROSS=('pp','pj','jp','jj')
+
+
+def transitions(y):
+    """Four outcomes on the same lane. Retain the full 3x3x3x3 table for each age and task."""
+    assert y.ndim==4 and y.shape[:2]==(5,5) and y.shape[3]==len(ORDER)
+    assert y.dtype.kind in 'iu' and np.isin(y,[0,1,2]).all()
+    cells=[]
+    for age in AGES:
+        cols=[ORDER.index((key,age)) for key in CROSS]
+        arr=np.take(y,cols,axis=-1).astype(np.int64)
+        code=arr@np.array([27,9,3,1])
+        task=np.stack([np.bincount(code[:,j,:].ravel(),minlength=81) for j in range(5)])
+        assert np.all(task.sum(1)==y.shape[0]*y.shape[2])
+        cells.append(task)
+    return dict(keys=CROSS,cells=np.stack(cells).tolist())
+
+
+def decode(table,counts):
+    assert tuple(table['keys'])==CROSS
+    cells=np.asarray(table['cells'])
+    assert cells.shape==(4,5,81) and cells.dtype.kind in 'iu' and cells.min()>=0
+    codes=np.array(np.unravel_index(np.arange(81),(3,3,3,3)))
+    for i,k in enumerate(CROSS):
+        for j,a in enumerate(AGES):
+            actual=np.stack([cells[j][:,codes[i]==q].sum(1) for q in range(3)])
+            np.testing.assert_array_equal(actual,counts[:,:,ORDER.index((k,a))])
+    p,pj,jp,j=(codes==0).astype(int)
+    maps=dict(native=j-p,network_P=jp-p,network_J=j-pj,noise_P=pj-p,noise_J=j-jp,
+              interaction=(j-pj)-(jp-p))
+    out={}
+    for k,h in maps.items():
+        v=cells@h
+        out[k]=dict(saved=cells@(h>0),lost=cells@(h<0),net=v)
+        if k!='interaction':
+            np.testing.assert_array_equal(v,out[k]['saved']-out[k]['lost'])
+    np.testing.assert_array_equal(out['interaction']['net'],out['noise_J']['net']-out['noise_P']['net'])
+    return out
+
+
 def estimate(y,slots,reps=5000):
     assert y.shape==slots.shape+(len(ORDER),) and y.shape[:2]==(5,5)
     assert y.dtype.kind in 'iu' and np.isin(y,[0,1,2]).all()
@@ -83,7 +123,7 @@ def estimate(y,slots,reps=5000):
         detail.append({k:z.tolist() for k,z in effects(part).items()})
     for k in NAMES:
         assert np.max(np.abs(sum(np.asarray(part[k]) for part in detail)))==0
-    return dict(ages=list(AGES),seed=SEED,reps=reps,order=ORDER,counts=count.tolist(),
+    return dict(cross=transitions(y),ages=list(AGES),seed=SEED,reps=reps,order=ORDER,counts=count.tolist(),
                 detail=detail,stats=stats,network_win=all(stats['items'][k]['direction']=='positive'
                                      for k in ['network_P','network_J']),
                 split_win=stats['items']['J_J0']['direction']=='positive')

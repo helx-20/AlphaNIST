@@ -1,7 +1,7 @@
 """Enumerate binary outcomes for the two replacement orders and the six-way decomposition."""
 from itertools import product
 import numpy as np
-from aim_noise_stats import AGES,FOUR,TWO,ORDER,effects,estimate,draw_by_task,SEED
+from aim_noise_stats import AGES,FOUR,TWO,ORDER,effects,estimate,draw_by_task,SEED,decode,transitions
 
 
 def test():
@@ -21,6 +21,21 @@ def test():
     outcomes=rng.integers(0,3,size=slots.shape+(40,))
     z=estimate(outcomes,slots,300)
     assert z['stats']['family']==21
+    tab=decode(z['cross'],np.asarray(z['counts']))
+    for k,x0,x1 in (('noise_P','pp','pj'),('noise_J','jp','jj'),('network_P','pp','jp'),('network_J','pj','jj')):
+        for j,a in enumerate(AGES):
+            one=outcomes[...,ORDER.index((x0,a))]==0
+            two=outcomes[...,ORDER.index((x1,a))]==0
+            np.testing.assert_array_equal(tab[k]['saved'][j],(~one&two).sum((0,2)))
+            np.testing.assert_array_equal(tab[k]['lost'][j],(one&~two).sum((0,2)))
+    bad=transitions(outcomes)
+    bad['cells'][0][1][3]+=1
+    try:
+        decode(bad,np.asarray(z['counts']))
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError('altered joint outcomes accepted')
     # Direct resampling by expanding every selected slot with all of its original lanes.
     ref=np.zeros((300,40))
     rng=np.random.default_rng(SEED)
