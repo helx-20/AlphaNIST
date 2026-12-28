@@ -43,6 +43,8 @@ def render(res,raw,e):
         answer='平衡分组对两种对照的策略参数增量方差、含偏移误差均降低一半以上。'
     elif res['reduced']:
         answer='一次完整更新的方差与含偏移误差均比两种对照低，四项同时减半的条件没有通过。'
+    elif all(t['B'+m+'_'+w]['lo']>0 for m in 'CR' for w in ('variance','mse')):
+        answer='平衡分组完成 20 步更新后，策略参数增量的方差和含偏移误差都高于原始顺序和随机分组。'
     else:
         answer='未能确认一次完整更新的方差与含偏移误差对两种对照都下降。'
     print('# 四份数据选一份，20 步以后参数还会少波动吗\n')
