@@ -7,12 +7,19 @@ from test_balance_feature import Small,Obs
 
 
 @torch.no_grad()
-def test(device='cpu'):
+def test(device='cpu',norm=False):
     torch.manual_seed(230)
     n,t=48,4
     st=SimpleNamespace(step=t)
     d=SimpleNamespace(weights=torch.ones((t,n),device=device),cursor=t,loss=True)
     actor=Small().to(device)
+    if norm:
+        layer=torch.nn.LayerNorm(48,eps=2.e-4,device=device)
+        layer.weight.uniform_(-.8,.8)
+        layer.weight[0]=0.
+        layer.bias.uniform_(-.3,.3)
+        actor.model=torch.nn.Sequential(actor.model[0],layer,actor.model[1],
+                                        torch.nn.LayerNorm(48,device=device),actor.model[2])
     alg=SimpleNamespace(actor=actor,storage=st,entropy_coef=.006)
     pool=Pool()
     for _ in range(4):
@@ -64,5 +71,7 @@ def test(device='cpu'):
 if __name__=='__main__':
     torch.set_num_threads(1)
     test()
+    test(norm=True)
     if torch.cuda.is_available():
         test('cuda')
+        test('cuda',True)
