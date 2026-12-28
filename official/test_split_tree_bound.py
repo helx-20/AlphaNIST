@@ -1,7 +1,7 @@
 """Cross-check by exact recursion over natural histories, including unequal path lengths."""
 from math import isclose
 from random import Random
-from split_tree_bound import extra_floor,ratio_floor,threshold,chord
+from split_tree_bound import needed_multiplier,extra_floor,ratio_floor,threshold,chord
 
 
 def eq(a,b):
@@ -97,7 +97,34 @@ def equality():
                     assert (R<prior)==(factor>1)
 
 
+def coverage():
+    assert needed_multiplier(.5,.5)==(float('inf'),None)
+    assert needed_multiplier(.3,.6,True)==(float('inf'),None)
+    assert needed_multiplier(1.,.5)==(2.,None)
+    eq(needed_multiplier(.75,.5)[0],11.25)
+    eq(needed_multiplier(.75,.5,True)[0],11.55)
+    for i in range(2,101):
+        q=i/101
+        for j in range(1,i):
+            s=j/101
+            for binary in (True,False):
+                L,k=needed_multiplier(q,s,binary)
+                if binary:
+                    assert not (k&(k-1))
+                # At equality this explicit construction hits the target.
+                assert L>=q and k>=2
+                d=(k-1)*q/L
+                eq((1+d)*(1-q+q/k),1-s)
+                eq(ratio_floor(d,q,L),1-s)
+                # Independent one-dimensional exhaustive check up to beyond the minimizer.
+                ks=(2**h for h in range(1,16)) if binary else range(2,1025)
+                assert k<=1024
+                best=min((1+(h-1)*q/L)*(1-q+q/h) for h in ks)
+                eq(best,1-s)
+
+
 if __name__=='__main__':
+    coverage()
     equality()
     rng=Random(102119)
     for binary in (True,False):

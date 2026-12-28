@@ -35,6 +35,27 @@ def threshold(c,r,k=4):
     return 2*(k*(1-r)+r)/(1+c)
 
 
+def needed_multiplier(q,s,binary=False):
+    """Infimum of regional remaining variance/cost ceilings compatible with a saving >s.
+
+    The set is empty at q<=s. At q=1 the infimum is approached as k tends to infinity.
+    """
+    assert 0<=q<=1 and 0<s<1
+    if q<=s:
+        return math.inf,None
+    if q==1:
+        return 1/(1-s),None
+    z=(q+math.sqrt(q*s*(1-s)/(1-q)))/(q-s)
+    m=math.floor(z)
+    if binary:
+        lo=1<<(m.bit_length()-1)
+        candidates=(lo,lo*2)
+    else:
+        candidates=(m,m+1)
+    viable=[k for k in candidates if (q-s)*k>q]
+    return min(((k-1)*q*((1-q)*k+q)/((q-s)*k-q),k) for k in viable)
+
+
 def summary(root):
     records=one_report(root/'fv94formal.json')
     assert records==json.loads((root/'splitBound102.json').read_bytes())
