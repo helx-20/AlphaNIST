@@ -38,8 +38,15 @@ def reject(data,out,tag,s,expected):
         assert x['draw'][i][0]!=expected['draw'][i][0] and x['draw'][i][1]!=expected['draw'][i][1]
         failed.append(i)
     assert failed
+    observed=[]
+    for i,(x0,x1,_) in enumerate(x['draw']):
+        y0,y1,_=expected['draw'][i]
+        assert (x0!=y0)==(x1!=y1)
+        if x0!=y0:
+            observed.append(s+i)
+    assert set(s+i for i in failed)<=set(observed)
     return dict(log=sha256(data).hexdigest(),stop=sha256(out).hexdigest(),mismatch=sorted(s+i for i in failed),
-                before=[row[0] for row in x['draw']])
+                observed=observed,before=[row[0] for row in x['draw']],after=[row[1] for row in x['draw']])
 
 
 def arm(root,name,s,n):
@@ -63,8 +70,10 @@ def arm(root,name,s,n):
         out=root/(tag+f'.out.offset{j}')
         history.append(reject(log.read_bytes(),out.read_bytes(),tag,s,production))
     counts=Counter(k for item in history for k in item['mismatch'])
+    observed=Counter(k for item in history for k in item['observed'])
     return dict(tag=tag,seed=s,updates=n,receipt=sha256(a).hexdigest(),log=sha256(main).hexdigest(),
-                history=history,failed=len(history),counts={str(j):counts[j] for j in (s,s+1)})
+                history=history,failed=len(history),observed_counts={str(j):observed[j] for j in (s,s+1)},
+                counts={str(j):counts[j] for j in (s,s+1)})
 
 
 def report(root,s,name):

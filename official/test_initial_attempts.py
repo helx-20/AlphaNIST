@@ -19,7 +19,15 @@ if __name__=='__main__':
     stop=f'STOP {tag} 78 1\n'.encode()
     record=reject((bad+msg).encode(),stop,tag,s,ref)
     assert record['mismatch']==[82]
-    tests=[bad,ok+msg,bad+msg+msg,bad+msg.replace('82','83'),bad+msg.replace('0 0','1 0'),
+    assert record['observed']==[82]
+    both=bad.replace('GROW_ACTION 83 0 '+('a'*64+' ')*2,'GROW_ACTION 83 0 '+('c'*64+' ')*2)
+    hidden=reject((both+msg).encode(),stop,tag,s,ref)
+    assert hidden['mismatch']==[82] and hidden['observed']==[82,83]
+    shown=reject((both+msg+msg.replace('82','83')).encode(),stop,tag,s,ref)
+    assert shown['mismatch']==shown['observed']==[82,83]
+    tests=[bad.replace('GROW_ACTION 83 0 a','GROW_ACTION 83 0 d')+msg,
+           both.replace('GROW_ACTION 83 0 '+('c'*64),'GROW_ACTION 83 0 '+('a'*64))+msg,
+           bad,ok+msg,bad+msg+msg,bad+msg.replace('82','83'),bad+msg.replace('0 0','1 0'),
            bad.replace('GROW_FIRST 82 a','GROW_FIRST 82 d')+msg,bad.replace('GROW_TABLE 83 a','GROW_TABLE 83 c')+msg,
            bad+msg+'AUDIT 64 [0]\n',bad.replace('GROW_ACTION 83 0','GROW_ACTION 83 3')+msg]
     for signal in ['POOL_UPDATE','SOLVER_FAULT','STAGED','VERIFIED','TRAIN_END']:
