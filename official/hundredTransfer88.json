@@ -1,0 +1,1457 @@
+{
+  "end": 88,
+  "trials": 102400,
+  "slots": 37530,
+  "groups": [
+    "P",
+    "M",
+    "MR"
+  ],
+  "orders": [
+    [
+      0,
+      1,
+      2
+    ],
+    [
+      0,
+      2,
+      1
+    ],
+    [
+      1,
+      0,
+      2
+    ],
+    [
+      1,
+      2,
+      0
+    ],
+    [
+      2,
+      0,
+      1
+    ],
+    [
+      2,
+      1,
+      0
+    ]
+  ],
+  "tasks": [
+    "gear_mesh_large",
+    "peg_insert_16mm",
+    "peg_insert_12mm",
+    "rod_insert_8mm",
+    "rj45"
+  ],
+  "inputs": {
+    "hundredPoint88.json": "3e629f9e9c2e120525b099ced4660b38654f812eeab42231b11488c1173e8c7e",
+    "hundredFloor88n.json": "c416dad939cd6d773d13e66702fca428c02a640005d8e1f13634ae440a891039",
+    "denseScaleCheck97all.json": "a91122c6269a44e2bba7c57556b12e573ac6b4ef969a2a39e0badda5d4aabb9b",
+    "hundredFloor88s.json": "df2f58846f686663588bf954aac557e571e90e944ff4b8b814a9c7d5d6b63fd7"
+  },
+  "rows": {
+    "native": {
+      "by_task": [
+        {
+          "singleton": {
+            "trials": 1658,
+            "fixed": [
+              23,
+              17,
+              13
+            ],
+            "priorities": [
+              23,
+              23,
+              17,
+              17,
+              13,
+              13
+            ],
+            "sixths": 106,
+            "common": 1,
+            "oracle_sixths": 6
+          },
+          "tie3": {
+            "trials": 17564,
+            "fixed": [
+              171,
+              156,
+              148
+            ],
+            "priorities": [
+              171,
+              171,
+              156,
+              156,
+              148,
+              148
+            ],
+            "sixths": 950,
+            "common": 30,
+            "oracle_sixths": 180
+          },
+          "tie2": {
+            "trials": 1053,
+            "fixed": [
+              78,
+              32,
+              54
+            ],
+            "priorities": [
+              41,
+              53,
+              30,
+              31,
+              54,
+              43
+            ],
+            "sixths": 252,
+            "common": 0,
+            "oracle_sixths": 8
+          },
+          "unique": {
+            "trials": 205,
+            "fixed": [
+              30,
+              26,
+              24
+            ],
+            "priorities": [
+              21,
+              21,
+              21,
+              21,
+              21,
+              21
+            ],
+            "sixths": 126,
+            "common": 7,
+            "oracle_sixths": 76
+          },
+          "repeated": {
+            "trials": 18822,
+            "fixed": [
+              279,
+              214,
+              226
+            ],
+            "priorities": [
+              233,
+              245,
+              207,
+              208,
+              223,
+              212
+            ],
+            "sixths": 1328,
+            "common": 37,
+            "oracle_sixths": 264
+          },
+          "all": {
+            "trials": 20480,
+            "fixed": [
+              302,
+              231,
+              239
+            ],
+            "priorities": [
+              256,
+              268,
+              224,
+              225,
+              236,
+              225
+            ],
+            "sixths": 1434,
+            "common": 38,
+            "oracle_sixths": 270
+          }
+        },
+        {
+          "singleton": {
+            "trials": 1469,
+            "fixed": [
+              7,
+              6,
+              8
+            ],
+            "priorities": [
+              7,
+              7,
+              6,
+              6,
+              8,
+              8
+            ],
+            "sixths": 42,
+            "common": 1,
+            "oracle_sixths": 6
+          },
+          "tie3": {
+            "trials": 18345,
+            "fixed": [
+              81,
+              76,
+              68
+            ],
+            "priorities": [
+              81,
+              81,
+              76,
+              76,
+              68,
+              68
+            ],
+            "sixths": 450,
+            "common": 2,
+            "oracle_sixths": 12
+          },
+          "tie2": {
+            "trials": 608,
+            "fixed": [
+              15,
+              9,
+              16
+            ],
+            "priorities": [
+              7,
+              8,
+              10,
+              11,
+              9,
+              12
+            ],
+            "sixths": 57,
+            "common": 0,
+            "oracle_sixths": 6
+          },
+          "unique": {
+            "trials": 58,
+            "fixed": [
+              9,
+              11,
+              11
+            ],
+            "priorities": [
+              3,
+              3,
+              3,
+              3,
+              3,
+              3
+            ],
+            "sixths": 18,
+            "common": 0,
+            "oracle_sixths": 12
+          },
+          "repeated": {
+            "trials": 19011,
+            "fixed": [
+              105,
+              96,
+              95
+            ],
+            "priorities": [
+              91,
+              92,
+              89,
+              90,
+              80,
+              83
+            ],
+            "sixths": 525,
+            "common": 2,
+            "oracle_sixths": 30
+          },
+          "all": {
+            "trials": 20480,
+            "fixed": [
+              112,
+              102,
+              103
+            ],
+            "priorities": [
+              98,
+              99,
+              95,
+              96,
+              88,
+              91
+            ],
+            "sixths": 567,
+            "common": 3,
+            "oracle_sixths": 36
+          }
+        },
+        {
+          "singleton": {
+            "trials": 1641,
+            "fixed": [
+              14,
+              7,
+              5
+            ],
+            "priorities": [
+              14,
+              14,
+              7,
+              7,
+              5,
+              5
+            ],
+            "sixths": 52,
+            "common": 0,
+            "oracle_sixths": 0
+          },
+          "tie3": {
+            "trials": 18305,
+            "fixed": [
+              57,
+              62,
+              65
+            ],
+            "priorities": [
+              57,
+              57,
+              62,
+              62,
+              65,
+              65
+            ],
+            "sixths": 368,
+            "common": 5,
+            "oracle_sixths": 30
+          },
+          "tie2": {
+            "trials": 503,
+            "fixed": [
+              17,
+              6,
+              8
+            ],
+            "priorities": [
+              4,
+              3,
+              6,
+              9,
+              6,
+              8
+            ],
+            "sixths": 36,
+            "common": 1,
+            "oracle_sixths": 10
+          },
+          "unique": {
+            "trials": 31,
+            "fixed": [
+              11,
+              5,
+              5
+            ],
+            "priorities": [
+              2,
+              2,
+              2,
+              2,
+              2,
+              2
+            ],
+            "sixths": 12,
+            "common": 1,
+            "oracle_sixths": 8
+          },
+          "repeated": {
+            "trials": 18839,
+            "fixed": [
+              85,
+              73,
+              78
+            ],
+            "priorities": [
+              63,
+              62,
+              70,
+              73,
+              73,
+              75
+            ],
+            "sixths": 416,
+            "common": 7,
+            "oracle_sixths": 48
+          },
+          "all": {
+            "trials": 20480,
+            "fixed": [
+              99,
+              80,
+              83
+            ],
+            "priorities": [
+              77,
+              76,
+              77,
+              80,
+              78,
+              80
+            ],
+            "sixths": 468,
+            "common": 7,
+            "oracle_sixths": 48
+          }
+        },
+        {
+          "singleton": {
+            "trials": 1817,
+            "fixed": [
+              13,
+              8,
+              11
+            ],
+            "priorities": [
+              13,
+              13,
+              8,
+              8,
+              11,
+              11
+            ],
+            "sixths": 64,
+            "common": 1,
+            "oracle_sixths": 6
+          },
+          "tie3": {
+            "trials": 18041,
+            "fixed": [
+              84,
+              95,
+              79
+            ],
+            "priorities": [
+              84,
+              84,
+              95,
+              95,
+              79,
+              79
+            ],
+            "sixths": 516,
+            "common": 16,
+            "oracle_sixths": 96
+          },
+          "tie2": {
+            "trials": 590,
+            "fixed": [
+              14,
+              17,
+              16
+            ],
+            "priorities": [
+              9,
+              12,
+              9,
+              11,
+              14,
+              14
+            ],
+            "sixths": 69,
+            "common": 2,
+            "oracle_sixths": 16
+          },
+          "unique": {
+            "trials": 32,
+            "fixed": [
+              6,
+              11,
+              7
+            ],
+            "priorities": [
+              7,
+              7,
+              7,
+              7,
+              7,
+              7
+            ],
+            "sixths": 42,
+            "common": 3,
+            "oracle_sixths": 32
+          },
+          "repeated": {
+            "trials": 18663,
+            "fixed": [
+              104,
+              123,
+              102
+            ],
+            "priorities": [
+              100,
+              103,
+              111,
+              113,
+              100,
+              100
+            ],
+            "sixths": 627,
+            "common": 21,
+            "oracle_sixths": 144
+          },
+          "all": {
+            "trials": 20480,
+            "fixed": [
+              117,
+              131,
+              113
+            ],
+            "priorities": [
+              113,
+              116,
+              119,
+              121,
+              111,
+              111
+            ],
+            "sixths": 691,
+            "common": 22,
+            "oracle_sixths": 150
+          }
+        },
+        {
+          "singleton": {
+            "trials": 1798,
+            "fixed": [
+              31,
+              43,
+              32
+            ],
+            "priorities": [
+              31,
+              31,
+              43,
+              43,
+              32,
+              32
+            ],
+            "sixths": 212,
+            "common": 1,
+            "oracle_sixths": 6
+          },
+          "tie3": {
+            "trials": 16179,
+            "fixed": [
+              286,
+              297,
+              259
+            ],
+            "priorities": [
+              286,
+              286,
+              297,
+              297,
+              259,
+              259
+            ],
+            "sixths": 1684,
+            "common": 2,
+            "oracle_sixths": 12
+          },
+          "tie2": {
+            "trials": 2229,
+            "fixed": [
+              87,
+              79,
+              81
+            ],
+            "priorities": [
+              87,
+              81,
+              83,
+              74,
+              72,
+              68
+            ],
+            "sixths": 465,
+            "common": 0,
+            "oracle_sixths": 24
+          },
+          "unique": {
+            "trials": 274,
+            "fixed": [
+              25,
+              21,
+              18
+            ],
+            "priorities": [
+              14,
+              14,
+              14,
+              14,
+              14,
+              14
+            ],
+            "sixths": 84,
+            "common": 4,
+            "oracle_sixths": 48
+          },
+          "repeated": {
+            "trials": 18682,
+            "fixed": [
+              398,
+              397,
+              358
+            ],
+            "priorities": [
+              387,
+              381,
+              394,
+              385,
+              345,
+              341
+            ],
+            "sixths": 2233,
+            "common": 6,
+            "oracle_sixths": 84
+          },
+          "all": {
+            "trials": 20480,
+            "fixed": [
+              429,
+              440,
+              390
+            ],
+            "priorities": [
+              418,
+              412,
+              437,
+              428,
+              377,
+              373
+            ],
+            "sixths": 2445,
+            "common": 7,
+            "oracle_sixths": 90
+          }
+        }
+      ],
+      "total": {
+        "singleton": {
+          "trials": 8383,
+          "fixed": [
+            88,
+            81,
+            69
+          ],
+          "priorities": [
+            88,
+            88,
+            81,
+            81,
+            69,
+            69
+          ],
+          "sixths": 476,
+          "common": 4,
+          "oracle_sixths": 24
+        },
+        "tie3": {
+          "trials": 88434,
+          "fixed": [
+            679,
+            686,
+            619
+          ],
+          "priorities": [
+            679,
+            679,
+            686,
+            686,
+            619,
+            619
+          ],
+          "sixths": 3968,
+          "common": 55,
+          "oracle_sixths": 330
+        },
+        "tie2": {
+          "trials": 4983,
+          "fixed": [
+            211,
+            143,
+            175
+          ],
+          "priorities": [
+            148,
+            157,
+            138,
+            136,
+            155,
+            145
+          ],
+          "sixths": 879,
+          "common": 3,
+          "oracle_sixths": 64
+        },
+        "unique": {
+          "trials": 600,
+          "fixed": [
+            81,
+            74,
+            65
+          ],
+          "priorities": [
+            47,
+            47,
+            47,
+            47,
+            47,
+            47
+          ],
+          "sixths": 282,
+          "common": 15,
+          "oracle_sixths": 176
+        },
+        "repeated": {
+          "trials": 94017,
+          "fixed": [
+            971,
+            903,
+            859
+          ],
+          "priorities": [
+            874,
+            883,
+            871,
+            869,
+            821,
+            811
+          ],
+          "sixths": 5129,
+          "common": 73,
+          "oracle_sixths": 570
+        },
+        "all": {
+          "trials": 102400,
+          "fixed": [
+            1059,
+            984,
+            928
+          ],
+          "priorities": [
+            962,
+            971,
+            952,
+            950,
+            890,
+            880
+          ],
+          "sixths": 5605,
+          "common": 77,
+          "oracle_sixths": 594
+        }
+      }
+    },
+    "scaled": {
+      "by_task": [
+        {
+          "singleton": {
+            "trials": 1658,
+            "fixed": [
+              23,
+              5,
+              8
+            ],
+            "priorities": [
+              23,
+              23,
+              5,
+              5,
+              8,
+              8
+            ],
+            "sixths": 72,
+            "common": 1,
+            "oracle_sixths": 6
+          },
+          "tie3": {
+            "trials": 18107,
+            "fixed": [
+              106,
+              73,
+              92
+            ],
+            "priorities": [
+              106,
+              106,
+              73,
+              73,
+              92,
+              92
+            ],
+            "sixths": 542,
+            "common": 27,
+            "oracle_sixths": 162
+          },
+          "tie2": {
+            "trials": 620,
+            "fixed": [
+              67,
+              39,
+              36
+            ],
+            "priorities": [
+              34,
+              28,
+              32,
+              23,
+              19,
+              17
+            ],
+            "sixths": 153,
+            "common": 0,
+            "oracle_sixths": 10
+          },
+          "unique": {
+            "trials": 95,
+            "fixed": [
+              12,
+              18,
+              12
+            ],
+            "priorities": [
+              6,
+              6,
+              6,
+              6,
+              6,
+              6
+            ],
+            "sixths": 36,
+            "common": 2,
+            "oracle_sixths": 26
+          },
+          "repeated": {
+            "trials": 18822,
+            "fixed": [
+              185,
+              130,
+              140
+            ],
+            "priorities": [
+              146,
+              140,
+              111,
+              102,
+              117,
+              115
+            ],
+            "sixths": 731,
+            "common": 29,
+            "oracle_sixths": 198
+          },
+          "all": {
+            "trials": 20480,
+            "fixed": [
+              208,
+              135,
+              148
+            ],
+            "priorities": [
+              169,
+              163,
+              116,
+              107,
+              125,
+              123
+            ],
+            "sixths": 803,
+            "common": 30,
+            "oracle_sixths": 204
+          }
+        },
+        {
+          "singleton": {
+            "trials": 1469,
+            "fixed": [
+              7,
+              2,
+              4
+            ],
+            "priorities": [
+              7,
+              7,
+              2,
+              2,
+              4,
+              4
+            ],
+            "sixths": 26,
+            "common": 0,
+            "oracle_sixths": 0
+          },
+          "tie3": {
+            "trials": 18597,
+            "fixed": [
+              55,
+              47,
+              41
+            ],
+            "priorities": [
+              55,
+              55,
+              47,
+              47,
+              41,
+              41
+            ],
+            "sixths": 286,
+            "common": 2,
+            "oracle_sixths": 12
+          },
+          "tie2": {
+            "trials": 396,
+            "fixed": [
+              12,
+              8,
+              2
+            ],
+            "priorities": [
+              0,
+              2,
+              0,
+              0,
+              2,
+              2
+            ],
+            "sixths": 6,
+            "common": 0,
+            "oracle_sixths": 0
+          },
+          "unique": {
+            "trials": 18,
+            "fixed": [
+              7,
+              9,
+              6
+            ],
+            "priorities": [
+              2,
+              2,
+              2,
+              2,
+              2,
+              2
+            ],
+            "sixths": 12,
+            "common": 2,
+            "oracle_sixths": 12
+          },
+          "repeated": {
+            "trials": 19011,
+            "fixed": [
+              74,
+              64,
+              49
+            ],
+            "priorities": [
+              57,
+              59,
+              49,
+              49,
+              45,
+              45
+            ],
+            "sixths": 304,
+            "common": 4,
+            "oracle_sixths": 24
+          },
+          "all": {
+            "trials": 20480,
+            "fixed": [
+              81,
+              66,
+              53
+            ],
+            "priorities": [
+              64,
+              66,
+              51,
+              51,
+              49,
+              49
+            ],
+            "sixths": 330,
+            "common": 4,
+            "oracle_sixths": 24
+          }
+        },
+        {
+          "singleton": {
+            "trials": 1641,
+            "fixed": [
+              7,
+              4,
+              6
+            ],
+            "priorities": [
+              7,
+              7,
+              4,
+              4,
+              6,
+              6
+            ],
+            "sixths": 34,
+            "common": 0,
+            "oracle_sixths": 0
+          },
+          "tie3": {
+            "trials": 18498,
+            "fixed": [
+              50,
+              40,
+              31
+            ],
+            "priorities": [
+              50,
+              50,
+              40,
+              40,
+              31,
+              31
+            ],
+            "sixths": 242,
+            "common": 5,
+            "oracle_sixths": 30
+          },
+          "tie2": {
+            "trials": 305,
+            "fixed": [
+              18,
+              8,
+              7
+            ],
+            "priorities": [
+              7,
+              3,
+              10,
+              10,
+              3,
+              6
+            ],
+            "sixths": 39,
+            "common": 0,
+            "oracle_sixths": 0
+          },
+          "unique": {
+            "trials": 36,
+            "fixed": [
+              9,
+              3,
+              5
+            ],
+            "priorities": [
+              2,
+              2,
+              2,
+              2,
+              2,
+              2
+            ],
+            "sixths": 12,
+            "common": 2,
+            "oracle_sixths": 12
+          },
+          "repeated": {
+            "trials": 18839,
+            "fixed": [
+              77,
+              51,
+              43
+            ],
+            "priorities": [
+              59,
+              55,
+              52,
+              52,
+              36,
+              39
+            ],
+            "sixths": 293,
+            "common": 7,
+            "oracle_sixths": 42
+          },
+          "all": {
+            "trials": 20480,
+            "fixed": [
+              84,
+              55,
+              49
+            ],
+            "priorities": [
+              66,
+              62,
+              56,
+              56,
+              42,
+              45
+            ],
+            "sixths": 327,
+            "common": 7,
+            "oracle_sixths": 42
+          }
+        },
+        {
+          "singleton": {
+            "trials": 1817,
+            "fixed": [
+              4,
+              9,
+              3
+            ],
+            "priorities": [
+              4,
+              4,
+              9,
+              9,
+              3,
+              3
+            ],
+            "sixths": 32,
+            "common": 1,
+            "oracle_sixths": 6
+          },
+          "tie3": {
+            "trials": 18243,
+            "fixed": [
+              69,
+              76,
+              43
+            ],
+            "priorities": [
+              69,
+              69,
+              76,
+              76,
+              43,
+              43
+            ],
+            "sixths": 376,
+            "common": 17,
+            "oracle_sixths": 102
+          },
+          "tie2": {
+            "trials": 383,
+            "fixed": [
+              17,
+              9,
+              11
+            ],
+            "priorities": [
+              8,
+              9,
+              5,
+              2,
+              6,
+              3
+            ],
+            "sixths": 33,
+            "common": 1,
+            "oracle_sixths": 6
+          },
+          "unique": {
+            "trials": 37,
+            "fixed": [
+              14,
+              12,
+              12
+            ],
+            "priorities": [
+              9,
+              9,
+              9,
+              9,
+              9,
+              9
+            ],
+            "sixths": 54,
+            "common": 4,
+            "oracle_sixths": 42
+          },
+          "repeated": {
+            "trials": 18663,
+            "fixed": [
+              100,
+              97,
+              66
+            ],
+            "priorities": [
+              86,
+              87,
+              90,
+              87,
+              58,
+              55
+            ],
+            "sixths": 463,
+            "common": 22,
+            "oracle_sixths": 150
+          },
+          "all": {
+            "trials": 20480,
+            "fixed": [
+              104,
+              106,
+              69
+            ],
+            "priorities": [
+              90,
+              91,
+              99,
+              96,
+              61,
+              58
+            ],
+            "sixths": 495,
+            "common": 23,
+            "oracle_sixths": 156
+          }
+        },
+        {
+          "singleton": {
+            "trials": 1798,
+            "fixed": [
+              17,
+              15,
+              12
+            ],
+            "priorities": [
+              17,
+              17,
+              15,
+              15,
+              12,
+              12
+            ],
+            "sixths": 88,
+            "common": 0,
+            "oracle_sixths": 0
+          },
+          "tie3": {
+            "trials": 17781,
+            "fixed": [
+              117,
+              102,
+              81
+            ],
+            "priorities": [
+              117,
+              117,
+              102,
+              102,
+              81,
+              81
+            ],
+            "sixths": 600,
+            "common": 0,
+            "oracle_sixths": 0
+          },
+          "tie2": {
+            "trials": 831,
+            "fixed": [
+              33,
+              26,
+              25
+            ],
+            "priorities": [
+              22,
+              18,
+              21,
+              20,
+              17,
+              16
+            ],
+            "sixths": 114,
+            "common": 0,
+            "oracle_sixths": 4
+          },
+          "unique": {
+            "trials": 70,
+            "fixed": [
+              14,
+              9,
+              13
+            ],
+            "priorities": [
+              5,
+              5,
+              5,
+              5,
+              5,
+              5
+            ],
+            "sixths": 30,
+            "common": 3,
+            "oracle_sixths": 26
+          },
+          "repeated": {
+            "trials": 18682,
+            "fixed": [
+              164,
+              137,
+              119
+            ],
+            "priorities": [
+              144,
+              140,
+              128,
+              127,
+              103,
+              102
+            ],
+            "sixths": 744,
+            "common": 3,
+            "oracle_sixths": 30
+          },
+          "all": {
+            "trials": 20480,
+            "fixed": [
+              181,
+              152,
+              131
+            ],
+            "priorities": [
+              161,
+              157,
+              143,
+              142,
+              115,
+              114
+            ],
+            "sixths": 832,
+            "common": 3,
+            "oracle_sixths": 30
+          }
+        }
+      ],
+      "total": {
+        "singleton": {
+          "trials": 8383,
+          "fixed": [
+            58,
+            35,
+            33
+          ],
+          "priorities": [
+            58,
+            58,
+            35,
+            35,
+            33,
+            33
+          ],
+          "sixths": 252,
+          "common": 2,
+          "oracle_sixths": 12
+        },
+        "tie3": {
+          "trials": 91226,
+          "fixed": [
+            397,
+            338,
+            288
+          ],
+          "priorities": [
+            397,
+            397,
+            338,
+            338,
+            288,
+            288
+          ],
+          "sixths": 2046,
+          "common": 51,
+          "oracle_sixths": 306
+        },
+        "tie2": {
+          "trials": 2535,
+          "fixed": [
+            147,
+            90,
+            81
+          ],
+          "priorities": [
+            71,
+            60,
+            68,
+            55,
+            47,
+            44
+          ],
+          "sixths": 345,
+          "common": 1,
+          "oracle_sixths": 20
+        },
+        "unique": {
+          "trials": 256,
+          "fixed": [
+            56,
+            51,
+            48
+          ],
+          "priorities": [
+            24,
+            24,
+            24,
+            24,
+            24,
+            24
+          ],
+          "sixths": 144,
+          "common": 13,
+          "oracle_sixths": 118
+        },
+        "repeated": {
+          "trials": 94017,
+          "fixed": [
+            600,
+            479,
+            417
+          ],
+          "priorities": [
+            492,
+            481,
+            430,
+            417,
+            359,
+            356
+          ],
+          "sixths": 2535,
+          "common": 65,
+          "oracle_sixths": 444
+        },
+        "all": {
+          "trials": 102400,
+          "fixed": [
+            658,
+            514,
+            450
+          ],
+          "priorities": [
+            550,
+            539,
+            465,
+            452,
+            392,
+            389
+          ],
+          "sixths": 2787,
+          "common": 67,
+          "oracle_sixths": 456
+        }
+      }
+    }
+  }
+}
