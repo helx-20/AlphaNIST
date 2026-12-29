@@ -1,0 +1,72 @@
+{
+  "stage": "clock",
+  "n": 4000,
+  "inputs": {
+    "HoldfourGrowplainS80U4000.json": "1676e0a9fdecd62eab4ec3f798445ba883481ea78aa899a89663ee7967436174",
+    "BackdeepGrowplainS80U4000.json": "2adfdd64125700f712713fe628e1a0eceb86cfa4b7dacfc5e4298e167dd93551",
+    "StepwiseGrowplainS80U4000.json": "45aab940158565df47a74e2cd2ff20a29050d6db8d36f239ee22a05d5c7d6940"
+  },
+  "checks": {
+    "F_DR": [
+      {
+        "seed": 80,
+        "same_initial_rng": true,
+        "same_initial_action": true,
+        "before_matches": 32,
+        "after_matches": 32,
+        "same_pre_update": true,
+        "common_prefix": 1
+      },
+      {
+        "seed": 81,
+        "same_initial_rng": true,
+        "same_initial_action": true,
+        "before_matches": 32,
+        "after_matches": 32,
+        "same_pre_update": true,
+        "common_prefix": 1
+      }
+    ],
+    "A_DR": [
+      {
+        "seed": 80,
+        "same_initial_rng": true,
+        "same_initial_action": true,
+        "before_matches": 32,
+        "after_matches": 32,
+        "same_pre_update": true,
+        "common_prefix": 1
+      },
+      {
+        "seed": 81,
+        "same_initial_rng": true,
+        "same_initial_action": true,
+        "before_matches": 32,
+        "after_matches": 32,
+        "same_pre_update": true,
+        "common_prefix": 1
+      }
+    ],
+    "A_F": [
+      {
+        "seed": 80,
+        "same_initial_rng": true,
+        "same_initial_action": true,
+        "before_matches": 32,
+        "after_matches": 32,
+        "same_pre_update": true,
+        "common_prefix": 1
+      },
+      {
+        "seed": 81,
+        "same_initial_rng": true,
+        "same_initial_action": true,
+        "before_matches": 32,
+        "after_matches": 32,
+        "same_pre_update": true,
+        "common_prefix": 1
+      }
+    ]
+  },
+  "timing": {}
+}
