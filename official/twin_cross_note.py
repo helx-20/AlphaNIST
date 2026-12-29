@@ -64,6 +64,45 @@ def check(d,rec,small):
     return gain
 
 
+def omit_round(diff,rec):
+    """Descriptive only. Each omission leaves three equally weighted rounds."""
+    assert tuple(AGES)==(89,90,91,92)
+    left={}
+    for name in NAMES:
+        gain=np.asarray(diff[name])
+        assert gain.shape==(4,)
+        a=(gain.sum()-gain)/3
+        for i,age in enumerate(AGES):
+            np.testing.assert_allclose(a[i],np.delete(gain,i).mean(),atol=1e-10)
+        np.testing.assert_allclose(a.mean(),gain.mean(),atol=1e-10)
+        left[name]=a
+    raw={}
+    for label in ('01_00','11_10'):
+        x,y=label.split('_')
+        a=np.stack([rec[x,i]-rec[y,i] for i in AGES])
+        assert a.shape==(4,3,5) and not a.sum(1).any()
+        np.testing.assert_array_equal(a[:,0].sum(1),diff[label])
+        raw[label]=a
+    np.testing.assert_allclose(left['11_10']-left['01_00'],left['interaction'],atol=1e-10)
+    return left,raw
+
+
+def extra(diff,rec):
+    left,raw=omit_round(diff,rec)
+    print('\n### 单点对平均差的影响\n')
+    print('观察到 91 千轮的波动后补做。每列去掉一个检查点，对另三点的净增成功局数取平均。各列共用数据，仅用来检查均值对单点有多敏感。预先登记的四点平均和区间判据保持不变。\n')
+    heading(['比较','原四点均值',*[f'去掉 {a} 千' for a in AGES]])
+    for name in NAMES:
+        row([name.replace('_','−') if name!='interaction' else '交互项',f'{diff[name].mean():+.2f}',
+             *[f'{v:+.2f}' for v in left[name]]])
+    print('\n后段使用重开的两项同父模型比较。失败列为新增数，负数表示失败减少。\n')
+    heading(['比较','千轮','净增成功','安全失败变化','纯超时变化','其中 RJ45 净增成功','其余四项净增成功'])
+    for name,a in raw.items():
+        for age,delta in zip(AGES,a,strict=True):
+            row([name.replace('_','−'),age,*[f'{v:+d}' for v in delta.sum(1)],
+                 f'{delta[0,-1]:+d}',f'{delta[0,:-1].sum():+d}'])
+
+
 def report(root,small):
     d,rec=collect(root,small)
     diff=check(d,rec,small)
@@ -100,6 +139,7 @@ def report(root,small):
         heading(['比较',*[f'{a},000' for a in AGES]])
         for k in NAMES:
             row([k.replace('_','−') if k!='interaction' else '交互项',*[ci(d['items'][f'{k}_{a}']) for a in ages]])
+        extra(diff,rec)
     print('\n## 分任务结果\n')
     print('每格依次给出成功、安全失败、纯超时局数。每个任务共 20,480 局。\n')
     heading(['组别','千轮',*TASKS])
