@@ -86,6 +86,38 @@ def by_window(rows,links):
     print()
 
 
+def components(before,after):
+    # Last axis is [any, unsafe, force_min, force_max].
+    total,safety=np.moveaxis(after[...,:2]-before[...,:2],-1,0)
+    force=diff(before[...,2:],after[...,2:])
+    other=safety[...,None]-force[...,::-1]
+    timeout=total-safety
+    assert np.all(force[...,0]<=force[...,1]+1e-9)
+    assert np.all(other[...,0]<=other[...,1]+1e-9)
+    for i in (0,1):
+        np.testing.assert_allclose(force[...,i]+other[...,1-i]+timeout,total,rtol=1e-10,atol=1e-9)
+    return np.concatenate((force,other,timeout[...,None],total[...,None]),axis=-1)
+
+
+def switches(rows,links):
+    print('### 超力与其余原因是否一起下降\n')
+    print('折回原库、按起步时刻等权，每万次抽签。分时段的行合起来为全部，分任务的行也合起来为全部。'
+          '超力与其他安全失败的标志分配互补。用超力下端时必须配其他安全失败上端，反过来也一样。'
+          '按未舍入值，两项加纯超时恰好等于总失败的变化。\n')
+    print('| 差值 | 范围 | 超力 | 其他安全失败 | 纯超时 | 总失败 |')
+    print('|---|---|---:|---:|---:|---:|')
+    for u,v in links[:2]:
+        a,b=(rows[m][1][1,1] for m in (u,v))
+        y=components(a,b)
+        stages=y.sum(0)
+        tasks=y.sum(1)
+        total=y.sum((0,1))
+        np.testing.assert_allclose(total,components(a.sum((0,1)),b.sum((0,1))),atol=1e-9)
+        for label,r in zip((*NAMES,*TASKS),(*stages,total,*tasks),strict=True):
+            print(f'| {v} − {u} | {label} | {bounds(r[:2])} | {bounds(r[2:4])} | {r[4]:+.3f} | {r[5]:+.3f} |')
+    print()
+
+
 def render(root,mode):
     plans={'controls':(REFERENCE,(('P','M'),('M','MR')),(88,92)),
            'main':(('P','M','MR','C','CR'),LINKS,(88,92)),
@@ -101,6 +133,8 @@ def render(root,mode):
         rows={m:read(root,k,m) for m in arms}
         print(f'## 从第 {k-4} 千轮训练到第 {k} 千轮\n')
         by_window(rows,links)
+        if mode!='controls':
+            switches(rows,links)
         print('训练统计见 '+'、'.join(f'[{m}](forceSeen{k}{m}.json)' for m in arms)+'。\n')
     print('逐局记录给出安全失败，超力只记到卡、初态和重开以来的步数档。'
           '同一次抽签的差先减权重再求界，因此可能比两列端点直接相减更窄。'
