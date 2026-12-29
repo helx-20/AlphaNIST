@@ -1,0 +1,6 @@
+"""Sealed 84k inputs and data assignment only."""
+DATASET='touchbag'
+DIGEST='886adf2788c29e617e7fcf66d7c31376ec2b2b75fb1649126845d05c9215560b'
+ACTOR='717eed02bbddefb080e384a385ffe933de99440543e45f0d3f15dca675290cfa'
+PREVIOUS={'Mildbag':'8c790e637f67c831316ae807bb51c4307f180586344a7dba954a24254a335a8a',
+          'Backmild':'268e5fcdce40afd5030a311a16b3e015a102da61478730410087e9d4171a0931'}
