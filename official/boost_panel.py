@@ -111,8 +111,9 @@ def collect(root,age):
     dr=np.array(stats['counts']['DR'])
     assert dr[0].tolist()==totals['by_task'] and dr[1:5].sum(0).tolist()==totals['safety']
     assert dr[5].tolist()==totals['timeout']
-    d=dict(at=1000*age,banks=banks,trials=index.size,reference={archive.name:f.digest(archive),clock.name:f.digest(clock)},
+    d=dict(at=1000*age,banks=banks,slots=37530,manifest=f.STAMP,trials=index.size,reference={archive.name:f.digest(archive),clock.name:f.digest(clock)},
            records=records,order=f.ENDS,tasks=f.TASKS,training=evidence,**stats)
+    f.verify(d)
     return d,x,index
 
 
