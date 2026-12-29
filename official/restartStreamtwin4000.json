@@ -1,0 +1,150 @@
+{
+  "stage": "twin",
+  "n": 4000,
+  "inputs": {
+    "LatebackGrowplainS82U4000.json": "9cf34b86dc49b43be5bfde72a7ce849427d1572106f4a0f185cdb2a86f8dcd18",
+    "twinClocklateback4000.json": "e5ad23e610bca9b17d7367568de1fbeb812cef7c4083a6e7579f85089489271e",
+    "StayfreshGrowplainS82U4000.json": "ea29b81eba4cc1b0f9094768c1521304164e11808311a9ad2905f5c7143fe03d",
+    "StaybackGrowplainS82U4000.json": "bfc1b51aaff6d937ddfc686406a726633dcb37316d48a5a927c764b1267016e0",
+    "twinClockstayback4000.json": "4fe3a942a8968ae34a4d84dfcfebb66d9f67e7dcb7fb3232f97b2b1d2b591957",
+    "StopbackGrowplainS82U4000.json": "8cfa86d93483156604455f3ade153d2d7d712088ba005b04d4468d6164bb6f3f"
+  },
+  "checks": {
+    "01_00": [
+      {
+        "seed": 82,
+        "same_initial_rng": true,
+        "same_initial_action": true,
+        "before_matches": 32,
+        "after_matches": 32,
+        "same_pre_update": true,
+        "common_prefix": 1
+      },
+      {
+        "seed": 83,
+        "same_initial_rng": true,
+        "same_initial_action": true,
+        "before_matches": 32,
+        "after_matches": 32,
+        "same_pre_update": true,
+        "common_prefix": 1
+      }
+    ],
+    "11_10": [
+      {
+        "seed": 82,
+        "same_initial_rng": true,
+        "same_initial_action": true,
+        "before_matches": 32,
+        "after_matches": 32,
+        "same_pre_update": true,
+        "common_prefix": 1
+      },
+      {
+        "seed": 83,
+        "same_initial_rng": true,
+        "same_initial_action": true,
+        "before_matches": 32,
+        "after_matches": 32,
+        "same_pre_update": true,
+        "common_prefix": 1
+      }
+    ]
+  },
+  "timing": {
+    "01": {
+      "arm": "lateback",
+      "updates": 4000,
+      "parent": "c857d77cd8beebfa0bb810d10729d6e911e3427a2e67caafa82cb41977b28819",
+      "actor": "6219e26d75e09628722460c57c622901dd6de199bfac1e7043bd8a9243a64b21",
+      "sha": "9cf34b86dc49b43be5bfde72a7ce849427d1572106f4a0f185cdb2a86f8dcd18",
+      "ranks": [
+        {
+          "seed": 82,
+          "first_permitted": 10,
+          "first_offer": 31,
+          "first_play": 39,
+          "starts": 9194221,
+          "eligible": 2877155,
+          "played": 1439010,
+          "restart_steps": 61034970,
+          "steps": 524288000,
+          "unplayed": 16,
+          "writes": 142996,
+          "clears": 64032
+        },
+        {
+          "seed": 83,
+          "first_permitted": 10,
+          "first_offer": 20,
+          "first_play": 26,
+          "starts": 9193428,
+          "eligible": 2868069,
+          "played": 1434639,
+          "restart_steps": 60755961,
+          "steps": 524288000,
+          "unplayed": 20,
+          "writes": 142710,
+          "clears": 64721
+        }
+      ],
+      "total": {
+        "starts": 18387649,
+        "eligible": 5745224,
+        "played": 2873649,
+        "steps": 1048576000,
+        "restart_steps": 121790931
+      },
+      "eligible_rate": 0.3124501669571787,
+      "played_rate": 0.15628148003042694,
+      "step_rate": 0.11614888286590576
+    },
+    "11": {
+      "arm": "stayback",
+      "updates": 4000,
+      "parent": "5ca1da35e548d94c26dd6e4dac62277baefd7721932e399c617ec19581b78556",
+      "actor": "76866dd7839557ccb3489ed87b477396d9c995b82289cedfd3e1066dbddc6328",
+      "sha": "bfc1b51aaff6d937ddfc686406a726633dcb37316d48a5a927c764b1267016e0",
+      "ranks": [
+        {
+          "seed": 82,
+          "first_permitted": 10,
+          "first_offer": 17,
+          "first_play": 17,
+          "starts": 9156346,
+          "eligible": 2818605,
+          "played": 1410134,
+          "restart_steps": 59509776,
+          "steps": 524288000,
+          "unplayed": 21,
+          "writes": 138352,
+          "clears": 61768
+        },
+        {
+          "seed": 83,
+          "first_permitted": 10,
+          "first_offer": 16,
+          "first_play": 53,
+          "starts": 9167026,
+          "eligible": 2831878,
+          "played": 1416451,
+          "restart_steps": 59644635,
+          "steps": 524288000,
+          "unplayed": 18,
+          "writes": 138736,
+          "clears": 61494
+        }
+      ],
+      "total": {
+        "starts": 18323372,
+        "eligible": 5650483,
+        "played": 2826585,
+        "steps": 1048576000,
+        "restart_steps": 119154411
+      },
+      "eligible_rate": 0.3083757181811295,
+      "played_rate": 0.15426118074773573,
+      "step_rate": 0.11363450145721435
+    }
+  }
+}
