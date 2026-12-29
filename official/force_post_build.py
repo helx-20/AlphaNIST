@@ -72,7 +72,7 @@ def files(tag,rev):
     before=dict(src)
     old=sha256(plain['reach.json']).hexdigest()
 
-    # Use the 88k parent checks and the original V law for its last committed risk table.
+    # Use the 88k parent checks and the same contact-weighted rule for its last committed risk table.
     for k in ('more_plan.py','pool_schedule.py','flow_fit.py','grow_source.py'):
         src[k]=plain[k]
     src['reach.json']=entry
