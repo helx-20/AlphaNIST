@@ -6,7 +6,22 @@ from seven_scaled_note import entry
 from seven_source import parse,device
 
 
+def inspect_entry():
+    from unittest.mock import patch
+    import seven_scale_panel as api
+    from pathlib import Path
+    with patch.object(api,'reference',return_value=(None,None,None,None)), \
+         patch.object(api,'digest',side_effect=FileNotFoundError) as first:
+        try:
+            api.inspect(None,'seven')
+        except FileNotFoundError:
+            first.assert_called_once_with(Path('hundredScaleCheck103.json'))
+        else:
+            raise AssertionError('missing input accepted')
+
+
 def test():
+    inspect_entry()
     for f,h in PLANS.items():
         assert digest(HERE/f)==h
     assert [parse(label(m)) for m in ARMS[3:]]==[(96,m,100) for m in ARMS[3:]]

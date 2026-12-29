@@ -31,14 +31,14 @@ def inspect(root,kind,include=False):
         verify(data)
         return data
     ref100=table('hundredScaleCheck103.json')
-    old=table('hundredPoint100.json')
+    control_native=table('hundredPoint100.json')
     new=table('sevenPoint100.json')
-    for native in (old,new):
+    for native in (control_native,new):
         for k in ('sha','log','age'):
             assert initial[k]==native['training']['s84plain84'][k]
     paths={START:(model,h,GRID)}
     for k,m in CELLS.items():
-        native=old if m in spec.CONTROLS else new
+        native=control_native if m in spec.CONTROLS else new
         f=spec.metadata(k)
         files[f.name]=digest(f)
         a=read(f,files[f.name])
@@ -78,7 +78,7 @@ def inspect(root,kind,include=False):
             pieces[k].append(lanes(folder/(n+'.json'),row,raw[k]))
             if k!=n:
                 assert row==t['models'][n] and logs[k]==t['logs'][n] and CARDS[i]==1
-        assert all(rec[k]==r[k]==t[k]==new['records'][i][k]==old['records'][i][k]
+        assert all(rec[k]==r[k]==t[k]==new['records'][i][k]==control_native['records'][i][k]
                    for k in ('seed','bank','initial','slots'))
         assert rec['models'][START]==r['models'][START]==t['models'][START]
         assert logs[START]==r['logs'][START]==t['logs'][START]
