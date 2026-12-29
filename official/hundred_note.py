@@ -131,6 +131,8 @@ def main(d,t,av,out,records):
                 return ' / '.join(str(p['vs_plain_'+z]['first_change'] or '—') for p in u[m])
             row([f'[{a-4}–{a}](hundredStream{a}.json)',NAME[m],signal('before'),signal('after'),
                  ' / '.join('是' if p['first_action_matches_pilot'] else '否' for p in u[m])])
+    print('\n## 风险刷新复核\n')
+    print('加一倍组在 [92 千轮](LONG_M92_CHECK_CN.md)、原库在 [96 千轮](LONG_P96_CHECK_CN.md)的单独回放各出现过一次拟合摘要差异。完整审计及原条件下重新回放通过。首次失败没有保留具体字段，原因仍不确定。')
     print('\n[长训计划](LONG_RUN_CN.md) · [逐项区间](hundredFull103.json) · [数据检查](hundred_panel.py) · [重抽算法](hundred_stats.py) · [辅助评测设计](HUNDRED_SCALE_CN.md)')
 
 
