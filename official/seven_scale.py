@@ -9,21 +9,38 @@ from noise_grid import EVAL
 from dose_source import BASE,BANKS,MULT,CARDS,SEEDS,STD,identical
 from state_risk import load,digest
 import seven_source as original
+import hundred_scale as control
+CONTROLS=tuple(control.ARMS)
+assert CONTROLS==('plain','stayfresh','stayback')
 
 def parent(m):
     assert m in ARMS
-    return original
+    return control.parent(m) if m in CONTROLS else original
 
 def label(m):
     return parent(m).key(96,m,100)
 
 
 HERE=Path(__file__).resolve().parent
-PLANS={'SEVEN_RUN_CN.md':'364162c4b00009f94d0f1b75f70990850de1e7369dd16b452d01bc34bd00e28d',
+PLANS={'SEVEN_SCALE_CN.md':'7dd492d1183519b44e35e1c89517c226eeadfdf53e195ad4b5b93809f5b919f2',
+       'hundred_scale.py':'a3bfdf8159b1409e80600c00fb64b051be946fd050542a6150d3043931eb2238',
+       'SEVEN_RUN_CN.md':'364162c4b00009f94d0f1b75f70990850de1e7369dd16b452d01bc34bd00e28d',
        'seven_source.py':'589463377e58596f2bee062216b12503402ece8c32282f29a7136406ada6e466'}
-ARMS=tuple(original.ARMS)
+ARMS=(*CONTROLS,*original.ARMS)
 CELLS={'v797'+m+'100':m for m in ARMS}
 assert MULT==.6 and CARDS==[0,0,1,0,1] and tuple(BANKS)==tuple(SEEDS)
+
+
+def prior(key):
+    assert CELLS[key] in CONTROLS
+    n='v103'+CELLS[key]+'100'
+    assert control.CELLS[n]==CELLS[key]
+    return n
+
+
+def evaluation(key,seed):
+    assert key in CELLS and seed in SEEDS
+    return prior(key) if CELLS[key] in CONTROLS and CARDS[SEEDS.index(seed)]==1 else key
 
 
 def metadata(key):
@@ -48,7 +65,7 @@ def spec(key,actor,sha):
 
 def stamp(key):
     m=CELLS[key]
-    plan='HUNDRED_SCALE_CN.md'
+    plan='SEVEN_SCALE_CN.md'
     assert all(digest(HERE/k)==v for k,v in PLANS.items())
     assert digest(HERE/plan)==PLANS[plan] and digest(HERE/'evaluate.py')==EVAL
     return dict(collector=digest(Path(parent(m).__file__)),design=PLANS[plan],base=EVAL,
@@ -65,7 +82,12 @@ def make(root,m,save):
     assert train['age']==100000 and train['entropy_on']==4000 and not train['entropy_off']
     assert digest(path)==train['sha']
     assert train['dataset']==m
-    assert train['parent']==json.loads((HERE/original.bags.names(m,96)[0]).read_bytes())['actor']
+    if m in CONTROLS:
+        before=prior(key)
+        past=control.make(root,m,False)
+        assert past==json.loads(control.metadata(before).read_bytes()) and past['train']==train
+    else:
+        assert train['parent']==json.loads((HERE/original.bags.names(m,96)[0]).read_bytes())['actor']
     assert [lib.device(name,k) for k in SEEDS]==CARDS
     x,sets,src=inputs(root,BASE)
     x=x[sets['uniform']]
@@ -75,7 +97,15 @@ def make(root,m,save):
     dest=endpoint(root,key)
     with torch.inference_mode():
         expect=spec(key,actor,train['sha'])
-        if save and not dest.exists():
+        if m in CONTROLS:
+            source=control.endpoint(root,before)
+            expect['diagnostic']['key']=before
+            if save and not dest.exists():
+                dest.parent.mkdir(parents=True,exist_ok=True)
+                with dest.open('xb') as f:
+                    f.write(source.read_bytes())
+            assert digest(dest)==digest(source)==past['models'][before]['sha']
+        elif save and not dest.exists():
             dest.parent.mkdir(parents=True,exist_ok=True)
             with dest.open('xb') as f:
                 torch.save(expect,f)
@@ -85,13 +115,13 @@ def make(root,m,save):
         a,u=behavior(policy,x,actor)
         b,v=behavior(policy,x,aug)
         assert identical(u,v) and a['mean']==b['mean'] and identical(actor[STD]*MULT,aug[STD])
-    result=dict(**expect['diagnostic'],sha=digest(dest),gpu=CARDS)
+    result=dict(**expect['diagnostic'],sha=digest(dest),gpu=[1]*5)
     probe=dict(native=a,changed=b,sigma=actor[STD].tolist(),donated=aug[STD].tolist())
     return dict(**diag,models={key:result},n=len(x),inputs=src,probe={key:probe},train=train)
 
 
 def job(root,host,key,seed,g):
-    assert host=='original' and seed in BANKS and g==CARDS[SEEDS.index(seed)]
+    assert host=='original' and seed in BANKS and g==1 and evaluation(key,seed)==key
     f=metadata(key)
     d=json.loads(f.read_bytes())
     for k,v in stamp(key).items():
@@ -100,8 +130,8 @@ def job(root,host,key,seed,g):
     y=d['models'][key]
     path=endpoint(root,key)
     raw=load(path)
-    assert y==dict(**raw['diagnostic'],sha=digest(path),gpu=CARDS)
-    assert (y['key'],y['name'],y['source'],y['multiplier'])==(key,label(CELLS[key]),d['train']['sha'],MULT)
+    assert y==dict(**raw['diagnostic'],sha=digest(path),gpu=[1]*5)
+    assert (y['key'],y['name'],y['source'],y['multiplier'])==(prior(key) if CELLS[key] in CONTROLS else key,label(CELLS[key]),d['train']['sha'],MULT)
     assert raw['actor_state_dict'][STD].tolist()==d['probe'][key]['donated']
     folder=root/'fiveBanks'/str(seed)
     assert digest(folder/'bank.pt')==BANKS[seed]

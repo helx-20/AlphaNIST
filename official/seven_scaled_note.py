@@ -16,7 +16,7 @@ def render(folder):
         np.testing.assert_allclose(v['joint'],p+v['se']*d['critical']*np.array([-1,1]),atol=2.e-12)
     yield '# 十万轮同条件复测，推理时使用各模型六成噪声\n'
     yield '[事前方案](SEVEN_RUN_CN.md) · [原噪声十二点](SEVEN_RESULT_CN.md) · [区间汇总](sevenScaled97.json)\n'
-    yield '只将各模型八维动作标准差乘 0.6。沿用五库原始初态，每组 102,400 次。以下结果与原噪声分开。D、DR、F、A 是同一加七倍库的四种练法，P 是原库，M、MR 使用加一倍库。\n'
+    yield '只将各模型八维动作标准差乘 0.6。七个十万轮模型用[同一张评测卡](SEVEN_SCALE_CN.md)，每组 102,400 次。P、M、MR 的第 3、5 库复用原件，另三库使用相同模型重新评测。以下结果与原噪声分开。D、DR、F、A 是同一加七倍库的四种练法，P 是原库，M、MR 使用加一倍库。\n'
     yield '| 十万轮模型 | 成功率 | 成功 | 未成功 | 安全失败 | 纯超时 |'
     yield '|---|---:|---:|---:|---:|---:|'
     for m in LABEL:

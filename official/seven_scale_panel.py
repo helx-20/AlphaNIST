@@ -15,8 +15,8 @@ from long_panel import indicators
 from replica_metric import check_slots
 from renew_report import pair
 
-CELLS={**control.CELLS,**spec.CELLS}
-assert len(CELLS)==7 and tuple(CELLS.values())==(*control.ARMS,*spec.ARMS)
+CELLS=spec.CELLS
+assert len(CELLS)==7 and tuple(CELLS.values())==spec.ARMS
 
 
 def inspect(root,kind,include=False):
@@ -31,25 +31,32 @@ def inspect(root,kind,include=False):
         verify(data)
         return data
     ref100=table('hundredScaleCheck103.json')
-    banks=[(control,table('hundredPoint100.json'),ref100),
-           (spec,table('sevenPoint100.json'),None)]
-    for mod,native,ref in banks:
+    old=table('hundredPoint100.json')
+    new=table('sevenPoint100.json')
+    for native in (old,new):
         for k in ('sha','log','age'):
             assert initial[k]==native['training']['s84plain84'][k]
     paths={START:(model,h,GRID)}
-    for k in cells:
-        (module,native,_),=[b for b in banks if k in b[0].CELLS]
-        f=module.metadata(k)
-        m=CELLS[k]
+    for k,m in CELLS.items():
+        native=old if m in spec.CONTROLS else new
+        f=spec.metadata(k)
         files[f.name]=digest(f)
         a=read(f,files[f.name])
-        assert a==module.make(root,m,False)
+        assert a==spec.make(root,m,False)
         n=a['models'][k]
-        assert n['source']==native['totals'][n['name']]['sha']
+        assert n['name']==spec.label(m) and n['source']==native['totals'][n['name']]['sha']
         assert a['train']==native['training'][n['name']]
-        assert n['multiplier']==.6 and n['gpu']==CARDS
-        paths[k]=(module.endpoint(root,k),n['sha'],files[f.name])
-    names=list(paths)
+        assert n['multiplier']==.6 and n['gpu']==[1]*5
+        paths[k]=(spec.endpoint(root,k),n['sha'],files[f.name])
+    names=[START,*cells]
+    for k,m in CELLS.items():
+        if m in spec.CONTROLS:
+            prior=spec.prior(k)
+            meta=control.metadata(prior)
+            files[meta.name]=digest(meta)
+            assert files[meta.name]==ref100['files'][meta.name]
+            assert paths[k][1]==ref100['totals'][prior]['sha']
+            paths[prior]=(control.endpoint(root,prior),paths[k][1],files[meta.name])
     assert len(set(u[1] for u in paths.values()))==len(names)
     records=[]
     slot=[]
@@ -57,29 +64,32 @@ def inspect(root,kind,include=False):
     for i,(s,sha) in enumerate(BANKS.items()):
         folder=root/'fiveBanks'/str(s)
         assert s==SEEDS[i] and digest(folder/'bank.pt')==sha
-        rec,raw,ix=audit(folder,s,{n:(n,f[0]) for n,f in paths.items()})
+        stems={START:START,**{k:spec.evaluation(k,s) for k in cells}}
+        rec,raw,ix=audit(folder,s,{k:(n,paths[n][0]) for k,n in stems.items()})
         logs={}
-        for n,(p,h,t) in paths.items():
-            row=rec['models'][n]
-            assert row['sha']==h
-            logs[n]=five_log('original',n,s,row,p,t,folder)
-            assert logs[n]['gpu']==CARDS[i]
-            pieces[n].append(lanes(folder/(n+'.json'),row,raw[n]))
         r=prev['records'][i]
-        assert all(rec[k]==r[k]==native['records'][i][k] for k in ('seed','bank','initial','slots'))
-        assert rec['models'][START]==r['models'][START] and logs[START]==r['logs'][START]
-        records.append(dict(**rec,logs=logs))
+        t=ref100['records'][i]
+        for k,n in stems.items():
+            p,h,sig=paths[n]
+            row=rec['models'][k]
+            assert row['sha']==h
+            logs[k]=five_log('original',n,s,row,p,sig,folder)
+            assert logs[k]['gpu']==(CARDS[i] if k==START else 1)
+            pieces[k].append(lanes(folder/(n+'.json'),row,raw[k]))
+            if k!=n:
+                assert row==t['models'][n] and logs[k]==t['logs'][n] and CARDS[i]==1
+        assert all(rec[k]==r[k]==t[k]==new['records'][i][k]==old['records'][i][k]
+                   for k in ('seed','bank','initial','slots'))
+        assert rec['models'][START]==r['models'][START]==t['models'][START]
+        assert logs[START]==r['logs'][START]==t['logs'][START]
+        records.append(dict(**rec,logs=logs,files=stems))
         slot.append(ix)
     check_slots(np.stack(slot))
     report=dict(order=names,files=files,scale=.6,slots=37530,trials=102400,tasks=list(TASKS),
                 records=records,manifest=STAMP,totals=summary(records,names))
     verify(report)
     assert report['totals'][START]==prev['totals'][START]
-    for module,native,ref in banks[:1]:
-        for k in [START,*[j for j in cells if j in module.CELLS]]:
-            assert report['totals'][k]==ref['totals'][k]
-            for a,b in zip(report['records'],ref['records'],strict=True):
-                assert a['models'][k]==b['models'][k] and a['logs'][k]==b['logs'][k]
+    assert report['totals'][START]==ref100['totals'][START]
     panel={n:indicators(*np.stack(v,axis=1)) for n,v in pieces.items()}
     for n,p in panel.items():
         for k,m in zip(('clean','safety','timeout'),('by_task','safety','timeout'),strict=True):
