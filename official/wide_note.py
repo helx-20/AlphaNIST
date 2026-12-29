@@ -44,6 +44,13 @@ def verify(root,cool):
             proof=json.loads((root/f'wideStream{a}.json').read_bytes())
             assert len(proof['inputs'])==11 and proof['at']==a*1000
             assert set(proof['rows'])==set(ARMS)
+            d.setdefault('first_draw',{})[a]={}
+            for arm,rows in proof['rows'].items():
+                assert [r['seed'] for r in rows]==[80+(a-88)//2,81+(a-88)//2]
+                assert all(isinstance(r['first_action_matches_pilot'],bool) for r in rows)
+                d['first_draw'][a][arm]=[
+                    sum(r['vs_plain_'+side]['matches'] for r in rows)
+                    for side in ('before','after')]+[sum(r['first_action_matches_pilot'] for r in rows)]
             for f,h in proof['inputs'].items():
                 read(root/f,h)
     assert len(refs)==len(d['groups'])
@@ -82,6 +89,11 @@ def render(d,cool):
     print('P 用原库。M 将额外练习分配给历史上有成有败的初态，V 保持额外份数相同，'
           '减少[早段、其余和总分歧的集中程度](MINMAX_RESULT_CN.md)。R 表示同一初态再被抽到且有存档时，'
           '有一半机会从存档对应的安全失败前八步重开。五库评测都从原始初态开始。\n')
+    if not cool:
+        mean={arm:sum(by[arm,a][0] for a in ages)/len(ages) for arm in ARMS}
+        print(f"八点平均，每 102,400 局从头开局换表（V 减 M）成功数变化为 {mean['V']-mean['M']:+.3f} 局，"
+              f"允许重开后换表（VR 减 MR）为 {mean['VR']-mean['MR']:+.3f} 局。"
+              f"只改变是否重开，M 表为 {mean['MR']-mean['M']:+.3f} 局，V 表为 {mean['VR']-mean['V']:+.3f} 局。\n")
     print('## 各轮成功率\n')
     print('每组每点 102,400 局。起点 84 千轮成功率为 %.4f%%。括号内是失败局数。\n'%(by['start',84][0]/1024))
     print('| 千轮 | P | M | MR | V | VR |\n|---|---:|---:|---:|---:|---:|')
@@ -114,6 +126,16 @@ def render(d,cool):
             ref=102400-mean('P',0)
             ratio=f'{(b+c)/ref:.3f} 倍' if ref else '不可估'
             print(f'| {m} | {name} | {b:.3f} | {c:.3f} | {b+c:.3f} | {ratio} |')
+    if not cool:
+        print('\n## 续训第一轮的随机流\n')
+        print('每段两张卡各抽取 32 次动作，核对每次抽取前后的随机状态。末列另将正式训练的第一步动作与各自短测逐卡比较。'
+              '随机流相同仍可能因初态和策略不同而选出不同动作。旧组短测与正式训练有不一致，保留原记录。\n')
+        print('| 终点（千轮） | 组别 | 抽取前与正式 P 相同 | 抽取后与正式 P 相同 | 首动作与自身短测相同 |\n'
+              '|---|---|---:|---:|---:|')
+        for a in (88,92):
+            for arm in ARMS:
+                pre,post,same=d['first_draw'][a][arm]
+                print(f'| {a} | {arm} | {pre}/64 | {post}/64 | {same}/2 |')
     print('\n## 读表限制\n')
     print(f"按[实训及统计方案](WIDE_TRAIN_CN.md)，五库五任务分层，同一初态槽的所有道、模型和轮次一起重抽 "
           f"5,000 次，覆盖 37,530 个槽，{d['family']} 项共同计算区间。区间只含评测初态的抽样误差。"
