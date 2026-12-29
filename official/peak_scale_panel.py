@@ -66,6 +66,7 @@ def inspect(root,kind,include=False):
         assert n['multiplier']==.6 and n['gpu']==CARDS
         paths[k]=(module.endpoint(root,k),n['sha'],files[f.name])
     native=banks[-1][1]
+    assert native['at']==91000 and cells[-1]==SMALL
     path,train=spec.original.source(root,NATIVE)
     assert train==native['training'][NATIVE] and train['sha']==a['models'][SMALL]['source']
     paths[NATIVE]=(path,train['sha'],train['log'])
@@ -91,11 +92,11 @@ def inspect(root,kind,include=False):
         records.append(dict(**rec,logs=logs))
         slot.append(ix)
     check_slots(np.stack(slot))
-    report=dict(order=names,files=files,scale=.6,slots=37530,trials=102400,tasks=list(TASKS),
+    report=dict(order=names,files=files,scale=.6,native_model=NATIVE,slots=37530,trials=102400,tasks=list(TASKS),
                 records=records,manifest=STAMP,totals=summary(records,names))
     verify(report)
     assert report['totals'][START]==prev['totals'][START]
-    for module,native,ref in banks[:1]:
+    for module,_,ref in banks[:1]:
         for k in [START,*[j for j in cells if j in module.CELLS]]:
             assert report['totals'][k]==ref['totals'][k]
             for a,b in zip(report['records'],ref['records'],strict=True):
