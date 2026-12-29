@@ -1,0 +1,5 @@
+"""Sealed 84k inputs and data assignment only."""
+DATASET='boostbag'
+DIGEST='a466e7c8b41a827ef6576c9e6c7857b9209abfa25f7f1a3eab899ef26543a56e'
+ACTOR='717eed02bbddefb080e384a385ffe933de99440543e45f0d3f15dca675290cfa'
+PREVIOUS={'Backmild':'268e5fcdce40afd5030a311a16b3e015a102da61478730410087e9d4171a0931','Backdeep':'2adfdd64125700f712713fe628e1a0eceb86cfa4b7dacfc5e4298e167dd93551','Forceback':'9d7fd9a66f251f85736882a05702d7746c06d46313f0e3432aeed58927e4426f'}
