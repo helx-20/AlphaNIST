@@ -1,0 +1,58 @@
+{
+  "verifier": "3bed2f8371f41991a9f5db5f0162a8e8bdf30e2c042762eacb846de24f2a6b3c",
+  "line": 128,
+  "capture": "8545e01b548ef6a48b7a3c8a34b357c497cd1f3e5441908cea9f590112a317d9",
+  "modules": {
+    "train": "f22c21a037c4b26a431112138fa66a5108c5e9cfe4c9169e732c1d15ea7a8406",
+    "rescore": "f22c21a037c4b26a431112138fa66a5108c5e9cfe4c9169e732c1d15ea7a8406"
+  },
+  "file": "risk-512.pt",
+  "sha": "2af99ea886cdf463b8a757b760a1d220c5955a56dfcfb5f938481a6ab1007557",
+  "step": 512,
+  "threads": 4,
+  "changes": [
+    {
+      "path": [
+        "after",
+        "initial",
+        "failure_brier"
+      ],
+      "computed": "0.02759187007207956",
+      "stored": "0.027591869948420736"
+    },
+    {
+      "path": [
+        "after",
+        "initial",
+        "log_loss"
+      ],
+      "computed": "0.12601439119679506",
+      "stored": "0.12601439016239974"
+    },
+    {
+      "path": [
+        "after",
+        "uniform",
+        "failure_brier"
+      ],
+      "computed": "0.02438563378297442",
+      "stored": "0.02438563410023293"
+    },
+    {
+      "path": [
+        "after",
+        "uniform",
+        "log_loss"
+      ],
+      "computed": "0.10181141807917085",
+      "stored": "0.10181141944049743"
+    },
+    {
+      "path": [
+        "current"
+      ],
+      "computed": "'63dbd112598b5c9bdcb28a9e097d076785ed66b367c96bed74e418189286f006'",
+      "stored": "'8b77443b1539ccccc30c249020512763063727219a7bbc5533b886f356811988'"
+    }
+  ]
+}
