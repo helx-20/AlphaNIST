@@ -5,12 +5,14 @@ import numpy as np
 
 import hundred_phase as f
 
-PAIRS={'clock':(('DR','F'),('DR','A'),('F','A')),
+PAIRS={'force':(('M','C'),('MR','CR'),('C','CR'),('M','MR'),('P','C'),('P','CR')),
+       'seven':(('D','DR'),('DR','F'),('DR','A'),('F','A')),
+       'clock':(('DR','F'),('DR','A'),('F','A')),
        'wide':(('M','V'),('MR','VR'),('V','VR')),
        'lead':(('MR','T8'),('MR','T24'),('T8','T24')),
        'early':(('MR','E'),('P','E')),
        'both':(('MR','E'),('MR','Z'),('E','Z'))}
-FILES={'clock':'clockPoint','wide':'widePoint','lead':'leadPoint','early':'midwayPoint','both':'midwayBoth'}
+FILES={'force':'forcePoint','seven':'sevenPoint','clock':'clockPoint','wide':'widePoint','lead':'leadPoint','early':'midwayPoint','both':'midwayBoth'}
 
 
 def labels(kind,a):
@@ -18,7 +20,11 @@ def labels(kind,a):
         import clock_panel as api
         names={c:api.label(tag,a) for c,tag in zip(api.CODES,api.ARMS,strict=True)}
     else:
-        if kind=='wide':
+        if kind=='force':
+            import force_panel as api
+        elif kind=='seven':
+            import seven_panel as api
+        elif kind=='wide':
             import wide_panel as api
         elif kind=='lead':
             import lead_panel as api
@@ -58,14 +64,20 @@ def read(root,kind,a):
     cells={m:np.stack(lst) for m,lst in outcomes.items()}
     for m,x in cells.items():
         np.testing.assert_array_equal(f.counts(x)[0],d['totals'][identify[m]]['by_task'])
+    changes={v+'_'+u:f.delta(cells[u],cells[v]) for u,v in PAIRS[kind]}
+    if kind=='force':
+        code=np.eye(6,dtype=int)[[0,1,2,3,3,3,4,5]]
+        for u,v in PAIRS[kind]:
+            cross=np.asarray(changes[v+'_'+u]['task_tables'])
+            np.testing.assert_array_equal(code.T@cross@code,d['reasons']['transfers'][u+'_to_'+v])
     return dict(file=name,sha=f.digest(Path(name)),names=identify,
                 counts={m:f.counts(v).tolist() for m,v in cells.items()},
-                changes={v+'_'+u:f.delta(cells[u],cells[v]) for u,v in PAIRS[kind]})
+                changes=changes)
 
 
 def collect(root,kind):
     assert kind in FILES
-    ages=range(85,93 if kind=='wide' else 89)
+    ages=range(89,101) if kind=='seven' else range(85,93 if kind in ('wide','force') else 89)
     return dict(method=kind,labels=f.NAMES,tasks=f.TASKS,
                 points={str(a):read(root,kind,a) for a in ages})
 
