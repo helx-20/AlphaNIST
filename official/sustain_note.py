@@ -113,6 +113,28 @@ def use(root):
     print('两组继承各自的策略和优化器，第二段起始学习率由第一段自适应调整而来。两组训练超参数和调整规则相同。后段差异累积了从 84 千轮开始的整个学习过程，无法单独归给 88 千轮以后新读入的存档。')
 
 
+def task_change(d):
+    index={tuple(k):j for j,k in enumerate(d['groups'])}
+    x=np.asarray(d['counts'])
+    assert x.shape==(3,5,len(index)) and np.all(x>=0) and np.all(x.sum(axis=0)==20480)
+    print('\n## 同一组对照下，哪些任务同向变化？\n')
+    print('每格是四个时点的净成功局数合计，均相对同轮的 MR。每项每窗测 81,920 局。末列把四个时点依次去掉一个，列出余下三点合计的最小值到最大值。去掉一点就可能变号时，不把四点的正负解读为稳定趋势。这张表只作描述，未增加检验项。\n')
+    print('| 千轮 | 方案 | 大齿轮 | 16 mm 销 | 12 mm 销 | 8 mm 圆杆 | RJ45 | 前四项合计 | 全部 | 全部去掉任一点 |')
+    print('|---|---|---:|---:|---:|---:|---:|---:|---:|---:|')
+    for m in ('T8','T24'):
+        for w in ('first','second'):
+            ages=WINDOWS[w]
+            delta=np.stack([x[:,:,index[m,a]]-x[:,:,index['MR',a]] for a in ages])
+            assert delta.shape==(4,3,5) and not delta.sum(axis=1).any()
+            per=delta[:,0,:]
+            parts=per.sum(axis=0)
+            total=int(parts.sum())
+            assert total==4*(d['averages'][m][w]-d['averages']['MR'][w])
+            left=total-per.sum(axis=1)
+            fields=(*parts,parts[:4].sum(),total)
+            print(f'| {ages[0]}–{ages[-1]} | {m} | '+' | '.join(f'{v:+d}' for v in fields)+f' | {left.min():+d} 至 {left.max():+d} |')
+
+
 def render(d):
     assert d['status']==verdict(d['items'])
     by={tuple(k):[sum(group[j] for group in row) for row in d['counts']] for j,k in enumerate(d['groups'])}
@@ -147,6 +169,7 @@ def render(d):
             assert abs((d['averages'][l][w]-d['averages'][r][w])/1024-x[k+'_'+w]['pp'])<1e-10
         assert abs(x[k+'_second']['pp']-x[k+'_first']['pp']-x[k+'_change']['pp'])<1e-10
         print('| '+l+' 减 '+r+' | '+' | '.join(cell(x[k+'_'+w]) for w in ('first','second','change','full'))+' |')
+    task_change(d)
     print('\n## 分开看两类失败\n')
     print('| 千轮 | 组 | 平均成功（局） | 安全失败（局） | 纯超时（局） |')
     print('|---|---|---:|---:|---:|')
