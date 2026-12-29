@@ -26,7 +26,7 @@ def demo():
                 v[:,i]-=y[:,i,j]
                 w[:,j]-=y[:,i,j]
         steps[name]=y.tolist()
-    d=dict(order=['start',*KEYS],native_model=KEYS[1],tasks=a['tasks'],slots=37530,trials=102400,
+    d=dict(order=['g78r3',KEYS[0],KEYS[2],KEYS[1]],native_model=KEYS[1],tasks=a['tasks'],slots=37530,trials=102400,
            factors=dict(zip(KEYS,[.6,1.,.6])),transitions=steps,totals=totals)
     out=StringIO()
     with redirect_stdout(out):

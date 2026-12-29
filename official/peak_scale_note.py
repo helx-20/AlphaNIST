@@ -10,7 +10,7 @@ TITLES=('88 千轮六成噪声','91 千轮原噪声','91 千轮六成噪声')
 
 
 def check(d):
-    assert d['trials']==102400 and d['slots']==37530 and d['order'][1:]==list(KEYS)
+    assert d['trials']==102400 and d['slots']==37530 and d['order']==['g78r3',KEYS[0],KEYS[2],KEYS[1]]
     assert d['native_model']==KEYS[1] and [d['factors'][n] for n in KEYS]==[.6,1.,.6]
     assert d['tasks']==['gear_mesh_large','peg_insert_16mm','peg_insert_12mm','rod_insert_8mm','rj45']
     rows=[]
