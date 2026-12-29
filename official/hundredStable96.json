@@ -1,0 +1,114 @@
+{
+  "source": "eaaf8cc6e77a22769bd39e0e66d578d7f841d6c1c7fd7a10848beefcc72ffed4",
+  "end": 96,
+  "order": [
+    "u97plain88",
+    "u97mildbag88",
+    "u97backmild88",
+    "v97plain92",
+    "v97stayfresh92",
+    "v97stayback92",
+    "c103plain96",
+    "c103stayfresh96",
+    "c103stayback96",
+    "w88plain88",
+    "w88mildbag88",
+    "w88backmild88",
+    "s92plain92",
+    "w92stayfresh92",
+    "w92stayback92",
+    "h96plain96",
+    "h96stayfresh96",
+    "h96stayback96"
+  ],
+  "masks": {
+    "always_first_contact": {
+      "trials": 10,
+      "outside_all": 0,
+      "abnormal_ever": 0,
+      "same_time": 10,
+      "last_step_at_most": [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10
+      ],
+      "first_step_at_least": [
+        10,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "always_other_safety": {
+      "trials": 27,
+      "outside_all": 27,
+      "abnormal_ever": 0,
+      "same_time": 20,
+      "last_step_at_most": [
+        0,
+        1,
+        4,
+        27,
+        27,
+        27
+      ],
+      "first_step_at_least": [
+        27,
+        26,
+        23,
+        0,
+        0,
+        0
+      ]
+    },
+    "always_time_out": {
+      "trials": 4,
+      "outside_all": 0,
+      "abnormal_ever": 0,
+      "same_time": 4,
+      "last_step_at_most": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        4
+      ],
+      "first_step_at_least": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    "always_failure": {
+      "trials": 44,
+      "outside_all": 27,
+      "abnormal_ever": 0,
+      "same_time": 34,
+      "last_step_at_most": [
+        10,
+        11,
+        14,
+        37,
+        38,
+        44
+      ],
+      "first_step_at_least": [
+        44,
+        33,
+        29,
+        6,
+        5,
+        4
+      ]
+    }
+  }
+}

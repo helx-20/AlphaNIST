@@ -1,0 +1,752 @@
+{
+  "end": 96,
+  "inputs": {
+    "hundredPhase96.json": "eebe60129ea2a095b7ade68e18614c15bcdfd44f2ef5100ec66962202d057742"
+  },
+  "analyses": {
+    "scaled_MR": {
+      "n": 3,
+      "all_failed": 69,
+      "always_contact": 23,
+      "always_first": 17,
+      "always_outside_or_abnormal": 30,
+      "always_timeout": 14,
+      "same": 64,
+      "per_task": [
+        27,
+        6,
+        6,
+        23,
+        7
+      ],
+      "mixed": 2,
+      "detail": {
+        "first": {
+          "trials": 17,
+          "slots": 7,
+          "singletons": 1,
+          "all_failed_repeated": 4,
+          "some_success": 2,
+          "all_same_repeated": 4,
+          "task_trials": [
+            9,
+            0,
+            0,
+            2,
+            6
+          ]
+        },
+        "later": {
+          "trials": 6,
+          "slots": 3,
+          "singletons": 1,
+          "all_failed_repeated": 0,
+          "some_success": 2,
+          "all_same_repeated": 0,
+          "task_trials": [
+            2,
+            0,
+            0,
+            4,
+            0
+          ]
+        },
+        "contact_time_changed": {
+          "trials": 0,
+          "slots": 0,
+          "singletons": 0,
+          "all_failed_repeated": 0,
+          "some_success": 0,
+          "all_same_repeated": 0,
+          "task_trials": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "outside": {
+          "trials": 30,
+          "slots": 11,
+          "singletons": 1,
+          "all_failed_repeated": 9,
+          "some_success": 1,
+          "all_same_repeated": 8,
+          "task_trials": [
+            16,
+            2,
+            6,
+            6,
+            0
+          ]
+        },
+        "timeout": {
+          "trials": 14,
+          "slots": 5,
+          "singletons": 0,
+          "all_failed_repeated": 2,
+          "some_success": 3,
+          "all_same_repeated": 2,
+          "task_trials": [
+            0,
+            4,
+            0,
+            9,
+            1
+          ]
+        },
+        "mixed": {
+          "trials": 2,
+          "slots": 1,
+          "singletons": 0,
+          "all_failed_repeated": 1,
+          "some_success": 0,
+          "all_same_repeated": 0,
+          "task_trials": [
+            0,
+            0,
+            0,
+            2,
+            0
+          ]
+        },
+        "all": {
+          "trials": 69,
+          "slots": 26,
+          "singletons": 3,
+          "all_failed_repeated": 15,
+          "some_success": 8,
+          "all_same_repeated": 15,
+          "task_trials": [
+            27,
+            6,
+            6,
+            23,
+            7
+          ]
+        }
+      }
+    },
+    "scaled_all": {
+      "n": 9,
+      "all_failed": 48,
+      "always_contact": 12,
+      "always_first": 10,
+      "always_outside_or_abnormal": 28,
+      "always_timeout": 6,
+      "same": 45,
+      "per_task": [
+        26,
+        2,
+        6,
+        13,
+        1
+      ],
+      "mixed": 2,
+      "detail": {
+        "first": {
+          "trials": 10,
+          "slots": 3,
+          "singletons": 0,
+          "all_failed_repeated": 2,
+          "some_success": 1,
+          "all_same_repeated": 2,
+          "task_trials": [
+            9,
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "later": {
+          "trials": 2,
+          "slots": 2,
+          "singletons": 1,
+          "all_failed_repeated": 0,
+          "some_success": 1,
+          "all_same_repeated": 0,
+          "task_trials": [
+            1,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        "contact_time_changed": {
+          "trials": 0,
+          "slots": 0,
+          "singletons": 0,
+          "all_failed_repeated": 0,
+          "some_success": 0,
+          "all_same_repeated": 0,
+          "task_trials": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "outside": {
+          "trials": 28,
+          "slots": 9,
+          "singletons": 0,
+          "all_failed_repeated": 8,
+          "some_success": 1,
+          "all_same_repeated": 8,
+          "task_trials": [
+            16,
+            2,
+            6,
+            4,
+            0
+          ]
+        },
+        "timeout": {
+          "trials": 6,
+          "slots": 3,
+          "singletons": 0,
+          "all_failed_repeated": 1,
+          "some_success": 2,
+          "all_same_repeated": 1,
+          "task_trials": [
+            0,
+            0,
+            0,
+            6,
+            0
+          ]
+        },
+        "mixed": {
+          "trials": 2,
+          "slots": 2,
+          "singletons": 1,
+          "all_failed_repeated": 0,
+          "some_success": 1,
+          "all_same_repeated": 0,
+          "task_trials": [
+            0,
+            0,
+            0,
+            2,
+            0
+          ]
+        },
+        "all": {
+          "trials": 48,
+          "slots": 19,
+          "singletons": 2,
+          "all_failed_repeated": 11,
+          "some_success": 6,
+          "all_same_repeated": 11,
+          "task_trials": [
+            26,
+            2,
+            6,
+            13,
+            1
+          ]
+        }
+      }
+    },
+    "native_MR": {
+      "n": 3,
+      "all_failed": 82,
+      "always_contact": 36,
+      "always_first": 17,
+      "always_outside_or_abnormal": 29,
+      "always_timeout": 16,
+      "same": 72,
+      "per_task": [
+        39,
+        7,
+        5,
+        20,
+        11
+      ],
+      "mixed": 1,
+      "detail": {
+        "first": {
+          "trials": 17,
+          "slots": 8,
+          "singletons": 1,
+          "all_failed_repeated": 3,
+          "some_success": 4,
+          "all_same_repeated": 3,
+          "task_trials": [
+            10,
+            0,
+            0,
+            1,
+            6
+          ]
+        },
+        "later": {
+          "trials": 15,
+          "slots": 14,
+          "singletons": 1,
+          "all_failed_repeated": 1,
+          "some_success": 12,
+          "all_same_repeated": 0,
+          "task_trials": [
+            11,
+            0,
+            0,
+            3,
+            1
+          ]
+        },
+        "contact_time_changed": {
+          "trials": 4,
+          "slots": 4,
+          "singletons": 0,
+          "all_failed_repeated": 1,
+          "some_success": 3,
+          "all_same_repeated": 0,
+          "task_trials": [
+            2,
+            0,
+            0,
+            0,
+            2
+          ]
+        },
+        "outside": {
+          "trials": 29,
+          "slots": 9,
+          "singletons": 0,
+          "all_failed_repeated": 9,
+          "some_success": 0,
+          "all_same_repeated": 8,
+          "task_trials": [
+            16,
+            2,
+            5,
+            6,
+            0
+          ]
+        },
+        "timeout": {
+          "trials": 16,
+          "slots": 6,
+          "singletons": 0,
+          "all_failed_repeated": 2,
+          "some_success": 4,
+          "all_same_repeated": 1,
+          "task_trials": [
+            0,
+            5,
+            0,
+            9,
+            2
+          ]
+        },
+        "mixed": {
+          "trials": 1,
+          "slots": 1,
+          "singletons": 1,
+          "all_failed_repeated": 0,
+          "some_success": 0,
+          "all_same_repeated": 0,
+          "task_trials": [
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        "all": {
+          "trials": 82,
+          "slots": 40,
+          "singletons": 3,
+          "all_failed_repeated": 14,
+          "some_success": 23,
+          "all_same_repeated": 14,
+          "task_trials": [
+            39,
+            7,
+            5,
+            20,
+            11
+          ]
+        }
+      }
+    },
+    "native_all": {
+      "n": 9,
+      "all_failed": 50,
+      "always_contact": 15,
+      "always_first": 11,
+      "always_outside_or_abnormal": 27,
+      "always_timeout": 4,
+      "same": 43,
+      "per_task": [
+        27,
+        2,
+        5,
+        13,
+        3
+      ],
+      "mixed": 4,
+      "detail": {
+        "first": {
+          "trials": 11,
+          "slots": 4,
+          "singletons": 1,
+          "all_failed_repeated": 2,
+          "some_success": 1,
+          "all_same_repeated": 2,
+          "task_trials": [
+            9,
+            0,
+            0,
+            0,
+            2
+          ]
+        },
+        "later": {
+          "trials": 3,
+          "slots": 3,
+          "singletons": 1,
+          "all_failed_repeated": 0,
+          "some_success": 2,
+          "all_same_repeated": 0,
+          "task_trials": [
+            2,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        "contact_time_changed": {
+          "trials": 1,
+          "slots": 1,
+          "singletons": 0,
+          "all_failed_repeated": 0,
+          "some_success": 1,
+          "all_same_repeated": 0,
+          "task_trials": [
+            0,
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "outside": {
+          "trials": 27,
+          "slots": 8,
+          "singletons": 0,
+          "all_failed_repeated": 8,
+          "some_success": 0,
+          "all_same_repeated": 8,
+          "task_trials": [
+            16,
+            2,
+            5,
+            4,
+            0
+          ]
+        },
+        "timeout": {
+          "trials": 4,
+          "slots": 2,
+          "singletons": 0,
+          "all_failed_repeated": 1,
+          "some_success": 1,
+          "all_same_repeated": 1,
+          "task_trials": [
+            0,
+            0,
+            0,
+            4,
+            0
+          ]
+        },
+        "mixed": {
+          "trials": 4,
+          "slots": 2,
+          "singletons": 1,
+          "all_failed_repeated": 1,
+          "some_success": 0,
+          "all_same_repeated": 1,
+          "task_trials": [
+            0,
+            0,
+            0,
+            4,
+            0
+          ]
+        },
+        "all": {
+          "trials": 50,
+          "slots": 20,
+          "singletons": 3,
+          "all_failed_repeated": 12,
+          "some_success": 5,
+          "all_same_repeated": 12,
+          "task_trials": [
+            27,
+            2,
+            5,
+            13,
+            3
+          ]
+        }
+      }
+    },
+    "both_MR": {
+      "n": 6,
+      "all_failed": 60,
+      "always_contact": 19,
+      "always_first": 16,
+      "always_outside_or_abnormal": 28,
+      "always_timeout": 10,
+      "same": 55,
+      "per_task": [
+        27,
+        5,
+        5,
+        17,
+        6
+      ],
+      "mixed": 3,
+      "detail": {
+        "first": {
+          "trials": 16,
+          "slots": 7,
+          "singletons": 1,
+          "all_failed_repeated": 3,
+          "some_success": 3,
+          "all_same_repeated": 3,
+          "task_trials": [
+            9,
+            0,
+            0,
+            1,
+            6
+          ]
+        },
+        "later": {
+          "trials": 3,
+          "slots": 3,
+          "singletons": 1,
+          "all_failed_repeated": 0,
+          "some_success": 2,
+          "all_same_repeated": 0,
+          "task_trials": [
+            2,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        "contact_time_changed": {
+          "trials": 0,
+          "slots": 0,
+          "singletons": 0,
+          "all_failed_repeated": 0,
+          "some_success": 0,
+          "all_same_repeated": 0,
+          "task_trials": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "outside": {
+          "trials": 28,
+          "slots": 9,
+          "singletons": 0,
+          "all_failed_repeated": 9,
+          "some_success": 0,
+          "all_same_repeated": 8,
+          "task_trials": [
+            16,
+            2,
+            5,
+            5,
+            0
+          ]
+        },
+        "timeout": {
+          "trials": 10,
+          "slots": 4,
+          "singletons": 0,
+          "all_failed_repeated": 1,
+          "some_success": 3,
+          "all_same_repeated": 1,
+          "task_trials": [
+            0,
+            3,
+            0,
+            7,
+            0
+          ]
+        },
+        "mixed": {
+          "trials": 3,
+          "slots": 2,
+          "singletons": 1,
+          "all_failed_repeated": 1,
+          "some_success": 0,
+          "all_same_repeated": 0,
+          "task_trials": [
+            0,
+            0,
+            0,
+            3,
+            0
+          ]
+        },
+        "all": {
+          "trials": 60,
+          "slots": 24,
+          "singletons": 3,
+          "all_failed_repeated": 13,
+          "some_success": 8,
+          "all_same_repeated": 13,
+          "task_trials": [
+            27,
+            5,
+            5,
+            17,
+            6
+          ]
+        }
+      }
+    },
+    "both_all": {
+      "n": 18,
+      "all_failed": 44,
+      "always_contact": 11,
+      "always_first": 10,
+      "always_outside_or_abnormal": 27,
+      "always_timeout": 4,
+      "same": 41,
+      "per_task": [
+        26,
+        2,
+        5,
+        10,
+        1
+      ],
+      "mixed": 2,
+      "detail": {
+        "first": {
+          "trials": 10,
+          "slots": 3,
+          "singletons": 0,
+          "all_failed_repeated": 2,
+          "some_success": 1,
+          "all_same_repeated": 2,
+          "task_trials": [
+            9,
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "later": {
+          "trials": 1,
+          "slots": 1,
+          "singletons": 1,
+          "all_failed_repeated": 0,
+          "some_success": 0,
+          "all_same_repeated": 0,
+          "task_trials": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "contact_time_changed": {
+          "trials": 0,
+          "slots": 0,
+          "singletons": 0,
+          "all_failed_repeated": 0,
+          "some_success": 0,
+          "all_same_repeated": 0,
+          "task_trials": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "outside": {
+          "trials": 27,
+          "slots": 8,
+          "singletons": 0,
+          "all_failed_repeated": 8,
+          "some_success": 0,
+          "all_same_repeated": 8,
+          "task_trials": [
+            16,
+            2,
+            5,
+            4,
+            0
+          ]
+        },
+        "timeout": {
+          "trials": 4,
+          "slots": 2,
+          "singletons": 0,
+          "all_failed_repeated": 1,
+          "some_success": 1,
+          "all_same_repeated": 1,
+          "task_trials": [
+            0,
+            0,
+            0,
+            4,
+            0
+          ]
+        },
+        "mixed": {
+          "trials": 2,
+          "slots": 2,
+          "singletons": 1,
+          "all_failed_repeated": 0,
+          "some_success": 1,
+          "all_same_repeated": 0,
+          "task_trials": [
+            0,
+            0,
+            0,
+            2,
+            0
+          ]
+        },
+        "all": {
+          "trials": 44,
+          "slots": 16,
+          "singletons": 2,
+          "all_failed_repeated": 11,
+          "some_success": 3,
+          "all_same_repeated": 11,
+          "task_trials": [
+            26,
+            2,
+            5,
+            10,
+            1
+          ]
+        }
+      }
+    }
+  }
+}
