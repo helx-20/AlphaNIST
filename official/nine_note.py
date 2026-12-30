@@ -148,6 +148,24 @@ def render(d,c):
         x=q[0,:,:,METHODS.index(m)].mean(1)
         print('|'+m+'|'+'|'.join(f'{v:.2f}' for v in N//5-x)+'|')
     print()
+    print('## 重开与加份的交互是否在任务间抵消')
+    print()
+    print('按净增成功次数列出交互。每行前五项相加等于合计。正数表示换表后，重开相对从头训练的增量更大。')
+    print()
+    print('|交互|千轮|'+'|'.join(UNITS)+'|合计|')
+    print('|---|---:|'+'---:|'*6)
+    for title,new,own,key in [('七倍','DR','D','dose_interaction'),('超力','CR','C','contact_interaction')]:
+        wins={m:c[0,:,:,i].T for i,m in enumerate(METHODS)}
+        net=wins[new]-wins[own]-wins['MR']+wins['M']
+        for age,delta in zip(d['ages'],net,strict=True):
+            print(f'|{title}|{age}|'+'|'.join(f'{a:+,}' for a in (*delta,delta.sum()))+'|')
+        by_age=net.sum(1)
+        by_window={'endpoint':by_age[0]} if scaled else {
+            'first':by_age[:4].mean(),'last':by_age[4:].mean(),
+            'change':by_age[4:].mean()-by_age[:4].mean()}
+        for col,total in by_window.items():
+            assert abs(total-d['items'][key+'_'+col]['pp']*N/100)<1.e-8
+    print()
     path=ARGS['scaled' if scaled else 'native']
     print(f"每个任务每点 20,480 局。按库和任务分层，37,530 个初态共同重抽 5,000 次。"
           f"{d['family']} 项使用同一个临界倍数 {d['critical']:.4f}。"
