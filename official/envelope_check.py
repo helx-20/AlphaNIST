@@ -10,7 +10,7 @@ from pose_check import metrics,safety
 from case_card import value
 from case_pads import geometry,gripper
 
-SCAN='56aba23d28dfdf0e727c342b686d6fdada58f2574a552da7bd18007a1b8a917b'
+SCAN='05edf3d7439d7206ab7cb67f0be429b71f79b5c3d20f9d0a6c3ee641db36ec8c'
 
 
 def read(root,lab,phase,ver,gpu):

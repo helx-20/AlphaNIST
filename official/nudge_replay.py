@@ -28,7 +28,6 @@ def run(self,torch,TASKS,bank,output,seed):
     def force(*args,**kw):
         return reset(*args,state_ids=ids,**kw)
     phase=os.environ['MECH_PHASE']
-    safe=torch.tensor(SAFE,device=env.device)
     whole=[]
     path=bank.parents[2]/'case120nudge'/'designa.pt'
     assert digest(path)==DESIGN

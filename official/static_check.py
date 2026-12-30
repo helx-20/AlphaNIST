@@ -8,7 +8,7 @@ from nudge_replay import which
 from nudge_check import COLLECTOR
 from case_card import value
 
-SHA='c4087b506f999ab1253cb43983e729f8ebef682d7547a7adae1db045db202a88'
+SHA='90e29a88ac06bd4140bebf0a07ce7f228ff5f7dbeee6409324a1927b85437a8d'
 
 
 def verify(root,phase,ver,gpu,motion):

@@ -10,7 +10,7 @@ from case_pads import geometry,gripper
 from case_card import value
 
 DESIGNER='1fef877078eb086b59becabecb411099b60ca3e1a9c6a9283086f51af1c42865'
-COLLECTOR='e48200853e748c7fa7c72dc421641651d7c78ee30697aa82e28f1baf23eddad8'
+COLLECTOR='da7aca92d995573f3434366dfd3cccf89fdb404a483ccda0c2136d955fb9ccb0'
 
 
 def verify(root,lab,phase,ver,gpu):
