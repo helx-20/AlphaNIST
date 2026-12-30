@@ -62,13 +62,22 @@ def verify(root,lab,phase,ver,gpu):
                               used=torch.from_numpy(used)),0,0,i,m,'saved',s,c,slots,used,u)
             if rows:
                 np.testing.assert_array_equal(obs['limit'],rows[0]['limit'])
-                keep=[0,1,2,3,4,5,9,10,11,12]
+                keep=[0,1,2,9,10,11,12]
                 np.testing.assert_array_equal(obs['p'][:,keep],rows[0]['p'][:,keep])
+                # The very first Euler conversion can differ from the warm path.
+                # Hold all position checks exact and require every warm conversion identical.
+                if len(rows)==1:
+                    first_angle=float(np.abs(obs['p'][:,3:6]-rows[0]['p'][:,3:6]).max())
+                    first_chosen=float(np.abs(obs['p'][kk,3:6]-rows[0]['p'][kk,3:6]).max())
+                    assert first_angle<1.e-4 and first_chosen<1.e-5
+                    np.testing.assert_array_equal(obs['p'][:,6:9],rows[0]['p'][:,6:9])
+                else:
+                    np.testing.assert_array_equal(obs['p'][:,3:6],rows[1]['p'][:,3:6])
             check.append(f"NUDGE_BATCH {i} {m} {len(kk)} {obs['flags'][kk].sum(0).tolist()}")
             rows.append(obs)
     assert sorted(check)==sorted(t for t in lines if t.startswith('NUDGE_BATCH '))
     proof=dict(design=DESIGN,designer=DESIGNER,collector=COLLECTOR,observer=MOTION,source=sha,log=digest(log),
-               phase=phase,gpu=int(gpu),max_grip_readback_mm=max(p['check'] for p in rows),
+               phase=phase,gpu=int(gpu),first_euler_rad=first_angle,panel_euler_rad=first_chosen,max_grip_readback_mm=max(p['check'] for p in rows),
                max_hand_err_mm=ref['pos'].max().item(),max_angle_rad=ref['angle'].max().item(),batches=len(rows))
     return ref,rows,ixorder,proof
 

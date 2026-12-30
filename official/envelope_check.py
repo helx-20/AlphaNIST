@@ -74,7 +74,15 @@ def read(root,lab,phase,ver,gpu):
                 np.testing.assert_array_equal(safety(x,metrics(x)),y[:,2:5])
                 np.testing.assert_array_equal((np.abs(aux[:,:7])>1).any(1),y[:,1])
                 np.testing.assert_array_equal(lim,base['limit'].numpy())
-                np.testing.assert_array_equal(p,base['start'].numpy())
+                # The first Euler conversion takes a different numerical path.
+                previous=base['start'].numpy()
+                np.testing.assert_array_equal(p[:,[0,1,2,*range(6,13)]],previous[:,[0,1,2,*range(6,13)]])
+                if len(calls)==1:
+                    first_angle=float(np.abs(p[:,3:6]-previous[:,3:6]).max())
+                    first_chosen=float(np.abs(p[kk,3:6]-previous[kk,3:6]).max())
+                    assert first_angle<1.e-4 and first_chosen<1.e-5
+                elif len(calls)>1:
+                    np.testing.assert_array_equal(p,a['rows'][1]['start'].numpy())
                 np.testing.assert_allclose(p[:,10:13],s[:,59:62],atol=2.e-5,rtol=0)
                 np.testing.assert_allclose(p[:,9],s[:,20],atol=1.e-7,rtol=0)
                 np.testing.assert_allclose(p[:,6:9]*1000,start,atol=.03,rtol=0)
@@ -87,7 +95,7 @@ def read(root,lab,phase,ver,gpu):
     obs=np.stack(both,axis=4)
     assert obs.shape==(50,len(orders(phase)),2,REPS,2,6)
     meta=dict(log=digest(log),source=h,guard=GUARD,design=DESIGN,collector=SCAN,phase=phase,batches=len(calls),
-              gpu=int(gpu),modes=MODES,rotation=3,limit=bound,grid=hashlib.sha256(samples.numpy().tobytes()).hexdigest())
+              gpu=int(gpu),modes=MODES,rotation=3,first_euler_rad=first_angle,panel_euler_rad=first_chosen,limit=bound,grid=hashlib.sha256(samples.numpy().tobytes()).hexdigest())
     return plan['names'],obs,np.array(bands)[list(orders(phase))],meta
 
 

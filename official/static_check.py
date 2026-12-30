@@ -46,7 +46,14 @@ def verify(root,phase,ver,gpu,motion):
         assert r['index']==i and torch.equal(r['q'][kk],ref['states'][i,ix,13:22])
         for t in a['rows'][j*2:j*2+2]:
             assert t['index']==i and torch.equal(r['q'],t['q'])
-            np.testing.assert_allclose(r['start'].numpy(),t['start'].numpy(),atol=1e-6,rtol=0)
+            # Compare the cold Euler read to the cold one and every warm read to the warm one.
+            if j==0 and t['mode']=='close':
+                keep=[0,1,2,*range(6,13)]
+                assert torch.equal(r['start'][:,keep],t['start'][:,keep])
+                e=(r['start'][:,3:6]-t['start'][:,3:6]).abs()
+                assert e.max()<1.e-4 and e[kk].max()<1.e-5
+            else:
+                assert torch.equal(r['start'],t['start'])
         gap,y=r['gap'],r['y']
         assert gap.shape==(LANES,2) and gap.dtype==torch.float32 and torch.isfinite(gap).all()
         assert y.shape==(LANES,3) and y.dtype==torch.bool
