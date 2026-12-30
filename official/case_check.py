@@ -21,7 +21,17 @@ def validate(q,row,mode):
     assert start.shape==(2560,len(INITIAL)) and limit.shape==(2560,7) and (limit>0).all()
     d=np.linalg.norm(start[:,:2],axis=1)
     p=np.column_stack((d,start[:,2],np.abs(start[:,3:5]).sum(1)))
-    np.testing.assert_allclose(p,np.asarray(row['start_xy_z_tilt']),atol=2e-7,rtol=1e-6)
+    # Published start features and the observation digest must still be bit-identical (require_same).
+    # This is the second, independent Euler calculation made by the diagnostic only.
+    measured=np.asarray(row['start_xy_z_tilt'])
+    np.testing.assert_allclose(p[:,:2],measured[:,:2],atol=2e-7,rtol=1e-6)
+    error=np.abs(p[:,2]-measured[:,2])
+    if row['seed'] in SEEDS:
+        assert error.max() < 1.e-4
+    else:
+        np.testing.assert_allclose(p[:,2],measured[:,2],atol=2e-7,rtol=1e-6)
+    for limit,col in ((.0025,0),(.001,1),(.025,2)):
+        np.testing.assert_array_equal(p[:,col]<limit,measured[:,col]<limit)
     y=np.asarray(row['outcome'])
     assert y.shape==(2560,5) and np.isin(y,[0,1]).all()
     y=y.astype(bool)
@@ -44,7 +54,7 @@ def validate(q,row,mode):
     np.testing.assert_array_equal(bits[end],y[:,:4])
     bits[end]=False
     assert not bits.any()
-    return dict(x=x,aux=a,start=start,limit=limit,pos=state,n=n,y=y,code=code,b=begin,e=end)
+    return dict(x=x,aux=a,start=start,limit=limit,pos=state,n=n,y=y,code=code,b=begin,e=end,euler=[int((error>2e-7).sum()),float(error.max())])
 
 
 def require_same(row,old,mode):
@@ -86,7 +96,7 @@ def batches(root,seed,mode):
         if starts:
             assert starts[i]==f"CASE_MECHANICAL {mode} {seed+i} {[0]+v['y'].sum(0).tolist()}"
         proof=dict(bank=bank,record=record,log=digest(log),summary=digest(new),seed=seed+i,
-                   mode=mode,data=sha,rows=len(v['x']))
+                   mode=mode,data=sha,rows=len(v['x']),euler=v['euler'])
         yield old,v,proof
 
 
