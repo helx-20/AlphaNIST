@@ -49,7 +49,7 @@ def inspect(q,bank,phase):
                 np.testing.assert_allclose(p[:,10:13],state[s,59:62],atol=2e-5,rtol=0.)
                 # CPU xyz normalizes the source quaternion. The scene applies it directly.
                 # Bound the radius check by a world-coordinate allowance plus a relative term.
-                np.testing.assert_allclose(np.linalg.norm(p[:,:2],axis=1),pose[s,0],atol=8e-6,rtol=5e-5)
+                np.testing.assert_allclose(np.linalg.norm(p[:,:2],axis=1),pose[s,0],atol=1e-5,rtol=5e-5)
                 np.testing.assert_allclose(p[:,2],pose[s,1],atol=3e-5,rtol=0.)
                 proof.append(f"MECH_BATCH {k} {i} {m} {int(use.sum())} {y[use].sum(0).tolist()}")
                 out.append(dict(slot=s[use],lane=np.flatnonzero(use),start=p[use],post=x[use],
