@@ -1,0 +1,4490 @@
+{
+  "pins": {
+    "repeat_path.py": "097e159b87a1303905f05fd1a54f87ab34cadb2565d21ad17147a705a1e144d2",
+    "diverge120formal.json": "437f2941b52a54873c3cc9af3e0cdd86b8419d71890d656ac6f08bef759e4d76",
+    "ease120formal.json": "ec264e1e9e57cd67836fc7744ab6ed16837d3ace0b816b7397926fa791d39dc3"
+  },
+  "source": "ea150d91462c3a00b4553c439c816faeeeba0f9b8435461f95640dc099151320",
+  "cross": [
+    [
+      101759,
+      1,
+      5,
+      0,
+      32,
+      198
+    ],
+    [
+      1,
+      37,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      7,
+      0,
+      34,
+      0,
+      2,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      23,
+      0,
+      3,
+      1,
+      19,
+      0
+    ],
+    [
+      188,
+      0,
+      0,
+      0,
+      0,
+      88
+    ]
+  ],
+  "timing": {
+    "all": {
+      "n": 456,
+      "loss_time": [
+        0,
+        2,
+        35,
+        91,
+        265,
+        63
+      ],
+      "win_time": [
+        0,
+        0,
+        0,
+        37,
+        389,
+        30
+      ],
+      "loss_first": 339.0,
+      "same": 14.0,
+      "win_first": 103.0,
+      "flag": 17.0,
+      "first": 236.0,
+      "before": 9.0,
+      "timing": {
+        "signal": {
+          "seen": 456,
+          "first8": 455,
+          "bins": [
+            0,
+            173,
+            282,
+            1,
+            0,
+            0
+          ],
+          "touch": [
+            387,
+            12,
+            1,
+            56
+          ],
+          "touch_later_or_absent": 443,
+          "high": [
+            385,
+            52,
+            11,
+            8
+          ],
+          "high_later_or_absent": 393,
+          "cmd": [
+            452,
+            0,
+            0,
+            4
+          ],
+          "cmd_later_or_absent": 456
+        },
+        "arm": {
+          "seen": 456,
+          "first8": 433,
+          "bins": [
+            0,
+            133,
+            300,
+            23,
+            0,
+            0
+          ],
+          "touch": [
+            379,
+            16,
+            5,
+            56
+          ],
+          "touch_later_or_absent": 435,
+          "high": [
+            377,
+            32,
+            39,
+            8
+          ],
+          "high_later_or_absent": 385,
+          "cmd": [
+            328,
+            124,
+            0,
+            4
+          ],
+          "cmd_later_or_absent": 332
+        },
+        "point": {
+          "seen": 456,
+          "first8": 454,
+          "bins": [
+            0,
+            129,
+            325,
+            2,
+            0,
+            0
+          ],
+          "touch": [
+            385,
+            9,
+            6,
+            56
+          ],
+          "touch_later_or_absent": 441,
+          "high": [
+            382,
+            36,
+            30,
+            8
+          ],
+          "high_later_or_absent": 390,
+          "cmd": [
+            450,
+            2,
+            0,
+            4
+          ],
+          "cmd_later_or_absent": 454
+        },
+        "obj": {
+          "seen": 456,
+          "first8": 454,
+          "bins": [
+            0,
+            129,
+            325,
+            2,
+            0,
+            0
+          ],
+          "touch": [
+            385,
+            10,
+            5,
+            56
+          ],
+          "touch_later_or_absent": 441,
+          "high": [
+            382,
+            37,
+            29,
+            8
+          ],
+          "high_later_or_absent": 390,
+          "cmd": [
+            448,
+            4,
+            0,
+            4
+          ],
+          "cmd_later_or_absent": 452
+        },
+        "hand": {
+          "seen": 456,
+          "first8": 422,
+          "bins": [
+            0,
+            75,
+            347,
+            34,
+            0,
+            0
+          ],
+          "touch": [
+            371,
+            22,
+            7,
+            56
+          ],
+          "touch_later_or_absent": 427,
+          "high": [
+            368,
+            21,
+            59,
+            8
+          ],
+          "high_later_or_absent": 376,
+          "cmd": [
+            138,
+            313,
+            1,
+            4
+          ],
+          "cmd_later_or_absent": 142
+        },
+        "grip": {
+          "seen": 456,
+          "first8": 415,
+          "bins": [
+            0,
+            115,
+            300,
+            41,
+            0,
+            0
+          ],
+          "touch": [
+            375,
+            19,
+            6,
+            56
+          ],
+          "touch_later_or_absent": 431,
+          "high": [
+            371,
+            27,
+            50,
+            8
+          ],
+          "high_later_or_absent": 379,
+          "cmd": [
+            203,
+            177,
+            72,
+            4
+          ],
+          "cmd_later_or_absent": 207
+        },
+        "force": {
+          "seen": 448,
+          "first8": 114,
+          "bins": [
+            8,
+            30,
+            84,
+            100,
+            227,
+            7
+          ],
+          "touch": [
+            243,
+            156,
+            1,
+            56
+          ],
+          "touch_later_or_absent": 291,
+          "high": [
+            0,
+            437,
+            11,
+            8
+          ],
+          "high_later_or_absent": 0,
+          "cmd": [
+            68,
+            11,
+            365,
+            12
+          ],
+          "cmd_later_or_absent": 72
+        },
+        "cmd": {
+          "seen": 452,
+          "first8": 415,
+          "bins": [
+            4,
+            0,
+            415,
+            37,
+            0,
+            0
+          ],
+          "touch": [
+            368,
+            15,
+            13,
+            60
+          ],
+          "touch_later_or_absent": 424,
+          "high": [
+            364,
+            10,
+            70,
+            12
+          ],
+          "high_later_or_absent": 372,
+          "cmd": [
+            0,
+            452,
+            0,
+            4
+          ],
+          "cmd_later_or_absent": 0
+        },
+        "jump": {
+          "seen": 456,
+          "first8": 389,
+          "bins": [
+            0,
+            64,
+            325,
+            67,
+            0,
+            0
+          ],
+          "touch": [
+            374,
+            18,
+            8,
+            56
+          ],
+          "touch_later_or_absent": 430,
+          "high": [
+            366,
+            24,
+            58,
+            8
+          ],
+          "high_later_or_absent": 374,
+          "cmd": [
+            208,
+            129,
+            115,
+            4
+          ],
+          "cmd_later_or_absent": 212
+        }
+      }
+    },
+    "force": {
+      "n": 388,
+      "loss_time": [
+        0,
+        2,
+        35,
+        89,
+        255,
+        7
+      ],
+      "win_time": [
+        0,
+        0,
+        0,
+        37,
+        334,
+        17
+      ],
+      "loss_first": 329.0,
+      "same": 13.0,
+      "win_first": 46.0,
+      "flag": 17.0,
+      "first": 199.0,
+      "before": 8.0,
+      "timing": {
+        "signal": {
+          "seen": 388,
+          "first8": 388,
+          "bins": [
+            0,
+            160,
+            228,
+            0,
+            0,
+            0
+          ],
+          "touch": [
+            356,
+            12,
+            1,
+            19
+          ],
+          "touch_later_or_absent": 375,
+          "high": [
+            330,
+            47,
+            11,
+            0
+          ],
+          "high_later_or_absent": 330,
+          "cmd": [
+            384,
+            0,
+            0,
+            4
+          ],
+          "cmd_later_or_absent": 388
+        },
+        "arm": {
+          "seen": 388,
+          "first8": 369,
+          "bins": [
+            0,
+            122,
+            247,
+            19,
+            0,
+            0
+          ],
+          "touch": [
+            348,
+            16,
+            5,
+            19
+          ],
+          "touch_later_or_absent": 367,
+          "high": [
+            322,
+            30,
+            36,
+            0
+          ],
+          "high_later_or_absent": 322,
+          "cmd": [
+            284,
+            100,
+            0,
+            4
+          ],
+          "cmd_later_or_absent": 288
+        },
+        "point": {
+          "seen": 388,
+          "first8": 387,
+          "bins": [
+            0,
+            121,
+            266,
+            1,
+            0,
+            0
+          ],
+          "touch": [
+            354,
+            9,
+            6,
+            19
+          ],
+          "touch_later_or_absent": 373,
+          "high": [
+            327,
+            34,
+            27,
+            0
+          ],
+          "high_later_or_absent": 327,
+          "cmd": [
+            382,
+            2,
+            0,
+            4
+          ],
+          "cmd_later_or_absent": 386
+        },
+        "obj": {
+          "seen": 388,
+          "first8": 387,
+          "bins": [
+            0,
+            121,
+            266,
+            1,
+            0,
+            0
+          ],
+          "touch": [
+            354,
+            10,
+            5,
+            19
+          ],
+          "touch_later_or_absent": 373,
+          "high": [
+            327,
+            35,
+            26,
+            0
+          ],
+          "high_later_or_absent": 327,
+          "cmd": [
+            380,
+            4,
+            0,
+            4
+          ],
+          "cmd_later_or_absent": 384
+        },
+        "hand": {
+          "seen": 388,
+          "first8": 361,
+          "bins": [
+            0,
+            70,
+            291,
+            27,
+            0,
+            0
+          ],
+          "touch": [
+            341,
+            21,
+            7,
+            19
+          ],
+          "touch_later_or_absent": 360,
+          "high": [
+            313,
+            21,
+            54,
+            0
+          ],
+          "high_later_or_absent": 313,
+          "cmd": [
+            124,
+            259,
+            1,
+            4
+          ],
+          "cmd_later_or_absent": 128
+        },
+        "grip": {
+          "seen": 388,
+          "first8": 356,
+          "bins": [
+            0,
+            107,
+            249,
+            32,
+            0,
+            0
+          ],
+          "touch": [
+            345,
+            18,
+            6,
+            19
+          ],
+          "touch_later_or_absent": 364,
+          "high": [
+            316,
+            26,
+            46,
+            0
+          ],
+          "high_later_or_absent": 316,
+          "cmd": [
+            176,
+            148,
+            60,
+            4
+          ],
+          "cmd_later_or_absent": 180
+        },
+        "force": {
+          "seen": 388,
+          "first8": 107,
+          "bins": [
+            0,
+            29,
+            78,
+            96,
+            185,
+            0
+          ],
+          "touch": [
+            219,
+            149,
+            1,
+            19
+          ],
+          "touch_later_or_absent": 238,
+          "high": [
+            0,
+            377,
+            11,
+            0
+          ],
+          "high_later_or_absent": 0,
+          "cmd": [
+            63,
+            11,
+            310,
+            4
+          ],
+          "cmd_later_or_absent": 67
+        },
+        "cmd": {
+          "seen": 384,
+          "first8": 355,
+          "bins": [
+            4,
+            0,
+            355,
+            29,
+            0,
+            0
+          ],
+          "touch": [
+            338,
+            14,
+            13,
+            23
+          ],
+          "touch_later_or_absent": 357,
+          "high": [
+            309,
+            10,
+            65,
+            4
+          ],
+          "high_later_or_absent": 309,
+          "cmd": [
+            0,
+            384,
+            0,
+            4
+          ],
+          "cmd_later_or_absent": 0
+        },
+        "jump": {
+          "seen": 388,
+          "first8": 332,
+          "bins": [
+            0,
+            61,
+            271,
+            56,
+            0,
+            0
+          ],
+          "touch": [
+            343,
+            18,
+            8,
+            19
+          ],
+          "touch_later_or_absent": 362,
+          "high": [
+            311,
+            23,
+            54,
+            0
+          ],
+          "high_later_or_absent": 311,
+          "cmd": [
+            181,
+            108,
+            95,
+            4
+          ],
+          "cmd_later_or_absent": 185
+        }
+      }
+    },
+    "first": {
+      "n": 2,
+      "loss_time": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "win_time": [
+        0,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      "loss_first": 2.0,
+      "same": 0.0,
+      "win_first": 0.0,
+      "flag": 0.0,
+      "first": 1.0,
+      "before": 1.0,
+      "timing": {
+        "signal": {
+          "seen": 2,
+          "first8": 2,
+          "bins": [
+            0,
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          "touch": [
+            0,
+            2,
+            0,
+            0
+          ],
+          "touch_later_or_absent": 0,
+          "high": [
+            0,
+            2,
+            0,
+            0
+          ],
+          "high_later_or_absent": 0,
+          "cmd": [
+            0,
+            0,
+            0,
+            2
+          ],
+          "cmd_later_or_absent": 2
+        },
+        "arm": {
+          "seen": 2,
+          "first8": 2,
+          "bins": [
+            0,
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          "touch": [
+            0,
+            2,
+            0,
+            0
+          ],
+          "touch_later_or_absent": 0,
+          "high": [
+            0,
+            2,
+            0,
+            0
+          ],
+          "high_later_or_absent": 0,
+          "cmd": [
+            0,
+            0,
+            0,
+            2
+          ],
+          "cmd_later_or_absent": 2
+        },
+        "point": {
+          "seen": 2,
+          "first8": 2,
+          "bins": [
+            0,
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          "touch": [
+            0,
+            2,
+            0,
+            0
+          ],
+          "touch_later_or_absent": 0,
+          "high": [
+            0,
+            2,
+            0,
+            0
+          ],
+          "high_later_or_absent": 0,
+          "cmd": [
+            0,
+            0,
+            0,
+            2
+          ],
+          "cmd_later_or_absent": 2
+        },
+        "obj": {
+          "seen": 2,
+          "first8": 2,
+          "bins": [
+            0,
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          "touch": [
+            0,
+            2,
+            0,
+            0
+          ],
+          "touch_later_or_absent": 0,
+          "high": [
+            0,
+            2,
+            0,
+            0
+          ],
+          "high_later_or_absent": 0,
+          "cmd": [
+            0,
+            0,
+            0,
+            2
+          ],
+          "cmd_later_or_absent": 2
+        },
+        "hand": {
+          "seen": 2,
+          "first8": 2,
+          "bins": [
+            0,
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          "touch": [
+            0,
+            2,
+            0,
+            0
+          ],
+          "touch_later_or_absent": 0,
+          "high": [
+            0,
+            2,
+            0,
+            0
+          ],
+          "high_later_or_absent": 0,
+          "cmd": [
+            0,
+            0,
+            0,
+            2
+          ],
+          "cmd_later_or_absent": 2
+        },
+        "grip": {
+          "seen": 2,
+          "first8": 2,
+          "bins": [
+            0,
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          "touch": [
+            0,
+            2,
+            0,
+            0
+          ],
+          "touch_later_or_absent": 0,
+          "high": [
+            0,
+            2,
+            0,
+            0
+          ],
+          "high_later_or_absent": 0,
+          "cmd": [
+            0,
+            0,
+            0,
+            2
+          ],
+          "cmd_later_or_absent": 2
+        },
+        "force": {
+          "seen": 2,
+          "first8": 2,
+          "bins": [
+            0,
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          "touch": [
+            0,
+            2,
+            0,
+            0
+          ],
+          "touch_later_or_absent": 0,
+          "high": [
+            0,
+            2,
+            0,
+            0
+          ],
+          "high_later_or_absent": 0,
+          "cmd": [
+            0,
+            0,
+            0,
+            2
+          ],
+          "cmd_later_or_absent": 2
+        },
+        "cmd": {
+          "seen": 0,
+          "first8": 0,
+          "bins": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "touch": [
+            0,
+            0,
+            0,
+            2
+          ],
+          "touch_later_or_absent": 0,
+          "high": [
+            0,
+            0,
+            0,
+            2
+          ],
+          "high_later_or_absent": 0,
+          "cmd": [
+            0,
+            0,
+            0,
+            2
+          ],
+          "cmd_later_or_absent": 0
+        },
+        "jump": {
+          "seen": 2,
+          "first8": 2,
+          "bins": [
+            0,
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          "touch": [
+            0,
+            2,
+            0,
+            0
+          ],
+          "touch_later_or_absent": 0,
+          "high": [
+            0,
+            2,
+            0,
+            0
+          ],
+          "high_later_or_absent": 0,
+          "cmd": [
+            0,
+            0,
+            0,
+            2
+          ],
+          "cmd_later_or_absent": 2
+        }
+      }
+    },
+    "later": {
+      "n": 386,
+      "loss_time": [
+        0,
+        0,
+        35,
+        89,
+        255,
+        7
+      ],
+      "win_time": [
+        0,
+        0,
+        0,
+        35,
+        334,
+        17
+      ],
+      "loss_first": 327.0,
+      "same": 13.0,
+      "win_first": 46.0,
+      "flag": 17.0,
+      "first": 198.0,
+      "before": 8.0,
+      "timing": {
+        "signal": {
+          "seen": 386,
+          "first8": 386,
+          "bins": [
+            0,
+            158,
+            228,
+            0,
+            0,
+            0
+          ],
+          "touch": [
+            356,
+            10,
+            1,
+            19
+          ],
+          "touch_later_or_absent": 375,
+          "high": [
+            330,
+            45,
+            11,
+            0
+          ],
+          "high_later_or_absent": 330,
+          "cmd": [
+            384,
+            0,
+            0,
+            2
+          ],
+          "cmd_later_or_absent": 386
+        },
+        "arm": {
+          "seen": 386,
+          "first8": 367,
+          "bins": [
+            0,
+            120,
+            247,
+            19,
+            0,
+            0
+          ],
+          "touch": [
+            348,
+            14,
+            5,
+            19
+          ],
+          "touch_later_or_absent": 367,
+          "high": [
+            322,
+            28,
+            36,
+            0
+          ],
+          "high_later_or_absent": 322,
+          "cmd": [
+            284,
+            100,
+            0,
+            2
+          ],
+          "cmd_later_or_absent": 286
+        },
+        "point": {
+          "seen": 386,
+          "first8": 385,
+          "bins": [
+            0,
+            119,
+            266,
+            1,
+            0,
+            0
+          ],
+          "touch": [
+            354,
+            7,
+            6,
+            19
+          ],
+          "touch_later_or_absent": 373,
+          "high": [
+            327,
+            32,
+            27,
+            0
+          ],
+          "high_later_or_absent": 327,
+          "cmd": [
+            382,
+            2,
+            0,
+            2
+          ],
+          "cmd_later_or_absent": 384
+        },
+        "obj": {
+          "seen": 386,
+          "first8": 385,
+          "bins": [
+            0,
+            119,
+            266,
+            1,
+            0,
+            0
+          ],
+          "touch": [
+            354,
+            8,
+            5,
+            19
+          ],
+          "touch_later_or_absent": 373,
+          "high": [
+            327,
+            33,
+            26,
+            0
+          ],
+          "high_later_or_absent": 327,
+          "cmd": [
+            380,
+            4,
+            0,
+            2
+          ],
+          "cmd_later_or_absent": 382
+        },
+        "hand": {
+          "seen": 386,
+          "first8": 359,
+          "bins": [
+            0,
+            68,
+            291,
+            27,
+            0,
+            0
+          ],
+          "touch": [
+            341,
+            19,
+            7,
+            19
+          ],
+          "touch_later_or_absent": 360,
+          "high": [
+            313,
+            19,
+            54,
+            0
+          ],
+          "high_later_or_absent": 313,
+          "cmd": [
+            124,
+            259,
+            1,
+            2
+          ],
+          "cmd_later_or_absent": 126
+        },
+        "grip": {
+          "seen": 386,
+          "first8": 354,
+          "bins": [
+            0,
+            105,
+            249,
+            32,
+            0,
+            0
+          ],
+          "touch": [
+            345,
+            16,
+            6,
+            19
+          ],
+          "touch_later_or_absent": 364,
+          "high": [
+            316,
+            24,
+            46,
+            0
+          ],
+          "high_later_or_absent": 316,
+          "cmd": [
+            176,
+            148,
+            60,
+            2
+          ],
+          "cmd_later_or_absent": 178
+        },
+        "force": {
+          "seen": 386,
+          "first8": 105,
+          "bins": [
+            0,
+            27,
+            78,
+            96,
+            185,
+            0
+          ],
+          "touch": [
+            219,
+            147,
+            1,
+            19
+          ],
+          "touch_later_or_absent": 238,
+          "high": [
+            0,
+            375,
+            11,
+            0
+          ],
+          "high_later_or_absent": 0,
+          "cmd": [
+            63,
+            11,
+            310,
+            2
+          ],
+          "cmd_later_or_absent": 65
+        },
+        "cmd": {
+          "seen": 384,
+          "first8": 355,
+          "bins": [
+            2,
+            0,
+            355,
+            29,
+            0,
+            0
+          ],
+          "touch": [
+            338,
+            14,
+            13,
+            21
+          ],
+          "touch_later_or_absent": 357,
+          "high": [
+            309,
+            10,
+            65,
+            2
+          ],
+          "high_later_or_absent": 309,
+          "cmd": [
+            0,
+            384,
+            0,
+            2
+          ],
+          "cmd_later_or_absent": 0
+        },
+        "jump": {
+          "seen": 386,
+          "first8": 330,
+          "bins": [
+            0,
+            59,
+            271,
+            56,
+            0,
+            0
+          ],
+          "touch": [
+            343,
+            16,
+            8,
+            19
+          ],
+          "touch_later_or_absent": 362,
+          "high": [
+            311,
+            21,
+            54,
+            0
+          ],
+          "high_later_or_absent": 311,
+          "cmd": [
+            181,
+            108,
+            95,
+            2
+          ],
+          "cmd_later_or_absent": 183
+        }
+      }
+    },
+    "other": {
+      "n": 68,
+      "loss_time": [
+        0,
+        0,
+        0,
+        2,
+        10,
+        56
+      ],
+      "win_time": [
+        0,
+        0,
+        0,
+        0,
+        55,
+        13
+      ],
+      "loss_first": 10.0,
+      "same": 1.0,
+      "win_first": 57.0,
+      "flag": 0.0,
+      "first": 37.0,
+      "before": 9.0,
+      "timing": {
+        "signal": {
+          "seen": 68,
+          "first8": 67,
+          "bins": [
+            0,
+            13,
+            54,
+            1,
+            0,
+            0
+          ],
+          "touch": [
+            31,
+            0,
+            0,
+            37
+          ],
+          "touch_later_or_absent": 68,
+          "high": [
+            55,
+            5,
+            0,
+            8
+          ],
+          "high_later_or_absent": 63,
+          "cmd": [
+            68,
+            0,
+            0,
+            0
+          ],
+          "cmd_later_or_absent": 68
+        },
+        "arm": {
+          "seen": 68,
+          "first8": 64,
+          "bins": [
+            0,
+            11,
+            53,
+            4,
+            0,
+            0
+          ],
+          "touch": [
+            31,
+            0,
+            0,
+            37
+          ],
+          "touch_later_or_absent": 68,
+          "high": [
+            55,
+            2,
+            3,
+            8
+          ],
+          "high_later_or_absent": 63,
+          "cmd": [
+            44,
+            24,
+            0,
+            0
+          ],
+          "cmd_later_or_absent": 44
+        },
+        "point": {
+          "seen": 68,
+          "first8": 67,
+          "bins": [
+            0,
+            8,
+            59,
+            1,
+            0,
+            0
+          ],
+          "touch": [
+            31,
+            0,
+            0,
+            37
+          ],
+          "touch_later_or_absent": 68,
+          "high": [
+            55,
+            2,
+            3,
+            8
+          ],
+          "high_later_or_absent": 63,
+          "cmd": [
+            68,
+            0,
+            0,
+            0
+          ],
+          "cmd_later_or_absent": 68
+        },
+        "obj": {
+          "seen": 68,
+          "first8": 67,
+          "bins": [
+            0,
+            8,
+            59,
+            1,
+            0,
+            0
+          ],
+          "touch": [
+            31,
+            0,
+            0,
+            37
+          ],
+          "touch_later_or_absent": 68,
+          "high": [
+            55,
+            2,
+            3,
+            8
+          ],
+          "high_later_or_absent": 63,
+          "cmd": [
+            68,
+            0,
+            0,
+            0
+          ],
+          "cmd_later_or_absent": 68
+        },
+        "hand": {
+          "seen": 68,
+          "first8": 61,
+          "bins": [
+            0,
+            5,
+            56,
+            7,
+            0,
+            0
+          ],
+          "touch": [
+            30,
+            1,
+            0,
+            37
+          ],
+          "touch_later_or_absent": 67,
+          "high": [
+            55,
+            0,
+            5,
+            8
+          ],
+          "high_later_or_absent": 63,
+          "cmd": [
+            14,
+            54,
+            0,
+            0
+          ],
+          "cmd_later_or_absent": 14
+        },
+        "grip": {
+          "seen": 68,
+          "first8": 59,
+          "bins": [
+            0,
+            8,
+            51,
+            9,
+            0,
+            0
+          ],
+          "touch": [
+            30,
+            1,
+            0,
+            37
+          ],
+          "touch_later_or_absent": 67,
+          "high": [
+            55,
+            1,
+            4,
+            8
+          ],
+          "high_later_or_absent": 63,
+          "cmd": [
+            27,
+            29,
+            12,
+            0
+          ],
+          "cmd_later_or_absent": 27
+        },
+        "force": {
+          "seen": 60,
+          "first8": 7,
+          "bins": [
+            8,
+            1,
+            6,
+            4,
+            42,
+            7
+          ],
+          "touch": [
+            24,
+            7,
+            0,
+            37
+          ],
+          "touch_later_or_absent": 53,
+          "high": [
+            0,
+            60,
+            0,
+            8
+          ],
+          "high_later_or_absent": 0,
+          "cmd": [
+            5,
+            0,
+            55,
+            8
+          ],
+          "cmd_later_or_absent": 5
+        },
+        "cmd": {
+          "seen": 68,
+          "first8": 60,
+          "bins": [
+            0,
+            0,
+            60,
+            8,
+            0,
+            0
+          ],
+          "touch": [
+            30,
+            1,
+            0,
+            37
+          ],
+          "touch_later_or_absent": 67,
+          "high": [
+            55,
+            0,
+            5,
+            8
+          ],
+          "high_later_or_absent": 63,
+          "cmd": [
+            0,
+            68,
+            0,
+            0
+          ],
+          "cmd_later_or_absent": 0
+        },
+        "jump": {
+          "seen": 68,
+          "first8": 57,
+          "bins": [
+            0,
+            3,
+            54,
+            11,
+            0,
+            0
+          ],
+          "touch": [
+            31,
+            0,
+            0,
+            37
+          ],
+          "touch_later_or_absent": 68,
+          "high": [
+            55,
+            1,
+            4,
+            8
+          ],
+          "high_later_or_absent": 63,
+          "cmd": [
+            27,
+            21,
+            20,
+            0
+          ],
+          "cmd_later_or_absent": 27
+        }
+      }
+    },
+    "task0": {
+      "n": 80,
+      "loss_time": [
+        0,
+        2,
+        22,
+        42,
+        13,
+        1
+      ],
+      "win_time": [
+        0,
+        0,
+        0,
+        34,
+        46,
+        0
+      ],
+      "loss_first": 77.0,
+      "same": 0.0,
+      "win_first": 3.0,
+      "flag": 2.0,
+      "first": 41.0,
+      "before": 6.0,
+      "timing": {
+        "signal": {
+          "seen": 80,
+          "first8": 80,
+          "bins": [
+            0,
+            43,
+            37,
+            0,
+            0,
+            0
+          ],
+          "touch": [
+            73,
+            6,
+            0,
+            1
+          ],
+          "touch_later_or_absent": 74,
+          "high": [
+            58,
+            19,
+            3,
+            0
+          ],
+          "high_later_or_absent": 58,
+          "cmd": [
+            76,
+            0,
+            0,
+            4
+          ],
+          "cmd_later_or_absent": 80
+        },
+        "arm": {
+          "seen": 80,
+          "first8": 79,
+          "bins": [
+            0,
+            34,
+            45,
+            1,
+            0,
+            0
+          ],
+          "touch": [
+            67,
+            11,
+            1,
+            1
+          ],
+          "touch_later_or_absent": 68,
+          "high": [
+            53,
+            16,
+            11,
+            0
+          ],
+          "high_later_or_absent": 53,
+          "cmd": [
+            54,
+            22,
+            0,
+            4
+          ],
+          "cmd_later_or_absent": 58
+        },
+        "point": {
+          "seen": 80,
+          "first8": 80,
+          "bins": [
+            0,
+            35,
+            45,
+            0,
+            0,
+            0
+          ],
+          "touch": [
+            73,
+            4,
+            2,
+            1
+          ],
+          "touch_later_or_absent": 74,
+          "high": [
+            58,
+            15,
+            7,
+            0
+          ],
+          "high_later_or_absent": 58,
+          "cmd": [
+            76,
+            0,
+            0,
+            4
+          ],
+          "cmd_later_or_absent": 80
+        },
+        "obj": {
+          "seen": 80,
+          "first8": 80,
+          "bins": [
+            0,
+            36,
+            44,
+            0,
+            0,
+            0
+          ],
+          "touch": [
+            73,
+            5,
+            1,
+            1
+          ],
+          "touch_later_or_absent": 74,
+          "high": [
+            58,
+            16,
+            6,
+            0
+          ],
+          "high_later_or_absent": 58,
+          "cmd": [
+            75,
+            1,
+            0,
+            4
+          ],
+          "cmd_later_or_absent": 79
+        },
+        "hand": {
+          "seen": 80,
+          "first8": 79,
+          "bins": [
+            0,
+            20,
+            59,
+            1,
+            0,
+            0
+          ],
+          "touch": [
+            64,
+            13,
+            2,
+            1
+          ],
+          "touch_later_or_absent": 65,
+          "high": [
+            52,
+            11,
+            17,
+            0
+          ],
+          "high_later_or_absent": 52,
+          "cmd": [
+            29,
+            47,
+            0,
+            4
+          ],
+          "cmd_later_or_absent": 33
+        },
+        "grip": {
+          "seen": 80,
+          "first8": 78,
+          "bins": [
+            0,
+            29,
+            49,
+            2,
+            0,
+            0
+          ],
+          "touch": [
+            66,
+            11,
+            2,
+            1
+          ],
+          "touch_later_or_absent": 67,
+          "high": [
+            51,
+            13,
+            16,
+            0
+          ],
+          "high_later_or_absent": 51,
+          "cmd": [
+            42,
+            27,
+            7,
+            4
+          ],
+          "cmd_later_or_absent": 46
+        },
+        "force": {
+          "seen": 80,
+          "first8": 48,
+          "bins": [
+            0,
+            12,
+            36,
+            25,
+            7,
+            0
+          ],
+          "touch": [
+            35,
+            44,
+            0,
+            1
+          ],
+          "touch_later_or_absent": 36,
+          "high": [
+            0,
+            77,
+            3,
+            0
+          ],
+          "high_later_or_absent": 0,
+          "cmd": [
+            20,
+            7,
+            49,
+            4
+          ],
+          "cmd_later_or_absent": 24
+        },
+        "cmd": {
+          "seen": 76,
+          "first8": 75,
+          "bins": [
+            4,
+            0,
+            75,
+            1,
+            0,
+            0
+          ],
+          "touch": [
+            62,
+            10,
+            3,
+            5
+          ],
+          "touch_later_or_absent": 63,
+          "high": [
+            49,
+            6,
+            21,
+            4
+          ],
+          "high_later_or_absent": 49,
+          "cmd": [
+            0,
+            76,
+            0,
+            4
+          ],
+          "cmd_later_or_absent": 0
+        },
+        "jump": {
+          "seen": 80,
+          "first8": 79,
+          "bins": [
+            0,
+            16,
+            63,
+            1,
+            0,
+            0
+          ],
+          "touch": [
+            67,
+            10,
+            2,
+            1
+          ],
+          "touch_later_or_absent": 68,
+          "high": [
+            51,
+            11,
+            18,
+            0
+          ],
+          "high_later_or_absent": 51,
+          "cmd": [
+            41,
+            28,
+            7,
+            4
+          ],
+          "cmd_later_or_absent": 45
+        }
+      }
+    },
+    "task1": {
+      "n": 61,
+      "loss_time": [
+        0,
+        0,
+        3,
+        4,
+        53,
+        1
+      ],
+      "win_time": [
+        0,
+        0,
+        0,
+        0,
+        61,
+        0
+      ],
+      "loss_first": 41.0,
+      "same": 6.0,
+      "win_first": 14.0,
+      "flag": 6.0,
+      "first": 30.0,
+      "before": 7.0,
+      "timing": {
+        "signal": {
+          "seen": 61,
+          "first8": 61,
+          "bins": [
+            0,
+            21,
+            40,
+            0,
+            0,
+            0
+          ],
+          "touch": [
+            53,
+            0,
+            0,
+            8
+          ],
+          "touch_later_or_absent": 61,
+          "high": [
+            57,
+            2,
+            2,
+            0
+          ],
+          "high_later_or_absent": 57,
+          "cmd": [
+            61,
+            0,
+            0,
+            0
+          ],
+          "cmd_later_or_absent": 61
+        },
+        "arm": {
+          "seen": 61,
+          "first8": 55,
+          "bins": [
+            0,
+            17,
+            38,
+            6,
+            0,
+            0
+          ],
+          "touch": [
+            53,
+            0,
+            0,
+            8
+          ],
+          "touch_later_or_absent": 61,
+          "high": [
+            57,
+            1,
+            3,
+            0
+          ],
+          "high_later_or_absent": 57,
+          "cmd": [
+            47,
+            14,
+            0,
+            0
+          ],
+          "cmd_later_or_absent": 47
+        },
+        "point": {
+          "seen": 61,
+          "first8": 60,
+          "bins": [
+            0,
+            14,
+            46,
+            1,
+            0,
+            0
+          ],
+          "touch": [
+            53,
+            0,
+            0,
+            8
+          ],
+          "touch_later_or_absent": 61,
+          "high": [
+            57,
+            2,
+            2,
+            0
+          ],
+          "high_later_or_absent": 57,
+          "cmd": [
+            59,
+            2,
+            0,
+            0
+          ],
+          "cmd_later_or_absent": 59
+        },
+        "obj": {
+          "seen": 61,
+          "first8": 60,
+          "bins": [
+            0,
+            14,
+            46,
+            1,
+            0,
+            0
+          ],
+          "touch": [
+            53,
+            0,
+            0,
+            8
+          ],
+          "touch_later_or_absent": 61,
+          "high": [
+            57,
+            2,
+            2,
+            0
+          ],
+          "high_later_or_absent": 57,
+          "cmd": [
+            59,
+            2,
+            0,
+            0
+          ],
+          "cmd_later_or_absent": 59
+        },
+        "hand": {
+          "seen": 61,
+          "first8": 52,
+          "bins": [
+            0,
+            12,
+            40,
+            9,
+            0,
+            0
+          ],
+          "touch": [
+            53,
+            0,
+            0,
+            8
+          ],
+          "touch_later_or_absent": 61,
+          "high": [
+            57,
+            0,
+            4,
+            0
+          ],
+          "high_later_or_absent": 57,
+          "cmd": [
+            19,
+            42,
+            0,
+            0
+          ],
+          "cmd_later_or_absent": 19
+        },
+        "grip": {
+          "seen": 61,
+          "first8": 50,
+          "bins": [
+            0,
+            13,
+            37,
+            11,
+            0,
+            0
+          ],
+          "touch": [
+            53,
+            0,
+            0,
+            8
+          ],
+          "touch_later_or_absent": 61,
+          "high": [
+            57,
+            0,
+            4,
+            0
+          ],
+          "high_later_or_absent": 57,
+          "cmd": [
+            22,
+            21,
+            18,
+            0
+          ],
+          "cmd_later_or_absent": 22
+        },
+        "force": {
+          "seen": 61,
+          "first8": 9,
+          "bins": [
+            0,
+            2,
+            7,
+            18,
+            34,
+            0
+          ],
+          "touch": [
+            36,
+            17,
+            0,
+            8
+          ],
+          "touch_later_or_absent": 44,
+          "high": [
+            0,
+            59,
+            2,
+            0
+          ],
+          "high_later_or_absent": 0,
+          "cmd": [
+            4,
+            0,
+            57,
+            0
+          ],
+          "cmd_later_or_absent": 4
+        },
+        "cmd": {
+          "seen": 61,
+          "first8": 52,
+          "bins": [
+            0,
+            0,
+            52,
+            9,
+            0,
+            0
+          ],
+          "touch": [
+            53,
+            0,
+            0,
+            8
+          ],
+          "touch_later_or_absent": 61,
+          "high": [
+            57,
+            0,
+            4,
+            0
+          ],
+          "high_later_or_absent": 57,
+          "cmd": [
+            0,
+            61,
+            0,
+            0
+          ],
+          "cmd_later_or_absent": 0
+        },
+        "jump": {
+          "seen": 61,
+          "first8": 42,
+          "bins": [
+            0,
+            12,
+            30,
+            19,
+            0,
+            0
+          ],
+          "touch": [
+            53,
+            0,
+            0,
+            8
+          ],
+          "touch_later_or_absent": 61,
+          "high": [
+            57,
+            0,
+            4,
+            0
+          ],
+          "high_later_or_absent": 57,
+          "cmd": [
+            27,
+            11,
+            23,
+            0
+          ],
+          "cmd_later_or_absent": 27
+        }
+      }
+    },
+    "task2": {
+      "n": 45,
+      "loss_time": [
+        0,
+        0,
+        0,
+        6,
+        39,
+        0
+      ],
+      "win_time": [
+        0,
+        0,
+        0,
+        0,
+        45,
+        0
+      ],
+      "loss_first": 35.0,
+      "same": 3.0,
+      "win_first": 7.0,
+      "flag": 3.0,
+      "first": 27.0,
+      "before": 6.0,
+      "timing": {
+        "signal": {
+          "seen": 45,
+          "first8": 45,
+          "bins": [
+            0,
+            19,
+            26,
+            0,
+            0,
+            0
+          ],
+          "touch": [
+            39,
+            2,
+            1,
+            3
+          ],
+          "touch_later_or_absent": 42,
+          "high": [
+            42,
+            2,
+            1,
+            0
+          ],
+          "high_later_or_absent": 42,
+          "cmd": [
+            45,
+            0,
+            0,
+            0
+          ],
+          "cmd_later_or_absent": 45
+        },
+        "arm": {
+          "seen": 45,
+          "first8": 45,
+          "bins": [
+            0,
+            16,
+            29,
+            0,
+            0,
+            0
+          ],
+          "touch": [
+            39,
+            1,
+            2,
+            3
+          ],
+          "touch_later_or_absent": 42,
+          "high": [
+            41,
+            2,
+            2,
+            0
+          ],
+          "high_later_or_absent": 41,
+          "cmd": [
+            34,
+            11,
+            0,
+            0
+          ],
+          "cmd_later_or_absent": 34
+        },
+        "point": {
+          "seen": 45,
+          "first8": 45,
+          "bins": [
+            0,
+            15,
+            30,
+            0,
+            0,
+            0
+          ],
+          "touch": [
+            39,
+            1,
+            2,
+            3
+          ],
+          "touch_later_or_absent": 42,
+          "high": [
+            42,
+            1,
+            2,
+            0
+          ],
+          "high_later_or_absent": 42,
+          "cmd": [
+            45,
+            0,
+            0,
+            0
+          ],
+          "cmd_later_or_absent": 45
+        },
+        "obj": {
+          "seen": 45,
+          "first8": 45,
+          "bins": [
+            0,
+            15,
+            30,
+            0,
+            0,
+            0
+          ],
+          "touch": [
+            39,
+            1,
+            2,
+            3
+          ],
+          "touch_later_or_absent": 42,
+          "high": [
+            42,
+            1,
+            2,
+            0
+          ],
+          "high_later_or_absent": 42,
+          "cmd": [
+            45,
+            0,
+            0,
+            0
+          ],
+          "cmd_later_or_absent": 45
+        },
+        "hand": {
+          "seen": 45,
+          "first8": 44,
+          "bins": [
+            0,
+            10,
+            34,
+            1,
+            0,
+            0
+          ],
+          "touch": [
+            39,
+            1,
+            2,
+            3
+          ],
+          "touch_later_or_absent": 42,
+          "high": [
+            41,
+            2,
+            2,
+            0
+          ],
+          "high_later_or_absent": 41,
+          "cmd": [
+            18,
+            27,
+            0,
+            0
+          ],
+          "cmd_later_or_absent": 18
+        },
+        "grip": {
+          "seen": 45,
+          "first8": 44,
+          "bins": [
+            0,
+            16,
+            28,
+            1,
+            0,
+            0
+          ],
+          "touch": [
+            39,
+            1,
+            2,
+            3
+          ],
+          "touch_later_or_absent": 42,
+          "high": [
+            41,
+            2,
+            2,
+            0
+          ],
+          "high_later_or_absent": 41,
+          "cmd": [
+            22,
+            19,
+            4,
+            0
+          ],
+          "cmd_later_or_absent": 22
+        },
+        "force": {
+          "seen": 45,
+          "first8": 7,
+          "bins": [
+            0,
+            2,
+            5,
+            11,
+            27,
+            0
+          ],
+          "touch": [
+            31,
+            10,
+            1,
+            3
+          ],
+          "touch_later_or_absent": 34,
+          "high": [
+            0,
+            44,
+            1,
+            0
+          ],
+          "high_later_or_absent": 0,
+          "cmd": [
+            2,
+            1,
+            42,
+            0
+          ],
+          "cmd_later_or_absent": 2
+        },
+        "cmd": {
+          "seen": 45,
+          "first8": 43,
+          "bins": [
+            0,
+            0,
+            43,
+            2,
+            0,
+            0
+          ],
+          "touch": [
+            39,
+            0,
+            3,
+            3
+          ],
+          "touch_later_or_absent": 42,
+          "high": [
+            41,
+            1,
+            3,
+            0
+          ],
+          "high_later_or_absent": 41,
+          "cmd": [
+            0,
+            45,
+            0,
+            0
+          ],
+          "cmd_later_or_absent": 0
+        },
+        "jump": {
+          "seen": 45,
+          "first8": 41,
+          "bins": [
+            0,
+            9,
+            32,
+            4,
+            0,
+            0
+          ],
+          "touch": [
+            39,
+            0,
+            3,
+            3
+          ],
+          "touch_later_or_absent": 42,
+          "high": [
+            41,
+            1,
+            3,
+            0
+          ],
+          "high_later_or_absent": 41,
+          "cmd": [
+            21,
+            16,
+            8,
+            0
+          ],
+          "cmd_later_or_absent": 21
+        }
+      }
+    },
+    "task3": {
+      "n": 34,
+      "loss_time": [
+        0,
+        0,
+        1,
+        1,
+        32,
+        0
+      ],
+      "win_time": [
+        0,
+        0,
+        0,
+        0,
+        34,
+        0
+      ],
+      "loss_first": 27.0,
+      "same": 2.0,
+      "win_first": 5.0,
+      "flag": 6.0,
+      "first": 16.0,
+      "before": 7.0,
+      "timing": {
+        "signal": {
+          "seen": 34,
+          "first8": 34,
+          "bins": [
+            0,
+            12,
+            22,
+            0,
+            0,
+            0
+          ],
+          "touch": [
+            30,
+            0,
+            0,
+            4
+          ],
+          "touch_later_or_absent": 34,
+          "high": [
+            28,
+            5,
+            1,
+            0
+          ],
+          "high_later_or_absent": 28,
+          "cmd": [
+            34,
+            0,
+            0,
+            0
+          ],
+          "cmd_later_or_absent": 34
+        },
+        "arm": {
+          "seen": 34,
+          "first8": 30,
+          "bins": [
+            0,
+            7,
+            23,
+            4,
+            0,
+            0
+          ],
+          "touch": [
+            30,
+            0,
+            0,
+            4
+          ],
+          "touch_later_or_absent": 34,
+          "high": [
+            28,
+            1,
+            5,
+            0
+          ],
+          "high_later_or_absent": 28,
+          "cmd": [
+            22,
+            12,
+            0,
+            0
+          ],
+          "cmd_later_or_absent": 22
+        },
+        "point": {
+          "seen": 34,
+          "first8": 34,
+          "bins": [
+            0,
+            10,
+            24,
+            0,
+            0,
+            0
+          ],
+          "touch": [
+            30,
+            0,
+            0,
+            4
+          ],
+          "touch_later_or_absent": 34,
+          "high": [
+            28,
+            4,
+            2,
+            0
+          ],
+          "high_later_or_absent": 28,
+          "cmd": [
+            34,
+            0,
+            0,
+            0
+          ],
+          "cmd_later_or_absent": 34
+        },
+        "obj": {
+          "seen": 34,
+          "first8": 34,
+          "bins": [
+            0,
+            10,
+            24,
+            0,
+            0,
+            0
+          ],
+          "touch": [
+            30,
+            0,
+            0,
+            4
+          ],
+          "touch_later_or_absent": 34,
+          "high": [
+            28,
+            4,
+            2,
+            0
+          ],
+          "high_later_or_absent": 28,
+          "cmd": [
+            34,
+            0,
+            0,
+            0
+          ],
+          "cmd_later_or_absent": 34
+        },
+        "hand": {
+          "seen": 34,
+          "first8": 29,
+          "bins": [
+            0,
+            3,
+            26,
+            5,
+            0,
+            0
+          ],
+          "touch": [
+            30,
+            0,
+            0,
+            4
+          ],
+          "touch_later_or_absent": 34,
+          "high": [
+            28,
+            0,
+            6,
+            0
+          ],
+          "high_later_or_absent": 28,
+          "cmd": [
+            8,
+            26,
+            0,
+            0
+          ],
+          "cmd_later_or_absent": 8
+        },
+        "grip": {
+          "seen": 34,
+          "first8": 29,
+          "bins": [
+            0,
+            5,
+            24,
+            5,
+            0,
+            0
+          ],
+          "touch": [
+            30,
+            0,
+            0,
+            4
+          ],
+          "touch_later_or_absent": 34,
+          "high": [
+            28,
+            0,
+            6,
+            0
+          ],
+          "high_later_or_absent": 28,
+          "cmd": [
+            13,
+            17,
+            4,
+            0
+          ],
+          "cmd_later_or_absent": 13
+        },
+        "force": {
+          "seen": 34,
+          "first8": 7,
+          "bins": [
+            0,
+            4,
+            3,
+            5,
+            22,
+            0
+          ],
+          "touch": [
+            26,
+            4,
+            0,
+            4
+          ],
+          "touch_later_or_absent": 30,
+          "high": [
+            0,
+            33,
+            1,
+            0
+          ],
+          "high_later_or_absent": 0,
+          "cmd": [
+            6,
+            1,
+            27,
+            0
+          ],
+          "cmd_later_or_absent": 6
+        },
+        "cmd": {
+          "seen": 34,
+          "first8": 29,
+          "bins": [
+            0,
+            0,
+            29,
+            5,
+            0,
+            0
+          ],
+          "touch": [
+            30,
+            0,
+            0,
+            4
+          ],
+          "touch_later_or_absent": 34,
+          "high": [
+            27,
+            1,
+            6,
+            0
+          ],
+          "high_later_or_absent": 27,
+          "cmd": [
+            0,
+            34,
+            0,
+            0
+          ],
+          "cmd_later_or_absent": 0
+        },
+        "jump": {
+          "seen": 34,
+          "first8": 25,
+          "bins": [
+            0,
+            1,
+            24,
+            9,
+            0,
+            0
+          ],
+          "touch": [
+            29,
+            1,
+            0,
+            4
+          ],
+          "touch_later_or_absent": 33,
+          "high": [
+            27,
+            1,
+            6,
+            0
+          ],
+          "high_later_or_absent": 27,
+          "cmd": [
+            10,
+            9,
+            15,
+            0
+          ],
+          "cmd_later_or_absent": 10
+        }
+      }
+    },
+    "task4": {
+      "n": 168,
+      "loss_time": [
+        0,
+        0,
+        9,
+        36,
+        118,
+        5
+      ],
+      "win_time": [
+        0,
+        0,
+        0,
+        3,
+        148,
+        17
+      ],
+      "loss_first": 149.0,
+      "same": 2.0,
+      "win_first": 17.0,
+      "flag": 0.0,
+      "first": 85.0,
+      "before": 8.0,
+      "timing": {
+        "signal": {
+          "seen": 168,
+          "first8": 168,
+          "bins": [
+            0,
+            65,
+            103,
+            0,
+            0,
+            0
+          ],
+          "touch": [
+            161,
+            4,
+            0,
+            3
+          ],
+          "touch_later_or_absent": 164,
+          "high": [
+            145,
+            19,
+            4,
+            0
+          ],
+          "high_later_or_absent": 145,
+          "cmd": [
+            168,
+            0,
+            0,
+            0
+          ],
+          "cmd_later_or_absent": 168
+        },
+        "arm": {
+          "seen": 168,
+          "first8": 160,
+          "bins": [
+            0,
+            48,
+            112,
+            8,
+            0,
+            0
+          ],
+          "touch": [
+            159,
+            4,
+            2,
+            3
+          ],
+          "touch_later_or_absent": 162,
+          "high": [
+            143,
+            10,
+            15,
+            0
+          ],
+          "high_later_or_absent": 143,
+          "cmd": [
+            127,
+            41,
+            0,
+            0
+          ],
+          "cmd_later_or_absent": 127
+        },
+        "point": {
+          "seen": 168,
+          "first8": 168,
+          "bins": [
+            0,
+            47,
+            121,
+            0,
+            0,
+            0
+          ],
+          "touch": [
+            159,
+            4,
+            2,
+            3
+          ],
+          "touch_later_or_absent": 162,
+          "high": [
+            142,
+            12,
+            14,
+            0
+          ],
+          "high_later_or_absent": 142,
+          "cmd": [
+            168,
+            0,
+            0,
+            0
+          ],
+          "cmd_later_or_absent": 168
+        },
+        "obj": {
+          "seen": 168,
+          "first8": 168,
+          "bins": [
+            0,
+            46,
+            122,
+            0,
+            0,
+            0
+          ],
+          "touch": [
+            159,
+            4,
+            2,
+            3
+          ],
+          "touch_later_or_absent": 162,
+          "high": [
+            142,
+            12,
+            14,
+            0
+          ],
+          "high_later_or_absent": 142,
+          "cmd": [
+            167,
+            1,
+            0,
+            0
+          ],
+          "cmd_later_or_absent": 167
+        },
+        "hand": {
+          "seen": 168,
+          "first8": 157,
+          "bins": [
+            0,
+            25,
+            132,
+            11,
+            0,
+            0
+          ],
+          "touch": [
+            155,
+            7,
+            3,
+            3
+          ],
+          "touch_later_or_absent": 158,
+          "high": [
+            135,
+            8,
+            25,
+            0
+          ],
+          "high_later_or_absent": 135,
+          "cmd": [
+            50,
+            117,
+            1,
+            0
+          ],
+          "cmd_later_or_absent": 50
+        },
+        "grip": {
+          "seen": 168,
+          "first8": 155,
+          "bins": [
+            0,
+            44,
+            111,
+            13,
+            0,
+            0
+          ],
+          "touch": [
+            157,
+            6,
+            2,
+            3
+          ],
+          "touch_later_or_absent": 160,
+          "high": [
+            139,
+            11,
+            18,
+            0
+          ],
+          "high_later_or_absent": 139,
+          "cmd": [
+            77,
+            64,
+            27,
+            0
+          ],
+          "cmd_later_or_absent": 77
+        },
+        "force": {
+          "seen": 168,
+          "first8": 36,
+          "bins": [
+            0,
+            9,
+            27,
+            37,
+            95,
+            0
+          ],
+          "touch": [
+            91,
+            74,
+            0,
+            3
+          ],
+          "touch_later_or_absent": 94,
+          "high": [
+            0,
+            164,
+            4,
+            0
+          ],
+          "high_later_or_absent": 0,
+          "cmd": [
+            31,
+            2,
+            135,
+            0
+          ],
+          "cmd_later_or_absent": 31
+        },
+        "cmd": {
+          "seen": 168,
+          "first8": 156,
+          "bins": [
+            0,
+            0,
+            156,
+            12,
+            0,
+            0
+          ],
+          "touch": [
+            154,
+            4,
+            7,
+            3
+          ],
+          "touch_later_or_absent": 157,
+          "high": [
+            135,
+            2,
+            31,
+            0
+          ],
+          "high_later_or_absent": 135,
+          "cmd": [
+            0,
+            168,
+            0,
+            0
+          ],
+          "cmd_later_or_absent": 0
+        },
+        "jump": {
+          "seen": 168,
+          "first8": 145,
+          "bins": [
+            0,
+            23,
+            122,
+            23,
+            0,
+            0
+          ],
+          "touch": [
+            155,
+            7,
+            3,
+            3
+          ],
+          "touch_later_or_absent": 158,
+          "high": [
+            135,
+            10,
+            23,
+            0
+          ],
+          "high_later_or_absent": 135,
+          "cmd": [
+            82,
+            44,
+            42,
+            0
+          ],
+          "cmd_later_or_absent": 82
+        }
+      }
+    },
+    "side0": {
+      "n": 189,
+      "loss_time": [
+        0,
+        1,
+        20,
+        37,
+        127,
+        4
+      ],
+      "win_time": [
+        0,
+        0,
+        0,
+        17,
+        166,
+        6
+      ],
+      "loss_first": 161.0,
+      "same": 4.0,
+      "win_first": 24.0,
+      "flag": 6.0,
+      "first": 0.0,
+      "before": 7.0,
+      "timing": {
+        "signal": {
+          "seen": 189,
+          "first8": 189,
+          "bins": [
+            0,
+            76,
+            113,
+            0,
+            0,
+            0
+          ],
+          "touch": [
+            174,
+            4,
+            0,
+            11
+          ],
+          "touch_later_or_absent": 185,
+          "high": [
+            161,
+            22,
+            6,
+            0
+          ],
+          "high_later_or_absent": 161,
+          "cmd": [
+            187,
+            0,
+            0,
+            2
+          ],
+          "cmd_later_or_absent": 189
+        },
+        "arm": {
+          "seen": 189,
+          "first8": 179,
+          "bins": [
+            0,
+            59,
+            120,
+            10,
+            0,
+            0
+          ],
+          "touch": [
+            168,
+            9,
+            1,
+            11
+          ],
+          "touch_later_or_absent": 179,
+          "high": [
+            155,
+            15,
+            19,
+            0
+          ],
+          "high_later_or_absent": 155,
+          "cmd": [
+            138,
+            49,
+            0,
+            2
+          ],
+          "cmd_later_or_absent": 140
+        },
+        "point": {
+          "seen": 189,
+          "first8": 189,
+          "bins": [
+            0,
+            61,
+            128,
+            0,
+            0,
+            0
+          ],
+          "touch": [
+            173,
+            4,
+            1,
+            11
+          ],
+          "touch_later_or_absent": 184,
+          "high": [
+            160,
+            17,
+            12,
+            0
+          ],
+          "high_later_or_absent": 160,
+          "cmd": [
+            187,
+            0,
+            0,
+            2
+          ],
+          "cmd_later_or_absent": 189
+        },
+        "obj": {
+          "seen": 189,
+          "first8": 189,
+          "bins": [
+            0,
+            61,
+            128,
+            0,
+            0,
+            0
+          ],
+          "touch": [
+            173,
+            4,
+            1,
+            11
+          ],
+          "touch_later_or_absent": 184,
+          "high": [
+            160,
+            17,
+            12,
+            0
+          ],
+          "high_later_or_absent": 160,
+          "cmd": [
+            187,
+            0,
+            0,
+            2
+          ],
+          "cmd_later_or_absent": 189
+        },
+        "hand": {
+          "seen": 189,
+          "first8": 176,
+          "bins": [
+            0,
+            36,
+            140,
+            13,
+            0,
+            0
+          ],
+          "touch": [
+            163,
+            14,
+            1,
+            11
+          ],
+          "touch_later_or_absent": 174,
+          "high": [
+            150,
+            13,
+            26,
+            0
+          ],
+          "high_later_or_absent": 150,
+          "cmd": [
+            68,
+            118,
+            1,
+            2
+          ],
+          "cmd_later_or_absent": 70
+        },
+        "grip": {
+          "seen": 189,
+          "first8": 172,
+          "bins": [
+            0,
+            52,
+            120,
+            17,
+            0,
+            0
+          ],
+          "touch": [
+            165,
+            12,
+            1,
+            11
+          ],
+          "touch_later_or_absent": 176,
+          "high": [
+            152,
+            15,
+            22,
+            0
+          ],
+          "high_later_or_absent": 152,
+          "cmd": [
+            87,
+            69,
+            31,
+            2
+          ],
+          "cmd_later_or_absent": 89
+        },
+        "force": {
+          "seen": 189,
+          "first8": 52,
+          "bins": [
+            0,
+            14,
+            38,
+            44,
+            93,
+            0
+          ],
+          "touch": [
+            109,
+            69,
+            0,
+            11
+          ],
+          "touch_later_or_absent": 120,
+          "high": [
+            0,
+            183,
+            6,
+            0
+          ],
+          "high_later_or_absent": 0,
+          "cmd": [
+            32,
+            6,
+            149,
+            2
+          ],
+          "cmd_later_or_absent": 34
+        },
+        "cmd": {
+          "seen": 187,
+          "first8": 174,
+          "bins": [
+            2,
+            0,
+            174,
+            13,
+            0,
+            0
+          ],
+          "touch": [
+            161,
+            10,
+            5,
+            13
+          ],
+          "touch_later_or_absent": 172,
+          "high": [
+            149,
+            5,
+            33,
+            2
+          ],
+          "high_later_or_absent": 149,
+          "cmd": [
+            0,
+            187,
+            0,
+            2
+          ],
+          "cmd_later_or_absent": 0
+        },
+        "jump": {
+          "seen": 189,
+          "first8": 157,
+          "bins": [
+            0,
+            30,
+            127,
+            32,
+            0,
+            0
+          ],
+          "touch": [
+            166,
+            11,
+            1,
+            11
+          ],
+          "touch_later_or_absent": 177,
+          "high": [
+            151,
+            14,
+            24,
+            0
+          ],
+          "high_later_or_absent": 151,
+          "cmd": [
+            94,
+            47,
+            46,
+            2
+          ],
+          "cmd_later_or_absent": 96
+        }
+      }
+    },
+    "side1": {
+      "n": 199,
+      "loss_time": [
+        0,
+        1,
+        15,
+        52,
+        128,
+        3
+      ],
+      "win_time": [
+        0,
+        0,
+        0,
+        20,
+        168,
+        11
+      ],
+      "loss_first": 168.0,
+      "same": 9.0,
+      "win_first": 22.0,
+      "flag": 11.0,
+      "first": 199.0,
+      "before": 8.0,
+      "timing": {
+        "signal": {
+          "seen": 199,
+          "first8": 199,
+          "bins": [
+            0,
+            84,
+            115,
+            0,
+            0,
+            0
+          ],
+          "touch": [
+            182,
+            8,
+            1,
+            8
+          ],
+          "touch_later_or_absent": 190,
+          "high": [
+            169,
+            25,
+            5,
+            0
+          ],
+          "high_later_or_absent": 169,
+          "cmd": [
+            197,
+            0,
+            0,
+            2
+          ],
+          "cmd_later_or_absent": 199
+        },
+        "arm": {
+          "seen": 199,
+          "first8": 190,
+          "bins": [
+            0,
+            63,
+            127,
+            9,
+            0,
+            0
+          ],
+          "touch": [
+            180,
+            7,
+            4,
+            8
+          ],
+          "touch_later_or_absent": 188,
+          "high": [
+            167,
+            15,
+            17,
+            0
+          ],
+          "high_later_or_absent": 167,
+          "cmd": [
+            146,
+            51,
+            0,
+            2
+          ],
+          "cmd_later_or_absent": 148
+        },
+        "point": {
+          "seen": 199,
+          "first8": 198,
+          "bins": [
+            0,
+            60,
+            138,
+            1,
+            0,
+            0
+          ],
+          "touch": [
+            181,
+            5,
+            5,
+            8
+          ],
+          "touch_later_or_absent": 189,
+          "high": [
+            167,
+            17,
+            15,
+            0
+          ],
+          "high_later_or_absent": 167,
+          "cmd": [
+            195,
+            2,
+            0,
+            2
+          ],
+          "cmd_later_or_absent": 197
+        },
+        "obj": {
+          "seen": 199,
+          "first8": 198,
+          "bins": [
+            0,
+            60,
+            138,
+            1,
+            0,
+            0
+          ],
+          "touch": [
+            181,
+            6,
+            4,
+            8
+          ],
+          "touch_later_or_absent": 189,
+          "high": [
+            167,
+            18,
+            14,
+            0
+          ],
+          "high_later_or_absent": 167,
+          "cmd": [
+            193,
+            4,
+            0,
+            2
+          ],
+          "cmd_later_or_absent": 195
+        },
+        "hand": {
+          "seen": 199,
+          "first8": 185,
+          "bins": [
+            0,
+            34,
+            151,
+            14,
+            0,
+            0
+          ],
+          "touch": [
+            178,
+            7,
+            6,
+            8
+          ],
+          "touch_later_or_absent": 186,
+          "high": [
+            163,
+            8,
+            28,
+            0
+          ],
+          "high_later_or_absent": 163,
+          "cmd": [
+            56,
+            141,
+            0,
+            2
+          ],
+          "cmd_later_or_absent": 58
+        },
+        "grip": {
+          "seen": 199,
+          "first8": 184,
+          "bins": [
+            0,
+            55,
+            129,
+            15,
+            0,
+            0
+          ],
+          "touch": [
+            180,
+            6,
+            5,
+            8
+          ],
+          "touch_later_or_absent": 188,
+          "high": [
+            164,
+            11,
+            24,
+            0
+          ],
+          "high_later_or_absent": 164,
+          "cmd": [
+            89,
+            79,
+            29,
+            2
+          ],
+          "cmd_later_or_absent": 91
+        },
+        "force": {
+          "seen": 199,
+          "first8": 55,
+          "bins": [
+            0,
+            15,
+            40,
+            52,
+            92,
+            0
+          ],
+          "touch": [
+            110,
+            80,
+            1,
+            8
+          ],
+          "touch_later_or_absent": 118,
+          "high": [
+            0,
+            194,
+            5,
+            0
+          ],
+          "high_later_or_absent": 0,
+          "cmd": [
+            31,
+            5,
+            161,
+            2
+          ],
+          "cmd_later_or_absent": 33
+        },
+        "cmd": {
+          "seen": 197,
+          "first8": 181,
+          "bins": [
+            2,
+            0,
+            181,
+            16,
+            0,
+            0
+          ],
+          "touch": [
+            177,
+            4,
+            8,
+            10
+          ],
+          "touch_later_or_absent": 185,
+          "high": [
+            160,
+            5,
+            32,
+            2
+          ],
+          "high_later_or_absent": 160,
+          "cmd": [
+            0,
+            197,
+            0,
+            2
+          ],
+          "cmd_later_or_absent": 0
+        },
+        "jump": {
+          "seen": 199,
+          "first8": 175,
+          "bins": [
+            0,
+            31,
+            144,
+            24,
+            0,
+            0
+          ],
+          "touch": [
+            177,
+            7,
+            7,
+            8
+          ],
+          "touch_later_or_absent": 185,
+          "high": [
+            160,
+            9,
+            30,
+            0
+          ],
+          "high_later_or_absent": 160,
+          "cmd": [
+            87,
+            61,
+            49,
+            2
+          ],
+          "cmd_later_or_absent": 89
+        }
+      }
+    }
+  },
+  "bands": {
+    "force": {
+      "n": 388,
+      "grid": [
+        [
+          31,
+          74,
+          18,
+          5
+        ],
+        [
+          36,
+          91,
+          18,
+          6
+        ],
+        [
+          30,
+          47,
+          7,
+          1
+        ],
+        [
+          4,
+          18,
+          1,
+          1
+        ]
+      ],
+      "missing": 46,
+      "common": 342,
+      "same_time": [
+        276,
+        38,
+        17,
+        11
+      ],
+      "delta": [
+        5,
+        16,
+        44,
+        277
+      ],
+      "gap": [
+        5,
+        21,
+        169,
+        193
+      ],
+      "trigger_step": 303,
+      "flag": 17,
+      "safe_before": 46,
+      "first_take": 189,
+      "no_change": 4
+    },
+    "first": {
+      "n": 2,
+      "grid": [
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "missing": 0,
+      "common": 2,
+      "same_time": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "delta": [
+        0,
+        2,
+        0,
+        0
+      ],
+      "gap": [
+        0,
+        2,
+        0,
+        0
+      ],
+      "trigger_step": 2,
+      "flag": 0,
+      "safe_before": 0,
+      "first_take": 1,
+      "no_change": 2
+    },
+    "later": {
+      "n": 386,
+      "grid": [
+        [
+          31,
+          74,
+          17,
+          5
+        ],
+        [
+          36,
+          91,
+          18,
+          5
+        ],
+        [
+          30,
+          47,
+          7,
+          1
+        ],
+        [
+          4,
+          18,
+          1,
+          1
+        ]
+      ],
+      "missing": 46,
+      "common": 340,
+      "same_time": [
+        276,
+        38,
+        16,
+        10
+      ],
+      "delta": [
+        5,
+        14,
+        44,
+        277
+      ],
+      "gap": [
+        5,
+        19,
+        169,
+        193
+      ],
+      "trigger_step": 301,
+      "flag": 17,
+      "safe_before": 46,
+      "first_take": 188,
+      "no_change": 2
+    },
+    "task0": {
+      "n": 80,
+      "grid": [
+        [
+          2,
+          12,
+          6,
+          3
+        ],
+        [
+          1,
+          13,
+          8,
+          4
+        ],
+        [
+          4,
+          14,
+          4,
+          1
+        ],
+        [
+          0,
+          6,
+          1,
+          1
+        ]
+      ],
+      "missing": 3,
+      "common": 77,
+      "same_time": [
+        46,
+        13,
+        10,
+        8
+      ],
+      "delta": [
+        3,
+        9,
+        11,
+        54
+      ],
+      "gap": [
+        3,
+        9,
+        34,
+        34
+      ],
+      "trigger_step": 58,
+      "flag": 2,
+      "safe_before": 3,
+      "first_take": 39,
+      "no_change": 4
+    },
+    "task1": {
+      "n": 61,
+      "grid": [
+        [
+          8,
+          6,
+          1,
+          0
+        ],
+        [
+          8,
+          16,
+          1,
+          0
+        ],
+        [
+          12,
+          5,
+          1,
+          0
+        ],
+        [
+          1,
+          2,
+          0,
+          0
+        ]
+      ],
+      "missing": 14,
+      "common": 47,
+      "same_time": [
+        42,
+        5,
+        0,
+        0
+      ],
+      "delta": [
+        0,
+        0,
+        6,
+        41
+      ],
+      "gap": [
+        0,
+        0,
+        17,
+        44
+      ],
+      "trigger_step": 48,
+      "flag": 6,
+      "safe_before": 14,
+      "first_take": 31,
+      "no_change": 0
+    },
+    "task2": {
+      "n": 45,
+      "grid": [
+        [
+          10,
+          8,
+          0,
+          0
+        ],
+        [
+          10,
+          8,
+          1,
+          0
+        ],
+        [
+          2,
+          4,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0
+        ]
+      ],
+      "missing": 7,
+      "common": 38,
+      "same_time": [
+        32,
+        6,
+        0,
+        0
+      ],
+      "delta": [
+        0,
+        0,
+        6,
+        32
+      ],
+      "gap": [
+        0,
+        0,
+        17,
+        28
+      ],
+      "trigger_step": 33,
+      "flag": 3,
+      "safe_before": 7,
+      "first_take": 18,
+      "no_change": 0
+    },
+    "task3": {
+      "n": 34,
+      "grid": [
+        [
+          6,
+          3,
+          0,
+          0
+        ],
+        [
+          8,
+          3,
+          0,
+          1
+        ],
+        [
+          10,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          0
+        ]
+      ],
+      "missing": 5,
+      "common": 29,
+      "same_time": [
+        28,
+        0,
+        0,
+        1
+      ],
+      "delta": [
+        0,
+        1,
+        3,
+        25
+      ],
+      "gap": [
+        0,
+        1,
+        6,
+        27
+      ],
+      "trigger_step": 31,
+      "flag": 6,
+      "safe_before": 5,
+      "first_take": 18,
+      "no_change": 0
+    },
+    "task4": {
+      "n": 168,
+      "grid": [
+        [
+          5,
+          45,
+          11,
+          2
+        ],
+        [
+          9,
+          51,
+          8,
+          1
+        ],
+        [
+          2,
+          23,
+          2,
+          0
+        ],
+        [
+          0,
+          9,
+          0,
+          0
+        ]
+      ],
+      "missing": 17,
+      "common": 151,
+      "same_time": [
+        128,
+        14,
+        7,
+        2
+      ],
+      "delta": [
+        2,
+        6,
+        18,
+        125
+      ],
+      "gap": [
+        2,
+        11,
+        95,
+        60
+      ],
+      "trigger_step": 133,
+      "flag": 0,
+      "safe_before": 17,
+      "first_take": 83,
+      "no_change": 0
+    },
+    "side0": {
+      "n": 189,
+      "grid": [
+        [
+          16,
+          35,
+          8,
+          3
+        ],
+        [
+          21,
+          44,
+          7,
+          3
+        ],
+        [
+          14,
+          19,
+          6,
+          1
+        ],
+        [
+          1,
+          10,
+          0,
+          1
+        ]
+      ],
+      "missing": 24,
+      "common": 165,
+      "same_time": [
+        136,
+        16,
+        7,
+        6
+      ],
+      "delta": [
+        3,
+        6,
+        22,
+        134
+      ],
+      "gap": [
+        3,
+        9,
+        82,
+        95
+      ],
+      "trigger_step": 146,
+      "flag": 6,
+      "safe_before": 24,
+      "first_take": 189,
+      "no_change": 2
+    },
+    "side1": {
+      "n": 199,
+      "grid": [
+        [
+          15,
+          39,
+          10,
+          2
+        ],
+        [
+          15,
+          47,
+          11,
+          3
+        ],
+        [
+          16,
+          28,
+          1,
+          0
+        ],
+        [
+          3,
+          8,
+          1,
+          0
+        ]
+      ],
+      "missing": 22,
+      "common": 177,
+      "same_time": [
+        140,
+        22,
+        10,
+        5
+      ],
+      "delta": [
+        2,
+        10,
+        22,
+        143
+      ],
+      "gap": [
+        2,
+        12,
+        87,
+        98
+      ],
+      "trigger_step": 157,
+      "flag": 11,
+      "safe_before": 22,
+      "first_take": 0,
+      "no_change": 2
+    }
+  }
+}
