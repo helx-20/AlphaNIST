@@ -7,7 +7,7 @@ from case_replay import source,KEY,EVAL,PREVIOUS,MODEL,COLS,INITIAL,AUX,MODES,di
 from case_original import classify,FLAGS,win
 from pose_check import metrics,safety
 
-COLLECTOR='ad468eaf183c527620ab151b964694052b20b04b470dddc5d1c86a87db0b986a'
+COLLECTOR='48a28ea787bdade7f88f66342d941f4817196c9bd6b529e3a7b0646e184ffbd8'
 
 
 def validate(q,row,mode):
@@ -59,7 +59,7 @@ def require_same(row,old,mode):
 def batches(root,seed,mode):
     folder,_,_,record,bank=source(root,seed,1,mode)
     orig=json.loads((folder/(KEY+'.json')).read_bytes())
-    key='case119'+mode
+    key='case119b'+mode
     base=root/key/str(seed)
     new=base/(key+'.json')
     r=json.loads(new.read_bytes())

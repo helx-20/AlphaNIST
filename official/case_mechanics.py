@@ -6,7 +6,7 @@ from case_replay import EVAL,FIVE,COLS,AUX,INITIAL,PREVIOUS,Observer,digest
 
 BASE=Path(__file__).resolve().parent
 BANK='7b956cb0825e03b34334a2fb22e755da6a4b03bc908b2db01a630fb32d00f1b4'
-READER='ad468eaf183c527620ab151b964694052b20b04b470dddc5d1c86a87db0b986a'
+READER='48a28ea787bdade7f88f66342d941f4817196c9bd6b529e3a7b0646e184ffbd8'
 KEYS=('solver_fault','abnormal','assembly_contact_force','oob','success','time_out')
 N=262144
 INIT=8192

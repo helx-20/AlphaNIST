@@ -47,12 +47,12 @@ def before(env):
     euler=torch.stack([mu.wrap_to_pi(v) for v in mu.euler_xyz_from_quat(rq)],1)
     org=env.scene.env_origins
     arm=[robot.joint_names.index(f'panda_joint{i}') for i in range(1,8)]
-    limit=robot.data.soft_joint_vel_limits.torch[:,arm]
-    assert len(fingers)==2 and (limit>0).all() and limit.isfinite().all()
+    # The actuator materializes its soft limits during the first action.
+    assert len(fingers)==2 and len(arm)==7
     p=torch.cat((rp,euler,delta,robot.data.joint_pos.torch[:,fingers].mean(1,keepdim=True),
                  obj.data.root_pos_w.torch-getattr(org,'torch',org)),1)
     assert p.shape==(2560,len(INITIAL)) and p.isfinite().all()
-    return p,arm,limit
+    return p,arm,None
 
 
 class Observer(prev.Observer):
@@ -65,7 +65,14 @@ class Observer(prev.Observer):
 
     def record(self,f,local,fail):
         import torch
-        q=self.env.scene['robot'].data.joint_vel.torch[:,self.arm]/self.limit
+        robot=self.env.scene['robot']
+        active=robot.data.soft_joint_vel_limits.torch[:,self.arm]
+        if self.i==0:
+            assert (active>0).all() and active.isfinite().all(),active[0]
+            self.limit=active.clone()
+        else:
+            torch._assert_async((active==self.limit).all(),'changed soft velocity limits')
+        q=robot.data.joint_vel.torch[:,self.arm]/active
         self.meta[self.i].copy_(torch.cat((q,f['act']),1))
         return super().record(f,local,fail)
 
@@ -139,7 +146,7 @@ def replay():
     out=Path(os.environ['RESULT'])
     new=Path(os.environ['POSE_DIR'])
     assert out.parent==new and not out.exists() and not new.exists()
-    assert new.parent.name=='case119'+mode and new.parent.parent==folder.parent.parent
+    assert new.parent.name=='case119b'+mode and new.parent.parent==folder.parent.parent
     assert new.name==str(seed)
     base=ROOT/'evaluate.py'
     src=program(base.read_text(),mode)
