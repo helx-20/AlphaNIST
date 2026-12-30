@@ -1,0 +1,573 @@
+{
+  "source": "06073e59d7ec2603bd0c7e26bf6323fd147e6f787240cff84bf92d9837e11e12",
+  "file": "d29ef33e7d468afe909e03ce834c8d5cb86780841dd807a419e985b0b6911efe",
+  "command": "b63c841f38d19763cfe749e8a27a0655ec3aaa6142dc0cadf1b760e68b23d049",
+  "version": "a",
+  "gpu": 0,
+  "design": "f575884b828c5e49f78eca48b55009f74af151b55bff7a7f898937367cc9b9e3",
+  "history": [
+    {
+      "asset": "held_asset",
+      "limits": [
+        0.4,
+        1.0
+      ],
+      "changed": 2560,
+      "selected": 2560,
+      "extra": 0,
+      "before": {
+        "shape": [
+          2560,
+          1
+        ],
+        "lo": 0.75,
+        "hi": 0.75,
+        "distinct": 1,
+        "sha": "a833b83d497a87b8497306175d33d5f5368061a6784cff06d86bff3e7389002b"
+      },
+      "after": {
+        "shape": [
+          2560,
+          1
+        ],
+        "lo": 0.40064510703086853,
+        "hi": 0.9997824430465698,
+        "distinct": 2560,
+        "sha": "3632c03f635c0b0769c47506a80efd73f7ef9f86b533f77dabbb3cd86d642b4d"
+      },
+      "gap": null
+    },
+    {
+      "asset": "fixed_asset",
+      "limits": [
+        0.4,
+        1.0
+      ],
+      "changed": 2560,
+      "selected": 2560,
+      "extra": 0,
+      "before": {
+        "shape": [
+          2560,
+          1
+        ],
+        "lo": 0.75,
+        "hi": 0.75,
+        "distinct": 1,
+        "sha": "a833b83d497a87b8497306175d33d5f5368061a6784cff06d86bff3e7389002b"
+      },
+      "after": {
+        "shape": [
+          2560,
+          1
+        ],
+        "lo": 0.4002443253993988,
+        "hi": 0.9993658065795898,
+        "distinct": 2560,
+        "sha": "9eda142b5dc739667f9bc4a7a521112b47e5269b1a1706e3a8aa299157fe11e6"
+      },
+      "gap": 0
+    },
+    {
+      "asset": "robot",
+      "limits": [
+        0.75,
+        0.75
+      ],
+      "changed": 7680,
+      "selected": 7680,
+      "extra": 0,
+      "before": {
+        "shape": [
+          2560,
+          3
+        ],
+        "lo": 1.0,
+        "hi": 1.0,
+        "distinct": 1,
+        "sha": "6876ed701a58e679ff7334beb5805b629a195e7ab074aab6b3cf2c8aaff8fdb0"
+      },
+      "after": {
+        "shape": [
+          2560,
+          3
+        ],
+        "lo": 0.75,
+        "hi": 0.75,
+        "distinct": 1,
+        "sha": "07d2f5cd3d77c47922b033853be5e3c15e505c5c1a829300cadd624dca518103"
+      },
+      "gap": 0
+    }
+  ],
+  "stages": [
+    {
+      "stage": "entry",
+      "raw": {
+        "shape": [
+          33281
+        ],
+        "lo": 0.5,
+        "hi": 1.0,
+        "distinct": 3,
+        "sha": "7e81662dd342abe0ef89da239e4d811190f33616b96540e2b5e368f78397b55d"
+      },
+      "materials": {
+        "shape": [
+          2560,
+          14,
+          3
+        ],
+        "lo": 9.999999747378752e-05,
+        "hi": 1.0,
+        "distinct": 5,
+        "sha": "ac30e9987d78b2ddb3f7d21b1413029734fea8488009b148f865ea08b35a16f0"
+      },
+      "invalid": 0,
+      "first": [
+        0.5,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.75,
+        0.75,
+        0.75,
+        0.75,
+        0.75
+      ],
+      "same": true,
+      "diff": 0,
+      "gap": 5120,
+      "assets": {
+        "held_asset": {
+          "limits": [
+            0.4,
+            1.0
+          ],
+          "values": {
+            "shape": [
+              2560,
+              1
+            ],
+            "lo": 0.75,
+            "hi": 0.75,
+            "distinct": 1,
+            "sha": "a833b83d497a87b8497306175d33d5f5368061a6784cff06d86bff3e7389002b"
+          },
+          "mapped": 2560,
+          "columns": [
+            13
+          ],
+          "worlds": [
+            2560
+          ],
+          "by_body": 2560,
+          "solver": {
+            "shape": [
+              2560
+            ],
+            "lo": 0.75,
+            "hi": 0.75,
+            "distinct": 1,
+            "sha": "a833b83d497a87b8497306175d33d5f5368061a6784cff06d86bff3e7389002b"
+          },
+          "solver_mismatch": 0
+        },
+        "fixed_asset": {
+          "limits": [
+            0.4,
+            1.0
+          ],
+          "values": {
+            "shape": [
+              2560,
+              1
+            ],
+            "lo": 0.75,
+            "hi": 0.75,
+            "distinct": 1,
+            "sha": "a833b83d497a87b8497306175d33d5f5368061a6784cff06d86bff3e7389002b"
+          },
+          "mapped": 2560,
+          "columns": [
+            12
+          ],
+          "worlds": [
+            2560
+          ],
+          "by_body": 2560,
+          "solver": {
+            "shape": [
+              2560
+            ],
+            "lo": 0.75,
+            "hi": 0.75,
+            "distinct": 1,
+            "sha": "a833b83d497a87b8497306175d33d5f5368061a6784cff06d86bff3e7389002b"
+          },
+          "solver_mismatch": 0
+        },
+        "robot": {
+          "limits": [
+            0.75,
+            0.75
+          ],
+          "values": {
+            "shape": [
+              2560,
+              3
+            ],
+            "lo": 0.75,
+            "hi": 0.75,
+            "distinct": 1,
+            "sha": "07d2f5cd3d77c47922b033853be5e3c15e505c5c1a829300cadd624dca518103"
+          },
+          "mapped": 7680,
+          "columns": [
+            9,
+            10,
+            11
+          ],
+          "worlds": [
+            2560,
+            2560,
+            2560
+          ],
+          "by_body": 7680,
+          "solver": {
+            "shape": [
+              7680
+            ],
+            "lo": 0.75,
+            "hi": 0.75,
+            "distinct": 1,
+            "sha": "07d2f5cd3d77c47922b033853be5e3c15e505c5c1a829300cadd624dca518103"
+          },
+          "solver_mismatch": 0
+        }
+      },
+      "overlap": {
+        "held_asset_robot": 0,
+        "fixed_asset_held_asset": 0,
+        "fixed_asset_robot": 0
+      }
+    },
+    {
+      "stage": "reset",
+      "raw": {
+        "shape": [
+          33281
+        ],
+        "lo": 0.5,
+        "hi": 1.0,
+        "distinct": 3,
+        "sha": "7e81662dd342abe0ef89da239e4d811190f33616b96540e2b5e368f78397b55d"
+      },
+      "materials": {
+        "shape": [
+          2560,
+          14,
+          3
+        ],
+        "lo": 9.999999747378752e-05,
+        "hi": 1.0,
+        "distinct": 5,
+        "sha": "ac30e9987d78b2ddb3f7d21b1413029734fea8488009b148f865ea08b35a16f0"
+      },
+      "invalid": 0,
+      "first": [
+        0.5,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.75,
+        0.75,
+        0.75,
+        0.75,
+        0.75
+      ],
+      "same": true,
+      "diff": 0,
+      "gap": 0,
+      "assets": {
+        "held_asset": {
+          "limits": [
+            0.4,
+            1.0
+          ],
+          "values": {
+            "shape": [
+              2560,
+              1
+            ],
+            "lo": 0.75,
+            "hi": 0.75,
+            "distinct": 1,
+            "sha": "a833b83d497a87b8497306175d33d5f5368061a6784cff06d86bff3e7389002b"
+          },
+          "mapped": 2560,
+          "columns": [
+            13
+          ],
+          "worlds": [
+            2560
+          ],
+          "by_body": 2560,
+          "solver": {
+            "shape": [
+              2560
+            ],
+            "lo": 0.75,
+            "hi": 0.75,
+            "distinct": 1,
+            "sha": "a833b83d497a87b8497306175d33d5f5368061a6784cff06d86bff3e7389002b"
+          },
+          "solver_mismatch": 0
+        },
+        "fixed_asset": {
+          "limits": [
+            0.4,
+            1.0
+          ],
+          "values": {
+            "shape": [
+              2560,
+              1
+            ],
+            "lo": 0.75,
+            "hi": 0.75,
+            "distinct": 1,
+            "sha": "a833b83d497a87b8497306175d33d5f5368061a6784cff06d86bff3e7389002b"
+          },
+          "mapped": 2560,
+          "columns": [
+            12
+          ],
+          "worlds": [
+            2560
+          ],
+          "by_body": 2560,
+          "solver": {
+            "shape": [
+              2560
+            ],
+            "lo": 0.75,
+            "hi": 0.75,
+            "distinct": 1,
+            "sha": "a833b83d497a87b8497306175d33d5f5368061a6784cff06d86bff3e7389002b"
+          },
+          "solver_mismatch": 0
+        },
+        "robot": {
+          "limits": [
+            0.75,
+            0.75
+          ],
+          "values": {
+            "shape": [
+              2560,
+              3
+            ],
+            "lo": 0.75,
+            "hi": 0.75,
+            "distinct": 1,
+            "sha": "07d2f5cd3d77c47922b033853be5e3c15e505c5c1a829300cadd624dca518103"
+          },
+          "mapped": 7680,
+          "columns": [
+            9,
+            10,
+            11
+          ],
+          "worlds": [
+            2560,
+            2560,
+            2560
+          ],
+          "by_body": 7680,
+          "solver": {
+            "shape": [
+              7680
+            ],
+            "lo": 0.75,
+            "hi": 0.75,
+            "distinct": 1,
+            "sha": "07d2f5cd3d77c47922b033853be5e3c15e505c5c1a829300cadd624dca518103"
+          },
+          "solver_mismatch": 0
+        }
+      },
+      "overlap": {
+        "held_asset_robot": 0,
+        "fixed_asset_held_asset": 0,
+        "fixed_asset_robot": 0
+      }
+    },
+    {
+      "stage": "after_action",
+      "raw": {
+        "shape": [
+          33281
+        ],
+        "lo": 0.5,
+        "hi": 1.0,
+        "distinct": 3,
+        "sha": "7e81662dd342abe0ef89da239e4d811190f33616b96540e2b5e368f78397b55d"
+      },
+      "materials": {
+        "shape": [
+          2560,
+          14,
+          3
+        ],
+        "lo": 9.999999747378752e-05,
+        "hi": 1.0,
+        "distinct": 5,
+        "sha": "ac30e9987d78b2ddb3f7d21b1413029734fea8488009b148f865ea08b35a16f0"
+      },
+      "invalid": 0,
+      "first": [
+        0.5,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.75,
+        0.75,
+        0.75,
+        0.75,
+        0.75
+      ],
+      "same": true,
+      "diff": 0,
+      "gap": 0,
+      "assets": {
+        "held_asset": {
+          "limits": [
+            0.4,
+            1.0
+          ],
+          "values": {
+            "shape": [
+              2560,
+              1
+            ],
+            "lo": 0.75,
+            "hi": 0.75,
+            "distinct": 1,
+            "sha": "a833b83d497a87b8497306175d33d5f5368061a6784cff06d86bff3e7389002b"
+          },
+          "mapped": 2560,
+          "columns": [
+            13
+          ],
+          "worlds": [
+            2560
+          ],
+          "by_body": 2560,
+          "solver": {
+            "shape": [
+              2560
+            ],
+            "lo": 0.75,
+            "hi": 0.75,
+            "distinct": 1,
+            "sha": "a833b83d497a87b8497306175d33d5f5368061a6784cff06d86bff3e7389002b"
+          },
+          "solver_mismatch": 0
+        },
+        "fixed_asset": {
+          "limits": [
+            0.4,
+            1.0
+          ],
+          "values": {
+            "shape": [
+              2560,
+              1
+            ],
+            "lo": 0.75,
+            "hi": 0.75,
+            "distinct": 1,
+            "sha": "a833b83d497a87b8497306175d33d5f5368061a6784cff06d86bff3e7389002b"
+          },
+          "mapped": 2560,
+          "columns": [
+            12
+          ],
+          "worlds": [
+            2560
+          ],
+          "by_body": 2560,
+          "solver": {
+            "shape": [
+              2560
+            ],
+            "lo": 0.75,
+            "hi": 0.75,
+            "distinct": 1,
+            "sha": "a833b83d497a87b8497306175d33d5f5368061a6784cff06d86bff3e7389002b"
+          },
+          "solver_mismatch": 0
+        },
+        "robot": {
+          "limits": [
+            0.75,
+            0.75
+          ],
+          "values": {
+            "shape": [
+              2560,
+              3
+            ],
+            "lo": 0.75,
+            "hi": 0.75,
+            "distinct": 1,
+            "sha": "07d2f5cd3d77c47922b033853be5e3c15e505c5c1a829300cadd624dca518103"
+          },
+          "mapped": 7680,
+          "columns": [
+            9,
+            10,
+            11
+          ],
+          "worlds": [
+            2560,
+            2560,
+            2560
+          ],
+          "by_body": 7680,
+          "solver": {
+            "shape": [
+              7680
+            ],
+            "lo": 0.75,
+            "hi": 0.75,
+            "distinct": 1,
+            "sha": "07d2f5cd3d77c47922b033853be5e3c15e505c5c1a829300cadd624dca518103"
+          },
+          "solver_mismatch": 0
+        }
+      },
+      "overlap": {
+        "held_asset_robot": 0,
+        "fixed_asset_held_asset": 0,
+        "fixed_asset_robot": 0
+      }
+    }
+  ]
+}
