@@ -1,0 +1,131 @@
+"""Reconcile each reset, both actions, position, target, velocity, force and ending against the source."""
+from pathlib import Path
+import hashlib,sys,json
+import numpy as np
+import torch
+from case_card import value
+from entry_probe import (EASE,BASE,READER,GUARD,CONTROL,MODEL,DESIGN,KEYS,INITIAL,COLS,AUX,NAMES,
+                         PIN,LANES,BLOCK,scheduled,source,order,digest)
+from case_pads import geometry,gripper
+from pose_check import safety,metrics
+from guard import execute,limits
+
+SCAN='17a2ddb1d0cab4ed203c6873d8aea458272d768a2a4253ca0578914813ece7b5'
+from reset_review import TYPES,arrays,snapshot,step
+PAIRS=((0,2),(0,1),(2,1),(0,3),(2,3),(1,4),(3,4))
+
+
+
+TRACE='e87aa7ea066502dbaa1e72e5dbf3226fde42030bd83384739a62cbed440d4360'
+BACKEND='3cc78190601e36b59939d7e43df1d5f458d95997f68f9f1496c9160f8aa844f6'
+FIELDS=('position','joint_target_q','joint_target_qd','joint_f')
+
+
+def expected(pos,act):
+    assert pos.shape==(len(act),9) and act.shape==(len(pos),8)
+    r=np.empty_like(pos)
+    r[:,:7]=pos[:,:7]+act[:,:7]*np.asarray([.02]*6+[.2],dtype=pos.dtype)
+    r[:,7:]=.04*(act[:,7:]>=0)
+    return r
+
+
+def input_row(measured,act,pos):
+    assert measured['n']==4 and set(measured['inputs'])==set(FIELDS)
+    x={k:arrays(measured['inputs'],k) for k in FIELDS}
+    assert all(0<v.shape[1]<256 for v in x.values())
+    assert x['position'].shape==pos.shape
+    x['error']=np.abs(expected(pos,act)-x['position']).max(1)
+    return x
+
+
+def inspect(root,lab,phase,ver,gpu):
+    assert phase in ('pilot','formal') and len(ver)==1 and ver.islower() and gpu in ('0','1')
+    assert digest(BASE/'entry_probe.py')==SCAN and digest(BASE/'ease_replay.py')==EASE
+    assert digest(BASE/'envelope_replay.py')==CONTROL and digest(BASE/'guard.py')==GUARD
+    p=root/'case120entry'/(phase+ver+'.pt')
+    stem=f'five-entry120{phase}{ver}-8741'
+    log=Path(stem+'.log')
+    lines=log.read_text(errors='replace').splitlines()
+    with p.open('rb') as f:
+        h=hashlib.file_digest(f,'sha256').hexdigest()
+    n=5*scheduled(phase)
+    for event in [f'EVAL_VERIFIED {stem} {gpu}',f'MECH_FINISH {stem} {h}',f'MECH_SAVED {phase} {n} {h}']:
+        assert lines.count(event)==1
+    a=torch.load(p,map_location='cpu',weights_only=True,mmap=True)
+    assert a['trace']==digest(BASE/'target_trace.py')==TRACE and a['backend']==BACKEND
+    assert a['collector']==SCAN and a['model']==MODEL and a['geom']==PIN
+    assert (a['ease'],a['reader'],a['guard'],a['design'],a['control'])==(EASE,READER,GUARD,DESIGN,CONTROL)
+    assert a['names']==list(NAMES) and a['flags']==list(KEYS) and a['initial']==list(INITIAL)
+    assert a['cols']==list(COLS) and a['aux']==list(AUX) and a['phase']==phase and len(a['rows'])==n
+    assert lines.count(f"RESET_MODE {a['mode']}")==1
+    cap=limits('cpu',.9)
+    gl=geometry(lab)[0]
+    allrows=[]
+    calls=[]
+    target=arrays(a['rows'][0]['row'],'limit')
+    for j,(b,sig,seed,i,src,commands,ref) in enumerate(source(root,phase)):
+        assert ref==a['source']
+        st=b['state'][src].numpy()
+        t=b['cells'][src].numpy()%5
+        np.testing.assert_array_equal(t,np.arange(LANES)//BLOCK)
+        hand=gripper(st,t,gl)[0]
+        r={}
+        for k in order(j):
+            w=a['rows'][len(calls)]
+            assert (w['j'],w['base'],w['seed'],w['k'],w['bank'])==(j,seed,seed+i,k,sig)
+            assert torch.equal(w['slots'],src)
+            before=commands.clone()
+            if k in (1,4):
+                before[:,:7]=0.
+            first=step(w['prep'],hand,before,st,target,cap)
+            now=step(w['row'],hand,commands,st,target,cap)
+            begin=snapshot(w['after_one'],st)
+            pre=snapshot(w['measured'],st)
+            if k<3:
+                assert all(np.array_equal(pre[q],begin[q]) for q in TYPES)
+            x=input_row(w['first'],commands.numpy(),pre['relative'][:,13:22])
+            r[k]=dict(**x,**pre,**now,prior=first['y'].any(1),task=t,
+                      **{'again_'+q:(begin[q]!=pre[q]).any(1) for q in TYPES})
+            calls.append(f"RESET_BATCH {j} {seed} {i} {k} {LANES} {now['y'].sum(0).tolist()}")
+        allrows.append(r)
+    assert len(calls)==n and calls==[l for l in lines if l.startswith('RESET_BATCH ')]
+    rows={i:{k:np.concatenate([b[i][k] for b in allrows]) for k in allrows[0][i]} for i in range(5)}
+    return rows,dict(backend=BACKEND,trace=TRACE,phase=phase,device=int(gpu),backend_mode=a['mode'],log=digest(log),archive=h,eval=a['eval'],
+                     collector=SCAN,ease=a['source'],design=DESIGN,model=MODEL,pipeline=EASE,shape=PIN,n=n)
+
+
+def compare(a,b):
+    different=lambda k:(a[k]!=b[k]).any(1)
+    old=different('target')
+    tick={k:different(k) for k in FIELDS}
+    joint=np.stack(list(tick.values())).any(0)
+    end=a['y'][:,2]!=b['y'][:,2]
+    assert (a['task']==b['task']).all()
+    ok=~(a['prior']|b['prior'])
+    same=~np.stack([different(k) for k in TYPES if k!='target']).any(0)
+    return dict(n=len(joint),stale=old.sum(),other=(~same).sum(),
+                same_live=(same&ok).sum(),stale_live=(old&same&ok).sum(),
+                still=(old&joint).sum(),any=joint.sum(),flip=end.sum(),
+                live_changed=(ok&same&joint).sum(),flip_equal=(end&~joint).sum(),
+                flip_stale_equal=(end&old&~joint).sum(),after={k:x.sum() for k,x in tick.items()})
+
+
+def summarize(data,meta):
+    p={str(i)+str(j):compare(data[i],data[j]) for i,j in PAIRS}
+    values={}
+    for k,x in data.items():
+        v={z:dict(dims=x[z].shape[1],nonzero=(x[z]!=0).any(1).sum(),
+                  maximum=np.abs(x[z]).max()) for z in FIELDS}
+        values[str(k)]=dict(inputs=v,n=len(x['error']),far=(x['error']>1.e-6).sum(),max_error=x['error'].max())
+    return value(dict(proof=meta,pairs=p,values=values))
+
+
+if __name__=='__main__':
+    torch.set_num_threads(2)
+    v=summarize(*inspect(Path(sys.argv[1]),Path(sys.argv[2]),*sys.argv[3:6]))
+    with Path(sys.argv[6]).open('x') as f:
+        json.dump(v,f,sort_keys=True,separators=(',',':'),allow_nan=False)
+        f.write('\n')
+    print(v['values']['0'])
+    for k,x in v['pairs'].items():
+        print(k,x['stale'],x['any'],x['flip'],x['flip_equal'])
