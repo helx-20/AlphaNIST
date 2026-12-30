@@ -68,22 +68,31 @@ def depth_witness(s,t,ge,sample):
         a=[fraction(tri,h,k) for k in (0.,.5)]
         assert 0<=a[1]<=a[0]+1.e-8<=body.area+1.e-7
         np.testing.assert_allclose(maximum.max(),f['held'][j],atol=1.e-8)
-        assert gap.max()<=maximum.max()+.002
+        # The box margin is 1-Lipschitz, so a rounded point can only exceed
+        # the mesh optimum by its actual distance to the sampled surface.
+        from trimesh.proximity import closest_point_naive
+        best=sample[t][gap.argmax()][None]
+        residual=float(closest_point_naive(body,best)[1][0])
+        assert gap.max()<=maximum.max()+residual+1.e-8
         rows.append(dict(inside=float(gap.max()),exact=f['held'][j],fixed=f['fixed'][j],
-                         count=[int((gap>k).sum()) for k in (0.,.5)],mm2=a))
+                         count=[int((gap>k).sum()) for k in (0.,.5)],mm2=a,residual=residual))
     return dict(surface=body.area,pads=rows)
 
 
-def surface_check(sample,ge):
+def surface_check(sample,ge,lab):
+    from case_surface import check_cloud,scales
+    certified=[]
     from trimesh.proximity import closest_point_naive
     err=[]
     assert sample.shape==(5,256,3) and np.isfinite(sample).all()
     for t,(name,_) in enumerate(FILES):
         b=ge[1][name]
         residual=[closest_point_naive(b,u)[1].max() for u in np.split(sample[t],32)]
-        err.append(max(residual))
-    assert max(err)<.002,err
-    return np.asarray(err)
+        err.append(float(max(residual)))
+        slack,cap=check_cloud(b,sample[t],scales(lab,name))
+        assert err[-1]<=cap+1.e-9 and slack>0.
+        certified.append(dict(slack=slack,box_bound=cap,actual=err[-1]))
+    return certified
 
 
 def verify(root,lab,phase,ver):
@@ -100,7 +109,8 @@ def verify(root,lab,phase,ver):
     assert len(a['rows'])==(7 if phase=='pilot' else 254)
     assert lines.count(f"MECH_SAVED {phase} {len(a['rows'])} {sha}")==1
     sample=a['sample'].numpy().astype(float)*1000
-    surf=surface_check(sample,ge)
+    assert hashlib.sha256(a['sample'].numpy().tobytes()).hexdigest()=='67814a89825016df806ec4cb0126df12c101b18d7ed6bac775748918c58a00b8'
+    surf=surface_check(sample,ge,lab)
     j=0
     out=[]
     logs=[]
