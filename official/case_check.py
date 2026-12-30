@@ -59,7 +59,7 @@ def require_same(row,old,mode):
 def batches(root,seed,mode):
     folder,_,_,record,bank=source(root,seed,1,mode)
     orig=json.loads((folder/(KEY+'.json')).read_bytes())
-    key='case119b'+mode
+    key='case119c'+mode
     base=root/key/str(seed)
     new=base/(key+'.json')
     r=json.loads(new.read_bytes())
