@@ -56,7 +56,7 @@ def analyze(y,slots,reps=5000):
     boot=contrast(draw_by_task(hits,slots,reps).mean(0))
     results=intervals(point,boot,tuple(point))
     ok=all(results['items'][k]['joint'][0]>0 for k in ('W_P_mean','W_R_mean'))
-    return dict(**results,success_gate=ok,trials=slots.size,groups=ORDER,counts=counts.tolist(),end_failure_ratio=ratio,
+    return dict(**results,success_gate=ok,draws=reps,trials=slots.size,groups=ORDER,counts=counts.tolist(),end_failure_ratio=ratio,
                 seed=SEED,slots=int(sum(len(np.unique(u)) for bank in slots for u in bank)))
 
 

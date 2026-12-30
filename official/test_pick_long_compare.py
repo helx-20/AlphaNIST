@@ -62,7 +62,7 @@ def test():
     assert not any(zeros['success_gate'].values()) and zeros['critical'] is None
     assert all(x['joint'] is None for x in zeros['items'].values())
     ans=analyze(y,slots,100)
-    assert ans['family']==25 and ans['critical']>1
+    assert ans['draws']==100 and ans['family']==25 and ans['critical']>1
     print('All 25 terms, 40 new jobs, 40 reference jobs, 100 direct repeated-slot draws and fixed columns OK')
 
 

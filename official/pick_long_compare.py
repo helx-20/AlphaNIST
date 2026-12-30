@@ -66,7 +66,7 @@ def analyze(y,slots,reps=5000):
     results=intervals(point,boot,tuple(point))
     assert results['family']==25
     ok={k:results['items'][k]['direction']=='positive' for k in ('W_R_late','W_P_late','W_A_late','W_change')}
-    return dict(**results,success_gate=ok,trials=slots.size,groups=ORDER,counts=counts.tolist(),end_failure_ratio=ratio,
+    return dict(**results,success_gate=ok,draws=reps,trials=slots.size,groups=ORDER,counts=counts.tolist(),end_failure_ratio=ratio,
                 seed=SEED,slots=int(sum(len(np.unique(u)) for bank in slots for u in bank)))
 
 

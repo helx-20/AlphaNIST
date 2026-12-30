@@ -19,7 +19,7 @@ def case(favor):
         y[...,4:6]=0
         y[...,:20,4:6]=2
     q=analyze(y,slots,200)
-    assert q['slots']==37530
+    assert q['slots']==37530 and q['draws']==200
     q['groups']=[list(x) for x in q['groups']]
     d={}
     for j,(m,a) in enumerate(q['groups']):
