@@ -40,8 +40,10 @@ def toy(m):
              start_xy_z_tilt=[[0.,0.,0.]]*N,length=n.tolist(),outcome=y.tolist(),factor=.9 if m=='policy' else None)
     v=dict(row=row,seed=8741,model=MODEL,source=EVAL,collector=COLLECTOR,prior=PREVIOUS,cols=list(COLS),
            mode=m,init_schema=list(INITIAL),aux_schema=list(AUX),frames=torch.from_numpy(x),
-           aux=torch.from_numpy(a),initial=q,limits=torch.ones(N,7))
+           aux=torch.from_numpy(a),initial=q,limits=torch.arange(1,8).float().expand(N,7).clone())
     w=validate(v,row,m)
+    assert w['limit'].shape==(N,7)
+    np.testing.assert_array_equal(w['limit'],v['limits'].numpy())
     assert w['e'].tolist()==end.tolist() and len(w['x'])==int(n.sum())
     for rec,idx in ((x,(end[5],12)),(a,(end[6],1))):
         t=rec[idx]

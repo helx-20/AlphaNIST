@@ -30,8 +30,8 @@ def validate(q,row,mode):
         assert error.max() < 1.e-4
     else:
         np.testing.assert_allclose(p[:,2],measured[:,2],atol=2e-7,rtol=1e-6)
-    for limit,col in ((.0025,0),(.001,1),(.025,2)):
-        np.testing.assert_array_equal(p[:,col]<limit,measured[:,col]<limit)
+    for threshold,col in ((.0025,0),(.001,1),(.025,2)):
+        np.testing.assert_array_equal(p[:,col]<threshold,measured[:,col]<threshold)
     y=np.asarray(row['outcome'])
     assert y.shape==(2560,5) and np.isin(y,[0,1]).all()
     y=y.astype(bool)
