@@ -10,7 +10,8 @@ from pose_check import metrics,safety
 from case_pads import gripper,geometry
 from case_card import value
 
-SCAN='d424fad253948b0c96d4a8404d7613d8e2722e1f042379bbe9e4c501362f926f'
+PILOT='d424fad253948b0c96d4a8404d7613d8e2722e1f042379bbe9e4c501362f926f'
+SCAN='8f6fa0f01cabf15cbb3558e4987fd0ca9aeacf77741900e12b1962a3dea13eaf'
 BLOCKS=(1,8,32,375)
 LIMITS=(.1,1.,5.)
 END=5
@@ -87,7 +88,8 @@ def extract(root,lab,phase,ver,gpu):
     lines=log.read_text(errors='replace').splitlines()
     assert lines.count(f'EVAL_VERIFIED {name} {gpu}')==lines.count(f'MECH_FINISH {name} {h}')==1
     a=torch.load(path,map_location='cpu',weights_only=True,mmap=True)
-    assert (a['collector'],a['design'],a['eval'],a['reader'],a['guard'])==(SCAN,DESIGN,EVAL,READER,GUARD)
+    binary=PILOT if phase=='pilot' and ver=='a' else SCAN
+    assert (a['collector'],a['design'],a['eval'],a['reader'],a['guard'])==(binary,DESIGN,EVAL,READER,GUARD)
     assert a['phase']==phase and a['flags']==list(KEYS) and a['initial']==list(INITIAL)
     assert a['aux']==list(AUX) and a['cols']==list(COLS)
     assert len(a['rows'])==(3 if phase=='pilot' else 120)
@@ -131,7 +133,7 @@ def extract(root,lab,phase,ver,gpu):
                     w[str(x)+str(y)+k]=v
             groups.append(w)
     assert todo==[s for s in lines if s.startswith('TAPE_BATCH ')]
-    meta=dict(phase=phase,source=h,design=DESIGN,gpu=int(gpu),log=digest(log),collector=SCAN,
+    meta=dict(phase=phase,source=h,design=DESIGN,gpu=int(gpu),log=digest(log),collector=binary,
               original=READER,shifts=SHIFTS,batches=len(groups),limits=LIMITS)
     return {key:np.concatenate([w[key] for w in groups]) for key in groups[0]},meta
 

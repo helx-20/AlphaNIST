@@ -111,6 +111,9 @@ def run(self,torch,TASKS,bank,output,seed):
             v.update(seed=seed+i,block=seed,m=m,slots=src,q=q.cpu(),bank=sig,friction=mu,draw=draw)
             print('EASE_BATCH',j,seed,i,m,len(v['path']),v['y'].sum(0).tolist(),flush=True)
             rows.append(v)
+            # Observer stores a bound method referencing itself and its device buffers.
+            import gc
+            gc.collect()
     assert len(rows)==3*scheduled(phase)
     d=dict(model=MODEL,observer=OBSERVER,design=DESIGN,collector=digest(Path(__file__)),eval=EVAL,reader=READER,phase=phase,guard=GUARD,
            flags=list(KEYS),initial=list(INITIAL),cols=list(COLS),aux=list(AUX),rows=rows)

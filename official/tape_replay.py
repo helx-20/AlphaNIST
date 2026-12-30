@@ -134,6 +134,9 @@ def run(self,torch,TASKS,bank,output,seed):
             v.update(seed=seed+i,block=seed,m=m,order=order,slots=src,q=q.cpu()[order.argsort()],bank=sig)
             print('TAPE_BATCH',seed,i,m,len(v['path']),v['y'].sum(0).tolist(),flush=True)
             rows.append(v)
+            # Observer stores a bound method referencing itself and its device buffers.
+            import gc
+            gc.collect()
     d=dict(design=DESIGN,collector=digest(Path(__file__)),eval=EVAL,reader=READER,phase=phase,guard=GUARD,
            flags=list(KEYS),initial=list(INITIAL),cols=list(COLS),aux=list(AUX),rows=rows)
     with output.open('xb') as f:

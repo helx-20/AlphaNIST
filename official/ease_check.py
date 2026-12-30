@@ -12,7 +12,8 @@ from case_card import value
 from case_pads import geometry,gripper
 from guard import limits,execute
 
-SCAN='53fcd8e11d579fabc35455dea934dccf9b1f542d1359cb666f9ca560d6309ecd'
+PILOT='53fcd8e11d579fabc35455dea934dccf9b1f542d1359cb666f9ca560d6309ecd'
+SCAN='5a89372ebd3cac0ab4905fb8492d7bde58269789fb6f77a531c2b33a76eabdda'
 
 
 # Held-out formal batches must reproduce the complete pilot solver table in every world.
@@ -85,7 +86,8 @@ def unpack(root,lab,phase,ver,gpu):
     lines=log.read_text(errors='replace').splitlines()
     assert lines.count(f'EVAL_VERIFIED {name} {gpu}')==lines.count(f'MECH_FINISH {name} {h}')==1
     a=torch.load(f,weights_only=True,mmap=True,map_location='cpu')
-    assert a['collector']==SCAN and a['eval']==EVAL and a['reader']==READER and a['guard']==GUARD
+    binary=PILOT if phase=='pilot' and ver=='a' else SCAN
+    assert a['collector']==binary and a['eval']==EVAL and a['reader']==READER and a['guard']==GUARD
     assert a['observer']==OBSERVER and a['model']==MODEL and a['design']==DESIGN and a['phase']==phase
     assert a['flags']==list(KEYS) and a['initial']==list(INITIAL)
     assert a['cols']==list(COLS) and a['aux']==list(AUX)
@@ -142,7 +144,7 @@ def unpack(root,lab,phase,ver,gpu):
                               first=hashlib.sha256(q[0]['raw'].tobytes()).hexdigest()))
     assert len(seen)==limit and calls==[l for l in lines if l.startswith('EASE_BATCH ')]
     data={k:np.concatenate([p[k] for p in records]) for k in records[0]}
-    meta=dict(log=digest(log),collector=SCAN,design=DESIGN,model=MODEL,source=h,phase=phase,device=int(gpu),
+    meta=dict(log=digest(log),collector=binary,design=DESIGN,model=MODEL,source=h,phase=phase,device=int(gpu),
               observer=OBSERVER,keys=proof,batches=limit,executed=data['step'].sum(0))
     return data,meta
 
