@@ -15,6 +15,17 @@ from guard import limits,execute
 SCAN='53fcd8e11d579fabc35455dea934dccf9b1f542d1359cb666f9ca560d6309ecd'
 
 
+# Held-out formal batches must reproduce the complete pilot solver table in every world.
+MATERIAL='ac30e9987d78b2ddb3f7d21b1413029734fea8488009b148f865ea08b35a16f0'
+
+
+def verify_material(x):
+    assert x.shape==(LANES,14,3) and x.dtype==torch.float32 and x.isfinite().all()
+    assert torch.equal(x,x[:1].expand_as(x))
+    assert x[0,:,0].tolist()==[.5]+[1.]*8+[.75]*5
+    assert hashlib.sha256(x.numpy().tobytes()).hexdigest()==MATERIAL
+
+
 def per_mode(v,k,s,tp,baseline,u):
     size=LANES
     y,p,x,q,aux,lim,n,mu,eps,std,raw,cap=[v[f].numpy() for f in
@@ -115,7 +126,7 @@ def unpack(root,lab,phase,ver,gpu):
                 assert torch.equal(v['scale'],a['rows'][0]['scale'])
                 friction=v['friction']
                 assert friction.ndim==3 and friction.shape[0]==LANES and friction.shape[2]==3
-                assert friction.isfinite().all() and friction[:,:,0].std(0).max()>0
+                verify_material(friction)
                 if k==0:
                     anchor=v
                     assert v['noise'] not in seen
