@@ -68,7 +68,14 @@ def verify(root,lab,phase,ver,gpu):
         return expected
     for m in treat:
         s[kk]=ref(m)
-        start[m]=gripper(s,c%5,ge[0])[0]
+        # The authored forward kinematics is relative to the robot base.
+        local=s.astype(float)
+        xyz=local[:,:3].copy()
+        for j in ROOT:
+            local[:,j:j+3]-=xyz
+        if m in (4,5,6,7):
+            np.testing.assert_array_equal(local[kk],ref(3))
+        start[m]=gripper(local,c%5,ge[0])[0]
     table=a['base']['geom'].numpy()
     assert table.shape==(LANES,14,3) and sha256(table.tobytes()).hexdigest()==PIN
     np.testing.assert_array_equal(table,np.broadcast_to(table[:1],table.shape))
