@@ -79,7 +79,7 @@ def compute(z,proof,root):
         assert hashlib.sha256((SRC/f).read_bytes()).hexdigest()==h
     path=SRC/'ease120formal.json'
     raw=json.loads(path.read_bytes())
-    assert proof==raw['proof'] and proof['phase']=='formal'
+    assert value(proof)==raw['proof'] and proof['phase']=='formal'
     assert value(panel(z,np.ones(len(z['old']),bool)))==raw['panels']['all']
     witness,rare=records(root,z)
     r=z['out'][:,[0,2]].astype(int)
