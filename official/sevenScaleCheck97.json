@@ -1,0 +1,5253 @@
+{
+  "order": [
+    "g78r3",
+    "v797plain100",
+    "v797stayfresh100",
+    "v797stayback100",
+    "v797deepbag100",
+    "v797backdeep100",
+    "v797holdfour100",
+    "v797stepwise100"
+  ],
+  "files": {
+    "noiseGrid78.json": "0bd1e7b4331382efd8c4d6b9eb704357d2db9c89cb97bda95a9cda6c1a73defe",
+    "noiseGrid78full.json": "506aa07210556667a2a285683e532949960f54a93b1a36db8fa877f583c6227a",
+    "hundredScaleCheck103.json": "184cfe22a9b7cff3ac61634c0dce53689f72cc42f920ae11ada95dc7e1a885fd",
+    "hundredPoint100.json": "8274a0405788f2485c5beb623ca70b52a6f7319eef6ed356f2908fd508c56ddf",
+    "sevenPoint100.json": "19450ce22271af460e44054c5c135921f2af38e5ebf8624c9b13966768455401",
+    "sevenScale97plain.json": "9b645b88d72b589c527bcfd2ec284d5328d51b42eb64f900f3087b81f67946e5",
+    "sevenScale97stayfresh.json": "2c078ded3c06253025c07ccfc34c22e20e55df8b93b8fb2395cd057d64e99b6a",
+    "sevenScale97stayback.json": "c05fe7992181e0e8a170e3cefe9036bb093645e6095616f72f8906dde9586974",
+    "sevenScale97deepbag.json": "3a6e583df18867bf7933763048445f68d86246570cb699600334b7adce6cb884",
+    "sevenScale97backdeep.json": "ca3e267fbdf51b52aeefba3356a93915db50ceb966cde2fbb2eba1d1dcfd146a",
+    "sevenScale97holdfour.json": "4c3a4f307b2dc5a24e6366184042db37f47d21486fb3b3cfc1dba365c7be6dce",
+    "sevenScale97stepwise.json": "a44da7f9a1058dd9966e1cb4f0a8bbc05376cf160188919c67580058a266b640",
+    "hundredScale103plain.json": "ed9b94cbac1bf5774f6b4d995946fcf64120e9b89d4917f616c6671702cfd6a9",
+    "hundredScale103stayfresh.json": "ce0abb361df432343ee821626725f499e7d456bbfa81541eacae960ff143c6c5",
+    "hundredScale103stayback.json": "a8178c0a13a9033b0f00401918f37e7827106b4dfb1c1315f2456cbabb5f6f44"
+  },
+  "scale": 0.6,
+  "slots": 37530,
+  "trials": 102400,
+  "tasks": [
+    "gear_mesh_large",
+    "peg_insert_16mm",
+    "peg_insert_12mm",
+    "rod_insert_8mm",
+    "rj45"
+  ],
+  "records": [
+    {
+      "bank": "3dab54f39b8247f86ef75a69f02b16b72c0799987c1f479ed7df41c41ce88f69",
+      "seed": 8741,
+      "initial": [
+        "293bfb67f3941392bb739bae531d232870364623bf0802020dfe7b12a872036e",
+        "170bad55d6fd2df8e89ac3bf72daf59c513cd1f7f56e2da5362ecb37b0accc9d",
+        "9966b42d98a98e659e46bc8146e5f663c323b5e227cafe0ec8f3d8091d650de8",
+        "87ce389c23845974c58ff3d6227a662a275cefedf2428aac9fc2652eb2afd952",
+        "74ebb7def99f727e9aad9d6d59e9a0704422593500da0d15da6a41eda89a7667",
+        "7bfc044d4d35c91b45c2dbd0f169c5abb2c90ff434130bb7ce7ee13c0e24c18a",
+        "5232dd7b1075f4597a72d0ca11d2920dec688c3a81e5624be9860cc8db5c8dbc",
+        "6726c5bc18dc48d139f530d11aa7a51f4a7495539e89e212959497acf368f869"
+      ],
+      "models": {
+        "g78r3": {
+          "sha": "832bb0e45ffdaec7c3ffc1f56b9c484333bdffb7610954a6a48b6f668048888c",
+          "record": "1d5dd63d6f1285a6b9ebca225d5889c5f5dcfcc89fb8d4f2daa5359cebabd8b5",
+          "success": 20363,
+          "macro": 0.994287109375,
+          "by_task": [
+            4053,
+            4086,
+            4084,
+            4074,
+            4066
+          ],
+          "safety": [
+            42,
+            8,
+            12,
+            20,
+            23
+          ],
+          "timeout": [
+            1,
+            2,
+            0,
+            2,
+            7
+          ],
+          "completed_by": {
+            "100": [
+              4042,
+              3913,
+              3928,
+              4007,
+              3381
+            ],
+            "200": [
+              4052,
+              4080,
+              4075,
+              4072,
+              4039
+            ],
+            "350": [
+              4053,
+              4086,
+              4084,
+              4074,
+              4064
+            ],
+            "375": [
+              4053,
+              4086,
+              4084,
+              4074,
+              4066
+            ]
+          },
+          "actions": 975491,
+          "over_cap": 204394,
+          "common_limit_rate": 0.2095293549607326,
+          "mean_success_steps": 47.53498993272111
+        },
+        "v797plain100": {
+          "sha": "54d44317f6d4c9ffd79cf8bbac3bd00c51aff3a3fb6e519d776e58a8679c94c0",
+          "record": "7404004c2feb6a1bffd524158866ccdb660b682207a666c9c9cb0eba3608300b",
+          "success": 20371,
+          "macro": 0.994677734375,
+          "by_task": [
+            4061,
+            4077,
+            4084,
+            4082,
+            4067
+          ],
+          "safety": [
+            35,
+            15,
+            9,
+            12,
+            26
+          ],
+          "timeout": [
+            0,
+            4,
+            3,
+            2,
+            3
+          ],
+          "completed_by": {
+            "100": [
+              4049,
+              3973,
+              3970,
+              4042,
+              3607
+            ],
+            "200": [
+              4059,
+              4064,
+              4081,
+              4080,
+              4053
+            ],
+            "350": [
+              4061,
+              4076,
+              4084,
+              4082,
+              4066
+            ],
+            "375": [
+              4061,
+              4077,
+              4084,
+              4082,
+              4067
+            ]
+          },
+          "actions": 928483,
+          "over_cap": 217094,
+          "common_limit_rate": 0.23381580492049936,
+          "mean_success_steps": 45.202837366845024
+        },
+        "v797stayfresh100": {
+          "sha": "963737ffd66cd68ebdf36ce93d5fc08f45fda2c74f72d6656a9e8b1d2057e777",
+          "record": "41a83f434cf43822ec92c6f5a02e4cfbbb0069e4af2e7a43bd8ba82db92bcf51",
+          "success": 20376,
+          "macro": 0.994921875,
+          "by_task": [
+            4066,
+            4076,
+            4088,
+            4083,
+            4063
+          ],
+          "safety": [
+            30,
+            17,
+            7,
+            13,
+            28
+          ],
+          "timeout": [
+            0,
+            3,
+            1,
+            0,
+            5
+          ],
+          "completed_by": {
+            "100": [
+              4058,
+              3965,
+              3970,
+              4041,
+              3610
+            ],
+            "200": [
+              4066,
+              4073,
+              4083,
+              4083,
+              4045
+            ],
+            "350": [
+              4066,
+              4075,
+              4088,
+              4083,
+              4062
+            ],
+            "375": [
+              4066,
+              4076,
+              4088,
+              4083,
+              4063
+            ]
+          },
+          "actions": 931954,
+          "over_cap": 188643,
+          "common_limit_rate": 0.20241664288151562,
+          "mean_success_steps": 45.408568904593636
+        },
+        "v797stayback100": {
+          "sha": "b809a35e5b58965dbc14de2894b2494f1e3171111177967409b5837d1a155c25",
+          "record": "1b292f0567ccc9377936e73e14d4217e94bee86ca68466fb60dd7500b54ef4c2",
+          "success": 20389,
+          "macro": 0.995556640625,
+          "by_task": [
+            4060,
+            4088,
+            4083,
+            4085,
+            4073
+          ],
+          "safety": [
+            36,
+            8,
+            11,
+            11,
+            20
+          ],
+          "timeout": [
+            0,
+            0,
+            2,
+            0,
+            3
+          ],
+          "completed_by": {
+            "100": [
+              4053,
+              3974,
+              3967,
+              4044,
+              3551
+            ],
+            "200": [
+              4059,
+              4085,
+              4073,
+              4083,
+              4057
+            ],
+            "350": [
+              4060,
+              4088,
+              4083,
+              4085,
+              4072
+            ],
+            "375": [
+              4060,
+              4088,
+              4083,
+              4085,
+              4073
+            ]
+          },
+          "actions": 941519,
+          "over_cap": 186901,
+          "common_limit_rate": 0.19851006724240297,
+          "mean_success_steps": 45.956349011722004
+        },
+        "v797deepbag100": {
+          "sha": "385556f4849dfeba07d820f142ac16fd04b2f44c4eb73b1adb2509cd0a090b1d",
+          "record": "f71eef1b75136c3675bac830bad1f8cea8c761669a63104892edbd04d4ebc510",
+          "success": 20385,
+          "macro": 0.995361328125,
+          "by_task": [
+            4064,
+            4086,
+            4086,
+            4079,
+            4070
+          ],
+          "safety": [
+            32,
+            10,
+            10,
+            16,
+            24
+          ],
+          "timeout": [
+            0,
+            0,
+            0,
+            1,
+            2
+          ],
+          "completed_by": {
+            "100": [
+              4059,
+              3956,
+              3972,
+              4042,
+              3615
+            ],
+            "200": [
+              4062,
+              4080,
+              4081,
+              4079,
+              4053
+            ],
+            "350": [
+              4064,
+              4086,
+              4086,
+              4079,
+              4069
+            ],
+            "375": [
+              4064,
+              4086,
+              4086,
+              4079,
+              4070
+            ]
+          },
+          "actions": 934359,
+          "over_cap": 189295,
+          "common_limit_rate": 0.2025934357136818,
+          "mean_success_steps": 45.653519744910476
+        },
+        "v797backdeep100": {
+          "sha": "34986ba4b1f6affc700fbf03184c173cf8b48c067cef4cf8304fc5af48b3b69d",
+          "record": "a953f83cdeb74b316dfa35677415780aa7e3503f6555b17e5d0df57b399c22af",
+          "success": 20384,
+          "macro": 0.9953125,
+          "by_task": [
+            4069,
+            4083,
+            4076,
+            4084,
+            4072
+          ],
+          "safety": [
+            27,
+            11,
+            19,
+            10,
+            19
+          ],
+          "timeout": [
+            0,
+            2,
+            1,
+            2,
+            5
+          ],
+          "completed_by": {
+            "100": [
+              4060,
+              3963,
+              3935,
+              4054,
+              3501
+            ],
+            "200": [
+              4069,
+              4079,
+              4071,
+              4083,
+              4053
+            ],
+            "350": [
+              4069,
+              4083,
+              4076,
+              4084,
+              4072
+            ],
+            "375": [
+              4069,
+              4083,
+              4076,
+              4084,
+              4072
+            ]
+          },
+          "actions": 954065,
+          "over_cap": 196390,
+          "common_limit_rate": 0.20584551367045223,
+          "mean_success_steps": 46.496565934065934
+        },
+        "v797holdfour100": {
+          "sha": "38a6a3770a15c48134e76924bc4bb393f12d3fb97343ea120984ca956121051e",
+          "record": "3b0629d8a16b7971938024017ecc9d596f5ed769ba10442d5dbad7fb3d6748d5",
+          "success": 20406,
+          "macro": 0.99638671875,
+          "by_task": [
+            4077,
+            4084,
+            4087,
+            4082,
+            4076
+          ],
+          "safety": [
+            19,
+            10,
+            8,
+            14,
+            19
+          ],
+          "timeout": [
+            0,
+            2,
+            1,
+            0,
+            1
+          ],
+          "completed_by": {
+            "100": [
+              4072,
+              3964,
+              3981,
+              4036,
+              3548
+            ],
+            "200": [
+              4076,
+              4075,
+              4083,
+              4081,
+              4058
+            ],
+            "350": [
+              4077,
+              4083,
+              4087,
+              4081,
+              4075
+            ],
+            "375": [
+              4077,
+              4084,
+              4087,
+              4082,
+              4076
+            ]
+          },
+          "actions": 946747,
+          "over_cap": 192011,
+          "common_limit_rate": 0.20281131073032183,
+          "mean_success_steps": 46.20155836518671
+        },
+        "v797stepwise100": {
+          "sha": "d35355ff1522dd6dc6f8c690a119bb4dc6b8e635cd55ece34c110612136bfa69",
+          "record": "53ae2672c4abff1bca0143cbed4eb6f7b6f089c0bc437755e3d8f4426624de0f",
+          "success": 20404,
+          "macro": 0.9962890625,
+          "by_task": [
+            4073,
+            4084,
+            4089,
+            4085,
+            4073
+          ],
+          "safety": [
+            22,
+            11,
+            5,
+            10,
+            21
+          ],
+          "timeout": [
+            1,
+            1,
+            2,
+            1,
+            2
+          ],
+          "completed_by": {
+            "100": [
+              4067,
+              3960,
+              3979,
+              4036,
+              3562
+            ],
+            "200": [
+              4071,
+              4077,
+              4082,
+              4084,
+              4063
+            ],
+            "350": [
+              4073,
+              4084,
+              4089,
+              4085,
+              4073
+            ],
+            "375": [
+              4073,
+              4084,
+              4089,
+              4085,
+              4073
+            ]
+          },
+          "actions": 941889,
+          "over_cap": 198340,
+          "common_limit_rate": 0.21057683017850298,
+          "mean_success_steps": 45.94996079200157
+        }
+      },
+      "slots": [
+        1482,
+        1439,
+        1496,
+        1525,
+        1532
+      ],
+      "logs": {
+        "g78r3": {
+          "log": "ae4fff3eb794dc663206373dc9c2764c7283ea10826822cefc43cab1b13a5d66",
+          "gpu": 0,
+          "summary": "7e6ceac6b7ec142c1317df7688113a0b53bab7df32352d7b8e8f47d052683d69"
+        },
+        "v797plain100": {
+          "log": "b2739ece8df94d7d7f49b73cee0eb7ac2a28d8ff6ec7530645bc6a83b1e2ee3a",
+          "gpu": 1,
+          "summary": "a0246314277e01ef0da3cd4a4b2f14cecb29f2d71e3d38fed0ca63c7e60672bf"
+        },
+        "v797stayfresh100": {
+          "log": "a6ce0209184dc63b0dbfddbc56013302582747399e14793cdf8673ec3a54f64d",
+          "gpu": 1,
+          "summary": "53302fc566897acf91969f8f99953e175a78008090692526d90573d6ddb3f64b"
+        },
+        "v797stayback100": {
+          "log": "98d21843db42e2d26d64be34d0eddeeade3c2a307a4cca3ccab16e0951520ada",
+          "gpu": 1,
+          "summary": "14f4240b639a28d07fe0d28dfaaf8c1372fd3b0f0a5b48e84be0b82d38b0bc99"
+        },
+        "v797deepbag100": {
+          "log": "15b910e2da21c72477da80fb6a0fdc4c4156faf67fa7f8b7128968d9f7f45952",
+          "gpu": 1,
+          "summary": "3168f7fab19fa86aa4e95c9cbca3e0c61d56a2c83e69f20fbf18f179226ec389"
+        },
+        "v797backdeep100": {
+          "log": "21ed71890bd0d680e294ab7c91db37509279332db6a919325f26f9ffa05c7137",
+          "gpu": 1,
+          "summary": "7bdee7f916f1ca31abbd2ba895c432f459551bd73c6d7d5c88538d67ccfc2a80"
+        },
+        "v797holdfour100": {
+          "log": "5b8e530b87feaf990bd1eb01344cfa720ea0ad265f4687f295921419c66c38d1",
+          "gpu": 1,
+          "summary": "f5f0827d7ff1b3aae1c858b7be6af13010b51efe89b3ccdf1c47e6b9b4405909"
+        },
+        "v797stepwise100": {
+          "log": "547dde5ca96be64b79fcf0cc684748ab719e38c18fe3108c83b9039cb087141c",
+          "gpu": 1,
+          "summary": "92c85e9d00f9314860cc82868e5368ef6559dd0957176fa6d8b12b99636030ed"
+        }
+      },
+      "files": {
+        "g78r3": "g78r3",
+        "v797plain100": "v797plain100",
+        "v797stayfresh100": "v797stayfresh100",
+        "v797stayback100": "v797stayback100",
+        "v797deepbag100": "v797deepbag100",
+        "v797backdeep100": "v797backdeep100",
+        "v797holdfour100": "v797holdfour100",
+        "v797stepwise100": "v797stepwise100"
+      }
+    },
+    {
+      "bank": "cc148ee4533470a6114c46e09040e29b968a7300d2f22dfd765f7ae2b0c5ee5f",
+      "seed": 2454000,
+      "initial": [
+        "e19686d7422204a4c63be14e78784334f9559503a4b0f020a5da8a605a176c0f",
+        "c74b782e0869453b87c9febfd2941524ac4e27fa781c99dc639b3bd888886049",
+        "7b01c674b6a015c027b85fc5183ff90d5e69a4dae3e86ff2e4a878f4d44fd5be",
+        "862ddf3590dffe7a76d8ae37b07c3bd3266b6b6ce2c004ded015f4e60ef46b90",
+        "d16e7bbeff7b26544395f31fbb4501064d9cbdccd03630fe8141adde98409f3f",
+        "4fc9d4575e81148d50901f2aea4844525d26ba08756e87a3527b7e3c2780ce81",
+        "0d01c3ebbc045836f92fc09a879d1403d6130ba6146bb965a291a245b9a80591",
+        "1371888bae4a5199ecb8523bb28e6211cb18837ca6e77f962b2268471bd9be84"
+      ],
+      "models": {
+        "g78r3": {
+          "sha": "832bb0e45ffdaec7c3ffc1f56b9c484333bdffb7610954a6a48b6f668048888c",
+          "record": "79e5f02e6997fdd981662ed1c4e66bc07bb2051d8087ef108450b6321f15a7b9",
+          "success": 20368,
+          "macro": 0.99453125,
+          "by_task": [
+            4062,
+            4076,
+            4082,
+            4082,
+            4066
+          ],
+          "safety": [
+            34,
+            9,
+            12,
+            4,
+            27
+          ],
+          "timeout": [
+            0,
+            11,
+            2,
+            10,
+            3
+          ],
+          "completed_by": {
+            "100": [
+              4055,
+              3933,
+              3906,
+              4007,
+              3427
+            ],
+            "200": [
+              4059,
+              4069,
+              4068,
+              4081,
+              4041
+            ],
+            "350": [
+              4062,
+              4076,
+              4081,
+              4082,
+              4065
+            ],
+            "375": [
+              4062,
+              4076,
+              4082,
+              4082,
+              4066
+            ]
+          },
+          "actions": 982219,
+          "over_cap": 195784,
+          "common_limit_rate": 0.19932825571486604,
+          "mean_success_steps": 47.61665357423409
+        },
+        "v797plain100": {
+          "sha": "54d44317f6d4c9ffd79cf8bbac3bd00c51aff3a3fb6e519d776e58a8679c94c0",
+          "record": "c17a63259de828b1de89fed39310d7616b2c49293d329ebf22b0177006cbe096",
+          "success": 20369,
+          "macro": 0.994580078125,
+          "by_task": [
+            4060,
+            4075,
+            4083,
+            4087,
+            4064
+          ],
+          "safety": [
+            36,
+            12,
+            12,
+            7,
+            28
+          ],
+          "timeout": [
+            0,
+            9,
+            1,
+            2,
+            4
+          ],
+          "completed_by": {
+            "100": [
+              4053,
+              3947,
+              3981,
+              4035,
+              3615
+            ],
+            "200": [
+              4058,
+              4069,
+              4080,
+              4084,
+              4043
+            ],
+            "350": [
+              4060,
+              4074,
+              4083,
+              4087,
+              4064
+            ],
+            "375": [
+              4060,
+              4075,
+              4083,
+              4087,
+              4064
+            ]
+          },
+          "actions": 927921,
+          "over_cap": 207907,
+          "common_limit_rate": 0.22405678931719403,
+          "mean_success_steps": 45.1485099906721
+        },
+        "v797stayfresh100": {
+          "sha": "963737ffd66cd68ebdf36ce93d5fc08f45fda2c74f72d6656a9e8b1d2057e777",
+          "record": "30773bee29a059a0ee6553f081248b844cd8b37499a8da058a49dce6290f5913",
+          "success": 20395,
+          "macro": 0.995849609375,
+          "by_task": [
+            4075,
+            4083,
+            4085,
+            4086,
+            4066
+          ],
+          "safety": [
+            19,
+            6,
+            9,
+            7,
+            26
+          ],
+          "timeout": [
+            2,
+            7,
+            2,
+            3,
+            4
+          ],
+          "completed_by": {
+            "100": [
+              4064,
+              3982,
+              3955,
+              4028,
+              3646
+            ],
+            "200": [
+              4075,
+              4076,
+              4083,
+              4084,
+              4054
+            ],
+            "350": [
+              4075,
+              4083,
+              4085,
+              4086,
+              4065
+            ],
+            "375": [
+              4075,
+              4083,
+              4085,
+              4086,
+              4066
+            ]
+          },
+          "actions": 932300,
+          "over_cap": 181638,
+          "common_limit_rate": 0.19482784511423362,
+          "mean_success_steps": 45.30536896298112
+        },
+        "v797stayback100": {
+          "sha": "b809a35e5b58965dbc14de2894b2494f1e3171111177967409b5837d1a155c25",
+          "record": "9eb7208f6b65c770cf665d7f2c4f03188c3667cf52cb9b379a73b0b7fe37c75e",
+          "success": 20379,
+          "macro": 0.995068359375,
+          "by_task": [
+            4072,
+            4083,
+            4077,
+            4085,
+            4062
+          ],
+          "safety": [
+            23,
+            6,
+            18,
+            7,
+            28
+          ],
+          "timeout": [
+            1,
+            7,
+            1,
+            4,
+            6
+          ],
+          "completed_by": {
+            "100": [
+              4057,
+              3960,
+              3958,
+              4051,
+              3574
+            ],
+            "200": [
+              4071,
+              4077,
+              4077,
+              4085,
+              4039
+            ],
+            "350": [
+              4072,
+              4083,
+              4077,
+              4085,
+              4062
+            ],
+            "375": [
+              4072,
+              4083,
+              4077,
+              4085,
+              4062
+            ]
+          },
+          "actions": 944920,
+          "over_cap": 178978,
+          "common_limit_rate": 0.18941074376666808,
+          "mean_success_steps": 45.885813827960156
+        },
+        "v797deepbag100": {
+          "sha": "385556f4849dfeba07d820f142ac16fd04b2f44c4eb73b1adb2509cd0a090b1d",
+          "record": "c08fb3576d09e22fe30e5c718f4721f44ff809464d0c2f65d535ce3109b11444",
+          "success": 20368,
+          "macro": 0.99453125,
+          "by_task": [
+            4061,
+            4080,
+            4079,
+            4088,
+            4060
+          ],
+          "safety": [
+            33,
+            9,
+            13,
+            6,
+            29
+          ],
+          "timeout": [
+            2,
+            7,
+            4,
+            2,
+            7
+          ],
+          "completed_by": {
+            "100": [
+              4056,
+              3982,
+              3967,
+              4032,
+              3619
+            ],
+            "200": [
+              4061,
+              4076,
+              4074,
+              4087,
+              4046
+            ],
+            "350": [
+              4061,
+              4080,
+              4079,
+              4088,
+              4059
+            ],
+            "375": [
+              4061,
+              4080,
+              4079,
+              4088,
+              4060
+            ]
+          },
+          "actions": 937578,
+          "over_cap": 181448,
+          "common_limit_rate": 0.19352843176781026,
+          "mean_success_steps": 45.49666142969364
+        },
+        "v797backdeep100": {
+          "sha": "34986ba4b1f6affc700fbf03184c173cf8b48c067cef4cf8304fc5af48b3b69d",
+          "record": "3a6c3c6e50482fa37fdc406b6d3703c7be6a733a1d0d4e2be33aeaf83a48c9da",
+          "success": 20394,
+          "macro": 0.99580078125,
+          "by_task": [
+            4075,
+            4079,
+            4081,
+            4088,
+            4071
+          ],
+          "safety": [
+            21,
+            12,
+            13,
+            6,
+            20
+          ],
+          "timeout": [
+            0,
+            5,
+            2,
+            2,
+            5
+          ],
+          "completed_by": {
+            "100": [
+              4067,
+              3950,
+              3957,
+              4028,
+              3528
+            ],
+            "200": [
+              4073,
+              4073,
+              4081,
+              4087,
+              4055
+            ],
+            "350": [
+              4075,
+              4079,
+              4081,
+              4088,
+              4070
+            ],
+            "375": [
+              4075,
+              4079,
+              4081,
+              4088,
+              4071
+            ]
+          },
+          "actions": 954117,
+          "over_cap": 187386,
+          "common_limit_rate": 0.196397297186823,
+          "mean_success_steps": 46.395312346768655
+        },
+        "v797holdfour100": {
+          "sha": "38a6a3770a15c48134e76924bc4bb393f12d3fb97343ea120984ca956121051e",
+          "record": "eb23029bb43017d9c503a4020767efd23591d8562b360cf9aba316cc74a45542",
+          "success": 20393,
+          "macro": 0.995751953125,
+          "by_task": [
+            4068,
+            4083,
+            4080,
+            4087,
+            4075
+          ],
+          "safety": [
+            27,
+            11,
+            15,
+            6,
+            21
+          ],
+          "timeout": [
+            1,
+            2,
+            1,
+            3,
+            0
+          ],
+          "completed_by": {
+            "100": [
+              4059,
+              3972,
+              3958,
+              4029,
+              3578
+            ],
+            "200": [
+              4066,
+              4075,
+              4078,
+              4087,
+              4063
+            ],
+            "350": [
+              4068,
+              4083,
+              4080,
+              4087,
+              4073
+            ],
+            "375": [
+              4068,
+              4083,
+              4080,
+              4087,
+              4075
+            ]
+          },
+          "actions": 941406,
+          "over_cap": 182567,
+          "common_limit_rate": 0.19393014278642795,
+          "mean_success_steps": 45.88496052567057
+        },
+        "v797stepwise100": {
+          "sha": "d35355ff1522dd6dc6f8c690a119bb4dc6b8e635cd55ece34c110612136bfa69",
+          "record": "b2de2eea53c6c056de7b4ff07a13287f27b9b63f3f29200344253ea31a363b84",
+          "success": 20398,
+          "macro": 0.99599609375,
+          "by_task": [
+            4080,
+            4078,
+            4080,
+            4088,
+            4072
+          ],
+          "safety": [
+            15,
+            10,
+            15,
+            4,
+            21
+          ],
+          "timeout": [
+            1,
+            8,
+            1,
+            4,
+            3
+          ],
+          "completed_by": {
+            "100": [
+              4071,
+              3951,
+              3958,
+              4034,
+              3572
+            ],
+            "200": [
+              4080,
+              4074,
+              4075,
+              4088,
+              4059
+            ],
+            "350": [
+              4080,
+              4078,
+              4079,
+              4088,
+              4072
+            ],
+            "375": [
+              4080,
+              4078,
+              4080,
+              4088,
+              4072
+            ]
+          },
+          "actions": 947072,
+          "over_cap": 189875,
+          "common_limit_rate": 0.20048634105960264,
+          "mean_success_steps": 46.000637317384054
+        }
+      },
+      "slots": [
+        1516,
+        1462,
+        1488,
+        1526,
+        1513
+      ],
+      "logs": {
+        "g78r3": {
+          "log": "eec003ce9dc2c458cc56b388a08193abf5a2a29ba6de57e0e87878d43511f4f1",
+          "gpu": 0,
+          "summary": "c75c7d484eeb688f588549ceedeb89b4be26cc60e7f9960b66c47d347ff3fd52"
+        },
+        "v797plain100": {
+          "log": "d39ad7b5e5cf930483387ad54cb3ff2dcce3b4d1b516efd5bb7ec0c69157f909",
+          "gpu": 1,
+          "summary": "778337cccc58360545bce252dddaaa80856f2ac3a0eb3091e79705f1af18ab8f"
+        },
+        "v797stayfresh100": {
+          "log": "a51f3ebc7b11a8bd373dc06ce9677b0877ded8a82ebb2c625a964aa828246106",
+          "gpu": 1,
+          "summary": "a79b8a325544d8112eaf4583c308643375685dc44778d15eb1368bdb9ea736cd"
+        },
+        "v797stayback100": {
+          "log": "881676f92f50fdc06004c4edfe69a7dcc381c5528635408bbb7b09ea95d04fc4",
+          "gpu": 1,
+          "summary": "5d25d29277bd2727a32274497f7aced3c8268a94b5ff081e48cb93c062ed9fb9"
+        },
+        "v797deepbag100": {
+          "log": "e9a73c7cd786be18de2e0e2013a33c39fab9cafc1fab76965a809edcc0d3bf18",
+          "gpu": 1,
+          "summary": "a01b2c041f430c7272d018f37a7a067531d6eba9ce9c4fc0355049167b2331f4"
+        },
+        "v797backdeep100": {
+          "log": "456b5a0c88097b5fc7d1317a03116f63076e979b2c5d4bae3c82e39f80a3a001",
+          "gpu": 1,
+          "summary": "55d1c19f1a769ad77d61c1f82f4c6158527263dea39d6a22e7dd3614c19f8218"
+        },
+        "v797holdfour100": {
+          "log": "a6ec94682bc2a2425894041086eb1734ac02d792837239ae36afe870b5428e75",
+          "gpu": 1,
+          "summary": "288aa0c72b07845d935d97aeca15c1f2580a5f0905e55e4352ffe748ba0d37b5"
+        },
+        "v797stepwise100": {
+          "log": "cfcf70f308247a4cbea2f898d8b3727e8cdc7a45932e5a8639b596983cfffe07",
+          "gpu": 1,
+          "summary": "a357acd89a1232a11b62b282f6c3fa2b263d5abe4c21def575a09c9fc5b877d2"
+        }
+      },
+      "files": {
+        "g78r3": "g78r3",
+        "v797plain100": "v797plain100",
+        "v797stayfresh100": "v797stayfresh100",
+        "v797stayback100": "v797stayback100",
+        "v797deepbag100": "v797deepbag100",
+        "v797backdeep100": "v797backdeep100",
+        "v797holdfour100": "v797holdfour100",
+        "v797stepwise100": "v797stepwise100"
+      }
+    },
+    {
+      "bank": "1727fade06416cbb068da51629c87abd0cedefb3c05275aa7e72841d76b825b9",
+      "seed": 2454100,
+      "initial": [
+        "f604223af1d74f0c7537e8eb72216293d2b1d4ab185c37c9dceec8010045bf54",
+        "c71ba44eef3ffe936a2fa033e51f76142c70b138decc8d9f1b567472203881ae",
+        "d98042576f131a33bad1bc1dcf65e93ca6563274195e29f4c36d51f50611f3b2",
+        "5d18f0fa8812f8dcf39c4f3efa99bb26f44a688af564e31c1284faf3e41dd272",
+        "67ee29e882b5878d279b958e5518c9cb2258fef4afc63754a36e57ce29e1c9f4",
+        "bbc33148e0498313a5ee3d1b4413cadcfeae16cfb61aabc180a7fb2416c34c17",
+        "6d7c8955261698080518162f3a19a3493cb078a6f3ac0b0d77c822aa7afbe99b",
+        "bed912d96b6597a76fcc1b99be098e62245fd31b6c03c94f28bbdcf530fee42b"
+      ],
+      "models": {
+        "g78r3": {
+          "sha": "832bb0e45ffdaec7c3ffc1f56b9c484333bdffb7610954a6a48b6f668048888c",
+          "record": "c86dd536a78ff95346338ca389018f1003a5829782acaef27f3342c31006141c",
+          "success": 20348,
+          "macro": 0.9935546875,
+          "by_task": [
+            4033,
+            4083,
+            4084,
+            4084,
+            4064
+          ],
+          "safety": [
+            61,
+            11,
+            9,
+            9,
+            22
+          ],
+          "timeout": [
+            2,
+            2,
+            3,
+            3,
+            10
+          ],
+          "completed_by": {
+            "100": [
+              4020,
+              3919,
+              3943,
+              4013,
+              3547
+            ],
+            "200": [
+              4030,
+              4079,
+              4074,
+              4080,
+              4054
+            ],
+            "350": [
+              4033,
+              4083,
+              4084,
+              4082,
+              4064
+            ],
+            "375": [
+              4033,
+              4083,
+              4084,
+              4084,
+              4064
+            ]
+          },
+          "actions": 963123,
+          "over_cap": 196240,
+          "common_limit_rate": 0.20375382998848537,
+          "mean_success_steps": 46.80990760762729
+        },
+        "v797plain100": {
+          "sha": "54d44317f6d4c9ffd79cf8bbac3bd00c51aff3a3fb6e519d776e58a8679c94c0",
+          "record": "5327edf23236e7c6b24e26d2ab3fe019f8062673cb77c270ddfad842725ca012",
+          "success": 20372,
+          "macro": 0.9947265625,
+          "by_task": [
+            4051,
+            4083,
+            4089,
+            4082,
+            4067
+          ],
+          "safety": [
+            44,
+            13,
+            7,
+            14,
+            26
+          ],
+          "timeout": [
+            1,
+            0,
+            0,
+            0,
+            3
+          ],
+          "completed_by": {
+            "100": [
+              4038,
+              3988,
+              3992,
+              4036,
+              3671
+            ],
+            "200": [
+              4050,
+              4076,
+              4085,
+              4079,
+              4056
+            ],
+            "350": [
+              4051,
+              4083,
+              4089,
+              4082,
+              4066
+            ],
+            "375": [
+              4051,
+              4083,
+              4089,
+              4082,
+              4067
+            ]
+          },
+          "actions": 913354,
+          "over_cap": 207942,
+          "common_limit_rate": 0.2276685710031379,
+          "mean_success_steps": 44.63076772040055
+        },
+        "v797stayfresh100": {
+          "sha": "963737ffd66cd68ebdf36ce93d5fc08f45fda2c74f72d6656a9e8b1d2057e777",
+          "record": "6b33b4f060423f6888595ccf432332370374b9dc2eb395e4a2e6b86557541bf6",
+          "success": 20386,
+          "macro": 0.99541015625,
+          "by_task": [
+            4054,
+            4080,
+            4087,
+            4086,
+            4079
+          ],
+          "safety": [
+            41,
+            15,
+            8,
+            10,
+            16
+          ],
+          "timeout": [
+            1,
+            1,
+            1,
+            0,
+            1
+          ],
+          "completed_by": {
+            "100": [
+              4040,
+              3974,
+              4000,
+              4042,
+              3661
+            ],
+            "200": [
+              4052,
+              4073,
+              4084,
+              4085,
+              4066
+            ],
+            "350": [
+              4054,
+              4080,
+              4087,
+              4086,
+              4079
+            ],
+            "375": [
+              4054,
+              4080,
+              4087,
+              4086,
+              4079
+            ]
+          },
+          "actions": 921218,
+          "over_cap": 181274,
+          "common_limit_rate": 0.19677644162402386,
+          "mean_success_steps": 44.99931325419406
+        },
+        "v797stayback100": {
+          "sha": "b809a35e5b58965dbc14de2894b2494f1e3171111177967409b5837d1a155c25",
+          "record": "69cf008c7c16e2c0d600272bee032a1abbe9e5ed8e05950745d49e866ef7614b",
+          "success": 20394,
+          "macro": 0.99580078125,
+          "by_task": [
+            4060,
+            4086,
+            4085,
+            4088,
+            4075
+          ],
+          "safety": [
+            36,
+            9,
+            11,
+            8,
+            19
+          ],
+          "timeout": [
+            0,
+            1,
+            0,
+            0,
+            2
+          ],
+          "completed_by": {
+            "100": [
+              4054,
+              3966,
+              3997,
+              4051,
+              3595
+            ],
+            "200": [
+              4060,
+              4084,
+              4082,
+              4086,
+              4057
+            ],
+            "350": [
+              4060,
+              4086,
+              4085,
+              4088,
+              4074
+            ],
+            "375": [
+              4060,
+              4086,
+              4085,
+              4088,
+              4075
+            ]
+          },
+          "actions": 930972,
+          "over_cap": 178893,
+          "common_limit_rate": 0.1921572292184942,
+          "mean_success_steps": 45.457830734529765
+        },
+        "v797deepbag100": {
+          "sha": "385556f4849dfeba07d820f142ac16fd04b2f44c4eb73b1adb2509cd0a090b1d",
+          "record": "e94e25656ae391037d340e939b39b8930ceecc83cdabef27b04d387ddc3f3ff0",
+          "success": 20370,
+          "macro": 0.99462890625,
+          "by_task": [
+            4049,
+            4084,
+            4086,
+            4085,
+            4066
+          ],
+          "safety": [
+            47,
+            11,
+            9,
+            9,
+            28
+          ],
+          "timeout": [
+            0,
+            1,
+            1,
+            2,
+            2
+          ],
+          "completed_by": {
+            "100": [
+              4043,
+              3976,
+              3974,
+              4048,
+              3656
+            ],
+            "200": [
+              4048,
+              4083,
+              4083,
+              4085,
+              4057
+            ],
+            "350": [
+              4049,
+              4084,
+              4086,
+              4085,
+              4066
+            ],
+            "375": [
+              4049,
+              4084,
+              4086,
+              4085,
+              4066
+            ]
+          },
+          "actions": 921914,
+          "over_cap": 181999,
+          "common_limit_rate": 0.19741429243942493,
+          "mean_success_steps": 45.00486008836524
+        },
+        "v797backdeep100": {
+          "sha": "34986ba4b1f6affc700fbf03184c173cf8b48c067cef4cf8304fc5af48b3b69d",
+          "record": "be229fe196430fddb6c2348c2be8ff20f374ac391688d2783e720f537c2a6804",
+          "success": 20402,
+          "macro": 0.99619140625,
+          "by_task": [
+            4065,
+            4090,
+            4088,
+            4091,
+            4068
+          ],
+          "safety": [
+            30,
+            5,
+            7,
+            5,
+            24
+          ],
+          "timeout": [
+            1,
+            1,
+            1,
+            0,
+            4
+          ],
+          "completed_by": {
+            "100": [
+              4056,
+              3980,
+              3972,
+              4049,
+              3599
+            ],
+            "200": [
+              4064,
+              4085,
+              4086,
+              4090,
+              4046
+            ],
+            "350": [
+              4064,
+              4090,
+              4088,
+              4091,
+              4068
+            ],
+            "375": [
+              4065,
+              4090,
+              4088,
+              4091,
+              4068
+            ]
+          },
+          "actions": 938362,
+          "over_cap": 186228,
+          "common_limit_rate": 0.19846072198149542,
+          "mean_success_steps": 45.77820801882169
+        },
+        "v797holdfour100": {
+          "sha": "38a6a3770a15c48134e76924bc4bb393f12d3fb97343ea120984ca956121051e",
+          "record": "25197dc36b454fe0ce2330e704384b2d78aec607e4ae9482989dd7709f1c424c",
+          "success": 20373,
+          "macro": 0.994775390625,
+          "by_task": [
+            4056,
+            4087,
+            4089,
+            4081,
+            4060
+          ],
+          "safety": [
+            40,
+            7,
+            7,
+            15,
+            29
+          ],
+          "timeout": [
+            0,
+            2,
+            0,
+            0,
+            7
+          ],
+          "completed_by": {
+            "100": [
+              4039,
+              3986,
+              4005,
+              4043,
+              3627
+            ],
+            "200": [
+              4054,
+              4085,
+              4088,
+              4079,
+              4041
+            ],
+            "350": [
+              4056,
+              4087,
+              4089,
+              4081,
+              4059
+            ],
+            "375": [
+              4056,
+              4087,
+              4089,
+              4081,
+              4060
+            ]
+          },
+          "actions": 927922,
+          "over_cap": 183166,
+          "common_limit_rate": 0.19739374645713756,
+          "mean_success_steps": 45.20939478721838
+        },
+        "v797stepwise100": {
+          "sha": "d35355ff1522dd6dc6f8c690a119bb4dc6b8e635cd55ece34c110612136bfa69",
+          "record": "1613caf4cec44fa06c5953f064ac25be10c631952f2e22fbf7dede1764e71c94",
+          "success": 20395,
+          "macro": 0.995849609375,
+          "by_task": [
+            4051,
+            4089,
+            4087,
+            4092,
+            4076
+          ],
+          "safety": [
+            45,
+            7,
+            9,
+            4,
+            17
+          ],
+          "timeout": [
+            0,
+            0,
+            0,
+            0,
+            3
+          ],
+          "completed_by": {
+            "100": [
+              4048,
+              3972,
+              3970,
+              4055,
+              3636
+            ],
+            "200": [
+              4050,
+              4086,
+              4081,
+              4089,
+              4060
+            ],
+            "350": [
+              4051,
+              4089,
+              4087,
+              4092,
+              4075
+            ],
+            "375": [
+              4051,
+              4089,
+              4087,
+              4092,
+              4076
+            ]
+          },
+          "actions": 929798,
+          "over_cap": 190632,
+          "common_limit_rate": 0.20502517751167457,
+          "mean_success_steps": 45.40750183868595
+        }
+      },
+      "slots": [
+        1497,
+        1435,
+        1481,
+        1562,
+        1566
+      ],
+      "logs": {
+        "g78r3": {
+          "log": "5ffdc242748c1877e6507a66a831e3fdffa2504ef9e9307432347aab85cb9ff6",
+          "gpu": 1,
+          "summary": "fe74552caf5beeaf1c5dae8ff3d0f8cc367e0f376a4c0190da8c68ae15d13561"
+        },
+        "v797plain100": {
+          "log": "fc7f9fed80ecd3a57ee112870ab27c3fee927b4573456bdbd7aace4ae066191d",
+          "gpu": 1,
+          "summary": "5bfcb637b8d06c4293606417e75ab4321d9ce42ad4376d3f9fab68190aba140c"
+        },
+        "v797stayfresh100": {
+          "log": "7e72cc9e5f1710b67c03d9ba7a390c23f183065ebc0e1f5c44d7546c7cf1ab7f",
+          "gpu": 1,
+          "summary": "1438d98894c510059003795a5871e6cd880c57493a448f1ceda82f90e05653c7"
+        },
+        "v797stayback100": {
+          "log": "ad288e4c8521f77f8729410ed06698531846a8718834691782f7e62db2b7c299",
+          "gpu": 1,
+          "summary": "b496fd089f2d64994da23bcc9ddcdbe3b48319752234ee715a43cd92bcff6c6c"
+        },
+        "v797deepbag100": {
+          "log": "05d37fa8d98e1517ee7e2cd482abb414d8007464a9b4ab3d258a2649c3bcbcd1",
+          "gpu": 1,
+          "summary": "bc842330d5e6d8496f3dca00c1e89e95811b0d1e4a7f0d893dbd40ba1a18791c"
+        },
+        "v797backdeep100": {
+          "log": "743bf60fd3a9eeb0047deb5a1c19f5a3a5236ffb1e88710a230f7c85555d8268",
+          "gpu": 1,
+          "summary": "fbdfc1842ae07c84e8e7a274aea5afa0b2c179c134b58ef0c9899ed4dfd60945"
+        },
+        "v797holdfour100": {
+          "log": "6287fed9c215caedd480ff9940259a400c68bd11ced7820b15b5f6f7f5fabc75",
+          "gpu": 1,
+          "summary": "0614c61458e78218e8396a1148106e203aba4f18d6efda959467ae4fdeb57c0f"
+        },
+        "v797stepwise100": {
+          "log": "ebd5aea78a4d531967f9feba3088fb019d6f84199b551956b8004d152b1d8321",
+          "gpu": 1,
+          "summary": "8d2b91b23bf651a775b46e226e3a01e81620eb50c0270fa4fe87c0f99ebd7d80"
+        }
+      },
+      "files": {
+        "g78r3": "g78r3",
+        "v797plain100": "v103plain100",
+        "v797stayfresh100": "v103stayfresh100",
+        "v797stayback100": "v103stayback100",
+        "v797deepbag100": "v797deepbag100",
+        "v797backdeep100": "v797backdeep100",
+        "v797holdfour100": "v797holdfour100",
+        "v797stepwise100": "v797stepwise100"
+      }
+    },
+    {
+      "bank": "6d6d4082dda5962d7cf180b815f92cca9cf32956276da1fad909e5c819ab61cb",
+      "seed": 2454200,
+      "initial": [
+        "2bde28ea9a76819fcd85103b7917cd1762a2ba4576ff92c17c25d4f31b0dde95",
+        "26b02b97402230add48ff719750023f72b6514cbc6e1f1864e0fd2f36e47aaed",
+        "2c9a2c07b91828eaae5f3af0db7e3d8c8f481057cff90621d05e2717a6258c06",
+        "f7cbb775567efc1df2c44b394eb95d3942e0541963af262e98fbc42423a6a2e9",
+        "90c98779fc4b3b501d5b81b86eb7488da2a283d22569b7bb2a11059ef3a93498",
+        "49e03604c650ff6423abd197e005f8d1ccf74351c0c4e70ccad5eba059e545ab",
+        "34dfc02e5f6908b2f3d35a7de30a9fd5fbc0292da0ee5f9b621b8a81c8aa99fa",
+        "fbfcb6643a69e6b50806ab11027f6d8b69836890332da3f6b747edc7becdc4fa"
+      ],
+      "models": {
+        "g78r3": {
+          "sha": "832bb0e45ffdaec7c3ffc1f56b9c484333bdffb7610954a6a48b6f668048888c",
+          "record": "1c2db788fc31fd8b3701ac13fd9248d74f5bfa37e3b02b1011601a2300ced69e",
+          "success": 20366,
+          "macro": 0.99443359375,
+          "by_task": [
+            4062,
+            4091,
+            4075,
+            4066,
+            4072
+          ],
+          "safety": [
+            32,
+            5,
+            17,
+            23,
+            20
+          ],
+          "timeout": [
+            2,
+            0,
+            4,
+            7,
+            4
+          ],
+          "completed_by": {
+            "100": [
+              4052,
+              3910,
+              3916,
+              4005,
+              3508
+            ],
+            "200": [
+              4061,
+              4081,
+              4066,
+              4065,
+              4049
+            ],
+            "350": [
+              4062,
+              4091,
+              4075,
+              4065,
+              4072
+            ],
+            "375": [
+              4062,
+              4091,
+              4075,
+              4066,
+              4072
+            ]
+          },
+          "actions": 964624,
+          "over_cap": 190854,
+          "common_limit_rate": 0.1978532568130173,
+          "mean_success_steps": 46.89536482372582
+        },
+        "v797plain100": {
+          "sha": "54d44317f6d4c9ffd79cf8bbac3bd00c51aff3a3fb6e519d776e58a8679c94c0",
+          "record": "cd07728547b2ee439302648bfd77eec4e65fc60ccc46dbed447c447f1b4e1922",
+          "success": 20348,
+          "macro": 0.9935546875,
+          "by_task": [
+            4059,
+            4082,
+            4072,
+            4076,
+            4059
+          ],
+          "safety": [
+            36,
+            12,
+            21,
+            15,
+            32
+          ],
+          "timeout": [
+            1,
+            2,
+            3,
+            5,
+            5
+          ],
+          "completed_by": {
+            "100": [
+              4043,
+              3963,
+              3957,
+              4038,
+              3632
+            ],
+            "200": [
+              4054,
+              4075,
+              4063,
+              4076,
+              4047
+            ],
+            "350": [
+              4057,
+              4081,
+              4071,
+              4076,
+              4059
+            ],
+            "375": [
+              4059,
+              4082,
+              4072,
+              4076,
+              4059
+            ]
+          },
+          "actions": 917864,
+          "over_cap": 201893,
+          "common_limit_rate": 0.21995960185822735,
+          "mean_success_steps": 44.64119323766464
+        },
+        "v797stayfresh100": {
+          "sha": "963737ffd66cd68ebdf36ce93d5fc08f45fda2c74f72d6656a9e8b1d2057e777",
+          "record": "c2db40eccd7bdd22c3b7c9edea0c2fdcecd7f172341c94ef7de7da5856b555ed",
+          "success": 20390,
+          "macro": 0.99560546875,
+          "by_task": [
+            4070,
+            4090,
+            4081,
+            4080,
+            4069
+          ],
+          "safety": [
+            25,
+            6,
+            13,
+            12,
+            26
+          ],
+          "timeout": [
+            1,
+            0,
+            2,
+            4,
+            1
+          ],
+          "completed_by": {
+            "100": [
+              4065,
+              3982,
+              3981,
+              4036,
+              3676
+            ],
+            "200": [
+              4070,
+              4086,
+              4077,
+              4079,
+              4059
+            ],
+            "350": [
+              4070,
+              4090,
+              4081,
+              4080,
+              4069
+            ],
+            "375": [
+              4070,
+              4090,
+              4081,
+              4080,
+              4069
+            ]
+          },
+          "actions": 917431,
+          "over_cap": 175325,
+          "common_limit_rate": 0.19110429013190092,
+          "mean_success_steps": 44.71883276115743
+        },
+        "v797stayback100": {
+          "sha": "b809a35e5b58965dbc14de2894b2494f1e3171111177967409b5837d1a155c25",
+          "record": "fe14741776bc9ffb3b89fcf8c20a23698dfeb3a04027fb0f0acb7e9975095619",
+          "success": 20390,
+          "macro": 0.99560546875,
+          "by_task": [
+            4070,
+            4088,
+            4086,
+            4077,
+            4069
+          ],
+          "safety": [
+            26,
+            8,
+            7,
+            14,
+            26
+          ],
+          "timeout": [
+            0,
+            0,
+            3,
+            5,
+            1
+          ],
+          "completed_by": {
+            "100": [
+              4068,
+              3987,
+              3986,
+              4032,
+              3584
+            ],
+            "200": [
+              4069,
+              4086,
+              4080,
+              4076,
+              4046
+            ],
+            "350": [
+              4069,
+              4088,
+              4085,
+              4077,
+              4069
+            ],
+            "375": [
+              4070,
+              4088,
+              4086,
+              4077,
+              4069
+            ]
+          },
+          "actions": 929620,
+          "over_cap": 174327,
+          "common_limit_rate": 0.18752501021922935,
+          "mean_success_steps": 45.28852378616969
+        },
+        "v797deepbag100": {
+          "sha": "385556f4849dfeba07d820f142ac16fd04b2f44c4eb73b1adb2509cd0a090b1d",
+          "record": "69a1154482e18facb74c7e7b5b152b20a3b41a9f85a33832d9b5fa64be15a189",
+          "success": 20392,
+          "macro": 0.995703125,
+          "by_task": [
+            4070,
+            4081,
+            4085,
+            4084,
+            4072
+          ],
+          "safety": [
+            26,
+            15,
+            10,
+            8,
+            24
+          ],
+          "timeout": [
+            0,
+            0,
+            1,
+            4,
+            0
+          ],
+          "completed_by": {
+            "100": [
+              4063,
+              3985,
+              3989,
+              4035,
+              3640
+            ],
+            "200": [
+              4070,
+              4078,
+              4082,
+              4083,
+              4060
+            ],
+            "350": [
+              4070,
+              4081,
+              4085,
+              4083,
+              4072
+            ],
+            "375": [
+              4070,
+              4081,
+              4085,
+              4084,
+              4072
+            ]
+          },
+          "actions": 920538,
+          "over_cap": 175147,
+          "common_limit_rate": 0.19026590971801272,
+          "mean_success_steps": 44.89397803060024
+        },
+        "v797backdeep100": {
+          "sha": "34986ba4b1f6affc700fbf03184c173cf8b48c067cef4cf8304fc5af48b3b69d",
+          "record": "d30f2d540c3ebbd0a31867bbf4fa0f802060a7aeac9bc0cc651078e3a3b5c1d4",
+          "success": 20390,
+          "macro": 0.99560546875,
+          "by_task": [
+            4073,
+            4087,
+            4084,
+            4082,
+            4064
+          ],
+          "safety": [
+            22,
+            8,
+            12,
+            8,
+            32
+          ],
+          "timeout": [
+            1,
+            1,
+            0,
+            6,
+            0
+          ],
+          "completed_by": {
+            "100": [
+              4064,
+              3955,
+              3978,
+              4050,
+              3580
+            ],
+            "200": [
+              4072,
+              4081,
+              4081,
+              4080,
+              4044
+            ],
+            "350": [
+              4073,
+              4087,
+              4084,
+              4082,
+              4063
+            ],
+            "375": [
+              4073,
+              4087,
+              4084,
+              4082,
+              4064
+            ]
+          },
+          "actions": 938068,
+          "over_cap": 181186,
+          "common_limit_rate": 0.19314804470464828,
+          "mean_success_steps": 45.70897498773909
+        },
+        "v797holdfour100": {
+          "sha": "38a6a3770a15c48134e76924bc4bb393f12d3fb97343ea120984ca956121051e",
+          "record": "6b1cc803f2d107be0378fdd5cd8c0b4f8eed45f65a847d68112413e328a44d3c",
+          "success": 20391,
+          "macro": 0.995654296875,
+          "by_task": [
+            4077,
+            4084,
+            4085,
+            4075,
+            4070
+          ],
+          "safety": [
+            19,
+            9,
+            8,
+            15,
+            25
+          ],
+          "timeout": [
+            0,
+            3,
+            3,
+            6,
+            1
+          ],
+          "completed_by": {
+            "100": [
+              4066,
+              3947,
+              3979,
+              4035,
+              3629
+            ],
+            "200": [
+              4075,
+              4079,
+              4081,
+              4073,
+              4055
+            ],
+            "350": [
+              4077,
+              4084,
+              4085,
+              4075,
+              4070
+            ],
+            "375": [
+              4077,
+              4084,
+              4085,
+              4075,
+              4070
+            ]
+          },
+          "actions": 933037,
+          "over_cap": 177657,
+          "common_limit_rate": 0.19040724001298984,
+          "mean_success_steps": 45.41395713795302
+        },
+        "v797stepwise100": {
+          "sha": "d35355ff1522dd6dc6f8c690a119bb4dc6b8e635cd55ece34c110612136bfa69",
+          "record": "7b05f6cbcacf8c4f46c05361c8e65483a8562e661efcde863a8a0f60ef531f76",
+          "success": 20401,
+          "macro": 0.996142578125,
+          "by_task": [
+            4073,
+            4091,
+            4089,
+            4079,
+            4069
+          ],
+          "safety": [
+            23,
+            5,
+            7,
+            14,
+            24
+          ],
+          "timeout": [
+            0,
+            0,
+            0,
+            3,
+            3
+          ],
+          "completed_by": {
+            "100": [
+              4065,
+              3952,
+              3970,
+              4035,
+              3614
+            ],
+            "200": [
+              4072,
+              4090,
+              4081,
+              4078,
+              4059
+            ],
+            "350": [
+              4072,
+              4091,
+              4089,
+              4079,
+              4069
+            ],
+            "375": [
+              4073,
+              4091,
+              4089,
+              4079,
+              4069
+            ]
+          },
+          "actions": 929365,
+          "over_cap": 184505,
+          "common_limit_rate": 0.19852802720136867,
+          "mean_success_steps": 45.33209156413901
+        }
+      },
+      "slots": [
+        1485,
+        1447,
+        1497,
+        1562,
+        1531
+      ],
+      "logs": {
+        "g78r3": {
+          "log": "a0d9d4e47b3aef6282a92a993361f6f50b8bd03e034a6f8a3d3abf477c16bd2f",
+          "gpu": 0,
+          "summary": "88ae9192a12feaa2aeb6651951141daa18266ec0b548afc337b50df01df246b4"
+        },
+        "v797plain100": {
+          "log": "a0c3cd14e0b5f3d93cb2b629114bad32e7456d32270e5bfa535129c60163add5",
+          "gpu": 1,
+          "summary": "f422e378f86d3714309759fd643f560843679f0e30543cc4ce21d7ee1baa0ce6"
+        },
+        "v797stayfresh100": {
+          "log": "33350c4385312106fcc3204ae6a2a7f7a5009cc328226e4a2187845c4a3692d7",
+          "gpu": 1,
+          "summary": "a1a7c076f75671ab50cdb2529bc4640e6d0103a82425610fc9047708963cb731"
+        },
+        "v797stayback100": {
+          "log": "48573c8e476ec66d660eeea8790ada1d5aa6e83f4319ea139e888190152ef18c",
+          "gpu": 1,
+          "summary": "b8700cb92cdc694ce98d5da21b4ac62a8ba9e04be289e39f355589061418f58d"
+        },
+        "v797deepbag100": {
+          "log": "f7afc3ff0f979c5dc75f51c08f7d4cae673dfe8cc2bd4e0870be4e269c957d0f",
+          "gpu": 1,
+          "summary": "386cf7cc11b6da30e53e381cffab9a0462d797ef4d7ee73337eeaed50a584966"
+        },
+        "v797backdeep100": {
+          "log": "1d626ae976cbc8b2151376403c7d7764d861e782c28075b4bd9243e561805e98",
+          "gpu": 1,
+          "summary": "3eef20d7c12afbb33413939ed68e2fe9c94e2c8e6718934c9e8c997bc50a875d"
+        },
+        "v797holdfour100": {
+          "log": "ee55d6efcf72dd1c48d3ca43ae32fecad6127deadeeb38ca4856756988ca9c31",
+          "gpu": 1,
+          "summary": "2dd84e266269e2984c4a85c3cdee35729cf4ea97fa1c8c9d1abf900f11d38eb2"
+        },
+        "v797stepwise100": {
+          "log": "cd056bf3c7b65750a0841f78e4ea22a8d78a1e2da359cac0a94b2c26bff36fe5",
+          "gpu": 1,
+          "summary": "34e9cf6614162ab07e9e5549419661e9f0600c4830686175185537d515f82113"
+        }
+      },
+      "files": {
+        "g78r3": "g78r3",
+        "v797plain100": "v797plain100",
+        "v797stayfresh100": "v797stayfresh100",
+        "v797stayback100": "v797stayback100",
+        "v797deepbag100": "v797deepbag100",
+        "v797backdeep100": "v797backdeep100",
+        "v797holdfour100": "v797holdfour100",
+        "v797stepwise100": "v797stepwise100"
+      }
+    },
+    {
+      "bank": "8159e9c56b21436577b0b80b2002eb571915ad2270216055837cf26a30f6762d",
+      "seed": 2454300,
+      "initial": [
+        "361a283b4587dade2e7d97dd0fece0b6450fe0dcae8224e2f172c3c41c82142b",
+        "55ddcd9a1006b97764e7da43bcf00d7c89af1ce4bf9161d25b81e5ad0e534a22",
+        "8969d5f80e9c0e111f3cee375a8e284e5c37b38db55c0eb8ad6f9454a4e305f8",
+        "6543dae998a1d72529de9a6219366c2cfc9d6f67df0d907ca716fd92409c12ef",
+        "92bf5e53f4dcf5eabec66b38539e09db14bdb76717884f402fe234c0d404a608",
+        "ccbbea178d7502a78a7334122874a9e0dd23edd3f46ea84dd882a6a50843c5c2",
+        "22ae9ad0872994e4d36da76778c8f3a372178517a68b4336a76c83fc95933a42",
+        "7fd986a8b7979f1f3ecbaf92265f1d8d9125bae0bd17a90b8afdfaeb367c84b3"
+      ],
+      "models": {
+        "g78r3": {
+          "sha": "832bb0e45ffdaec7c3ffc1f56b9c484333bdffb7610954a6a48b6f668048888c",
+          "record": "a9510484f8f55c4b37c8b352fc72d558fe326098103f6be8609633f0c960449b",
+          "success": 20348,
+          "macro": 0.9935546875,
+          "by_task": [
+            4064,
+            4073,
+            4079,
+            4075,
+            4057
+          ],
+          "safety": [
+            29,
+            20,
+            13,
+            15,
+            30
+          ],
+          "timeout": [
+            3,
+            3,
+            4,
+            6,
+            9
+          ],
+          "completed_by": {
+            "100": [
+              4054,
+              3930,
+              3953,
+              4016,
+              3452
+            ],
+            "200": [
+              4063,
+              4068,
+              4074,
+              4069,
+              4030
+            ],
+            "350": [
+              4064,
+              4073,
+              4078,
+              4074,
+              4056
+            ],
+            "375": [
+              4064,
+              4073,
+              4079,
+              4075,
+              4057
+            ]
+          },
+          "actions": 965122,
+          "over_cap": 195256,
+          "common_limit_rate": 0.202312246534635,
+          "mean_success_steps": 46.81177511303322
+        },
+        "v797plain100": {
+          "sha": "54d44317f6d4c9ffd79cf8bbac3bd00c51aff3a3fb6e519d776e58a8679c94c0",
+          "record": "09ea92f23a8b9e286ea15151c92c079ab9186d2dc6fc1d8540189d401428df23",
+          "success": 20370,
+          "macro": 0.99462890625,
+          "by_task": [
+            4079,
+            4081,
+            4082,
+            4073,
+            4055
+          ],
+          "safety": [
+            17,
+            13,
+            6,
+            17,
+            36
+          ],
+          "timeout": [
+            0,
+            2,
+            8,
+            6,
+            5
+          ],
+          "completed_by": {
+            "100": [
+              4067,
+              3948,
+              3985,
+              4021,
+              3637
+            ],
+            "200": [
+              4079,
+              4078,
+              4079,
+              4071,
+              4046
+            ],
+            "350": [
+              4079,
+              4081,
+              4082,
+              4073,
+              4054
+            ],
+            "375": [
+              4079,
+              4081,
+              4082,
+              4073,
+              4055
+            ]
+          },
+          "actions": 915807,
+          "over_cap": 208162,
+          "common_limit_rate": 0.2272989833010667,
+          "mean_success_steps": 44.42680412371134
+        },
+        "v797stayfresh100": {
+          "sha": "963737ffd66cd68ebdf36ce93d5fc08f45fda2c74f72d6656a9e8b1d2057e777",
+          "record": "5615ac6ad58fdfe4431bccc8b8ea396663654f5cacba79929da4d1bbc49726c9",
+          "success": 20397,
+          "macro": 0.995947265625,
+          "by_task": [
+            4074,
+            4084,
+            4084,
+            4079,
+            4076
+          ],
+          "safety": [
+            22,
+            10,
+            9,
+            12,
+            19
+          ],
+          "timeout": [
+            0,
+            2,
+            3,
+            5,
+            1
+          ],
+          "completed_by": {
+            "100": [
+              4071,
+              3939,
+              3982,
+              4039,
+              3640
+            ],
+            "200": [
+              4074,
+              4082,
+              4080,
+              4078,
+              4055
+            ],
+            "350": [
+              4074,
+              4084,
+              4082,
+              4079,
+              4075
+            ],
+            "375": [
+              4074,
+              4084,
+              4084,
+              4079,
+              4076
+            ]
+          },
+          "actions": 922070,
+          "over_cap": 180816,
+          "common_limit_rate": 0.19609791013697442,
+          "mean_success_steps": 44.87140265725352
+        },
+        "v797stayback100": {
+          "sha": "b809a35e5b58965dbc14de2894b2494f1e3171111177967409b5837d1a155c25",
+          "record": "7423f5ee3af9b19d19079126c2e691fff22b71764d7a44c0e293ad9e49afd36a",
+          "success": 20404,
+          "macro": 0.9962890625,
+          "by_task": [
+            4074,
+            4089,
+            4087,
+            4085,
+            4069
+          ],
+          "safety": [
+            21,
+            6,
+            6,
+            7,
+            20
+          ],
+          "timeout": [
+            1,
+            1,
+            3,
+            4,
+            7
+          ],
+          "completed_by": {
+            "100": [
+              4066,
+              3959,
+              3976,
+              4044,
+              3600
+            ],
+            "200": [
+              4071,
+              4083,
+              4084,
+              4084,
+              4049
+            ],
+            "350": [
+              4074,
+              4088,
+              4087,
+              4085,
+              4069
+            ],
+            "375": [
+              4074,
+              4089,
+              4087,
+              4085,
+              4069
+            ]
+          },
+          "actions": 931386,
+          "over_cap": 178824,
+          "common_limit_rate": 0.19199773241169613,
+          "mean_success_steps": 45.267153499313864
+        },
+        "v797deepbag100": {
+          "sha": "385556f4849dfeba07d820f142ac16fd04b2f44c4eb73b1adb2509cd0a090b1d",
+          "record": "3f40f21f99fe25a0edb43bde985ba9671d3f304d11d69b793fef3d3f8dfdd4b0",
+          "success": 20376,
+          "macro": 0.994921875,
+          "by_task": [
+            4072,
+            4079,
+            4083,
+            4079,
+            4063
+          ],
+          "safety": [
+            24,
+            16,
+            12,
+            9,
+            32
+          ],
+          "timeout": [
+            0,
+            1,
+            1,
+            8,
+            1
+          ],
+          "completed_by": {
+            "100": [
+              4066,
+              3984,
+              3974,
+              4031,
+              3642
+            ],
+            "200": [
+              4071,
+              4074,
+              4080,
+              4076,
+              4046
+            ],
+            "350": [
+              4072,
+              4079,
+              4083,
+              4078,
+              4063
+            ],
+            "375": [
+              4072,
+              4079,
+              4083,
+              4079,
+              4063
+            ]
+          },
+          "actions": 921936,
+          "over_cap": 180501,
+          "common_limit_rate": 0.19578473993856407,
+          "mean_success_steps": 44.9109736945426
+        },
+        "v797backdeep100": {
+          "sha": "34986ba4b1f6affc700fbf03184c173cf8b48c067cef4cf8304fc5af48b3b69d",
+          "record": "d2a34e76930939c933829f8108364dbc0e494796ede80f0ac873b1b8f2e714fe",
+          "success": 20405,
+          "macro": 0.996337890625,
+          "by_task": [
+            4081,
+            4089,
+            4087,
+            4081,
+            4067
+          ],
+          "safety": [
+            15,
+            6,
+            8,
+            8,
+            23
+          ],
+          "timeout": [
+            0,
+            1,
+            1,
+            7,
+            6
+          ],
+          "completed_by": {
+            "100": [
+              4068,
+              3970,
+              3968,
+              4011,
+              3590
+            ],
+            "200": [
+              4080,
+              4086,
+              4083,
+              4079,
+              4052
+            ],
+            "350": [
+              4081,
+              4089,
+              4087,
+              4081,
+              4067
+            ],
+            "375": [
+              4081,
+              4089,
+              4087,
+              4081,
+              4067
+            ]
+          },
+          "actions": 938317,
+          "over_cap": 186014,
+          "common_limit_rate": 0.19824217188860482,
+          "mean_success_steps": 45.62396471453075
+        },
+        "v797holdfour100": {
+          "sha": "38a6a3770a15c48134e76924bc4bb393f12d3fb97343ea120984ca956121051e",
+          "record": "02dbacdc86ec418d172e9bb4c6da820e5a1e8056db115150335622fdfa288917",
+          "success": 20384,
+          "macro": 0.9953125,
+          "by_task": [
+            4078,
+            4084,
+            4080,
+            4074,
+            4068
+          ],
+          "safety": [
+            18,
+            11,
+            16,
+            16,
+            21
+          ],
+          "timeout": [
+            0,
+            1,
+            0,
+            6,
+            7
+          ],
+          "completed_by": {
+            "100": [
+              4066,
+              3973,
+              3990,
+              4026,
+              3617
+            ],
+            "200": [
+              4078,
+              4082,
+              4078,
+              4073,
+              4046
+            ],
+            "350": [
+              4078,
+              4083,
+              4080,
+              4074,
+              4066
+            ],
+            "375": [
+              4078,
+              4084,
+              4080,
+              4074,
+              4068
+            ]
+          },
+          "actions": 929314,
+          "over_cap": 182370,
+          "common_limit_rate": 0.19624152869751235,
+          "mean_success_steps": 45.19888147566719
+        },
+        "v797stepwise100": {
+          "sha": "d35355ff1522dd6dc6f8c690a119bb4dc6b8e635cd55ece34c110612136bfa69",
+          "record": "393b3d1dbeeb57e6580f4c512fe99c4100f68f34093b73cfcd6c556fcec22ae4",
+          "success": 20406,
+          "macro": 0.99638671875,
+          "by_task": [
+            4085,
+            4086,
+            4089,
+            4082,
+            4064
+          ],
+          "safety": [
+            10,
+            10,
+            4,
+            6,
+            30
+          ],
+          "timeout": [
+            1,
+            0,
+            3,
+            8,
+            2
+          ],
+          "completed_by": {
+            "100": [
+              4072,
+              3950,
+              3979,
+              4031,
+              3569
+            ],
+            "200": [
+              4084,
+              4080,
+              4082,
+              4081,
+              4049
+            ],
+            "350": [
+              4085,
+              4086,
+              4088,
+              4082,
+              4063
+            ],
+            "375": [
+              4085,
+              4086,
+              4089,
+              4082,
+              4064
+            ]
+          },
+          "actions": 935020,
+          "over_cap": 189474,
+          "common_limit_rate": 0.20264165472396312,
+          "mean_success_steps": 45.46305008330883
+        }
+      },
+      "slots": [
+        1494,
+        1451,
+        1495,
+        1539,
+        1509
+      ],
+      "logs": {
+        "g78r3": {
+          "log": "157aada2256a0c83f157e340f261faa2fa9a4c0798253061df9b126db6b692a3",
+          "gpu": 1,
+          "summary": "3136b622a2af1aca1ac2262806f83e44fe817a0a09a9f40bc76df2ed8c5f26c6"
+        },
+        "v797plain100": {
+          "log": "5d26cd46bc6fa31e90922cf385f98d9ee87097bb16950bc26e5f5c2fb33665ab",
+          "gpu": 1,
+          "summary": "ed0a2e81a8a04fcb4e529e6d43a8b534fea7ace3636f73900cac2240b0b2a309"
+        },
+        "v797stayfresh100": {
+          "log": "a0fce7ce5f5b739e9695cc1b66bc40ed94f5f2aabc9b07b97fdf59cb0b2c0833",
+          "gpu": 1,
+          "summary": "213d4036e91eb3c142d44b6fd7ca00167468999cb83c7efb4aed973cdfdc65b9"
+        },
+        "v797stayback100": {
+          "log": "33ff5911f2b4a508d075797ccfd2ce9d864fe7199369c11a0aef3e4ebad9966c",
+          "gpu": 1,
+          "summary": "6983443c0f40c5756e870fb8b8f0f28509e71567e765f0f97e9fb5f712ed7e91"
+        },
+        "v797deepbag100": {
+          "log": "8bd34bf433da0a5ab49e36c9a0d71db2240a213f78e637e0b0b192a2930152e9",
+          "gpu": 1,
+          "summary": "eab9c2c070e7b36315260598b9ae87caeb22e80f0bb066439f83e11642f5ac19"
+        },
+        "v797backdeep100": {
+          "log": "885905d89a16e4437990a5c7cacdddb72d0ec6bbbc802ba5ce82623a9693c9a9",
+          "gpu": 1,
+          "summary": "1a4355eb702b0982d2fe69e565f64d4a962b5a5acde056d21dc6f5a298b11d12"
+        },
+        "v797holdfour100": {
+          "log": "7b443ea94c1021e67f041de715f088e5e1f903f4d3c69b60796b3d7993e11762",
+          "gpu": 1,
+          "summary": "ccdd2b5ef063be0b10c19cbdfefa095f30367e1ea06c31649cde3f0a92d26833"
+        },
+        "v797stepwise100": {
+          "log": "ba59ab1e5fe56b470b7af01851128d731e604c6ede42d579e09244668ec99621",
+          "gpu": 1,
+          "summary": "99b90cff9d942bb1fc3933f955ffd25a7a8930304dda124b2a38cb8bc4bbe35e"
+        }
+      },
+      "files": {
+        "g78r3": "g78r3",
+        "v797plain100": "v103plain100",
+        "v797stayfresh100": "v103stayfresh100",
+        "v797stayback100": "v103stayback100",
+        "v797deepbag100": "v797deepbag100",
+        "v797backdeep100": "v797backdeep100",
+        "v797holdfour100": "v797holdfour100",
+        "v797stepwise100": "v797stepwise100"
+      }
+    }
+  ],
+  "manifest": "ccf820e9f61ee0e5c85583419b44aa92da5c54739a576b0141b22a5306c252d4",
+  "totals": {
+    "g78r3": {
+      "success": 101793,
+      "macro": 0.994072265625,
+      "sha": "832bb0e45ffdaec7c3ffc1f56b9c484333bdffb7610954a6a48b6f668048888c",
+      "by_task": [
+        20274,
+        20409,
+        20404,
+        20381,
+        20325
+      ],
+      "safety": [
+        198,
+        53,
+        63,
+        71,
+        122
+      ],
+      "timeout": [
+        8,
+        18,
+        13,
+        28,
+        33
+      ]
+    },
+    "v797plain100": {
+      "success": 101830,
+      "macro": 0.99443359375,
+      "sha": "54d44317f6d4c9ffd79cf8bbac3bd00c51aff3a3fb6e519d776e58a8679c94c0",
+      "by_task": [
+        20310,
+        20398,
+        20410,
+        20400,
+        20312
+      ],
+      "safety": [
+        168,
+        65,
+        55,
+        65,
+        148
+      ],
+      "timeout": [
+        2,
+        17,
+        15,
+        15,
+        20
+      ]
+    },
+    "v797stayfresh100": {
+      "success": 101944,
+      "macro": 0.995546875,
+      "sha": "963737ffd66cd68ebdf36ce93d5fc08f45fda2c74f72d6656a9e8b1d2057e777",
+      "by_task": [
+        20339,
+        20413,
+        20425,
+        20414,
+        20353
+      ],
+      "safety": [
+        137,
+        54,
+        46,
+        54,
+        115
+      ],
+      "timeout": [
+        4,
+        13,
+        9,
+        12,
+        12
+      ]
+    },
+    "v797stayback100": {
+      "success": 101956,
+      "macro": 0.9956640625,
+      "sha": "b809a35e5b58965dbc14de2894b2494f1e3171111177967409b5837d1a155c25",
+      "by_task": [
+        20336,
+        20434,
+        20418,
+        20420,
+        20348
+      ],
+      "safety": [
+        142,
+        37,
+        53,
+        47,
+        113
+      ],
+      "timeout": [
+        2,
+        9,
+        9,
+        13,
+        19
+      ]
+    },
+    "v797deepbag100": {
+      "success": 101891,
+      "macro": 0.995029296875,
+      "sha": "385556f4849dfeba07d820f142ac16fd04b2f44c4eb73b1adb2509cd0a090b1d",
+      "by_task": [
+        20316,
+        20410,
+        20419,
+        20415,
+        20331
+      ],
+      "safety": [
+        162,
+        61,
+        54,
+        48,
+        137
+      ],
+      "timeout": [
+        2,
+        9,
+        7,
+        17,
+        12
+      ]
+    },
+    "v797backdeep100": {
+      "success": 101975,
+      "macro": 0.995849609375,
+      "sha": "34986ba4b1f6affc700fbf03184c173cf8b48c067cef4cf8304fc5af48b3b69d",
+      "by_task": [
+        20363,
+        20428,
+        20416,
+        20426,
+        20342
+      ],
+      "safety": [
+        115,
+        42,
+        59,
+        37,
+        118
+      ],
+      "timeout": [
+        2,
+        10,
+        5,
+        17,
+        20
+      ]
+    },
+    "v797holdfour100": {
+      "success": 101947,
+      "macro": 0.995576171875,
+      "sha": "38a6a3770a15c48134e76924bc4bb393f12d3fb97343ea120984ca956121051e",
+      "by_task": [
+        20356,
+        20422,
+        20421,
+        20399,
+        20349
+      ],
+      "safety": [
+        123,
+        48,
+        54,
+        66,
+        115
+      ],
+      "timeout": [
+        1,
+        10,
+        5,
+        15,
+        16
+      ]
+    },
+    "v797stepwise100": {
+      "success": 102004,
+      "macro": 0.9961328125,
+      "sha": "d35355ff1522dd6dc6f8c690a119bb4dc6b8e635cd55ece34c110612136bfa69",
+      "by_task": [
+        20362,
+        20428,
+        20434,
+        20426,
+        20354
+      ],
+      "safety": [
+        115,
+        43,
+        40,
+        38,
+        113
+      ],
+      "timeout": [
+        3,
+        9,
+        6,
+        16,
+        13
+      ]
+    }
+  },
+  "comparisons": {
+    "v797plain100_g78r3": {
+      "clean": {
+        "net": 37,
+        "increases": 495,
+        "decreases": 458,
+        "by_task": [
+          36,
+          -11,
+          6,
+          19,
+          -13
+        ],
+        "by_bank": [
+          8,
+          1,
+          24,
+          -18,
+          22
+        ]
+      },
+      "safety": {
+        "net": -6,
+        "increases": 418,
+        "decreases": 424,
+        "by_task": [
+          -30,
+          12,
+          -8,
+          -6,
+          26
+        ],
+        "by_bank": [
+          -8,
+          9,
+          -8,
+          19,
+          -18
+        ]
+      },
+      "timeout": {
+        "net": -31,
+        "increases": 48,
+        "decreases": 79,
+        "by_task": [
+          -6,
+          -1,
+          2,
+          -13,
+          -13
+        ],
+        "by_bank": [
+          0,
+          -10,
+          -16,
+          -1,
+          -4
+        ]
+      },
+      "by100": {
+        "net": 1451,
+        "increases": 3914,
+        "decreases": 2463,
+        "by_task": [
+          27,
+          214,
+          239,
+          124,
+          847
+        ],
+        "by_bank": [
+          370,
+          303,
+          283,
+          242,
+          253
+        ]
+      }
+    },
+    "v797stayfresh100_g78r3": {
+      "clean": {
+        "net": 151,
+        "increases": 511,
+        "decreases": 360,
+        "by_task": [
+          65,
+          4,
+          21,
+          33,
+          28
+        ],
+        "by_bank": [
+          13,
+          27,
+          38,
+          24,
+          49
+        ]
+      },
+      "safety": {
+        "net": -101,
+        "increases": 328,
+        "decreases": 429,
+        "by_task": [
+          -61,
+          1,
+          -17,
+          -17,
+          -7
+        ],
+        "by_bank": [
+          -10,
+          -19,
+          -22,
+          -15,
+          -35
+        ]
+      },
+      "timeout": {
+        "net": -50,
+        "increases": 34,
+        "decreases": 84,
+        "by_task": [
+          -4,
+          -5,
+          -4,
+          -16,
+          -21
+        ],
+        "by_bank": [
+          -3,
+          -8,
+          -16,
+          -9,
+          -14
+        ]
+      },
+      "by100": {
+        "net": 1610,
+        "increases": 3944,
+        "decreases": 2334,
+        "by_task": [
+          75,
+          237,
+          242,
+          138,
+          918
+        ],
+        "by_bank": [
+          373,
+          347,
+          275,
+          349,
+          266
+        ]
+      }
+    },
+    "v797stayfresh100_v797plain100": {
+      "clean": {
+        "net": 114,
+        "increases": 473,
+        "decreases": 359,
+        "by_task": [
+          29,
+          15,
+          15,
+          14,
+          41
+        ],
+        "by_bank": [
+          5,
+          26,
+          14,
+          42,
+          27
+        ]
+      },
+      "safety": {
+        "net": -95,
+        "increases": 329,
+        "decreases": 424,
+        "by_task": [
+          -31,
+          -11,
+          -9,
+          -11,
+          -33
+        ],
+        "by_bank": [
+          -2,
+          -28,
+          -14,
+          -34,
+          -17
+        ]
+      },
+      "timeout": {
+        "net": -19,
+        "increases": 34,
+        "decreases": 53,
+        "by_task": [
+          2,
+          -4,
+          -6,
+          -3,
+          -8
+        ],
+        "by_bank": [
+          -3,
+          2,
+          0,
+          -8,
+          -10
+        ]
+      },
+      "by100": {
+        "net": 159,
+        "increases": 2769,
+        "decreases": 2610,
+        "by_task": [
+          48,
+          23,
+          3,
+          14,
+          71
+        ],
+        "by_bank": [
+          3,
+          44,
+          -8,
+          107,
+          13
+        ]
+      }
+    },
+    "v797stayback100_g78r3": {
+      "clean": {
+        "net": 163,
+        "increases": 516,
+        "decreases": 353,
+        "by_task": [
+          62,
+          25,
+          14,
+          39,
+          23
+        ],
+        "by_bank": [
+          26,
+          11,
+          46,
+          24,
+          56
+        ]
+      },
+      "safety": {
+        "net": -115,
+        "increases": 326,
+        "decreases": 441,
+        "by_task": [
+          -56,
+          -16,
+          -10,
+          -24,
+          -9
+        ],
+        "by_bank": [
+          -19,
+          -4,
+          -29,
+          -16,
+          -47
+        ]
+      },
+      "timeout": {
+        "net": -48,
+        "increases": 31,
+        "decreases": 79,
+        "by_task": [
+          -6,
+          -9,
+          -4,
+          -15,
+          -14
+        ],
+        "by_bank": [
+          -7,
+          -7,
+          -17,
+          -8,
+          -9
+        ]
+      },
+      "by100": {
+        "net": 1317,
+        "increases": 3842,
+        "decreases": 2525,
+        "by_task": [
+          75,
+          241,
+          238,
+          174,
+          589
+        ],
+        "by_bank": [
+          318,
+          272,
+          221,
+          266,
+          240
+        ]
+      }
+    },
+    "v797stayback100_v797plain100": {
+      "clean": {
+        "net": 126,
+        "increases": 484,
+        "decreases": 358,
+        "by_task": [
+          26,
+          36,
+          8,
+          20,
+          36
+        ],
+        "by_bank": [
+          18,
+          10,
+          22,
+          42,
+          34
+        ]
+      },
+      "safety": {
+        "net": -109,
+        "increases": 329,
+        "decreases": 438,
+        "by_task": [
+          -26,
+          -28,
+          -2,
+          -18,
+          -35
+        ],
+        "by_bank": [
+          -11,
+          -13,
+          -21,
+          -35,
+          -29
+        ]
+      },
+      "timeout": {
+        "net": -17,
+        "increases": 33,
+        "decreases": 50,
+        "by_task": [
+          0,
+          -8,
+          -6,
+          -2,
+          -1
+        ],
+        "by_bank": [
+          -7,
+          3,
+          -1,
+          -7,
+          -5
+        ]
+      },
+      "by100": {
+        "net": -134,
+        "increases": 2688,
+        "decreases": 2822,
+        "by_task": [
+          48,
+          27,
+          -1,
+          50,
+          -258
+        ],
+        "by_bank": [
+          -52,
+          -31,
+          -62,
+          24,
+          -13
+        ]
+      }
+    },
+    "v797stayback100_v797stayfresh100": {
+      "clean": {
+        "net": 12,
+        "increases": 367,
+        "decreases": 355,
+        "by_task": [
+          -3,
+          21,
+          -7,
+          6,
+          -5
+        ],
+        "by_bank": [
+          13,
+          -16,
+          8,
+          0,
+          7
+        ]
+      },
+      "safety": {
+        "net": -14,
+        "increases": 321,
+        "decreases": 335,
+        "by_task": [
+          5,
+          -17,
+          7,
+          -7,
+          -2
+        ],
+        "by_bank": [
+          -9,
+          15,
+          -7,
+          -1,
+          -12
+        ]
+      },
+      "timeout": {
+        "net": 2,
+        "increases": 34,
+        "decreases": 32,
+        "by_task": [
+          -2,
+          -4,
+          0,
+          1,
+          7
+        ],
+        "by_bank": [
+          -4,
+          1,
+          -1,
+          1,
+          5
+        ]
+      },
+      "by100": {
+        "net": -293,
+        "increases": 2603,
+        "decreases": 2896,
+        "by_task": [
+          0,
+          4,
+          -4,
+          36,
+          -329
+        ],
+        "by_bank": [
+          -55,
+          -75,
+          -54,
+          -83,
+          -26
+        ]
+      }
+    },
+    "v797deepbag100_g78r3": {
+      "clean": {
+        "net": 98,
+        "increases": 510,
+        "decreases": 412,
+        "by_task": [
+          42,
+          1,
+          15,
+          34,
+          6
+        ],
+        "by_bank": [
+          22,
+          0,
+          22,
+          26,
+          28
+        ]
+      },
+      "safety": {
+        "net": -45,
+        "increases": 386,
+        "decreases": 431,
+        "by_task": [
+          -36,
+          8,
+          -9,
+          -23,
+          15
+        ],
+        "by_bank": [
+          -13,
+          4,
+          -8,
+          -14,
+          -14
+        ]
+      },
+      "timeout": {
+        "net": -53,
+        "increases": 28,
+        "decreases": 81,
+        "by_task": [
+          -6,
+          -9,
+          -6,
+          -11,
+          -21
+        ],
+        "by_bank": [
+          -9,
+          -4,
+          -14,
+          -12,
+          -14
+        ]
+      },
+      "by100": {
+        "net": 1569,
+        "increases": 3990,
+        "decreases": 2421,
+        "by_task": [
+          64,
+          278,
+          230,
+          140,
+          857
+        ],
+        "by_bank": [
+          373,
+          328,
+          255,
+          321,
+          292
+        ]
+      }
+    },
+    "v797deepbag100_v797plain100": {
+      "clean": {
+        "net": 61,
+        "increases": 470,
+        "decreases": 409,
+        "by_task": [
+          6,
+          12,
+          9,
+          15,
+          19
+        ],
+        "by_bank": [
+          14,
+          -1,
+          -2,
+          44,
+          6
+        ]
+      },
+      "safety": {
+        "net": -39,
+        "increases": 380,
+        "decreases": 419,
+        "by_task": [
+          -6,
+          -4,
+          -1,
+          -17,
+          -11
+        ],
+        "by_bank": [
+          -5,
+          -5,
+          0,
+          -33,
+          4
+        ]
+      },
+      "timeout": {
+        "net": -22,
+        "increases": 30,
+        "decreases": 52,
+        "by_task": [
+          0,
+          -8,
+          -8,
+          2,
+          -8
+        ],
+        "by_bank": [
+          -9,
+          6,
+          2,
+          -11,
+          -10
+        ]
+      },
+      "by100": {
+        "net": 118,
+        "increases": 2807,
+        "decreases": 2689,
+        "by_task": [
+          37,
+          64,
+          -9,
+          16,
+          10
+        ],
+        "by_bank": [
+          3,
+          25,
+          -28,
+          79,
+          39
+        ]
+      }
+    },
+    "v797deepbag100_v797stayfresh100": {
+      "clean": {
+        "net": -53,
+        "increases": 360,
+        "decreases": 413,
+        "by_task": [
+          -23,
+          -3,
+          -6,
+          1,
+          -22
+        ],
+        "by_bank": [
+          9,
+          -27,
+          -16,
+          2,
+          -21
+        ]
+      },
+      "safety": {
+        "net": 56,
+        "increases": 384,
+        "decreases": 328,
+        "by_task": [
+          25,
+          7,
+          8,
+          -6,
+          22
+        ],
+        "by_bank": [
+          -3,
+          23,
+          14,
+          1,
+          21
+        ]
+      },
+      "timeout": {
+        "net": -3,
+        "increases": 31,
+        "decreases": 34,
+        "by_task": [
+          -2,
+          -4,
+          -2,
+          5,
+          0
+        ],
+        "by_bank": [
+          -6,
+          4,
+          2,
+          -3,
+          0
+        ]
+      },
+      "by100": {
+        "net": -41,
+        "increases": 2662,
+        "decreases": 2703,
+        "by_task": [
+          -11,
+          41,
+          -12,
+          2,
+          -61
+        ],
+        "by_bank": [
+          0,
+          -19,
+          -20,
+          -28,
+          26
+        ]
+      }
+    },
+    "v797deepbag100_v797stayback100": {
+      "clean": {
+        "net": -65,
+        "increases": 358,
+        "decreases": 423,
+        "by_task": [
+          -20,
+          -24,
+          1,
+          -5,
+          -17
+        ],
+        "by_bank": [
+          -4,
+          -11,
+          -24,
+          2,
+          -28
+        ]
+      },
+      "safety": {
+        "net": 70,
+        "increases": 397,
+        "decreases": 327,
+        "by_task": [
+          20,
+          24,
+          1,
+          1,
+          24
+        ],
+        "by_bank": [
+          6,
+          8,
+          21,
+          2,
+          33
+        ]
+      },
+      "timeout": {
+        "net": -5,
+        "increases": 29,
+        "decreases": 34,
+        "by_task": [
+          0,
+          0,
+          -2,
+          4,
+          -7
+        ],
+        "by_bank": [
+          -2,
+          3,
+          3,
+          -4,
+          -5
+        ]
+      },
+      "by100": {
+        "net": 252,
+        "increases": 2892,
+        "decreases": 2640,
+        "by_task": [
+          -11,
+          37,
+          -8,
+          -34,
+          268
+        ],
+        "by_bank": [
+          55,
+          56,
+          34,
+          55,
+          52
+        ]
+      }
+    },
+    "v797backdeep100_g78r3": {
+      "clean": {
+        "net": 182,
+        "increases": 522,
+        "decreases": 340,
+        "by_task": [
+          89,
+          19,
+          12,
+          45,
+          17
+        ],
+        "by_bank": [
+          21,
+          26,
+          54,
+          24,
+          57
+        ]
+      },
+      "safety": {
+        "net": -136,
+        "increases": 305,
+        "decreases": 441,
+        "by_task": [
+          -83,
+          -11,
+          -4,
+          -34,
+          -4
+        ],
+        "by_bank": [
+          -19,
+          -14,
+          -41,
+          -15,
+          -47
+        ]
+      },
+      "timeout": {
+        "net": -46,
+        "increases": 38,
+        "decreases": 84,
+        "by_task": [
+          -6,
+          -8,
+          -8,
+          -11,
+          -13
+        ],
+        "by_bank": [
+          -2,
+          -12,
+          -13,
+          -9,
+          -10
+        ]
+      },
+      "by100": {
+        "net": 1096,
+        "increases": 3803,
+        "decreases": 2707,
+        "by_task": [
+          92,
+          213,
+          164,
+          144,
+          483
+        ],
+        "by_bank": [
+          242,
+          202,
+          214,
+          236,
+          202
+        ]
+      }
+    },
+    "v797backdeep100_v797plain100": {
+      "clean": {
+        "net": 145,
+        "increases": 470,
+        "decreases": 325,
+        "by_task": [
+          53,
+          30,
+          6,
+          26,
+          30
+        ],
+        "by_bank": [
+          13,
+          25,
+          30,
+          42,
+          35
+        ]
+      },
+      "safety": {
+        "net": -130,
+        "increases": 290,
+        "decreases": 420,
+        "by_task": [
+          -53,
+          -23,
+          4,
+          -28,
+          -30
+        ],
+        "by_bank": [
+          -11,
+          -23,
+          -33,
+          -34,
+          -29
+        ]
+      },
+      "timeout": {
+        "net": -15,
+        "increases": 38,
+        "decreases": 53,
+        "by_task": [
+          0,
+          -7,
+          -10,
+          2,
+          0
+        ],
+        "by_bank": [
+          -2,
+          -2,
+          3,
+          -8,
+          -6
+        ]
+      },
+      "by100": {
+        "net": -355,
+        "increases": 2689,
+        "decreases": 3044,
+        "by_task": [
+          65,
+          -1,
+          -75,
+          20,
+          -364
+        ],
+        "by_bank": [
+          -128,
+          -101,
+          -69,
+          -6,
+          -51
+        ]
+      }
+    },
+    "v797backdeep100_v797stayfresh100": {
+      "clean": {
+        "net": 31,
+        "increases": 376,
+        "decreases": 345,
+        "by_task": [
+          24,
+          15,
+          -9,
+          12,
+          -11
+        ],
+        "by_bank": [
+          8,
+          -1,
+          16,
+          0,
+          8
+        ]
+      },
+      "safety": {
+        "net": -35,
+        "increases": 306,
+        "decreases": 341,
+        "by_task": [
+          -22,
+          -12,
+          13,
+          -17,
+          3
+        ],
+        "by_bank": [
+          -9,
+          5,
+          -19,
+          0,
+          -12
+        ]
+      },
+      "timeout": {
+        "net": 4,
+        "increases": 41,
+        "decreases": 37,
+        "by_task": [
+          -2,
+          -3,
+          -4,
+          5,
+          8
+        ],
+        "by_bank": [
+          1,
+          -4,
+          3,
+          0,
+          4
+        ]
+      },
+      "by100": {
+        "net": -514,
+        "increases": 2516,
+        "decreases": 3030,
+        "by_task": [
+          17,
+          -24,
+          -78,
+          6,
+          -435
+        ],
+        "by_bank": [
+          -131,
+          -145,
+          -61,
+          -113,
+          -64
+        ]
+      }
+    },
+    "v797backdeep100_v797stayback100": {
+      "clean": {
+        "net": 19,
+        "increases": 357,
+        "decreases": 338,
+        "by_task": [
+          27,
+          -6,
+          -2,
+          6,
+          -6
+        ],
+        "by_bank": [
+          -5,
+          15,
+          8,
+          0,
+          1
+        ]
+      },
+      "safety": {
+        "net": -21,
+        "increases": 303,
+        "decreases": 324,
+        "by_task": [
+          -27,
+          5,
+          6,
+          -10,
+          5
+        ],
+        "by_bank": [
+          0,
+          -10,
+          -12,
+          1,
+          0
+        ]
+      },
+      "timeout": {
+        "net": 2,
+        "increases": 37,
+        "decreases": 35,
+        "by_task": [
+          0,
+          1,
+          -4,
+          4,
+          1
+        ],
+        "by_bank": [
+          5,
+          -5,
+          4,
+          -1,
+          -1
+        ]
+      },
+      "by100": {
+        "net": -221,
+        "increases": 2722,
+        "decreases": 2943,
+        "by_task": [
+          17,
+          -28,
+          -74,
+          -30,
+          -106
+        ],
+        "by_bank": [
+          -76,
+          -70,
+          -7,
+          -30,
+          -38
+        ]
+      }
+    },
+    "v797backdeep100_v797deepbag100": {
+      "clean": {
+        "net": 84,
+        "increases": 418,
+        "decreases": 334,
+        "by_task": [
+          47,
+          18,
+          -3,
+          11,
+          11
+        ],
+        "by_bank": [
+          -1,
+          26,
+          32,
+          -2,
+          29
+        ]
+      },
+      "safety": {
+        "net": -91,
+        "increases": 298,
+        "decreases": 389,
+        "by_task": [
+          -47,
+          -19,
+          5,
+          -11,
+          -19
+        ],
+        "by_bank": [
+          -6,
+          -18,
+          -33,
+          -1,
+          -33
+        ]
+      },
+      "timeout": {
+        "net": 7,
+        "increases": 39,
+        "decreases": 32,
+        "by_task": [
+          0,
+          1,
+          -2,
+          0,
+          8
+        ],
+        "by_bank": [
+          7,
+          -8,
+          1,
+          3,
+          4
+        ]
+      },
+      "by100": {
+        "net": -473,
+        "increases": 2594,
+        "decreases": 3067,
+        "by_task": [
+          28,
+          -65,
+          -66,
+          4,
+          -374
+        ],
+        "by_bank": [
+          -131,
+          -126,
+          -41,
+          -85,
+          -90
+        ]
+      }
+    },
+    "v797holdfour100_g78r3": {
+      "clean": {
+        "net": 154,
+        "increases": 520,
+        "decreases": 366,
+        "by_task": [
+          82,
+          13,
+          17,
+          18,
+          24
+        ],
+        "by_bank": [
+          43,
+          25,
+          25,
+          25,
+          36
+        ]
+      },
+      "safety": {
+        "net": -101,
+        "increases": 339,
+        "decreases": 440,
+        "by_task": [
+          -75,
+          -5,
+          -9,
+          -5,
+          -7
+        ],
+        "by_bank": [
+          -35,
+          -6,
+          -14,
+          -21,
+          -25
+        ]
+      },
+      "timeout": {
+        "net": -53,
+        "increases": 31,
+        "decreases": 84,
+        "by_task": [
+          -7,
+          -8,
+          -8,
+          -13,
+          -17
+        ],
+        "by_bank": [
+          -8,
+          -19,
+          -11,
+          -4,
+          -11
+        ]
+      },
+      "by100": {
+        "net": 1388,
+        "increases": 3866,
+        "decreases": 2478,
+        "by_task": [
+          79,
+          237,
+          267,
+          121,
+          684
+        ],
+        "by_bank": [
+          330,
+          268,
+          258,
+          265,
+          267
+        ]
+      }
+    },
+    "v797holdfour100_v797plain100": {
+      "clean": {
+        "net": 117,
+        "increases": 486,
+        "decreases": 369,
+        "by_task": [
+          46,
+          24,
+          11,
+          -1,
+          37
+        ],
+        "by_bank": [
+          35,
+          24,
+          1,
+          43,
+          14
+        ]
+      },
+      "safety": {
+        "net": -95,
+        "increases": 338,
+        "decreases": 433,
+        "by_task": [
+          -45,
+          -17,
+          -1,
+          1,
+          -33
+        ],
+        "by_bank": [
+          -27,
+          -15,
+          -6,
+          -40,
+          -7
+        ]
+      },
+      "timeout": {
+        "net": -22,
+        "increases": 34,
+        "decreases": 56,
+        "by_task": [
+          -1,
+          -7,
+          -10,
+          0,
+          -4
+        ],
+        "by_bank": [
+          -8,
+          -9,
+          5,
+          -3,
+          -7
+        ]
+      },
+      "by100": {
+        "net": -63,
+        "increases": 2756,
+        "decreases": 2819,
+        "by_task": [
+          52,
+          23,
+          28,
+          -3,
+          -163
+        ],
+        "by_bank": [
+          -40,
+          -35,
+          -25,
+          23,
+          14
+        ]
+      }
+    },
+    "v797holdfour100_v797stayfresh100": {
+      "clean": {
+        "net": 3,
+        "increases": 380,
+        "decreases": 377,
+        "by_task": [
+          17,
+          9,
+          -4,
+          -15,
+          -4
+        ],
+        "by_bank": [
+          30,
+          -2,
+          -13,
+          1,
+          -13
+        ]
+      },
+      "safety": {
+        "net": 0,
+        "increases": 343,
+        "decreases": 343,
+        "by_task": [
+          -14,
+          -6,
+          8,
+          12,
+          0
+        ],
+        "by_bank": [
+          -25,
+          13,
+          8,
+          -6,
+          10
+        ]
+      },
+      "timeout": {
+        "net": -3,
+        "increases": 37,
+        "decreases": 40,
+        "by_task": [
+          -3,
+          -3,
+          -4,
+          3,
+          4
+        ],
+        "by_bank": [
+          -5,
+          -11,
+          5,
+          5,
+          3
+        ]
+      },
+      "by100": {
+        "net": -222,
+        "increases": 2603,
+        "decreases": 2825,
+        "by_task": [
+          4,
+          0,
+          25,
+          -17,
+          -234
+        ],
+        "by_bank": [
+          -43,
+          -79,
+          -17,
+          -84,
+          1
+        ]
+      }
+    },
+    "v797holdfour100_v797stayback100": {
+      "clean": {
+        "net": -9,
+        "increases": 360,
+        "decreases": 369,
+        "by_task": [
+          20,
+          -12,
+          3,
+          -21,
+          1
+        ],
+        "by_bank": [
+          17,
+          14,
+          -21,
+          1,
+          -20
+        ]
+      },
+      "safety": {
+        "net": 14,
+        "increases": 339,
+        "decreases": 325,
+        "by_task": [
+          -19,
+          11,
+          1,
+          19,
+          2
+        ],
+        "by_bank": [
+          -16,
+          -2,
+          15,
+          -5,
+          22
+        ]
+      },
+      "timeout": {
+        "net": -5,
+        "increases": 33,
+        "decreases": 38,
+        "by_task": [
+          -1,
+          1,
+          -4,
+          2,
+          -3
+        ],
+        "by_bank": [
+          -1,
+          -12,
+          6,
+          4,
+          -2
+        ]
+      },
+      "by100": {
+        "net": 71,
+        "increases": 2801,
+        "decreases": 2730,
+        "by_task": [
+          4,
+          -4,
+          29,
+          -53,
+          95
+        ],
+        "by_bank": [
+          12,
+          -4,
+          37,
+          -1,
+          27
+        ]
+      }
+    },
+    "v797holdfour100_v797deepbag100": {
+      "clean": {
+        "net": 56,
+        "increases": 419,
+        "decreases": 363,
+        "by_task": [
+          40,
+          12,
+          2,
+          -16,
+          18
+        ],
+        "by_bank": [
+          21,
+          25,
+          3,
+          -1,
+          8
+        ]
+      },
+      "safety": {
+        "net": -56,
+        "increases": 332,
+        "decreases": 388,
+        "by_task": [
+          -39,
+          -13,
+          0,
+          18,
+          -22
+        ],
+        "by_bank": [
+          -22,
+          -10,
+          -6,
+          -7,
+          -11
+        ]
+      },
+      "timeout": {
+        "net": 0,
+        "increases": 35,
+        "decreases": 35,
+        "by_task": [
+          -1,
+          1,
+          -2,
+          -2,
+          4
+        ],
+        "by_bank": [
+          1,
+          -15,
+          3,
+          8,
+          3
+        ]
+      },
+      "by100": {
+        "net": -181,
+        "increases": 2666,
+        "decreases": 2847,
+        "by_task": [
+          15,
+          -41,
+          37,
+          -19,
+          -173
+        ],
+        "by_bank": [
+          -43,
+          -60,
+          3,
+          -56,
+          -25
+        ]
+      }
+    },
+    "v797holdfour100_v797backdeep100": {
+      "clean": {
+        "net": -28,
+        "increases": 339,
+        "decreases": 367,
+        "by_task": [
+          -7,
+          -6,
+          5,
+          -27,
+          7
+        ],
+        "by_bank": [
+          22,
+          -1,
+          -29,
+          1,
+          -21
+        ]
+      },
+      "safety": {
+        "net": 35,
+        "increases": 336,
+        "decreases": 301,
+        "by_task": [
+          8,
+          6,
+          -5,
+          29,
+          -3
+        ],
+        "by_bank": [
+          -16,
+          8,
+          27,
+          -6,
+          22
+        ]
+      },
+      "timeout": {
+        "net": -7,
+        "increases": 33,
+        "decreases": 40,
+        "by_task": [
+          -1,
+          0,
+          0,
+          -2,
+          -4
+        ],
+        "by_bank": [
+          -6,
+          -7,
+          2,
+          5,
+          -1
+        ]
+      },
+      "by100": {
+        "net": 292,
+        "increases": 2960,
+        "decreases": 2668,
+        "by_task": [
+          -13,
+          24,
+          103,
+          -23,
+          201
+        ],
+        "by_bank": [
+          88,
+          66,
+          44,
+          29,
+          65
+        ]
+      }
+    },
+    "v797stepwise100_g78r3": {
+      "clean": {
+        "net": 211,
+        "increases": 515,
+        "decreases": 304,
+        "by_task": [
+          88,
+          19,
+          30,
+          45,
+          29
+        ],
+        "by_bank": [
+          41,
+          30,
+          47,
+          35,
+          58
+        ]
+      },
+      "safety": {
+        "net": -158,
+        "increases": 279,
+        "decreases": 437,
+        "by_task": [
+          -83,
+          -10,
+          -23,
+          -33,
+          -9
+        ],
+        "by_bank": [
+          -36,
+          -21,
+          -30,
+          -24,
+          -47
+        ]
+      },
+      "timeout": {
+        "net": -53,
+        "increases": 32,
+        "decreases": 85,
+        "by_task": [
+          -5,
+          -9,
+          -7,
+          -12,
+          -20
+        ],
+        "by_bank": [
+          -5,
+          -9,
+          -17,
+          -11,
+          -11
+        ]
+      },
+      "by100": {
+        "net": 1271,
+        "increases": 3813,
+        "decreases": 2542,
+        "by_task": [
+          100,
+          180,
+          210,
+          143,
+          638
+        ],
+        "by_bank": [
+          333,
+          258,
+          239,
+          245,
+          196
+        ]
+      }
+    },
+    "v797stepwise100_v797plain100": {
+      "clean": {
+        "net": 174,
+        "increases": 467,
+        "decreases": 293,
+        "by_task": [
+          52,
+          30,
+          24,
+          26,
+          42
+        ],
+        "by_bank": [
+          33,
+          29,
+          23,
+          53,
+          36
+        ]
+      },
+      "safety": {
+        "net": -152,
+        "increases": 265,
+        "decreases": 417,
+        "by_task": [
+          -53,
+          -22,
+          -15,
+          -27,
+          -35
+        ],
+        "by_bank": [
+          -28,
+          -30,
+          -22,
+          -43,
+          -29
+        ]
+      },
+      "timeout": {
+        "net": -22,
+        "increases": 32,
+        "decreases": 54,
+        "by_task": [
+          1,
+          -8,
+          -9,
+          1,
+          -7
+        ],
+        "by_bank": [
+          -5,
+          1,
+          -1,
+          -10,
+          -7
+        ]
+      },
+      "by100": {
+        "net": -180,
+        "increases": 2731,
+        "decreases": 2911,
+        "by_task": [
+          73,
+          -34,
+          -29,
+          19,
+          -209
+        ],
+        "by_bank": [
+          -37,
+          -45,
+          -44,
+          3,
+          -57
+        ]
+      }
+    },
+    "v797stepwise100_v797stayfresh100": {
+      "clean": {
+        "net": 60,
+        "increases": 366,
+        "decreases": 306,
+        "by_task": [
+          23,
+          15,
+          9,
+          12,
+          1
+        ],
+        "by_bank": [
+          28,
+          3,
+          9,
+          11,
+          9
+        ]
+      },
+      "safety": {
+        "net": -57,
+        "increases": 278,
+        "decreases": 335,
+        "by_task": [
+          -22,
+          -11,
+          -6,
+          -16,
+          -2
+        ],
+        "by_bank": [
+          -26,
+          -2,
+          -8,
+          -9,
+          -12
+        ]
+      },
+      "timeout": {
+        "net": -3,
+        "increases": 34,
+        "decreases": 37,
+        "by_task": [
+          -1,
+          -4,
+          -3,
+          4,
+          1
+        ],
+        "by_bank": [
+          -2,
+          -1,
+          -1,
+          -2,
+          3
+        ]
+      },
+      "by100": {
+        "net": -339,
+        "increases": 2590,
+        "decreases": 2929,
+        "by_task": [
+          25,
+          -57,
+          -32,
+          5,
+          -280
+        ],
+        "by_bank": [
+          -40,
+          -89,
+          -36,
+          -104,
+          -70
+        ]
+      }
+    },
+    "v797stepwise100_v797stayback100": {
+      "clean": {
+        "net": 48,
+        "increases": 359,
+        "decreases": 311,
+        "by_task": [
+          26,
+          -6,
+          16,
+          6,
+          6
+        ],
+        "by_bank": [
+          15,
+          19,
+          1,
+          11,
+          2
+        ]
+      },
+      "safety": {
+        "net": -43,
+        "increases": 282,
+        "decreases": 325,
+        "by_task": [
+          -27,
+          6,
+          -13,
+          -9,
+          0
+        ],
+        "by_bank": [
+          -17,
+          -17,
+          -1,
+          -8,
+          0
+        ]
+      },
+      "timeout": {
+        "net": -5,
+        "increases": 32,
+        "decreases": 37,
+        "by_task": [
+          1,
+          0,
+          -3,
+          3,
+          -6
+        ],
+        "by_bank": [
+          2,
+          -2,
+          0,
+          -3,
+          -2
+        ]
+      },
+      "by100": {
+        "net": -46,
+        "increases": 2803,
+        "decreases": 2849,
+        "by_task": [
+          25,
+          -61,
+          -28,
+          -31,
+          49
+        ],
+        "by_bank": [
+          15,
+          -14,
+          18,
+          -21,
+          -44
+        ]
+      }
+    },
+    "v797stepwise100_v797deepbag100": {
+      "clean": {
+        "net": 113,
+        "increases": 410,
+        "decreases": 297,
+        "by_task": [
+          46,
+          18,
+          15,
+          11,
+          23
+        ],
+        "by_bank": [
+          19,
+          30,
+          25,
+          9,
+          30
+        ]
+      },
+      "safety": {
+        "net": -113,
+        "increases": 272,
+        "decreases": 385,
+        "by_task": [
+          -47,
+          -18,
+          -14,
+          -10,
+          -24
+        ],
+        "by_bank": [
+          -23,
+          -25,
+          -22,
+          -10,
+          -33
+        ]
+      },
+      "timeout": {
+        "net": 0,
+        "increases": 31,
+        "decreases": 31,
+        "by_task": [
+          1,
+          0,
+          -1,
+          -1,
+          1
+        ],
+        "by_bank": [
+          4,
+          -5,
+          -3,
+          1,
+          3
+        ]
+      },
+      "by100": {
+        "net": -298,
+        "increases": 2657,
+        "decreases": 2955,
+        "by_task": [
+          36,
+          -98,
+          -20,
+          3,
+          -219
+        ],
+        "by_bank": [
+          -40,
+          -70,
+          -16,
+          -76,
+          -96
+        ]
+      }
+    },
+    "v797stepwise100_v797backdeep100": {
+      "clean": {
+        "net": 29,
+        "increases": 343,
+        "decreases": 314,
+        "by_task": [
+          -1,
+          0,
+          18,
+          0,
+          12
+        ],
+        "by_bank": [
+          20,
+          4,
+          -7,
+          11,
+          1
+        ]
+      },
+      "safety": {
+        "net": -22,
+        "increases": 284,
+        "decreases": 306,
+        "by_task": [
+          0,
+          1,
+          -19,
+          1,
+          -5
+        ],
+        "by_bank": [
+          -17,
+          -7,
+          11,
+          -9,
+          0
+        ]
+      },
+      "timeout": {
+        "net": -7,
+        "increases": 35,
+        "decreases": 42,
+        "by_task": [
+          1,
+          -1,
+          1,
+          -1,
+          -7
+        ],
+        "by_bank": [
+          -3,
+          3,
+          -4,
+          -2,
+          -1
+        ]
+      },
+      "by100": {
+        "net": 175,
+        "increases": 2944,
+        "decreases": 2769,
+        "by_task": [
+          8,
+          -33,
+          46,
+          -1,
+          155
+        ],
+        "by_bank": [
+          91,
+          56,
+          25,
+          9,
+          -6
+        ]
+      }
+    },
+    "v797stepwise100_v797holdfour100": {
+      "clean": {
+        "net": 57,
+        "increases": 373,
+        "decreases": 316,
+        "by_task": [
+          6,
+          6,
+          13,
+          27,
+          5
+        ],
+        "by_bank": [
+          -2,
+          5,
+          22,
+          10,
+          22
+        ]
+      },
+      "safety": {
+        "net": -57,
+        "increases": 285,
+        "decreases": 342,
+        "by_task": [
+          -8,
+          -5,
+          -14,
+          -28,
+          -2
+        ],
+        "by_bank": [
+          -1,
+          -15,
+          -16,
+          -3,
+          -22
+        ]
+      },
+      "timeout": {
+        "net": 0,
+        "increases": 33,
+        "decreases": 33,
+        "by_task": [
+          2,
+          -1,
+          1,
+          1,
+          -3
+        ],
+        "by_bank": [
+          3,
+          10,
+          -6,
+          -7,
+          0
+        ]
+      },
+      "by100": {
+        "net": -117,
+        "increases": 2705,
+        "decreases": 2822,
+        "by_task": [
+          21,
+          -57,
+          -57,
+          22,
+          -46
+        ],
+        "by_bank": [
+          3,
+          -10,
+          -19,
+          -20,
+          -71
+        ]
+      }
+    }
+  }
+}
