@@ -38,9 +38,25 @@ def original(tag):
     return data
 
 
-def names(tag,k):
+V1='af90ecb7077b2212664df94371d200bd29a2c823'
+W1='5345348a26241ffcddbbc243726e28f3d0c7df23'
+V1_DIGEST='daf8da3a99244847e5ed499d47c5082ebbdd4aa24794365c58fb8820f44d5433'
+
+
+def module(name,rev):
+    # The running W pilot used v1. Verify the committed builder and rebuild all its outputs byte-for-byte.
+    if name=='pick_long_build.py' and rev in (V1,W1):
+        import subprocess
+        body=subprocess.check_output(['git','-C',str(HERE),'show',rev+':official/'+name])
+        assert sha256(body).hexdigest()==V1_DIGEST
+        return body
+    return pinned(name,rev)
+
+
+def names(tag,k,rev=None):
     assert tag in ARMS and k in (86,88)
-    return f'pickLong118{tag}{k}.json',f'pick{k+2}{tag}v1'
+    suffix='v2' if tag=='mixed' and rev!=V1 else 'v1'
+    return f'pickLong118{tag}{k}.json',f'pick{k+2}{tag}'+suffix
 
 
 def audit(tag,cfg,rev,changes):
@@ -116,7 +132,10 @@ def advance(tag,k,rev,entry,upstream):
 def files(tag,k,rev):
     start,_=names(tag,k)
     for f in (*MODULES,*PROOFS):
-        pinned(f,rev)
+        module(f,rev)
+    if rev!=V1 and tag=='mixed':
+        for f in ('pick_random_check.py','test_pick_random_check.py','PICK_RANDOM_CN.md'):
+            pinned(f,rev)
     first=phase(k)['first']
     pinned(f'SearchGrowplainS{first}U4000.json',rev)
     ordinary(HERE,first)
@@ -129,7 +148,16 @@ def files(tag,k,rev):
         upstream=pinned(old,rev)
         assert upstream==pinned(old,data['code'])
         for f in MODULES:
-            assert pinned(f,data['code'])==pinned(f,rev)
+            parent=module(f,data['code'])
+            current=module(f,rev)
+            if f=='pick_long_build.py' and data['code']==W1:
+                assert tag=='wpick' and sha256(parent).hexdigest()==V1_DIGEST
+            else:
+                assert parent==current
+        if tag=='mixed':
+            assert data['code']!=V1
+            for f in ('pick_random_check.py','test_pick_random_check.py','PICK_RANDOM_CN.md'):
+                assert pinned(f,data['code'])==pinned(f,rev)
     connect(data,upstream)
     prefix=f'{ARMS[tag]}GrowplainS{first-2}U'
     for n,field in ((36,'pilot'),(2000,'audit')):
@@ -151,7 +179,10 @@ def files(tag,k,rev):
 
 def build(tag,k,rev,create):
     train,proof=files(tag,k,rev)
-    _,dest=names(tag,k)
+    _,dest=names(tag,k,rev)
+    if tag=='mixed' and rev!=V1:
+        from pick_random_check import random_only
+        train,proof=random_only(train,proof)
     return dict(tag=tag,base=k,rev=rev,origin=RELEASE,
                 train=write(Path(dest),train,create),audit=write(Path('audit'+dest+'r1'),proof,create))
 
