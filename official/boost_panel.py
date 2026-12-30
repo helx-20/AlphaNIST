@@ -7,6 +7,7 @@ import numpy as np
 import torch
 
 import force_panel as f
+from reason_manifest import seal
 import boost_source as boost
 import return_source as deep
 
@@ -112,9 +113,8 @@ def collect(root,age):
     assert dr[0].tolist()==totals['by_task'] and dr[1:5].sum(0).tolist()==totals['safety']
     assert dr[5].tolist()==totals['timeout']
     d=dict(at=1000*age,banks=banks,slots=37530,manifest=f.STAMP,trials=index.size,reference={archive.name:f.digest(archive),clock.name:f.digest(clock)},
-           records=records,order=f.ENDS,tasks=f.TASKS,training=evidence,**stats)
-    f.verify(d)
-    return d,x,index
+           records=records,tasks=f.TASKS,training=evidence,**stats)
+    return seal(d,ARMS,models),x,index
 
 
 if __name__=='__main__':

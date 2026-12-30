@@ -47,7 +47,7 @@ def live(root):
             assert [mod.device(n,k) for k in BANKS]==[int(k in TWO) for k in BANKS]
         for arm,mod,n in [('XR',boost,'boostback'),('X4',cross,'boostfour')]:
             ev[arm]=dict(ev['DR'],copies=boost.DIGEST,code=mod.REV,dataset=n,sha=arm,pilot=arm)
-        ref=dict(p,training={'DR':ev['DR'],'XR':ev['XR']},order=list(f.ENDS))
+        ref=dict(p,training={'DR':ev['DR'],'XR':ev['XR']},ends=list(f.ENDS),codes=['MR','CR','DR','XR'])
         match(age,ev,ref,p)
         for k,v in [('sha',ev['XR']['sha']),('recovery',False),('parent','bad'),('age',84000),('copies','bad'),('code',boost.REV),('first',[])]:
             try:

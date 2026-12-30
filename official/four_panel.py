@@ -7,6 +7,7 @@ import numpy as np
 import torch
 
 import force_panel as f
+from reason_manifest import seal
 import boost_source as boost
 import four_source as cross
 import clock_source as fast
@@ -27,7 +28,7 @@ def match(age,evidence,ref,prior):
     assert tuple(evidence)==ARMS
     assert [BANKS.index(x) for x in TWO]==[2,4]
     assert ref['at']==age*1000 and ref['trials']==102400 and ref['tasks']==list(f.TASKS)
-    assert ref['order']==list(f.ENDS)
+    assert ref['ends']==list(f.ENDS) and ref['codes']==['MR','CR','DR','XR']
     assert prior['at']==ref['at'] and prior['trials']==ref['trials'] and prior['tasks']==ref['tasks']
     assert prior['training'][deep.key(84,'backdeep',age)]==ref['training']['DR']==evidence['DR']
     assert prior['training'][fast.key(84,'holdfour',age)]==evidence['F']
@@ -118,9 +119,8 @@ def collect(root,age):
         assert dr[0].tolist()==totals['by_task'] and dr[1:5].sum(0).tolist()==totals['safety']
         assert dr[5].tolist()==totals['timeout']
     d=dict(at=1000*age,banks=banks,slots=37530,manifest=f.STAMP,trials=index.size,reference={archive.name:f.digest(archive),clock.name:f.digest(clock)},
-           records=records,order=f.ENDS,tasks=f.TASKS,training=evidence,**stats)
-    f.verify(d)
-    return d,x,index
+           records=records,tasks=f.TASKS,training=evidence,**stats)
+    return seal(d,ARMS,models),x,index
 
 
 if __name__=='__main__':
