@@ -54,7 +54,8 @@ def launch(raw,torch,kk):
     targets={}
     for k in PARAMS:
         cfg=raw.event_manager.get_term_cfg(k)
-        term=cfg.func
+        term=getattr(cfg.func,'_impl',cfg.func)
+        assert term.asset is raw.scene[cfg.params['asset_cfg'].name] and term._newton_manager is manager
         assert cfg.mode=='startup'
         idx=term._shape_indices.to(raw.device)
         mu=wp.to_torch(term._friction_binding)

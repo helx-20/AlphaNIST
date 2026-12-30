@@ -10,7 +10,7 @@ from case_card import value
 from case_pads import geometry,gripper
 from guard import limits
 
-SCAN='2886cb7809d9e440d30357bfce8e3c8f7376ef335bfdb3e4eb9a7c452538fc19'
+SCAN='945d5e63fd6cc22ae299c4eacf79c2c2ed5f80910fcf68e4c21af4a548bf983e'
 SRC='9d1c51ecc9ebc9ad9e1b5a05375ca9bd1508eabaf886e011c1c72f4315970ca9'
 
 
