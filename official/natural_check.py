@@ -4,7 +4,7 @@ import json,sys
 import torch
 from natural_replay import WIDTH,HORIZON,SENTINEL,BASELINE,KEYS,MODEL,GUARD,FIVE,BANK,BASE,digest
 
-CODE='fd839a28b30bc9bf797e1b07c16ae94d14623bd9f033b4aea3cf10ce40dfb631'
+CODE='d7850d108706bbc84312fa0f636c645e1756e0fb22ef7d8f8a87b052eedbc9dc'
 TYPES=('no_reset','same_variant','new_variant')
 SURFACES=('model','solver')
 ASSETS=('object','fixture')

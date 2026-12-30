@@ -52,6 +52,26 @@ def material(raw,torch):
     return tensors,get,write
 
 
+def install(cfg,torch,bank):
+    # Match pool_runtime.install_bank, before sampler and success monitor construction.
+    assert int(cfg.scene.num_envs)==WIDTH
+    typ=cfg.events.reset_strategies.func
+    pre=typ._precollect
+    def collect(self,env,reset_term):
+        pre(self,env,reset_term)
+        assert self.success_monitor is None and self._sampler is None and not self.precollecting_phase
+        assert self.state_data.shape==(8192,72) and env.num_envs==WIDTH
+        assert digest(bank)==BANK
+        lib=torch.load(bank,map_location='cpu',weights_only=True)
+        assert lib['state'].shape==(262144,72) and lib['cells'].shape==(262144,)
+        assert lib['cells'].min()>=0 and lib['cells'].max()<self._num_cells
+        self.state_data=lib['state'].to(env.device)
+        self.state_cell_indices=lib['cells'].to(env.device)
+        self._state_target_size=len(lib['cells'])
+        typ._precollect=pre
+    typ._precollect=collect
+
+
 def run(self,torch,TASKS,bank,output,seed):
     from guard import execute,limits
     from hashlib import sha256
@@ -86,8 +106,8 @@ def run(self,torch,TASKS,bank,output,seed):
     def force(*a,**kw):
         return reset(*a,state_ids=slots,**kw)
     for marker in (False,True):
-        acc.state_data.copy_(lib['state'])
-        acc.state_cell_indices.copy_(lib['cells'])
+        assert torch.equal(acc.state_data.cpu(),lib['state'])
+        assert torch.equal(acc.state_cell_indices.cpu(),lib['cells'])
         acc._sampler.reset=force
         torch.manual_seed(seed+70000)
         try:
@@ -145,7 +165,10 @@ def main():
     assert digest(BASE/'guard.py')==GUARD
     assert digest(BASE/'follow_replay.py')==OBSERVER
     code=program(base.read_text())
-    exec(compile(code,str(base),'exec'),dict(__name__='__main__',__file__=str(base),run=run))
+    match='    return make(task, **kwargs)'
+    assert code.count(match)==1
+    code=code.replace(match,'        install(cfg,torch,Path(mixed))\n'+match)
+    exec(compile(code,str(base),'exec'),dict(__name__='__main__',__file__=str(base),run=run,install=install))
 
 
 if __name__=='__main__':
