@@ -2,7 +2,7 @@
 from pathlib import Path
 from hashlib import sha256
 import sys,json
-from hundred_stream import BANK,NAMES,LABELS,comparisons
+from hundred_stream import BANK,NAMES,LABELS,comparisons,training_entry
 from sustain_parent import DATA as DIGEST
 
 CODES=('P','M','MR','T8','T24')
@@ -63,7 +63,7 @@ def collect(root,a):
                 assert all(u!=v for u,v in zip(x['before'],x['after'],strict=True))
             data[m,n]=r
         trial=data[m,36]
-        entry=t['training'][actor]
+        entry=training_entry(t['training'][actor],actor,m,a,info[stem+'4000.json'])
         assert info[stem+'36.json']==entry['pilot']
         assert entry['sha']==r['model']['sha'] and entry['log']==r['prefix']
         assert entry['sha']==t['totals'][actor]['sha']
