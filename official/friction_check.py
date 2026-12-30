@@ -4,13 +4,13 @@ from pathlib import Path
 import torch
 import numpy as np
 from friction_replay import BASE,EVAL,BANK,GUARD,READER,DESIGN,CONTROL,KEYS,INITIAL,COLS,AUX,LANES,BLOCK
-from friction_replay import ITEMS,PARAMS,ROOT,digest,choose
+from friction_replay import REFERENCE,ITEMS,PARAMS,ROOT,digest,choose
 from pose_check import metrics,safety
 from case_card import value
 from case_pads import geometry,gripper
 from guard import limits
 
-SCAN='945d5e63fd6cc22ae299c4eacf79c2c2ed5f80910fcf68e4c21af4a548bf983e'
+SCAN='bb3b83ce2812c892f5d6714d76ea7a103a685eca0bcf378fa5c1fe43a673af21'
 SRC='9d1c51ecc9ebc9ad9e1b5a05375ca9bd1508eabaf886e011c1c72f4315970ca9'
 
 
@@ -38,7 +38,7 @@ def verify(root,lab,phase,ver,gpu):
     assert a['cols']==list(COLS) and a['aux']==list(AUX)
     assert lines.count(f"MECH_SAVED {phase} {len(a['rows'])} {h}")==1
     col,treat=choose(phase)
-    assert len(a['rows'])==len(col)*len(treat)==(126 if phase=="formal" else 18)
+    assert len(a['rows'])==len(col)*len(treat)==(132 if phase=="formal" else 20)
     s,c=[b[term][d['pad']].numpy().copy() for term in ('state','cells')]
     groups,sel,layout=[d[k].numpy() for k in ('groups','active','lanes')]
     kk=layout.flatten()
@@ -68,7 +68,18 @@ def verify(root,lab,phase,ver,gpu):
     init=np.column_stack(vals[:2])
     assert (init>=.4).all() and (init<=1.).all()
     assert (np.ptp(init.reshape(20,8,-1),axis=1)>0).all()
-    is_control=(base[:,:,None]==init[:,None,:])
+    src=root/'case120matter'/'pilota.pt'
+    assert a['reference']==digest(src)==REFERENCE
+    m=torch.load(src,map_location='cpu',weights_only=True)
+    np.testing.assert_array_equal(base,m['base']['materials'][kk,:,0].numpy())
+    for k in range(3):
+        np.testing.assert_array_equal(vals[k],m['history'][k][1]['selected'][kk].numpy())
+    assert init.shape==(160,2) and base.shape==(160,14)
+    is_control=np.zeros((160,14,2),bool)
+    for k,slot in enumerate((13,12)):
+        np.testing.assert_array_equal(m['base']['binding'][:,slot].numpy(),m['history'][k][1]['map'][:,0].numpy())
+        is_control[:,slot,k]=True
+    refreshed=np.zeros((len(ITEMS),2,3),np.int64)
     assert (is_control.sum(2)<=1).all()
     assert is_control.any(2).any(1).all()
     gbase=a['rows'][0]
@@ -87,8 +98,8 @@ def verify(root,lab,phase,ver,gpu):
             if item<16:
                 shift=item if item<8 else 15-item
                 goal=init[(np.arange(160)//8)*8+(np.arange(160)+shift)%8]
-            elif item==20:
-                goal=init
+            elif item in (20,21):
+                goal=np.full_like(init,.75)
             else:
                 goal=np.full_like(init,{16:.4,17:.7,18:1.,19:.7}[item])
             for lo,hi in [(0,vals[0].shape[1]),(vals[0].shape[1],init.shape[1])]:
@@ -102,6 +113,16 @@ def verify(root,lab,phase,ver,gpu):
             assert aux.shape==(LANES,len(AUX)) and p.shape==(LANES,len(INITIAL))
             assert x.shape==(LANES,len(COLS)) and lim.shape==(LANES,7) and relative.shape==(160,72)
             assert all(v.dtype==np.float32 and np.isfinite(v).all() for v in (p,x,q,aux,lim,relative))
+            later=r['after_mu'].numpy()
+            assert later.shape==target.shape
+            assert np.isfinite(later).all()
+            assert ((later==target)|(later==base)).all()
+            done=y[kk].any(1)
+            for stop in range(2):
+                m=(done==stop)
+                restored=(later==base).all(1)&(target!=base).any(1)
+                changed=(later!=target).any(1)
+                refreshed[item,stop]+=[m.sum(),(m&changed).sum(),(m&restored).sum()]
             rounded=item==19
             s[kk]=state[ids]
             if rounded:
@@ -137,7 +158,7 @@ def verify(root,lab,phase,ver,gpu):
             np.testing.assert_array_equal(live[:,m],live[:,0])
     stored=groups[sel & np.isin(np.arange(6),list(col))]
     assert np.isfinite(obs[stored][:,list(treat)]).all() and len(d['labels'])==64
-    meta=dict(log=digest(log),source=h,guard=GUARD,design=DESIGN,collector=SCAN,phase=phase,batches=len(calls),
+    meta=dict(reference=REFERENCE,post_material=refreshed,log=digest(log),source=h,guard=GUARD,design=DESIGN,collector=SCAN,phase=phase,batches=len(calls),
               gpu=int(gpu),items=[ITEMS[t] for t in treat],commands=len(stored),slots=20,lanes=8,active=len(stored)*len(treat)*8,
               shape_columns=[v.shape[1] for v in vals],geometry_counts=np.unique(is_control.any(2).sum(1)),
               roots_range_um=[offsets[n]*1.e6 for n in (0,19)],roots_shift_um=[residual[n]*1.e6 for n in (0,19)],
@@ -172,7 +193,7 @@ def crossed(z):
 def report(labels,obs,meta):
     if meta['phase']=='pilot':
         return value(dict(proof=meta))
-    assert np.isfinite(obs).all() and obs.shape==(64,21,8,6)
+    assert np.isfinite(obs).all() and obs.shape==(64,22,8,6)
     speed,force,out,ok=np.moveaxis(obs[:,:,:,:4].astype(bool),3,0)
     assert np.array_equal(obs[:,:,:,4]>50,force) and np.array_equal(obs[:,:,:,5]>1,speed)
     code=speed.astype(int)+2*force+4*out+8*ok
@@ -193,7 +214,7 @@ def report(labels,obs,meta):
         a=contrast(x[idx])
         a.update(n=len(idx),slots=len(set(labels[i]['key'] for i in idx)),
                  by_mode=m.sum((0,2)),mixed=np.ptp(m.astype(int),axis=2).sum(0),
-                 changed=(m[:,0]!=m[:,20]).sum(),rounded_change=(m[:,17]!=m[:,19]).sum())
+                 changed=(m[:,21]!=m[:,20]).sum(),rounded_change=(m[:,17]!=m[:,19]).sum())
         ans[k]=a
     assert [ans[k]['n'] for k in ('varied','always','same_slot_success')]==[26,9,29]
     return value(dict(proof=meta,rows=rows,groups=ans))

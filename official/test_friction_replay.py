@@ -7,18 +7,18 @@ def check():
     x=torch.arange(320).reshape(20,8,2).float()
     states=torch.randn(160,72,generator=torch.Generator().manual_seed(940))
     assert tuple(ROOT)==(0,31,45,59) and UNIT==131072
-    for phase,n in [('pilot',18),('formal',126)]:
+    for phase,n in [('pilot',20),('formal',132)]:
         a,b=choose(phase)
         assert len(a)*len(b)==n
-    assert len(ITEMS)==21
-    for m in range(21):
+    assert len(ITEMS)==22 and list(choose('formal')[1])==[21,*range(21)]
+    for m in range(22):
         mat=use(x,m)
         s=positions(torch,states,m)
         for lane in range(8):
             if m<16:
                 assert torch.equal(mat[:,lane],x[:,(lane+(m if m<8 else 15-m))%8])
-            elif m==20:
-                assert torch.equal(x,mat)
+            elif m in (20,21):
+                assert (mat==.75).all()
             else:
                 assert (mat==(.4,.7,1.,.7)[m-16]).all()
         if m!=19:
