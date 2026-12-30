@@ -1,0 +1,534 @@
+{
+  "rates": [
+    0.4,
+    0.5,
+    0.6,
+    1.0
+  ],
+  "classes": [
+    "success",
+    "force_1_5",
+    "force_6_32",
+    "force_33_plus",
+    "other_safety",
+    "timeout"
+  ],
+  "coarse": [
+    "success",
+    "force",
+    "other_safety",
+    "timeout"
+  ],
+  "n": 102400,
+  "global_best": 0.5,
+  "held": {
+    "indices": [
+      0,
+      1,
+      1,
+      1,
+      1
+    ],
+    "multipliers": [
+      0.4,
+      0.5,
+      0.5,
+      0.5,
+      0.5
+    ],
+    "by_bank": [
+      20400,
+      20405,
+      20411,
+      20412,
+      20396
+    ],
+    "success": 102024
+  },
+  "order": [
+    "global",
+    "task",
+    "bank_task_slot",
+    "trial"
+  ],
+  "tasks": [
+    {
+      "name": "gear_mesh_large",
+      "failure": [
+        106,
+        116,
+        108,
+        188
+      ],
+      "fixed_task": 0.4,
+      "held": [
+        0.6,
+        0.6,
+        0.6,
+        0.4,
+        0.4
+      ],
+      "held_failure": 120,
+      "held_common_failure": 109,
+      "oracles": [
+        116,
+        106,
+        47,
+        43
+      ],
+      "slots": 7474,
+      "persistent_slots": 23,
+      "failures_by_mask": [
+        20146,
+        44,
+        44,
+        6,
+        37,
+        4,
+        7,
+        4,
+        123,
+        3,
+        4,
+        2,
+        7,
+        0,
+        6,
+        43
+      ],
+      "mix": 0,
+      "constant": [
+        0,
+        24,
+        19,
+        0
+      ],
+      "same_force_stage": 22,
+      "held_vs_common": [
+        [
+          20307,
+          64
+        ],
+        [
+          53,
+          56
+        ]
+      ],
+      "held_vs_best": [
+        [
+          20305,
+          59
+        ],
+        [
+          55,
+          61
+        ]
+      ],
+      "reference_classes": [
+        0,
+        19,
+        4,
+        1,
+        19,
+        0
+      ]
+    },
+    {
+      "name": "peg_insert_16mm",
+      "failure": [
+        53,
+        47,
+        56,
+        98
+      ],
+      "fixed_task": 0.5,
+      "held": [
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "held_failure": 47,
+      "held_common_failure": 50,
+      "oracles": [
+        47,
+        47,
+        15,
+        11
+      ],
+      "slots": 7234,
+      "persistent_slots": 4,
+      "failures_by_mask": [
+        20279,
+        31,
+        30,
+        0,
+        39,
+        1,
+        0,
+        2,
+        76,
+        6,
+        0,
+        2,
+        1,
+        0,
+        2,
+        11
+      ],
+      "mix": 0,
+      "constant": [
+        0,
+        3,
+        2,
+        6
+      ],
+      "same_force_stage": 2,
+      "held_vs_common": [
+        [
+          20424,
+          6
+        ],
+        [
+          9,
+          41
+        ]
+      ],
+      "held_vs_best": [
+        [
+          20433,
+          0
+        ],
+        [
+          0,
+          47
+        ]
+      ],
+      "reference_classes": [
+        0,
+        2,
+        0,
+        1,
+        2,
+        6
+      ]
+    },
+    {
+      "name": "peg_insert_12mm",
+      "failure": [
+        52,
+        47,
+        58,
+        76
+      ],
+      "fixed_task": 0.5,
+      "held": [
+        0.5,
+        0.4,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "held_failure": 54,
+      "held_common_failure": 49,
+      "oracles": [
+        47,
+        47,
+        9,
+        9
+      ],
+      "slots": 7457,
+      "persistent_slots": 4,
+      "failures_by_mask": [
+        20287,
+        39,
+        30,
+        1,
+        42,
+        0,
+        2,
+        3,
+        64,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        9
+      ],
+      "mix": 0,
+      "constant": [
+        0,
+        1,
+        8,
+        0
+      ],
+      "same_force_stage": 1,
+      "held_vs_common": [
+        [
+          20416,
+          15
+        ],
+        [
+          10,
+          39
+        ]
+      ],
+      "held_vs_best": [
+        [
+          20422,
+          11
+        ],
+        [
+          4,
+          43
+        ]
+      ],
+      "reference_classes": [
+        0,
+        0,
+        1,
+        0,
+        8,
+        0
+      ]
+    },
+    {
+      "name": "rod_insert_8mm",
+      "failure": [
+        53,
+        51,
+        56,
+        96
+      ],
+      "fixed_task": 0.5,
+      "held": [
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "held_failure": 51,
+      "held_common_failure": 52,
+      "oracles": [
+        51,
+        51,
+        29,
+        26
+      ],
+      "slots": 7714,
+      "persistent_slots": 11,
+      "failures_by_mask": [
+        20318,
+        21,
+        16,
+        4,
+        23,
+        0,
+        1,
+        1,
+        64,
+        0,
+        1,
+        0,
+        2,
+        1,
+        2,
+        26
+      ],
+      "mix": 5,
+      "constant": [
+        0,
+        9,
+        5,
+        7
+      ],
+      "same_force_stage": 9,
+      "held_vs_common": [
+        [
+          20426,
+          2
+        ],
+        [
+          3,
+          49
+        ]
+      ],
+      "held_vs_best": [
+        [
+          20429,
+          0
+        ],
+        [
+          0,
+          51
+        ]
+      ],
+      "reference_classes": [
+        0,
+        1,
+        8,
+        0,
+        7,
+        10
+      ]
+    },
+    {
+      "name": "rj45",
+      "failure": [
+        107,
+        103,
+        102,
+        328
+      ],
+      "fixed_task": 0.6,
+      "held": [
+        0.4,
+        0.6,
+        0.6,
+        0.5,
+        0.5
+      ],
+      "held_failure": 124,
+      "held_common_failure": 116,
+      "oracles": [
+        103,
+        102,
+        16,
+        15
+      ],
+      "slots": 7651,
+      "persistent_slots": 8,
+      "failures_by_mask": [
+        19936,
+        67,
+        60,
+        7,
+        62,
+        4,
+        9,
+        7,
+        301,
+        2,
+        1,
+        4,
+        4,
+        1,
+        0,
+        15
+      ],
+      "mix": 0,
+      "constant": [
+        0,
+        12,
+        0,
+        3
+      ],
+      "same_force_stage": 12,
+      "held_vs_common": [
+        [
+          20332,
+          32
+        ],
+        [
+          24,
+          92
+        ]
+      ],
+      "held_vs_best": [
+        [
+          20320,
+          57
+        ],
+        [
+          36,
+          67
+        ]
+      ],
+      "reference_classes": [
+        0,
+        12,
+        0,
+        0,
+        0,
+        3
+      ]
+    }
+  ],
+  "totals": {
+    "failure": [
+      371,
+      364,
+      380,
+      786
+    ],
+    "held_failure": 396,
+    "held_common_failure": 376,
+    "oracles": [
+      364,
+      353,
+      116,
+      104
+    ],
+    "slots": 37530,
+    "persistent_slots": 50,
+    "failures_by_mask": [
+      100966,
+      202,
+      180,
+      18,
+      203,
+      9,
+      19,
+      17,
+      628,
+      11,
+      7,
+      8,
+      15,
+      2,
+      11,
+      104
+    ],
+    "mix": 5,
+    "constant": [
+      0,
+      49,
+      34,
+      16
+    ],
+    "same_force_stage": 46,
+    "held_vs_common": [
+      [
+        101905,
+        119
+      ],
+      [
+        99,
+        277
+      ]
+    ],
+    "held_vs_best": [
+      [
+        101909,
+        127
+      ],
+      [
+        95,
+        269
+      ]
+    ],
+    "reference_classes": [
+      0,
+      34,
+      13,
+      2,
+      36,
+      19
+    ]
+  },
+  "source": "9d30691bc94539c702a4b072ad27c66454b127f3fdc4bfc0505e2e523af04a95"
+}
