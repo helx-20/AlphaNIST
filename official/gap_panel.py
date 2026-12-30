@@ -17,7 +17,28 @@ from long_panel import indicators
 from renew_report import pair
 from replica_metric import check_slots
 
-from force_panel import ENDS,detail,counts,transfers,reasons
+from force_panel import ENDS,detail,counts,transfers
+
+
+def reasons(names,data,d,panel):
+    truth={m:np.stack(data[n]) for m,n in zip(panel,names,strict=True)}
+    legs={}
+    for (m,x),n in zip(truth.items(),names,strict=True):
+        q=counts(x)
+        assert np.array_equal(x==0,panel[m]['clean'])
+        assert np.array_equal((x>=1)&(x<=4),panel[m]['safety'])
+        assert np.array_equal(x==5,panel[m]['timeout'])
+        assert q.sum(0).tolist()==[20480]*5 and q[0].sum()==d['totals'][n]['success']
+        legs[m]=q.tolist()
+    pairs={}
+    for a,b in [(a,b) for i,b in enumerate(truth) for a in list(truth)[:i]]:
+        z=transfers(truth[a],truth[b])
+        np.testing.assert_array_equal(np.sum(z,2).T,legs[a])
+        np.testing.assert_array_equal(np.sum(z,1).T,legs[b])
+        pairs[a+'_to_'+b]=z
+    assert len(pairs)==len(d['comparisons'])==15
+    return dict(order=ENDS,counts=legs,transfers=pairs)
+
 
 BASE=controls.BASE
 CODES=(*controls.CODES,'CR')
