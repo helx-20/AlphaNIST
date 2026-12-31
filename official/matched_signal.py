@@ -3,7 +3,10 @@ import json,sys
 from pathlib import Path
 from hashlib import sha256
 import numpy as np
-import law_stats,pick_stats
+import law_stats,pick_stats,piece_stats
+
+LIBS={115:law_stats,116:pick_stats,118:piece_stats}
+TAGS=dict(law=115,pick=116,piece=118)
 from cache_stats import moments
 
 
@@ -28,8 +31,8 @@ def inspect(rows,lib,boots=10000):
     skipped=[]
     detail={}
     n=len(rows)
-    number=115 if lib is law_stats else 116
-    assert n>=4 and lib in [law_stats,pick_stats]
+    assert n>=4 and lib in LIBS.values()
+    number=next(k for k,v in LIBS.items() if v is lib)
     for x,y in lib.PAIRS:
         var,cross,q,_=moments(list(lib.pairrows(rows,x,y)))
         for name,t,v in [('sweep',0,var[:,0]),('mini',0,var[:,0]+q),('update',2,var[:,2])]:
@@ -72,16 +75,18 @@ def inspect(rows,lib,boots=10000):
 
 
 def analyze(root,name):
-    assert name in ('law','pick')
-    lib=law_stats if name=='law' else pick_stats
-    number=115 if name=='law' else 116
+    number=TAGS[name]
+    lib=LIBS[number]
     source=(root/f'{name}Gram{number}formal.json').read_bytes()
     result=(root/f'{name}Results{number}.json').read_bytes()
     data=json.loads(source)
     ref=json.loads(result)
     assert ref['source']==sha256(source).hexdigest() and ref['paired']==len(data['rows'])==96
     assert data['part']=='formal' and data['methods']==list(lib.ARMS)
-    assert [r['index'] for r in data['rows']]==list(range(number*10000+1000,number*10000+1096))
+    first=number*10000+(5000 if number==118 else 1000)
+    assert [r['index'] for r in data['rows']]==list(range(first,first+96))
+    if number==118:
+        assert ref['seed']==lib.SEED and ref['family']==120
     report=inspect(data['rows'],lib)
     for k,q in report['detail'].items():
         x,y=k[:2]

@@ -1,7 +1,7 @@
 """Verify strength matching against direct scaled vectors; include unidentified and zero-moment cases."""
 import numpy as np
 import law_stats,pick_stats
-from matched_signal import compare_values,inspect
+from matched_signal import compare_values,inspect,piece_stats
 
 
 def check():
@@ -38,7 +38,7 @@ def check():
     for c in [0.,-2.]:
         assert not compare_values(b,b,b,b,b*c)[1]['matched']
     assert compare_values(b,b,-.8*b,b,b)[0]['half_error'] is None
-    for lib in [law_stats,pick_stats]:
+    for lib in [law_stats,pick_stats,piece_stats]:
         n,k=20,len(lib.ARMS)
         vectors=gen.normal(size=(n,3,k,33))+gen.normal(size=(3,1,33))
         own=vectors@vectors.swapaxes(-1,-2)
@@ -59,7 +59,7 @@ def check():
                 y=vectors[:,i,l]
                 c=np.mean([u[a]@y[b] for a in range(n) for b in range(n) if a!=b])
                 np.testing.assert_allclose(d['C'],c)
-    print('400 direct response equalizations, seven shrinkage examples, weak directions, both joint families verified')
+    print('400 direct response equalizations, seven shrinkage examples, weak directions, all three joint families verified')
 
 
 if __name__=='__main__':
