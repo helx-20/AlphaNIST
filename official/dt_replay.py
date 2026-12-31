@@ -5,7 +5,7 @@ import root_replay as base
 from root_replay import BASE,program,digest,choose,PREVIOUS,CONTROL,COLLECT,MOTION,LIFT,FIVE,READER,EVAL,GUARD,BANK
 DESIGN='d6579df12d83eacaf58523f0d5bffb86300d5d0dcb8f60bf75a4637d75ce426b'
 ARCHIVE='b1c7d096f9e3dce97f2e3815c24e14fa32d98f4254a2ee997d755df83146d721'
-COUNTER='e7f40ba1e79265b6fab86b5a2883913c1f1aa61090d630ec5a09b78d2b5acf2b'
+COUNTER='0d1b690116656acffa5bb184aa3b6c4ffa8e1d03f9c7040ea87e27623db0a107'
 PINS={'SUBSTEP_PLAN_CN.md':DESIGN,'root_replay.py':ARCHIVE,'dt_counter.py':COUNTER,'evaluate.py':EVAL,
       'case_replay.py':READER,'guard.py':GUARD,'five.py':FIVE,'case_mechanics.py':COLLECT,'case_motion.py':MOTION,
       'case_lift.py':LIFT,'pose_replay.py':PREVIOUS,'envelope_replay.py':CONTROL}

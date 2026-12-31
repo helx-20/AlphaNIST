@@ -27,7 +27,7 @@ def test_clock():
         for j in range(4*n):
             if j%stride==0:
                 assert p.collide(dt=interval)==29
-            assert engine.step(dt=.01/n)==19
+            assert engine.step(None,None,None,None,.01/n,observables=None)==19
         a=4 if k in 'abc' else 16
         assert engine._clock_counts.numpy().tolist()==[a,4*n,0,0]
         p.collide(dt=.03)

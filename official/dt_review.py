@@ -12,7 +12,7 @@ from case_pads import geometry,gripper
 from guard import limits
 from root_check import report
 from dt_replay import parameters,PINS,COUNTER
-RUN='1d5b44c0a2c9e92b323378b5cad1f611d938d7f5e3d8abb74efd708f10dd2dbc'
+RUN='c27781e8534ec181039a61105430d69e5e0a65a9c6a8d6634b631d574893fc72'
 AUDIT='3a3cc1e4cfbfa6b9087fb21e48828cdb57d0dae16c75361eaa2f70bde55e343f'
 
 SCAN='b1c7d096f9e3dce97f2e3815c24e14fa32d98f4254a2ee997d755df83146d721'

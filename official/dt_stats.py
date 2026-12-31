@@ -3,7 +3,7 @@ import json,sys
 from pathlib import Path
 import numpy as np
 from dt_review import digest,parameters,value
-REVIEW='de4f73aa4a4561718bcde5c24ab7d8f0de7f791da58e8f5b183822234c3dcf31'
+REVIEW='b6954b03877cc364e9fb086a1cf8e8372bd637972feb10d2144287d5118e5068'
 CELLS='abcdef'
 KINDS=('varied','always','same_slot_success')
 

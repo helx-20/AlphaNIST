@@ -28,7 +28,9 @@ def install(cls,n,period):
         self._clock_counts=counts
         return p
     def step(self,*a,**k):
-        add(self._clock_counts,1 if k.get('dt')==.01/n else 3)
+        # Native Newton calls ops.step(state, out, control, contacts, dt, ...).
+        dt=a[4] if len(a)>4 else k['dt']
+        add(self._clock_counts,1 if dt==.01/n else 3)
         return solve(self,*a,**k)
     cls.create_collision_pipeline=start
     cls.step=step
