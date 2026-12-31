@@ -6,6 +6,7 @@ import numpy as np
 from peak_head import network,hidden,scores,read,FIRST,METHODS,key,digest,BASE
 from critical_coverage import top,groupmean,restore,value
 from threadpoolctl import threadpool_limits
+from peak_yield import study
 
 ALT=('half_any','half_run')
 FAMILY=[m+'_'+t for m in ALT for t in ('failure','contact')]
@@ -107,7 +108,8 @@ def stats(v,c,u,b,seed):
             if k in ALT:
                 assert np.isclose(paired['items'][k+'_'+label]['net'],r['new']-r['lost'])
         methods[k]=dict(table=table,proposal=q,minimum=score[k].min(),maximum=score[k].max())
-    return dict(n=n,methods=methods,paired=paired)
+    return dict(n=n,methods=methods,paired=paired,
+                yield_check=study(b,score,c,u,methods,seed+5432))
 
 
 def analyze(root):
@@ -135,7 +137,8 @@ def analyze(root):
     tr=stats(scores(*hidden(net,z),w),valid,obs['unit'],obs['bank']*5+obs['task'],1251225)
     assert tr['n']==102400 and tr['paired']['units']==37530
     assert tr['methods']['base']['table'][-1]['labels']['failure']['n']==398
-    return value(dict(primary=main,transfer=tr,fit=digest(fitfile),test=archive,scorer=digest(Path(__file__))))
+    return value(dict(primary=main,transfer=tr,fit=digest(fitfile),test=archive,scorer=digest(Path(__file__)),
+                      paired_algorithm=digest(BASE/'peak_yield.py')))
 
 
 if __name__=='__main__':
