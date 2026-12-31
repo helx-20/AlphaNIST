@@ -63,6 +63,36 @@ def pick(root,phase,arm,rep,ver):
     return rows,dict(parts=parts,engine=parts[0]['engine'])
 
 
+def paired_noise(rows,ref,identical_device):
+    # Compare every pair. The third or later stream may extend beyond both of the first two.
+    from itertools import combinations
+    from tape_check import seq
+    assert set(rows)=={k+n for k in MODES for n in '12'}
+    anchor=rows['n1']
+    sha=anchor['noise']
+    assert isinstance(sha,str) and len(sha)==64 and int(sha,16)>0
+    same=sha==ref['noise']
+    if identical_device:
+        assert same
+    for r in rows.values():
+        assert r['draw']==ref['draw'] and r['noise']==sha
+        assert sig(r['raw'])==ref['first']
+        n=r['length'].numpy()
+        assert n.ndim==1 and n.min()>0 and n.max()<=375 and r['eps'].shape==(n.sum(),8)
+    checks={}
+    for i,j in combinations(sorted(rows),2):
+        l,r=rows[i],rows[j]
+        x=l['length'].numpy()
+        y=r['length'].numpy()
+        assert x.shape==y.shape
+        n=np.minimum(x,y)
+        a,b=seq(x.cumsum()-x,n),seq(y.cumsum()-y,n)
+        assert np.array_equal(l['eps'].numpy()[a],r['eps'].numpy()[b])
+        checks[i+'_'+j]=int(n.sum())
+    assert len(checks)==15
+    return dict(digest=sha,prior_match=same,steps=checks)
+
+
 def run(root,lab,phase,ver):
     assert phase=='formal' and digest(BASE/'solve_review.py')==PARENT
     assert digest(BASE/'bank_probe.py')==CAPTURE and digest(BASE/'ease_check.py')==CHECK
@@ -95,13 +125,14 @@ def run(root,lab,phase,ver):
         state=src['state'].numpy()[slots]
         assert np.array_equal(task,np.arange(LANES)//BLOCK)
         assert bank_sig==ref['bank']==proof['bank'] and ref['reference']==proof['record']
+        paired=paired_noise({k:v[j] for k,v in rows.items()},ref,j//8==0)
         first={}
         init={}
         for key,group in rows.items():
             r=group[j]
             assert (r['block'],r['seed'],r['j'],r['bank'])==(seed,seed+i,j,bank_sig)
             assert np.array_equal(slots,r['slots'].numpy())
-            assert (r['draw'],r['noise'])==(ref['draw'],ref['noise'])
+            assert (r['draw'],r['noise'])==(ref['draw'],paired['digest'])
             assert torch.equal(r['scale'],rows['n1'][0]['scale']) and sig(r['friction'])==ref['friction']
             verify_material(r['friction'])
             per_mode(r,0,state,task,baseline,geometry_ref)
@@ -109,7 +140,8 @@ def run(root,lab,phase,ver):
             init[key]=r['initial']
         for arm in MODES:
             store[arm].append(compare(rows[arm+'1'][j],rows[arm+'2'][j]))
-        batches_meta.append(dict(j=j,initial=init,first=first,source=ref))
+        batches_meta.append(dict(j=j,initial=init,first=first,source=ref,paired=paired))
+    assert len({v['paired']['digest'] for v in batches_meta})==40
     result={}
     for arm,tables in store.items():
         rec={k:np.concatenate([v[k] for v in tables]) for k in tables[0]}

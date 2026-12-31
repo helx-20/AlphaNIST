@@ -5,7 +5,7 @@ import numpy as np
 import torch
 from bank_review import pick,engine_checks,sig,digest,BASE,MODES,CAPTURE,MODEL,LANES,scheduled,value
 from solve_outcomes import analyze,summaries,classify,FAMILY
-LOCK='183ef8c116bb1beb25024a1f337433f2a20ffb7047d2c45830ae7573d4478062'
+LOCK='6b450a1fa03cfe27299493160f0a8ccc77f2b3bdcb90dff7eb3944b2ebf938dc'
 OUTCOMES='0bf2a6ad19bf8ce65046ed8e2e4571443a906f1ccde81caa97214beeb6c9a4f2'
 
 
@@ -32,7 +32,8 @@ def run(root,phase):
             buf=[]
             for t,p in zip(rows,ref['batches'],strict=True):
                 assert sig(t['raw'])==p['first'][a] and t['initial']==p['initial'][a]
-                assert t['draw']==p['source']['draw'] and t['noise']==p['source']['noise']
+                assert t['draw']==p['source']['draw'] and t['noise']==p['paired']['digest']
+                assert p['paired']['prior_match']==(t['noise']==p['source']['noise'])
                 buf.append(classify(t['y'].numpy()[:,1:],t['length'].numpy()))
             parts.append(shape(buf))
             pos=shape([r['slots'].numpy() for r in rows]).astype(np.int64)

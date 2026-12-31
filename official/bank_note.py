@@ -17,6 +17,11 @@ def verify(z):
         assert all(p['device']=='NVIDIA GeForce RTX 4090'+(' D' if i else '') for i,p in enumerate(t['parts']))
         assert all(p['engine']==t['engine'] for p in t['parts'])
     assert len({t['source']['noise'] for t in z['batches']})==40
+    assert len({t['paired']['digest'] for t in z['batches']})==40
+    for j,r in enumerate(z['batches']):
+        assert r['paired']['prior_match']==(j<8)
+        assert len(r['paired']['steps'])==15 and min(r['paired']['steps'].values())>=2560
+        assert set(r['first'].values())=={r['source']['first']}
     p=z['panels']
     for k in LABELS:
         v=p[k]
@@ -178,6 +183,10 @@ def render(z):
         v=p[k]
         a,b=v['peak'][0],v['peak'][1]
         print(f"|{name}|{a[0]:,} / {b[0]:,}|{a[1]} / {b[1]}|{v['force']:,}|{v['large']:,}|")
+    print()
+    print('本轮六遍在每批都使用同一个完整噪声数组。40 批各自把六遍两两配对，共 600 对批次，逐道核到双方较早结束的一步，八维标准高斯噪声逐值相等。初态和首动作也与前一次五库诊断对齐。')
+    print()
+    print('原回读程序还要求整段随机数与上一次诊断逐字节相同。这一项只在第一库的 8 批成立，其余 32 批换了设备，相同种子生成的完整噪声摘要与旧记录不同。保留两套摘要，把本轮的逐步核验另列。所有比较只用本轮同设备的六遍，没有把旧版的结局当作对照。')
     print()
     print('斜线左、右为两次新启动。两次均由实际接触力、位姿和关节读数复核终止标志。内部传感设置来自求解器，任务仍在读取接触力。每次都核对网格、求解器模式、传感标志、初态编号、仿真道和噪声摘要。')
     print()
