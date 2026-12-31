@@ -15,6 +15,41 @@ PAIRS = {'dynamic': ('动态重开', 'XA_A'), 'fixed': ('提前八步', 'XR_DR')
          'difference': ('动态减固定', 'interaction')}
 
 
+def streams(folder, m, docs):
+    """Compare exact bytes only. A different hash need not imply a large action change."""
+    from node128_panel import METHOD
+    stem = METHOD[m].capitalize() + 'GrowplainS82U'
+    runs = []
+    for prefix, d in zip(('', 'node128'), docs, strict=True):
+        proof = d['training'][m]
+        for n in (36, 4000):
+            raw = (folder / (prefix + stem + str(n) + '.json')).read_bytes()
+            record = json.loads(raw)
+            if n == 36:
+                assert sha256(raw).hexdigest() == proof['pilot']
+            else:
+                assert record['model']['sha'] == proof['sha']
+            assert record['age'] == 88000 + n and record['parent'] == proof['parent']
+            assert record['stem'] == stem + str(n) and record['initial_lr'] == proof['initial_lr']
+            assert record['entropy_on'] == n and not record['entropy_off'] and not record['solver_faults']
+            assert [a['seed'] for a in record['actions']] == [82,83]
+            runs.append(record)
+    same = ('method','arm','code','sim','parent','bank','initial','first','initial_lr','start','reference')
+    assert all(all(u[k] == runs[0][k] for k in same) for u in runs)
+    out = []
+    for i,j in ((0,1),(2,3),(1,3)):
+        count = 0
+        first = []
+        for a,b in zip(runs[i]['actions'], runs[j]['actions'], strict=True):
+            for k in ('before','after','actions'):
+                assert len(a[k]) == len(b[k]) == 32
+            assert a['actions'][0] == b['actions'][0]
+            count += sum(x == y for k in ('before','after') for x,y in zip(a[k],b[k],strict=True))
+            first.append(str(next((s for s,(x,y) in enumerate(zip(a['actions'],b['actions']),1) if x!=y), '相同')))
+        out.append(f'{count}/128，'+ '、'.join(first))
+    return out
+
+
 def read(folder):
     q = json.loads((folder / 'contactPair105.json').read_bytes())
     assert q['trials'] == N and q['draws'] == 5000 and q['family'] == len(q['items']) == 10
@@ -35,10 +70,10 @@ def read(folder):
             np.testing.assert_array_equal(expected, q['failures_and_force'][h][j])
             docs.append(d)
         match(*docs)
-    return q, base
+    return q, base, {m:streams(folder, m, docs) for m in ARMS}
 
 
-def report(q, base):
+def report(q, base, checks=None):
     cells = np.asarray(q['failures_and_force'])
     assert cells.shape == (2, 4, 4, 2) and np.all(cells[...,0] >= cells[...,1])
     rates = 100 * (1. - cells / N)
@@ -102,6 +137,17 @@ def report(q, base):
     print('仅原机该次、仅新增机该次都含可在同初态其他试次配上的部分。错次配对按两机在同一初态的较少失败次数减去同次重合次数计算。'
           '它只给出可配对的上限，同次都失败也不能证明该初态无解。')
     print()
+    if checks is not None:
+        print('## 相同随机数能否重现同一批动作')
+        print()
+        print('每格先列两卡各 32 步抽动作前后随机状态的相符数，再列种子 82、83 的整批动作摘要第一次不同的步号。'
+              '整批摘要不同只说明字节不同，不能据此估计动作偏差有多大。首段尚未开始优化器更新。')
+        print()
+        print('| 方法 | 原机短测与正式 | 新增机短测与正式 | 两机正式 |')
+        print('|---|---|---|---|')
+        for m in ARMS:
+            print('| ' + LABEL[m] + ' | ' + ' | '.join(checks[m]) + ' |')
+        print()
     print('只看十项同时区间。按库和任务分层，对 37,530 个初态配对重抽 5,000 次，种子 105128，层内按抽到的试次数归一，25 层等权。'
           '区间只反映评测初态抽样波动。两机训练种子相同，计算环境不同，不能当作两次独立种子试验，也不能直接归因于 CUDA。')
     print()
