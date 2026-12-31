@@ -55,12 +55,18 @@ def resolve(k,m):
     assert plan.NAME=='growplain' and plan.RECEIPT==json.loads((pin/"reach.json").read_bytes())
     assert plan.RECEIPT['age']==1000*k and plan.RECEIPT['job']=='SearchGrowplainS78U4000'
     assert state.SEEDS==plan.SEEDS==(90,91)
-    return transfer,plan.RECEIPT,rev
+    # The builder imported the 82/84 reference into sys.modules. Load this audit's 90 version by path.
+    from importlib.util import spec_from_file_location,module_from_spec
+    spec=spec_from_file_location('repeat_rng',(q/'pick_bracket.py'))
+    br=module_from_spec(spec)
+    spec.loader.exec_module(br)
+    br.ordinary(HERE,90)
+    return transfer,plan.RECEIPT,rev,br
 
 
 def read(root,label,probe=False):
     k,m,a=parse(label)
-    transfer,parent,REV=resolve(k,m)
+    transfer,parent,REV,br=resolve(k,m)
     if probe:
         return m,transfer.AGES,REV
     path,info=transfer.lookup(root,m,a*1000)
@@ -74,8 +80,7 @@ def read(root,label,probe=False):
     pre=json.loads(pilot.read_bytes())
     assert info['pilot']==digest(pilot) and pre['total']['steps']==4*36*262144
     assert pre['method']==m and pre['total']['selected']==36*262144 and pre['updates']==36
-    from pick_bracket import evidence
-    assert pre['rng_base']==evidence(pre,90,HERE)
+    assert pre['rng_base']==br.evidence(pre,90,HERE)
     assert pre['parent']==parent['actor'] and pre['code']==REV and pre['solver_faults']==0
     out={key:info[key] for key in ('age','parent','code','log','first','initial','pilot','lr',
                                     'training','entropy_on','entropy_off','changes')}

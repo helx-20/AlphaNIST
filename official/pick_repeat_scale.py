@@ -12,7 +12,7 @@ import pick_repeat_source as original
 
 HERE=Path(__file__).resolve().parent
 PLANS={'PICK_REPEAT_CN.md':'5408a51d27a7683ea6b023a19576b7e951086d00b6c16a2a9b2ea1822b3d90f1',
-       'pick_repeat_source.py':'24ac2e3fef4e72c8a01124ab68e50e6463c980d08d062214ce6940b2943a0b29',
+       'pick_repeat_source.py':'2315f5722ad1ad88c05abfc411a91e3b69e8e428c37ef449ad1de8498cb1ffcc',
        'pick_repeat_build.py':'487c4b025c136310a900879c99d4abdaeb4c6c18f4c0b8cf0837f272135e7617'}
 ENDS=(85,86)
 ARMS={'W':'wpick','R':'mixed'}
