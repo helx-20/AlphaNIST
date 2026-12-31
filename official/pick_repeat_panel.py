@@ -57,6 +57,15 @@ def prepare(root,stage,files):
     return lib.endpoint(root,k),item['sha'],files[path.name],t,d['inputs']
 
 
+def aligned_force(hits,safety):
+    """Input is a list of banks, each in (task, trial) order, as returned by batch."""
+    values=np.stack(hits,axis=0)
+    assert values.shape==safety.shape==(len(BANKS),len(TASKS),4096)
+    assert values.dtype==safety.dtype==np.bool_
+    assert not (values & ~safety).any()
+    return values.sum((0,2)).tolist()
+
+
 def inspect(root,a):
     assert a in ENDS
     files={}
@@ -108,9 +117,7 @@ def inspect(root,a):
     verify(out)
     panels={c:indicators(*np.stack(data[k],axis=1)) for c,k in codes.items()}
     for c,k in codes.items():
-        fbad=np.stack(force[k],axis=1)
-        assert not (fbad & ~panels[c]['safety']).any()
-        out.setdefault('force',{})[c]=fbad.sum((0,2)).tolist()
+        out.setdefault('force',{})[c]=aligned_force(force[k],panels[c]['safety'])
         for code,f in [('clean','by_task'),('safety','safety'),('timeout','timeout')]:
             assert panels[c][code].sum((0,2)).tolist()==out['totals'][k][f]
     out['comparisons']={v:pair(panels['W'+v],panels['R'+v]) for v in 'NS'}
