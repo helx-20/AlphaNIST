@@ -137,6 +137,10 @@ def render(z):
     else:
         print('求解器重复条件下，两次仍有成败分歧。不能用求解器的选项来保证策略、观测、重置和仿真串在一起也能复现。')
     print()
+    n=p['n']
+    if n['flip']>x['flip'] and 2*n['both']+n['flip']==2*x['both']+x['flip']:
+        print(f"**重复时成败更一致，平均成功数没变。** 每遍平均失败数等于两遍都失败的对数，加上一成一败对数的一半。默认组 {n['both']} + {n['flip']} ÷ 2 = {n['both']+n['flip']/2:g}，启用求解器重复并跳过内部传感后 {x['both']} + {x['flip']} ÷ 2 = {x['both']+x['flip']/2:g}。一成一败少了 {n['flip']-x['flip']} 对，两次都失败多了 {x['both']-n['both']} 对。这是总数分解，不代表同一批个案全都朝某一个方向改变。")
+        print()
     outcome(Path(sys.argv[1]),p)
     print('## 分歧有多大')
     print()
