@@ -7,7 +7,7 @@ from solve_review import pick,engine_checks,sig,digest,BASE,MODES,CAPTURE,MODEL,
 from probe_stats import intervals
 from replica_metric import check_slots
 
-LOCK='4b17c65b1c17102a402274a866003bb691440b5f509d1a59644f88e8267fc16a'
+LOCK='f5e798d47994c1200839686ce9203e4b523c62ebbdf79cd578f45e72d5fd0023'
 FAMILY=('success','safety','timeout','disagree')
 PAIRS=('sn','ds','dn')
 SEED=120831

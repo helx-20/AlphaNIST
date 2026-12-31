@@ -27,7 +27,11 @@ def main():
             class Dummy:
                 def create_collision_pipeline(self,**kw):
                     return kw
-            solver.class_type=Dummy
+            class Delayed(str):
+                __slots__=()
+                def _resolve(self):
+                    return Dummy
+            solver.class_type=Delayed("Dummy") if yes else Dummy
             phys=Bag(deterministic=False,deterministic_mode='not_guaranteed',solver_cfg=solver,
                      collision_cfg=Bag(rigid_contact_max=5000000))
             cfg=Bag(scene=Bag(),events=Bag(reset_strategies=Bag(params={})),sim=Bag(physics=phys))

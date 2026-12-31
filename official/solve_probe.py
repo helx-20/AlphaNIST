@@ -23,6 +23,10 @@ def args(output):
 
 def keep_collision_order(cls):
     """Local diagnostic process only. Leave the solver's requested mode untouched."""
+    if not isinstance(cls,type):
+        assert isinstance(cls,str)
+        cls=cls._resolve()
+    assert isinstance(cls,type)
     old=cls.create_collision_pipeline
     assert not getattr(old,'_preserve_collision',False)
     def build(self,**kwargs):
