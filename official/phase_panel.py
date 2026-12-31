@@ -13,6 +13,7 @@ from replica_metric import check_slots
 from renew_report import pair
 
 from search_scoring import batch
+from pick_repeat_panel import aligned_force
 from pick_bracket import compare
 PARENTS=new.original.PARENTS
 
@@ -111,9 +112,7 @@ def inspect(root,a):
     verify(out)
     panels={c:indicators(*np.stack(data[k],axis=1)) for c,k in codes.items()}
     for c,k in codes.items():
-        fbad=np.stack(force[k],axis=1)
-        assert not (fbad & ~panels[c]['safety']).any()
-        out.setdefault('force',{})[c]=fbad.sum((0,2)).tolist()
+        out.setdefault('force',{})[c]=aligned_force(force[k],panels[c]['safety'])
         for code,f in [('clean','by_task'),('safety','safety'),('timeout','timeout')]:
             assert panels[c][code].sum((0,2)).tolist()==out['totals'][k][f]
     return out,panels,slots

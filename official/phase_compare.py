@@ -84,7 +84,9 @@ def events(root,name,v):
         rows=json.loads(f.read_bytes())['trials']
         assert all(x['flags']==['abnormal','assembly_contact_force','oob','success','time_out'] for x in rows)
         outcomes.append(batch(np.array([z['outcome'] for z in rows])[...,1]))
-    force=np.stack(outcomes,axis=1).astype(bool)
+    # Each batch is (task, lane). Stack the banks outside those dimensions.
+    force=np.stack(outcomes,axis=0).astype(bool)
+    assert force.shape==v['safety'].shape==(len(SEEDS),5,4096)
     assert not (force&~v['safety']).any()
     z=np.where(force,1,2*v['safety'].astype(np.int8)+3*v['timeout'].astype(np.int8))
     assert np.array_equal(z==0,v['clean'])
