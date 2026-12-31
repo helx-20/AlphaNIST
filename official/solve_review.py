@@ -36,7 +36,8 @@ def pick(root,phase,arm,rep,ver,gpu):
     eng=w['engine']
     assert eng['engine']==ENGINE and MODES[arm]==(eng['solver'],eng['skip'])
     assert eng['sort'] is False and (eng['capacity'],eng['rigid'])==(90000000,5000000)
-    assert lines.count('SOLVE_CONTACTS 5000000 90000000 0')==1
+    assert [x for x in lines if x.startswith('SOLVE_CONTACTS ')]==['SOLVE_CONTACTS 5000000 90000000 0']*2
+    assert len([x for x in lines if x.startswith('SOLVE_ENGINE ')])==2
     bit=eng['bit']
     assert bit>0 and bit&(bit-1)==0 and len(eng['mask'])==2
     assert all(bool(m&bit)==eng['skip'] for m in eng['mask'])
