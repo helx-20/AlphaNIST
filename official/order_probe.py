@@ -120,7 +120,7 @@ def code_for(text):
     before='        cfg.scene.num_envs = n'
     code=program(text)
     assert code.count(before)==1
-    return code.replace(before,before+'\n        configure(cfg,arm)')
+    return code.replace(before,before+'\n        configure_probe(cfg,arm)')
 
 
 def main():
@@ -133,7 +133,7 @@ def main():
     assert all(digest(BASE/k)==v for k,v in PINS.items())
     base=BASE/'evaluate.py'
     exec(compile(code_for(base.read_text()),str(base),'exec'),
-         dict(__name__='__main__',__file__=str(base),run=run,arm=arm,configure=configure))
+         dict(__name__='__main__',__file__=str(base),run=run,arm=arm,configure_probe=configure))
 
 
 if __name__=='__main__':

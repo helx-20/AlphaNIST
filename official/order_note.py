@@ -36,6 +36,68 @@ def verify(z):
     return p
 
 
+def outcome(r,p):
+    from hashlib import sha256
+    file=r/'order120formal.json'
+    proof=json.loads((r/'orderOut120formal.json').read_bytes())
+    assert proof['source']==sha256(file.read_bytes()).hexdigest()
+    assert proof['phase']=='formal' and proof['n']==102400
+    stat=proof['stats']
+    items=stat['items']
+    assert (stat['family'],stat['reps'],stat['seed'],stat['slots'])==(12,5000,120831,37530)
+    stages=proof['stages']
+    for k,t in stages.items():
+        assert t['table']==p[k]['table']
+        a,b,c,e=t['counts']
+        assert a+b+c==102400 and e==p[k]['flip'] and a==sum(t['success'])/2
+        assert np.array_equal(np.sum(t['task'],0),t['counts'])
+    pairs=proof['pairs']
+    for k,t in pairs.items():
+        assert t['rescued']-t['lost']==t['net'][0]
+        assert np.array_equal(np.subtract(stages[k[0]]['counts'],stages[k[1]]['counts']),t['net'])
+        assert np.array_equal(np.sum(t['by_task'],0),t['net']) and np.array_equal(np.sum(t['by_bank'],0),t['net'])
+        for i,m in enumerate(proof['metrics']):
+            assert abs(items[k+'_'+m]['pp']-t['net'][i]/1024)<1.e-12
+    def rate(k):
+        return stages[k]['counts'][0]/1024
+    verdict={'positive':'在本次初态重抽下，成功率上升。','negative':'在本次初态重抽下，成功率下降。',
+             'unresolved':'成功率差的同时区间跨过零。','undefined':'这批结果无法估计成功率差的不确定性。'}
+    print('## 成功率改变了多少')
+    print()
+    print(f"同一份策略，默认成功率 **{rate('n'):.4f}%**，同卡重复 **{rate('d'):.4f}%**，相差 **{items['dn_success']['pp']:+.4f} 个百分点**。"+verdict[items['dn_success']['direction']]+'只改诊断进程的求解选项，工件和底座摩擦都保持 0.75。')
+    print()
+    print('|条件|首遍成功|次遍成功|平均成功率|平均安全失败|平均纯超时|')
+    print('|---|---:|---:|---:|---:|---:|')
+    for k,t in LABELS.items():
+        a,b=stages[k]['success']
+        _,s,o,_=stages[k]['counts']
+        print(f'|{t}|{a:,}|{b:,}|{rate(k):.4f}%|{s:,.1f}|{o:,.1f}|')
+    print()
+    print('每种设置各自的观测决定下一步动作，使用相同的初态、道号和标准高斯噪声。第一组保留默认行为，第二组仅跳过 MuJoCo 内部传感阶段，第三组还启用同卡重复。三组都读取任务的接触力。每遍单独跑 102,400 局，表中半局来自两遍平均。')
+    print()
+    labels={'sn':'仅跳过内部传感 − 默认','ds':'同卡重复 − 仅跳过内部传感','dn':'同卡重复 − 默认'}
+    print('|比较|原败转胜|原胜转败|净增成功|安全失败变化|超时变化|')
+    print('|---|---:|---:|---:|---:|---:|')
+    for k,t in labels.items():
+        u=pairs[k]
+        d,s,o,_=u['net']
+        print(f"|{t}|{u['rescued']:.2f}|{u['lost']:.2f}|{d:+.1f}|{s:+.1f}|{o:+.1f}|")
+    print()
+    print('各取一遍形成四种配对，在同一试次上比较，再把四个转变数取均值。净数还可由上表两遍均值直接相减核对。四种配对共享试次，不扩大样本量。')
+    print()
+    print('|比较|指标|差值（百分点）|95% 同时区间|')
+    print('|---|---|---:|---:|')
+    for k,t in labels.items():
+        for code,metric in zip(proof['metrics'],['成功','安全失败','纯超时','两遍一成一败'],strict=True):
+            row=items[k+'_'+code]
+            ci=row['joint']
+            z='抽样无波动' if ci is None else f'[{ci[0]:+.4f}, {ci[1]:+.4f}]'
+            print(f"|{t}|{metric}|{row['pp']:+.4f}|{z}|")
+    print()
+    print(f"两次结果取平均，分歧项取同一组两遍的成败是否相反。五库内按任务分层，同一初态的所有试次一起重抽，37,530 个初态，5,000 次，种子 120831。12 项按最大标准化偏差取同时区间，临界值 {stat['critical']:.5f}。只反映这批初态抽样的波动，不能替代独立重训和实机验证。")
+    print()
+
+
 def render(z):
     p=verify(z)
     print('# 固定计算顺序后，从头跑两次的成败还会变吗')
@@ -50,6 +112,7 @@ def render(z):
     else:
         print('同卡重复条件下，两次仍有成败分歧。不能用求解器的选项来保证策略、观测、重置和仿真串在一起也能复现。')
     print()
+    outcome(Path(sys.argv[1]),p)
     print('## 分歧有多大')
     print()
     print('|条件|第一遍失败|第二遍失败|都失败|一成一败|均失败但类型变|结束步不同|')
@@ -100,7 +163,7 @@ def render(z):
     print()
     print('此前 456 对的两遍在同一进程中，复位前经历的动作不同。这里从全新进程启动，并且每批只跑一遍，不能把两种设计的差额全归给上一次复位。**重复性和实物保真度需要分开验。** 保持同一结果也可能是重复了同一种误差。')
     print()
-    print('复核入口为 order_probe.py、order_review.py、order_note.py。order120formal.json 保留六份记录及日志摘要、每批输入摘要、全体和按任务的交叉表。没有调整原评测成绩、判据或训练配置。')
+    print('复核入口为 order_probe.py、order_review.py、order_outcomes.py 和 order_note.py。order120formal.json 与 orderOut120formal.json 保留六份记录及日志摘要、每批输入摘要、全体和按任务的交叉表。没有调整原评测成绩、判据或训练配置。')
 
 
 if __name__=='__main__':

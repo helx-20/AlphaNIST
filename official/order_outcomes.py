@@ -7,7 +7,7 @@ from order_review import pick,engine_checks,sig,digest,BASE,MODES,CAPTURE,MODEL,
 from probe_stats import intervals
 from replica_metric import check_slots
 
-LOCK='468b70ea7a3f9e44af7b6d5031f6542c42fca82da554f5789db2cbdbc93fb912'
+LOCK='012f3eda8067d1403da6a78f3f5c31a7a7e037bd0cfe7b294d3483a8689d8011'
 FAMILY=('success','safety','timeout','disagree')
 PAIRS=('sn','ds','dn')
 SEED=120831

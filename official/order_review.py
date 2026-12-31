@@ -9,7 +9,7 @@ from case_card import value
 from case_original import classify
 from tape_check import seq,earliest
 
-CAPTURE='8474756ea7363fb610ea4ea06e21103057d2a9735ff3848c842cee134d0f70b5'
+CAPTURE='0aa59c74c5a81e6610e8c54864845d714a618b38330f1d98f4326ca481369313'
 CHECK='8a03fccaa6d0f367659a7144d580f39c67fa81203db7aabe56bde6ff54270309'
 
 
