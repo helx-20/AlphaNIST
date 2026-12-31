@@ -7,7 +7,7 @@ from guard import execute,limits
 from case_card import value
 from command_path import (PINS,ENGINE,BASE,KEYS,MODEL,GPU,INITIAL,LANES,BLOCK,COLS,AUX,
                           digest,ORIGINAL,timings)
-from clock_review import bank as clock_bank,BOOT,CHECK,SEEDS
+from clock_review import bank as clock_bank,BOOT,CHECK,SEEDS,MODES
 from clock_pairs import result
 from command_stats import analyze
 from case_original import classify
@@ -128,7 +128,7 @@ def check(root,versions):
             pack={}
             tapes={}
             src,p=clock_bank(root,j,'a',r,'a')
-            assert p==old['records']['a'+r]['parts'][j]
+            assert value(p)==old['records']['a'+r]['parts'][j]
             for m in 'co':
                 tapes[m],pack[m]=bank(root,j,m,r,v)
                 assert pack[m]['reference']==p['source'] and pack[m]['engine']==p['engine']
