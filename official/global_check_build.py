@@ -1,4 +1,4 @@
-"""Produce rank-aware readers from the pinned two-rank preflight and full audit readers."""
+"""Produce the sealed intermediate readers. Run clean_material.py on final readers. """
 from pathlib import Path
 from hashlib import sha256
 import sys
