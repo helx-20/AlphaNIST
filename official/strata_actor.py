@@ -30,7 +30,11 @@ def aggregate(actor,obs,actions,adv,mean,std,ix,accum):
     modules=[m for m in actor.modules() if isinstance(m,(nn.Linear,nn.LayerNorm))]
     hooks=[m.register_forward_hook(hook) for m in modules]
     try:
-        mu=actor(obs[ix])
+        # Match the width used to generate actions. Extra copies have zero upstream derivative.
+        width=4096
+        assert 0<len(ix)<=width
+        pick=ix if len(ix)==width else torch.cat((ix,ix[:1].expand(width-len(ix))))
+        mu=actor(obs[pick])[:len(ix)]
     finally:
         for h in hooks:h.remove()
     assert len(modules)==len(records)==len({id(r[0]) for r in records})
@@ -38,7 +42,8 @@ def aggregate(actor,obs,actions,adv,mean,std,ix,accum):
     gm=-(adv[ix,None]*(actions[ix]-mean[ix])/std[ix])/std[ix]
     grads=torch.autograd.grad(mu,[x[2] for x in records],grad_outputs=gm,create_graph=False)
     for i,((module,a,_),delta) in enumerate(zip(records,grads,strict=True)):
-        u,v=a.double(),delta.double()
+        a=a[:len(ix)]
+        u,v=a.double(),delta[:len(ix)].double()
         if isinstance(module,nn.Linear):
             accum[2*i].addmm_(v.T,u)
         else:
