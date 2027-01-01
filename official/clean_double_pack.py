@@ -68,6 +68,7 @@ def check(rec,arm,part,index,rank,law):
         for r in reps:
             assert r['seed']==73100000+64*w['serial']+16*rank+8*r['repetition']
             valid(r['first'])
+            assert 0<=r['matched_error']<1.e-5
             assert len(r['approx'])==5
             for k,(lo,hi,e) in enumerate(r['approx']):
                 assert 1<=lo<=hi<=20 and 0<=e<=1.e-7

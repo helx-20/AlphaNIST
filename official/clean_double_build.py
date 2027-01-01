@@ -40,6 +40,20 @@ def generate(path):
     edit(s,"(100 if part=='pilot' else 500)+(100 if arm=='both' else 0)+i","(800 if part=='pilot' else 900)+i")
     edit(s,'            if rank==0:',"            assert (x is None)==(i%2==0)\n            if i%2==1 and rank==0:")
     edit(s,'    dist.barrier()', '    from clean_double_hook import HOLD\n    assert not HOLD\n    dist.barrier()')
+    # In the source, 'same' and reshuffle have the same first batch. Here 'single'
+    # has distinct probabilities and weights. Compare identical selections instead.
+    edit('clean_shadow.py',"    diff=y[:,0,0].double()-y[:,1,0].double()\n    assert (diff.norm(dim=-1)/y[:,0,0].double().norm(dim=-1)).amax()<1.e-5",
+         "    assert all(x['methods']['same']['selection']!=x['methods']['single']['selection'] for x in record)")
+    edit('clean_shadow.py','                values.append(torch.stack(xs))',"""                assert not torch.equal(book['same'][0][0],book['single'][0][0])
+                restore(alg,start)
+                distn._distribution=saved
+                torch.cuda.manual_seed(seed+7)
+                repeated,again=step(alg,*book['same'])
+                ref_first=xs[0][0].double()
+                err=float((repeated.cpu().double()-ref_first).norm()/ref_first.norm())
+                assert err<1.e-5 and again==r['methods']['same']['rates'],err
+                r['matched_error']=err
+                values.append(torch.stack(xs))""")
     return d
 
 

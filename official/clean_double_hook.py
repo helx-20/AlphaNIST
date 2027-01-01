@@ -11,7 +11,18 @@ def view(st,save):
            advantages=st.advantages, returns=st.returns,old_actions_log_prob=st.actions_log_prob)
     f.update({i:x for i,x in enumerate(st.distribution_params)})
     assert 0 in f and 1 in f and 2 not in f
-    return {k:v.flatten(0,1).clone() if save else v.flatten(0,1) for k,v in f.items()}
+    values={k:v.flatten(0,1) for k,v in f.items()}
+    if not save:
+        return values
+    # Snapshot tensor leaves explicitly at the A/B boundary, including nested observations.
+    from tensordict import TensorDict
+    obs=values['observations']
+    assert tuple(obs.batch_size)==(N,)
+    def copy_tensor(x):
+        return x.detach().contiguous().clone()
+    out={k:(TensorDict({q:copy_tensor(obs[q]) for q in obs.keys()},batch_size=[N],device=obs.device)
+            if k=='observations' else copy_tensor(x)) for k,x in values.items()}
+    return out
 
 
 def key(d):
@@ -57,7 +68,14 @@ def pair(alg,mass,serial,rank,pilot):
         assert not HOLD
         a=view(st,True)
         HOLD.update(a=a,left=cost,index=serial,tag=key(a))
-        assert key(view(st,False))==HOLD['tag']
+        orig=view(st,False)
+        if key(orig)!=HOLD['tag']:
+            assert list(orig)==list(a)
+            for name,x,y in ([(str(k),orig[k],a[k]) for k in orig if k!='observations']+
+                             [(str(k),orig['observations'][k],a['observations'][k]) for k in orig['observations'].keys()]):
+                if fingerprint([x])!=fingerprint([y]):
+                    raise AssertionError((name,x.shape,y.shape,x.dtype,y.dtype,int((x!=y).sum())))
+        assert key(orig)==HOLD['tag']
         return None,dict(serial=serial,data=s.storage_key(st),left=HOLD['tag'],energy=fingerprint([cost]))
     assert serial%4==2 and HOLD['index']+2==serial
     assert key(HOLD['a'])==HOLD['tag'] and not torch.equal(cost,HOLD['left'])
