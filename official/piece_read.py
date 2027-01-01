@@ -17,7 +17,11 @@ def validate(z,d,q):
     f=np.asarray(z['bins'])
     assert f.shape==(20,) and f.sum()==C and min(f)>=0 and f@np.arange(1,21)==C*20//d
     a=np.array([z[k] for k in ['uniform','shuffled','shift','total_energy','squared_sum','full_energy']])
-    assert a.shape==(6,5) and np.isfinite(a).all() and a.min()>=-1.e-11
+    assert a.shape==(6,5) and np.isfinite(a).all()
+    # Only the nuisance diagnostic (sum of standardized advantages)^2 has near-zero
+    # cancellation when reconstructed as 400 signed class products. Never change any entry.
+    assert np.delete(a.ravel(),4*5+4).min()>=-1.e-11
+    assert a[4,4]>=-np.finfo(np.float64).eps*C*a[3,4]
     v,h,s,e,m,b=a
     assert (s<=h+1.e-13).all() and (b<=e+1.e-8).all() and e[0]>=e[1]>=e[2]
     np.testing.assert_allclose(v,(d-1)*(e-m/C)/(C*(C-1)),atol=1.e-14,rtol=1.e-10)
