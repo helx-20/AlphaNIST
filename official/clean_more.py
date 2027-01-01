@@ -76,7 +76,7 @@ def check(part,name,at,obj):
         assert parent(ver,pre)[0]==s['parent']
         assert s['run']=='Clean'+m.capitalize()+ver+'GrowplainS82U500'
         assert s['method']==m and s['score']==pre['score']
-        assert ('twenty' in s)==(v=='g')
+        assert ('twenty' in s)==(v in ('g','h'))
         assert hex64(obj['manifest']) and s['code']==obj['manifest']
         n=500
         seeds=(82,83)

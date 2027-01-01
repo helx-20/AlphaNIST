@@ -49,7 +49,7 @@ def mk(typ,i,age):
                 checkpoint=dict(iteration=86000,adam=1720020,sha='c'*64,tail=5,lr=.0001),
                 streams={str(k):dict(lr_sha='0'*64,last_lr=.0001) for k in (80,81)},
                 seeds={str(k):dict(mask_hits=0,counts=[262144000]) for k in (80,81)})
-    if old=='g':parent['twenty']={}
+    if old in ('g','h'):parent['twenty']={}
     s=deepcopy(parent)
     s['checkpoint'].update(iteration=age,adam=20*(age+1),sha='d'*64)
     if typ=='follow':

@@ -29,7 +29,7 @@ def check(w):
                bank=BANK,screen=SCREEN,parent=ORIGIN,score=risk,sha_log=h,sha_out=h,sha_launch=h,
                streams={s:dict(last_lr=lr,lr_sha=h) for s in ('80','81')},
                seeds={s:dict(counts=[262144000],mask_hits=0) for s in ('80','81')})
-        if v=='g':
+        if v in ('g','h'):
             r['twenty']={}
         assert parent(label,r)==(h,lr)
         for k in PROGRAM:
@@ -47,11 +47,14 @@ def check(w):
             b['seeds'][rank]['mask_hits']=1
             checks+=reject(parent,label,b)
         files=layout(w,label,r)
+        rows=512 if v=='h' else 384
+        assert f"'4096','{rows}','262144'" in files['audit/clean_review.py']
+        assert f'ROWS={rows}\n' in files['core/clean_engine.py']
         s=files['core/pool_schedule.py']
         assert '==86001' in s and '==86000' in s and '==17039491072' in s and '==[1720020]*45' in s
         assert 'self.first==82 and self.updates==500' in files['core/search_trial.py']
         assert re.search(r'BASE=.(.{64})',files['audit/clean_review.py'])[1]==h
-        if v=='g':
+        if v in ('g','h'):
             rx=re.search("match=re.fullmatch\\(r'([^']+)'",files['audit/clean_phase.py'])[1]
             x=re.fullmatch(rx,f"Clean{m.capitalize()}{label}GrowplainS82U500")
             assert x and x[2]=='500' and not re.fullmatch(rx,tag)

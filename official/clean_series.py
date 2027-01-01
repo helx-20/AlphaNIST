@@ -12,7 +12,7 @@ from clean_panel import SEEDS,TASKS,digest,parse,CERT
 
 LABELS=('base','rows','quota','risk')
 PAIRS=((1,0),(2,0),(3,0),(2,1),(3,2))
-CODES=('CleanBasea','CleanRowsa','CleanRowsg','CleanBothg')
+CODES=('CleanBasea','CleanRowsa','CleanRowsg','CleanBothh')
 TIMES=(85000,86000)
 CUTS=('first','last','average','change')
 TRIALS=102400
@@ -26,7 +26,7 @@ def verify(z,arm,age):
     u=age-84000
     assert z['run']==CODES[arm]+'GrowplainS80U2000'
     assert z['updates']==u and z['steps']==u*262144 and z['screen']==CERT
-    assert z['code']==('503e1ebfd3f2cd65d581aa05384f671482bb9ed528a47bcd7b1fac685b72698a' if arm<2 else '29cc2e3c5c5bec538ee36e5a7b35475e427b91e3a79472fa220009191c266b8d')
+    assert z['code']==('503e1ebfd3f2cd65d581aa05384f671482bb9ed528a47bcd7b1fac685b72698a' if arm<2 else '29cc2e3c5c5bec538ee36e5a7b35475e427b91e3a79472fa220009191c266b8d' if arm==2 else '88a5fce04528e098cca78ad73794ee975545cb56963eee76acf6b5712453e45e')
     assert z['parent']=='717eed02bbddefb080e384a385ffe933de99440543e45f0d3f15dca675290cfa'
     assert z['bank']=='7b956cb0825e03b34334a2fb22e755da6a4b03bc908b2db01a630fb32d00f1b4'
     assert z['score']==('0917720143cc0f25a61cf366ed0740a7f7e2622dbb51a7ed08010734f338d801' if arm==3 else '-')

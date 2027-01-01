@@ -6,12 +6,13 @@ import re
 import sys
 
 STAGE={'a':'503e1ebfd3f2cd65d581aa05384f671482bb9ed528a47bcd7b1fac685b72698a',
-       'g':'29cc2e3c5c5bec538ee36e5a7b35475e427b91e3a79472fa220009191c266b8d'}
+       'g':'29cc2e3c5c5bec538ee36e5a7b35475e427b91e3a79472fa220009191c266b8d',
+       'h':'88a5fce04528e098cca78ad73794ee975545cb56963eee76acf6b5712453e45e'}
 AUDITS={'twentyAudit153/clean_review.py':'fbaa3cd47b35f0ebf66579dcb8d75a16d82d0249ed798b934507225fd98b2079',
         'twentyAudit153/twenty_review.py':'f8b6fe05729a19e45c07ad0e01ca1fcdf59650e6e3b6c3fe1ba95c2a98b94d14',
         'phase157a/clean_phase.py':'c4474e7f813568fa19f2ae8aca744cb1ce4dff0c6f4b5315327af5e3b118b71c',
         'phase157a/phase_moment.py':'7642ffcb6da7b46c9df03cb277260f956c7f460d5f1918a01dc3fc35a6509a08'}
-PROGRAM={'la':('a','base'),'lb':('a','rows'),'lc':('g','rows'),'ld':('g','both')}
+PROGRAM={'la':('a','base'),'lb':('a','rows'),'lc':('g','rows'),'ld':('h','both')}
 ORIGIN='717eed02bbddefb080e384a385ffe933de99440543e45f0d3f15dca675290cfa'
 SCREEN='63ced9898430846558861e9382797f93da7394ffd276be57e7ee205bf3b2c7d1'
 BANK='7b956cb0825e03b34334a2fb22e755da6a4b03bc908b2db01a630fb32d00f1b4'
@@ -33,7 +34,7 @@ def parent(label,r):
     assert r['parent']==ORIGIN and r['bank']==BANK and r['screen']==SCREEN
     assert r['score']==(SCORE if m=='both' else '-')
     assert r['updates']==2000 and r['steps']==524288000
-    assert ('twenty' in r)==(v=='g')
+    assert ('twenty' in r)==(v in ('g','h'))
     assert all(match(r['sha_'+k]) for k in ('log','out','launch'))
     ck=r['checkpoint']
     assert ck['iteration']==86000 and ck['adam']==1720020 and 0<=ck['tail']<=350
@@ -92,7 +93,10 @@ def layout(w,label,r):
                   ("'80'","'82'",4),("'81'","'83'",3),('(80,81)','(82,83)',1),
                   ('assert 0<u<=4000',f"assert u==500 and m=='{m}' and ver=='{label}'",1)]:
         sub(f,x,y,n)
-    if v=='g':
+    if v=='h':
+        sub('audit/clean_review.py',"'4096','384','262144'","'4096','512','262144'")
+        assert 'ROWS=512\n' in result['core/clean_engine.py']
+    if v in ('g','h'):
         sub('core/clean_gram.py','(80,81)','(82,83)')
         sub('audit/twenty_review.py','(80,81)','(82,83)')
         sub('audit/clean_phase.py','(80,81)','(82,83)',2)
