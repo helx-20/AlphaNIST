@@ -1,0 +1,273 @@
+{
+  "bank": "7b956cb0825e03b34334a2fb22e755da6a4b03bc908b2db01a630fb32d00f1b4",
+  "checkpoint": {
+    "adam": 1680180,
+    "iteration": 84008,
+    "lr": 0.000050625003495952114,
+    "sha": "940a71f168b48905eaf9323f4e20fd1f9d039f2bf65368c8cdcf6d8fff6423e4",
+    "tail": 345
+  },
+  "code": "503e1ebfd3f2cd65d581aa05384f671482bb9ed528a47bcd7b1fac685b72698a",
+  "conditional": {
+    "applied": true,
+    "by_measurement_block": [
+      {
+        "full_error_est": 0.019358109112010663,
+        "max_reduction": 0.8443295794075594,
+        "min_reduction": 0.8160704521361751,
+        "n": 8,
+        "norm": 0.22320324768229027,
+        "reduction": 0.8334942272513293,
+        "uniform": 1.3405135689751768
+      }
+    ],
+    "overall": {
+      "full_error_est": 0.019358109112010663,
+      "max_reduction": 0.8443295794075594,
+      "min_reduction": 0.8160704521361751,
+      "n": 8,
+      "norm": 0.22320324768229027,
+      "reduction": 0.8334942272513293,
+      "uniform": 1.3405135689751768
+    },
+    "unique_fraction": 0.6394972801208496
+  },
+  "files": {
+    "control-80.pt": "f83f9ac2d598d48257ec4bf7460543b539976dbfe0c4826761f7c670217bf3ed",
+    "control-81.pt": "45ea6b5ada3b0d13901e9914b1b931146ad3225ef032ed31804f9a830538a905",
+    "coverage-control-80.pt": "7ed325ad27baba4106fedca7c389330a1b49c740b7cb2c0d69c61d09eeea3a34",
+    "coverage-control-81.pt": "36eb6acedbb766874c66b0bf884a600837f6d934edaa34cd5f7bdbaf5a10d4c9",
+    "four-80.pt": "45b2e3e4e30f590409be33daf9a76bb31b4475d9e3bdc012c6aaecef855e3735",
+    "four-81.pt": "9cdee37249487b00e8cc9cf1ed69a1d78bd4458b8c977d0504a63f045ebcbd30",
+    "pool-80.pt": "53bec9d36909c93063f333e704d35c402a4cae8d2741124914c22870d9beddca",
+    "pool-81.pt": "196bdfe56adeeece954c00c809354fe0c1377ba9c3d5e8cd8b7ea7e19df7b85b"
+  },
+  "method": "rows",
+  "parent": "717eed02bbddefb080e384a385ffe933de99440543e45f0d3f15dca675290cfa",
+  "run": "CleanRowsaGrowplainS80U8",
+  "score": "-",
+  "screen": "63ced9898430846558861e9382797f93da7394ffd276be57e7ee205bf3b2c7d1",
+  "seeds": {
+    "80": {
+      "by_task": [
+        [
+          124773,
+          4411,
+          51,
+          51,
+          36,
+          0,
+          11,
+          12
+        ],
+        [
+          216328,
+          4118,
+          49,
+          49,
+          20,
+          0,
+          0,
+          5
+        ],
+        [
+          219667,
+          3947,
+          33,
+          33,
+          11,
+          0,
+          2,
+          4
+        ],
+        [
+          201987,
+          4224,
+          53,
+          53,
+          20,
+          1,
+          2,
+          6
+        ],
+        [
+          285821,
+          3679,
+          98,
+          98,
+          74,
+          2,
+          2,
+          5
+        ]
+      ],
+      "counts": [
+        1048576,
+        20379,
+        284,
+        284,
+        161,
+        3,
+        17,
+        32
+      ],
+      "expected_failure_draws": 934.1059791397599,
+      "failure_draws": 939,
+      "failure_multiplicity": [
+        1,
+        2,
+        6,
+        175,
+        100
+      ],
+      "mask_hits": 0,
+      "max_weight": 1,
+      "min_weight": 1,
+      "proposal": [
+        0.20000000000019347,
+        0.20000000000019721,
+        0.20000000000019388,
+        0.1999999999998204,
+        0.20000000000009277
+      ],
+      "relative_ess": 1,
+      "repeated_rows": 271632,
+      "resets": 24475,
+      "sampled_weighted_failures": 285.13099000449097,
+      "unique": 23393,
+      "unique_rows": 670774,
+      "weighted_failures": 284
+    },
+    "81": {
+      "by_task": [
+        [
+          124399,
+          4434,
+          65,
+          65,
+          46,
+          2,
+          23,
+          26
+        ],
+        [
+          214470,
+          4105,
+          42,
+          42,
+          9,
+          0,
+          3,
+          8
+        ],
+        [
+          222599,
+          3968,
+          40,
+          40,
+          13,
+          0,
+          1,
+          3
+        ],
+        [
+          195942,
+          4129,
+          39,
+          39,
+          20,
+          0,
+          1,
+          2
+        ],
+        [
+          291166,
+          3732,
+          99,
+          99,
+          71,
+          2,
+          4,
+          6
+        ]
+      ],
+      "counts": [
+        1048576,
+        20368,
+        285,
+        285,
+        159,
+        4,
+        32,
+        45
+      ],
+      "expected_failure_draws": 930.0842111456046,
+      "failure_draws": 932,
+      "failure_multiplicity": [
+        3,
+        4,
+        6,
+        172,
+        100
+      ],
+      "mask_hits": 0,
+      "max_weight": 1,
+      "min_weight": 1,
+      "proposal": [
+        0.20000000000019347,
+        0.20000000000019721,
+        0.20000000000019388,
+        0.1999999999998204,
+        0.20000000000009277
+      ],
+      "relative_ess": 1,
+      "repeated_rows": 271296,
+      "resets": 24464,
+      "sampled_weighted_failures": 287.93245620416747,
+      "unique": 23389,
+      "unique_rows": 670349,
+      "weighted_failures": 285
+    }
+  },
+  "sha_launch": "434b2ab5e86f57de5a3db4681e8da7b069500363bb94b97ba40a7fe9d2ae86bd",
+  "sha_log": "1bbfbfe8cb5d08740630a047d788f4d0385ff3d3c45b7451f512cd83d21750e8",
+  "sha_out": "8db3dcb03af46ed81dfa8e9a38ba590dd47911c9797daf6de62f9f1c0a1bb9e3",
+  "steps": 2097152,
+  "streams": {
+    "80": {
+      "actions": "86be8a84eb1218b3968d32f8a5a395eb2b0f347981dc15e36b2400cdfed6ab6f",
+      "before_update": "935f444ec1631fbf25763b6af273baabea6556ec67ac7e7dffff9ba660d7d1c6",
+      "first": [
+        "12580f95e291d674b2b139f51943a5f1b25e8b9ec6425246523530234e4033a2",
+        "01ef34ed5c26ec529b611a3bc12a54fa0c37dc50ca63fd588ddad187e7efdcc4",
+        "3035aac5fb87474c303702f9030301b4e6bb7aee93be3710b8ab8dcea201db70"
+      ],
+      "initial_rng": "53de438facb1e6167436e00c36dd128922598fed05c36dc128ec2ff8a0290b59",
+      "last_lr": 0.000050625003495952114,
+      "lr_sha": "e65f90b81812b5ed439cbbb0081ad311969c60e640b950c485c92637354ac7f0",
+      "max_lr": 0.000050625003495952114,
+      "min_lr": 0.000015000001440057531,
+      "rng": "6cf651483b360bd223152ae198b4e7cf62a9edaa008a9c3b2cb40f4a5c701a9d",
+      "table": "dd04b20ad01dbabd4480d91d235b03037dcf260222efea38f38afb5d1608d834",
+      "weight": "90602134caa17178cd56d4398d83090259d3efcc78e36915b0e4ab17f39d1a1a"
+    },
+    "81": {
+      "actions": "58ebdffc94799d229336e2b2a35932d220c5657ef109d25b66c379d81c8669da",
+      "before_update": "be19d8210500d4e7ae7b89142fa69678dcbb84a8502a25a50ef75c1b8e8fd568",
+      "first": [
+        "d59bc6641c9492eb761ad7cd3a11c5c590f89b2219cf886348aa81ce2cd971d0",
+        "baebf2369b3b256f3a8d77be6edb055839e6ed27b16b04b0af2fafe523b4f372",
+        "3035aac5fb87474c303702f9030301b4e6bb7aee93be3710b8ab8dcea201db70"
+      ],
+      "initial_rng": "280852e247dff7b257948b4f728554988c89575ed22e4d6f698d998e46c18ae4",
+      "last_lr": 0.000050625003495952114,
+      "lr_sha": "e65f90b81812b5ed439cbbb0081ad311969c60e640b950c485c92637354ac7f0",
+      "max_lr": 0.000050625003495952114,
+      "min_lr": 0.000015000001440057531,
+      "rng": "500185096263d7f4a47ee7892be576597ec55cd92a6e737e3aef73cadb1b847c",
+      "table": "dd04b20ad01dbabd4480d91d235b03037dcf260222efea38f38afb5d1608d834",
+      "weight": "90602134caa17178cd56d4398d83090259d3efcc78e36915b0e4ab17f39d1a1a"
+    }
+  },
+  "updates": 8
+}
