@@ -41,6 +41,7 @@ def build(w):
     for f in ['clean_review.py','clean_snapshot.py']:
         swap(t,f,'(8,7000)','(8,200)')
         swap(t,f,"'gsn'","'gsp'")
+    swap(t,'clean_review.py',"['2', '3']","['4', '5']")
     for items in (b,t):
         for filename,txt in items.items():
             if filename.endswith('.py'):compile(txt,filename,'exec')
@@ -48,7 +49,7 @@ def build(w):
     import symtable
     fn=next(x for x in symtable.symtable(b[a+'global_draw.py'],'global_draw.py','exec').get_children() if x.get_name()=='organize')
     assert fn.lookup('dist').is_global() and fn.lookup('policy_dist').is_local()
-    print('PROBE',write(w/'clean130gsp',b,'version.sha'),write(w/'preflight155gsp',t,'files.sha'))
+    print('PROBE',write(w/'clean130gsp',b,'version.sha'),write(w/'preflight155gspv',t,'files.sha'))
 
 
 if __name__=='__main__':

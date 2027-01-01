@@ -36,10 +36,11 @@ def build(w):
     for f in ['clean_review.py','clean_snapshot.py']:
         swap(t,f,'(8,7000)','(8,40)')
         swap(t,f,"'gsn'","'gsu'")
+    swap(t,'clean_review.py',"['2', '3']","['4', '5']")
     for items in (b,t):
         for filename,txt in items.items():
             if filename.endswith('.py'):compile(txt,filename,'exec')
-    print('STRATA_BUILD',write(w/'clean130gsu',b,'version.sha'),write(w/'preflight155gsu',t,'files.sha'))
+    print('STRATA_BUILD',write(w/'clean130gsu',b,'version.sha'),write(w/'preflight155gsuv',t,'files.sha'))
 
 
 if __name__=='__main__':build(Path(sys.argv[1]))
