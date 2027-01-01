@@ -12,6 +12,15 @@ EDGES=((2,0),(2,1),(3,0),(3,1),(3,2))
 RECIPES=('9ea03cdb7be49a44a48c99ab5af70130006e37456b4093ea470cca832a21755d','d1b34f123ef53dcdd3604187bdc4bf90c223ca69798efd39fc9b7f28d008ba37')
 TYPES={'whole':(GLOBAL,EDGES,(85000,86000),CUTS),'follow':(LABELS,PAIRS,(86500,),('follow',))}
 
+HIGH={
+    'f':(92000,84,'bf8e59b874a296db42d0d5fe58ce23b8156eb13caf738e09bd864475f988ff5c',('bf','gsf'),
+         ('cc96471fe8407ebc714845cc64edd1fcb378a6808641b169e506a03869481053','23dfca0457e75b2481715429408adc9162777d8f91c0722720326b1759594273'),0.5),
+    'w':(113000,96,'f8e2dbdf717b83c3d914daa2a2b1cc534670df9e1776dd260d346f1140b97fd5',('bw','gsw'),
+         ('c37a55a70963a5ec04a82d51590932361512ce85cdb7b16f6d7bcaa8720e5157','7c1da13cc6e14e4e95ebcaad69d3a160200c2cae0cc7949854cecef3280ae632'),0.6)
+}
+for h,(start,_,_,_,_,_) in HIGH.items():
+    TYPES[h]=((h+'plain',h+'prefix'),((1,0),),(start+1000,start+2000),CUTS)
+
 
 def hex64(v):
     return isinstance(v,str) and re.fullmatch('[0-9a-f]{64}',v)
@@ -40,6 +49,26 @@ def check(part,name,at,obj):
         assert z['checkpoint']['adam']==1720020 and z['conditional']['ranks']==len(seeds)
         assert z['conditional']['batch_rows']==65536
         assert (z['checkpoint']['sha']==ck['sha'])==(at==86000)
+    elif part in HIGH:
+        start,seed,actor,variants,recipes,_=HIGH[part]
+        method=('base','rows')[i]
+        run=f'Clean{method.capitalize()}{variants[i]}GrowplainS{seed}U2000'
+        seeds=(seed,seed+1)
+        n=at-start
+        z=obj['final']
+        assert obj['manifest']==recipes[i] and s['sha_launch']==z['sha_launch']
+        for record,updates in ((s,n),(z,2000)):
+            assert record['code']==recipes[i] and record['run']==run and record['parent']==actor
+            assert record['method']==method and record['score']=='-'
+            assert record['updates']==updates and record['steps']==262144*updates
+            assert record['bank']==BANK and record['screen']==CERT
+            assert set(record['streams'])==set(record['seeds'])==set(map(str,seeds))
+            assert all(not v['mask_hits'] for v in record['seeds'].values())
+        assert z['checkpoint']['iteration']==start+2000 and z['checkpoint']['adam']==20*(start+2001)
+        assert hex64(z['checkpoint']['sha']) and z['checkpoint']['sha']!=actor
+        assert (ck['sha']==z['checkpoint']['sha'])==(n==2000)
+        if i:
+            assert z['conditional']['ranks']==2 and z['conditional']['batch_rows']==65536
     else:
         ver=tuple(PROGRAM)[i]
         v,m=PROGRAM[ver]
@@ -101,7 +130,7 @@ def summarize(part,segments,draws=DRAWS,seed=SEED):
             ci=[p-crit*se,p+crit*se] if valid[k,h] else None
             out[f'{names[i]}_{names[j]}_{c}']=dict(pp=p,se=se,joint=ci,
                 direction='unresolved' if ci is None or ci[0]<=0<=ci[1] else 'positive' if ci[0]>0 else 'negative')
-    assert len(out)==len(cuts)*5
+    assert len(out)==len(cuts)*len(edges)
     return dict(items=out,critical=crit,distinct=int(sum(slots)),stratum_slots=slots,
                 estimable=int(valid.sum()),repetitions=draws,seed=seed)
 
@@ -111,9 +140,9 @@ def compare(root,screen,plan):
     part=doc['part']
     names,edges,ages,cuts=TYPES[part]
     scale=doc['scale']
-    assert scale in (1.,.6) and digest(screen)==CERT
+    assert digest(screen)==CERT and scale in (1.,HIGH[part][-1] if part in HIGH else .6)
     book=json.loads(screen.read_bytes())
-    data=np.full((25,4096,len(ages),4),-1,dtype=np.int8)
+    data=np.full((25,4096,len(ages),len(names)),-1,dtype=np.int8)
     groups=[]
     inputs=[]
     files={}
@@ -139,6 +168,10 @@ def compare(root,screen,plan):
             counts=np.bincount(data[:,:,j,i].ravel(),minlength=4)
             files[code]=dict(checkpoint=sha,source=records,counts=counts.tolist(),
                         threshold=bool(counts[0]>=TRIALS-CRIT),fraction=float(counts[0]/TRIALS))
+    if part in HIGH:
+        for name in names:
+            a,b=(doc['models'][name+str(j)] for j in ages)
+            assert a['final']==b['final']
     assert len(files)==len(doc['models'])==len({v['checkpoint'] for v in files.values()})
     assert len(groups)==25 and (data>=0).all()
     out=summarize(part,list(zip(groups,data==0,strict=True)))

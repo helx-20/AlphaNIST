@@ -1,6 +1,6 @@
 from copy import deepcopy
 import numpy as np
-from clean_more import TYPES,check,summarize,RECIPES,ORIGIN,BANK,CERT,PROGRAM
+from clean_more import HIGH,TYPES,check,summarize,RECIPES,ORIGIN,BANK,CERT,PROGRAM
 from clean_series import aggregate
 from clean_extend import STAGE,SCORE
 
@@ -9,10 +9,10 @@ def audit_stats():
     rng=np.random.default_rng(130148)
     for typ,(labels,edges,ages,cols) in TYPES.items():
         l=len(ages)
-        parts=[(np.arange(n)%k,rng.integers(0,2,(n,l,4))) for n,k in ((7,4),(19,5),(33,11))]
+        parts=[(np.arange(n)%k,rng.integers(0,2,(n,l,len(labels)))) for n,k in ((7,4),(19,5),(33,11))]
         reps=252
         r=summarize(typ,parts,reps,734)
-        simu=np.zeros((reps+1,l,4))
+        simu=np.zeros((reps+1,l,len(labels)))
         draw=np.random.default_rng(734)
         for ids,a in parts:
             simu[0]+=a.mean(0)
@@ -30,9 +30,9 @@ def audit_stats():
                 all_z.append(abs(v[1:]-v[0])/se)
         crit=np.quantile(np.stack(all_z).max(0),.95,method='higher')
         assert abs(r['critical']-crit)<1.e-11
-        assert r['estimable']==len(cols)*5
+        assert r['estimable']==len(cols)*len(edges)
         # Full agreement of two collectors must leave the interval undefined.
-        fixed=[(ids,x[:,:,:1].repeat(4,axis=2)) for ids,x in parts]
+        fixed=[(ids,x[:,:,:1].repeat(len(labels),axis=2)) for ids,x in parts]
         assert not summarize(typ,fixed,31,42)['estimable']
         if typ=='whole':
             # Reorder the controls to reproduce the first panel's K4-minus-one design.
@@ -58,6 +58,18 @@ def mk(typ,i,age):
         for col in ('streams','seeds'):
             s[col]={str(k+2):a for k,a in ((int(j),b) for j,b in s[col].items())}
         return dict(receipt=s,manifest=s['code'],final=parent)
+    if typ in HIGH:
+        start,seed,actor,versions,recipes,_=HIGH[typ]
+        method=('base','rows')[i]
+        s.update(code=recipes[i],method=method,score='-',parent=actor,
+                 run=f'Clean{method.capitalize()}{versions[i]}GrowplainS{seed}U2000',
+                 updates=age-start,steps=262144*(age-start))
+        for col in ('streams','seeds'):
+            s[col]={str(seed+k):a for k,a in enumerate(s[col].values())}
+        z=deepcopy(s)
+        z.update(updates=2000,steps=524288000,conditional=dict(ranks=2,batch_rows=65536))
+        z['checkpoint'].update(iteration=start+2000,adam=20*(start+2001),sha=('d' if age==start+2000 else 'f')*64)
+        return dict(receipt=s,final=z,manifest=s['code'])
     nr=2 if i==2 else 4
     s.update(code=RECIPES[i-2],method='rows',score='-',run='CleanRows'+('gsa' if nr==2 else 'gda')+'GrowplainS80U2000',
              updates=age-84000,steps=(age-84000)*131072*nr)
@@ -85,8 +97,8 @@ def test():
                     try:check(part,name,age,v)
                     except (AssertionError,TypeError):bad+=1
                     else:raise AssertionError((part,name,age,col))
-    assert bad==128
-    print('PASS: two families, same-slot evaluation and',bad,'receipt mutations')
+    assert bad==256
+    print('PASS: four families, same-slot evaluation and',bad,'receipt mutations')
 
 
 if __name__=='__main__':
