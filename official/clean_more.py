@@ -10,14 +10,14 @@ from clean_extend import ORIGIN,BANK,parent,PROGRAM
 
 GLOBAL=('base','quota','single','double')
 EDGES=((2,0),(2,1),(3,0),(3,1),(3,2))
-RECIPES=('9ea03cdb7be49a44a48c99ab5af70130006e37456b4093ea470cca832a21755d','d1b34f123ef53dcdd3604187bdc4bf90c223ca69798efd39fc9b7f28d008ba37')
+RECIPES=('3a4d8d045deeee4dbd9d96e97e9c4c6d24928571180877f17628ade60e9e1a64','945ffbe1a2f774af8d4ee155b7adc46c5d916c39eb9b28b5ba3f97c0c42edec2')
 TYPES={'whole':(GLOBAL,EDGES,(85000,86000),CUTS),'follow':(LABELS,PAIRS,(86500,),('follow',))}
 
 HIGH={
-    'f':(92000,84,'bf8e59b874a296db42d0d5fe58ce23b8156eb13caf738e09bd864475f988ff5c',('bf','gsf'),
-         ('cc96471fe8407ebc714845cc64edd1fcb378a6808641b169e506a03869481053','23dfca0457e75b2481715429408adc9162777d8f91c0722720326b1759594273'),0.5),
-    'w':(113000,96,'f8e2dbdf717b83c3d914daa2a2b1cc534670df9e1776dd260d346f1140b97fd5',('bw','gsw'),
-         ('c37a55a70963a5ec04a82d51590932361512ce85cdb7b16f6d7bcaa8720e5157','7c1da13cc6e14e4e95ebcaad69d3a160200c2cae0cc7949854cecef3280ae632'),0.6)
+    'f':(92000,84,'bf8e59b874a296db42d0d5fe58ce23b8156eb13caf738e09bd864475f988ff5c',('by','gsy'),
+         ('dfe17062b46b180132e7f249b128979174b7e293824946a1b065b4523ffee02c','0d6e080a6a19b1ce7c1c4674814292eea17a47d3b8381e3553357ae4b98458c7'),0.5),
+    'w':(113000,96,'f8e2dbdf717b83c3d914daa2a2b1cc534670df9e1776dd260d346f1140b97fd5',('bx','gsx'),
+         ('9c7d0ea73b5f274081fd42bf9e88c879850494ba1a308e5e43fcf47485dc8221','b5efd4491cd44087161427070ba25692c6a0442c14c920a9699d0588647b0984'),0.6)
 }
 for h,(start,_,_,_,_,_) in HIGH.items():
     TYPES[h]=((h+'plain',h+'prefix'),((1,0),),(start+1000,start+2000),CUTS)
@@ -36,7 +36,7 @@ def check(part,name,at,obj):
         return verify(s,2*i,at)
     ck=s['checkpoint']
     if part=='whole':
-        ver=('gsa','gda')[i-2]
+        ver=('gsb','gdb')[i-2]
         assert s['code']==RECIPES[i-2]
         assert s['run']=='CleanRows'+ver+'GrowplainS80U2000'
         assert s['method']=='rows' and s['score']=='-' and s['parent']==ORIGIN

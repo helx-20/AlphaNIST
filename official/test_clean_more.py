@@ -72,7 +72,7 @@ def mk(typ,i,age):
         z['checkpoint'].update(tail=5,iteration=start+2000,adam=20*(start+2001),sha=('d' if age==start+2000 else 'f')*64)
         return dict(receipt=s,final=z,manifest=s['code'])
     nr=2 if i==2 else 4
-    s.update(code=RECIPES[i-2],method='rows',score='-',run='CleanRows'+('gsa' if nr==2 else 'gda')+'GrowplainS80U2000',
+    s.update(code=RECIPES[i-2],method='rows',score='-',run='CleanRows'+('gsb' if nr==2 else 'gdb')+'GrowplainS80U2000',
              updates=age-84000,steps=(age-84000)*131072*nr)
     for k in range(80,80+nr):s['streams'][str(k)]=s['streams']['80'].copy()
     z=deepcopy(s)
