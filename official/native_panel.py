@@ -19,7 +19,7 @@ ORIGIN = '7278f56eafbc6d8ca375111cd40a1ab718e3bfbfbc0090688ea6f9e0c530dbc9'
 FIVE,SIX = prior.FACTORS
 
 REF={'n':KEY,'h':FIVE}
-PAIRING=tuple([(v,'origin') for v in ARMS]+[(v,'bn') for v in tuple(ARMS)[1:]]+[('gdp','gdn')])
+PAIRING=tuple([(v,'origin') for v in ARMS]+[(v,'bn') for v in tuple(ARMS)[1:]]+[('gdpa','gdna')])
 assert len(PAIRING)==len(set(PAIRING))==8
 
 
