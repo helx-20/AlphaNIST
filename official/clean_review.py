@@ -54,16 +54,22 @@ def fields(log,key):
     return [r.split()[1:] for r in log.splitlines() if r.startswith(key+' ')]
 
 
-def events(log,tag,m,u,version,risk):
+def events(log,tag,m,u,version,risk,cut=None):
     assert not any(w in log for w in ('SOLVER_FAULT','RuntimeError','Traceback','overflow - please increase','capacity overflow:'))
     host,=fields(log,'HOST_RUN')
     assert host[0]==tag and host[3:]==[LAB,version] and int(host[2])==int(host[1])+1
     assert fields(log,'CLEAN_BOUNDS')==[['4096','384','262144']]*2
-    for k in ['POOL_PARENT','POOL_TABLE','SEARCH_START','LIGHT_START','CLEAN_TABLE','CLEAN_FIRST','CLEAN_TARGET','GROW_BEFORE_UPDATE','TARGET_END','POOL_START','CLEAN_FROZEN']:
+    for k in ['POOL_PARENT','POOL_TABLE','SEARCH_START','LIGHT_START','CLEAN_TABLE','CLEAN_FIRST','CLEAN_TARGET','GROW_BEFORE_UPDATE','POOL_START','CLEAN_FROZEN']:
         assert len(fields(log,k))==2,k
     data={}
     updates=fields(log,'POOL_UPDATE')
-    assert len(updates)==u*2 and len(fields(log,'GROW_ACTION'))==64
+    if cut is None:
+        assert len(fields(log,'TARGET_END'))==2
+        cut=u
+    else:
+        assert 0<cut<=u
+        updates=[row for row in updates if int(row[1])<=cut]
+    assert len(updates)==cut*2 and len(fields(log,'GROW_ACTION'))==64
     for seed in ('80','81'):
         def one(k):
             line,=[a[1:] for a in fields(log,k) if a[0]==seed]
@@ -76,7 +82,7 @@ def events(log,tag,m,u,version,risk):
         assert one('CLEAN_TARGET')==[m,CERT,risk,prob]
         assert one('POOL_START')[0]==risk and one('POOL_START')[-1]==prob
         rows=[a for a in updates if a[0]==seed]
-        assert [(int(i),float(ent)) for _,i,ent,_ in rows]==[(i,.006) for i in range(1,u+1)]
+        assert [(int(i),float(ent)) for _,i,ent,_ in rows]==[(i,.006) for i in range(1,cut+1)]
         lr=[float(a[-1]) for a in rows]
         assert min(lr)>=9.99e-6 and max(lr)<=.010001
         acts=[a for a in fields(log,'GROW_ACTION') if a[0]==seed]
