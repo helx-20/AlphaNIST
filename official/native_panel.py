@@ -82,8 +82,7 @@ def panel(root,v,a):
             if k in previous['order']:
                 old=previous['records'][j]
                 assert old['models'][k]==row and old['logs'][k]==logs[k]
-            a=json.loads(f.read_bytes())
-            trials=a['trials']
+            trials=json.loads(f.read_bytes())['trials']
             assert all(t['seed']==seed+q and t['factor']==.9 and not t['excluded'] and
                        t['initial']==rec['initial'][q] and t['lane']==list(range(2560))
                        for q,t in enumerate(trials))
