@@ -211,7 +211,9 @@ def summarize(folder,part,i):
         for a,b in zip(*(s['rows'][m]['permutations']['records'] for s in reports),strict=True):
             for k in ('actor','critic','normalization'):
                 assert a[k]==b[k]
-    return dict(index=i,hashes=[digest(p) for p in paths],cards=cards,pools=[a['pool'] for a in reports],
+    from six_noise import verify
+    pools=[a['pool'] for a in reports]
+    return dict(index=i,hashes=[digest(p) for p in paths],cards=cards,pools=pools,noise=verify(pools,v),
                 shuffle=[sum(c[m]['power']['shuffle'] for c in cards)/4 for m in ARMS],
                 order=[cards[0][m]['order_noise'] for m in ARMS],vector=reports[0]['file']),v
 
@@ -247,6 +249,7 @@ def read(work,folder,model,part,g):
     assert len(list(folder.glob('vector-*.pt')))==len(ids)
     assert len(list(folder.glob('features-*.pt')))==2*len(ids)
     offset=locate_std(model)
+    assert offset==622976
     x=torch.empty((len(ids),3,len(ARMS),DIM),dtype=torch.double)
     rows=[]
     for j,i in enumerate(ids):

@@ -85,7 +85,11 @@ def compare(alg,pool,parent,pilot):
     for k in ('parameter','lr'):
         assert len({x[k] for x in chosen.values()})==1
     assert len({tuple(y['order'] for y in z['permutations']['records']) for z in chosen.values()})==1
-    parent.update(**meta,offset=u,selector=selector,sequence=sequence(i))
+    from six_noise import record
+    assert alg.entropy_coef==.006
+    sigma=alg.actor.distribution.std_param.detach().cpu()
+    parent.update(**meta,offset=u,selector=selector,sequence=sequence(i),
+                  noise=record(pool.bank,ids,probs,chosen,sigma))
     return chosen,torch.stack([vectors[m] for m in ARMS],1),torch.from_numpy(np.column_stack([aux,maximum,
               pool.bank['failed'].sum(1).double().numpy(),*[probs[m] for m in ARMS[1:]],
               (w.double()*pool.bank['failed']).sum(1).numpy()]))
