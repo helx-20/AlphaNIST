@@ -1,5 +1,6 @@
 """Verify pooled data, inclusion probabilities, random offsets, replay lineage, gradients and vector norms."""
 from pathlib import Path
+from hashlib import sha256
 import json,re,sys
 import torch
 import numpy as np

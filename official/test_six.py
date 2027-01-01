@@ -106,3 +106,58 @@ except AssertionError:
 else:
     raise AssertionError('old live roles must not be restored')
 print('six draws, 36 offset enumerations, 72 optima, 8 full-size pools and independent donor copies OK')
+
+# A realistic saved feature file must identify every selected row, even after reloading.
+from tempfile import TemporaryDirectory
+from pathlib import Path
+from hashlib import sha256
+from six_gram import digest,validate_pool
+from six_select import TABLE
+from wpick_rollout import correction
+
+with TemporaryDirectory() as root:
+    folder=Path(root)
+    i=items[3]
+    r=1
+    path=folder/f'features-{i}-{r}.pt'
+    a=torch.from_numpy(rng.normal(size=(16384,32))*rng.lognormal(-3,1,(16384,1))).float()
+    a[rng.random(a.shape)<.0003]-=1
+    weight=torch.tensor(rng.uniform(.23,1.95,a.shape),dtype=torch.float32)
+    failed=a<-.95
+    z=torch.stack([weight.double().sum(1),a.double().sum(1),a.double().square().sum(1)],1).numpy()
+    mx=weight.amax(1).double().numpy()
+    p,meta=probabilities(z,mx)
+    ids,seed,u=choose(i,r,p)
+    inp=np.column_stack([z,mx,failed.sum(1).numpy(),*[p[k] for k in ARMS[1:]],
+                         (weight.double()*failed).sum(1).numpy()])
+    torch.save(torch.from_numpy(inp),path)
+    d=digest(path)
+    assert d==sha256(path.read_bytes()).hexdigest()
+    cnt=int(failed.sum())
+    shared=dict(index=i,rank=r,seed=97000000+20*i+r,table=TABLE,material=d,count=[0,cnt,0,cnt,0],
+                initial=d,first_rng=d,resets=d,starts=4096+cnt,slots=4096)
+    pool=dict(**shared,**meta,sequence=sequence(i),nsteps=480,features=d,selector=seed,offset=u,
+              rows=16384*32,mass=float(weight.double().mean()),failed=cnt,mean=float(a.mean()),sd=float(a.std()+1.e-8))
+    rows={}
+    for k,q in p.items():
+        y=ids[k]
+        sel=failed[y].T
+        raw=weight[y].T
+        corrected=correction(raw,q,y)
+        rows[k]=dict(**shared,ids=sha256(y.astype('<i8').tobytes()).hexdigest(),qmin=q.min(),qmax=q.max(),
+            initial_mass=float(raw.double().sum()),before=float(raw[sel].double().sum()),
+            after=float(corrected[sel].double().sum()),max_weight=float(corrected.max()),
+            expected_fail=float(q@failed.sum(1).double().numpy()),gradient=dict(failure=int(sel.sum()),
+                mass=float(corrected.double().sum()),mean=float(a[y].mean()),std=float(a[y].std())))
+    raw=dict(pool=pool,rows=rows)
+    assert validate_pool(folder,i,r,raw) is pool
+    for k in ARMS:
+        rows[k]['after']+=1.
+        try:
+            validate_pool(folder,i,r,raw)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError('altered corrected failure mass')
+        rows[k]['after']-=1.
+print('one complete synthetic feature file and six tamper checks OK')
