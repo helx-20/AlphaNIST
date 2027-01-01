@@ -63,8 +63,17 @@ def check(part,name,at,obj):
             assert record['method']==method and record['score']=='-'
             assert record['updates']==updates and record['steps']==262144*updates
             assert record['bank']==BANK and record['screen']==CERT
-            assert set(record['streams'])==set(record['seeds'])==set(map(str,seeds))
-            assert all(not v['mask_hits'] for v in record['seeds'].values())
+            assert set(record['streams'])==set(map(str,seeds))
+            # Interim reader: log and checkpoint only. Final reader: the entire sampler ledger.
+            if record is z or 'seeds' in record:
+                assert set(record['seeds'])==set(map(str,seeds))
+                assert all(not v['mask_hits'] for v in record['seeds'].values())
+            else:
+                assert record['leg']==2000
+            assert all(v['last_lr']==record['checkpoint']['lr'] for v in record['streams'].values())
+        assert release_ok(2000,2000,z['checkpoint']['tail'])
+        if n==2000:
+            assert ck==z['checkpoint'] and s['streams']==z['streams']
         assert z['checkpoint']['iteration']==start+2000 and z['checkpoint']['adam']==20*(start+2001)
         assert hex64(z['checkpoint']['sha']) and z['checkpoint']['sha']!=actor
         assert (ck['sha']==z['checkpoint']['sha'])==(n==2000)

@@ -99,6 +99,27 @@ def test():
                     except (AssertionError,TypeError):bad+=1
                     else:raise AssertionError((part,name,age,col))
     assert bad==256
+    for part in HIGH:
+        labels,_,ages,_=TYPES[part]
+        for age in ages:
+            for i,name in enumerate(labels):
+                example=mk(part,i,age)
+                del example['receipt']['seeds']
+                example['receipt']['leg']=2000
+                assert check(part,name,age,example)=='d'*64
+                for k in ('leg','mask','missing','stream','tail'):
+                    change=deepcopy(example)
+                    z=change['final']
+                    seed=next(iter(z['seeds']))
+                    if k=='leg':change['receipt']['leg']=1000
+                    if k=='mask':z['seeds'][seed]['mask_hits']=1
+                    if k=='missing':del z['seeds']
+                    if k=='stream':z['streams'][seed]['last_lr']=0.
+                    if k=='tail':z['checkpoint']['tail']=352
+                    try:check(part,name,age,change)
+                    except (AssertionError,KeyError):bad+=1
+                    else:raise AssertionError((part,name,age,k))
+    assert bad==296
     print('PASS: four families, same-slot evaluation and',bad,'receipt mutations')
 
 
