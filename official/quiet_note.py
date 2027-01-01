@@ -24,11 +24,11 @@ for k in [half,six]:
     x = d['items'][k]
     assert abs(x['pp']-n0/1024)<1e-10
     effect = '减少' if n0>=0 else '增加'
-    print(f"- {names[k]}成功率 **{n/1024:.4f}%**，失败{effect} {abs(n0)} 次，较原来的失败数{effect} {abs(n0)/567:.1f}%。")
+    print(f"- {names[k]}成功率 **{n/1024:.4f}%**，失败{effect} {abs(n0)} 次，较原来的失败数{effect} {abs(n0)/567:.1%}。")
 print()
 print('## 逐局对照')
 print()
-print('| 动作标准差 | 成功局数 | 安全失败 | 纯超时 | 原败转成 | 原成转败 | 净增成功 | 成功率变化及同时 95% 区间，百分点 |')
+print('| 动作标准差 | 成功局数 | 安全失败 | 纯超时 | 失败转成功 | 成功转失败 | 净增成功 | 成功率变化及同时 95% 区间，百分点 |')
 print('|---|---:|---:|---:|---:|---:|---:|---:|')
 for k in [base,six,half]:
     p = t[k]
