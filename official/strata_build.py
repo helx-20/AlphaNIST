@@ -22,8 +22,9 @@ def build(w):
         assert d[f].count(a)==1,(f,a)
         d[f]=d[f].replace(a,c)
     a='core/'
+    swap(b,a+'pool_schedule.py','(8,36,200,500','(8,36,40,200,500')
     swap(b,a+'search_trial.py','(8,7000)','(8,40)')
-    swap(b,a+'clean_ancestor.py',"'gsn'","'gsu'")
+    swap(b,a+'clean_ancestor.py',"'gsn'","'gsj'")
     swap(b,a+'global_draw.py','from prefix_order import layout,metrics','from global_quota import layout,metrics')
     swap(b,a+'global_draw.py','    pick=layout(count,order,shift,d)',"""    from strata_order import signals,sorted_order
     from strata_actor import assess
@@ -35,12 +36,12 @@ def build(w):
     pick=layout(count,new,shift,d)""")
     for f in ['clean_review.py','clean_snapshot.py']:
         swap(t,f,'(8,7000)','(8,40)')
-        swap(t,f,"'gsn'","'gsu'")
+        swap(t,f,"'gsn'","'gsj'")
     swap(t,'clean_review.py',"['2', '3']","['4', '5']")
     for items in (b,t):
         for filename,txt in items.items():
             if filename.endswith('.py'):compile(txt,filename,'exec')
-    print('STRATA_BUILD',write(w/'clean130gsu',b,'version.sha'),write(w/'preflight155gsuv',t,'files.sha'))
+    print('STRATA_BUILD',write(w/'clean130gsj',b,'version.sha'),write(w/'preflight155gsjv',t,'files.sha'))
 
 
 if __name__=='__main__':build(Path(sys.argv[1]))

@@ -29,7 +29,7 @@ def validate(r,d):
 
 def pack(root,home,u):
     assert u in (8,40)
-    name='CleanRowsgsuGrowplainS96U'+str(u)
+    name='CleanRowsgsjGrowplainS96U'+str(u)
     folder=root/'target20'/'search'/name
     inst=[i for i in POINT if i<=u]
     log=(home/(name+'.log')).read_text().splitlines()
