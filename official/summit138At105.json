@@ -1,0 +1,1181 @@
+{
+  "machine": "original",
+  "prior": "091ed229c099a74f433afd5f14fa9d47dfe08224d665ad6b5da0f486a1068e6c",
+  "at": 105000,
+  "order": [
+    "a97ppo97",
+    "a120ppo105"
+  ],
+  "tasks": [
+    "gear_mesh_large",
+    "peg_insert_16mm",
+    "peg_insert_12mm",
+    "rod_insert_8mm",
+    "rj45"
+  ],
+  "trials": 102400,
+  "slots": 37530,
+  "manifest": "ccf820e9f61ee0e5c85583419b44aa92da5c54739a576b0141b22a5306c252d4",
+  "records": [
+    {
+      "bank": "3dab54f39b8247f86ef75a69f02b16b72c0799987c1f479ed7df41c41ce88f69",
+      "seed": 8741,
+      "initial": [
+        "293bfb67f3941392bb739bae531d232870364623bf0802020dfe7b12a872036e",
+        "170bad55d6fd2df8e89ac3bf72daf59c513cd1f7f56e2da5362ecb37b0accc9d",
+        "9966b42d98a98e659e46bc8146e5f663c323b5e227cafe0ec8f3d8091d650de8",
+        "87ce389c23845974c58ff3d6227a662a275cefedf2428aac9fc2652eb2afd952",
+        "74ebb7def99f727e9aad9d6d59e9a0704422593500da0d15da6a41eda89a7667",
+        "7bfc044d4d35c91b45c2dbd0f169c5abb2c90ff434130bb7ce7ee13c0e24c18a",
+        "5232dd7b1075f4597a72d0ca11d2920dec688c3a81e5624be9860cc8db5c8dbc",
+        "6726c5bc18dc48d139f530d11aa7a51f4a7495539e89e212959497acf368f869"
+      ],
+      "models": {
+        "a97ppo97": {
+          "sha": "d09ca713921fc91fb99b824222a144db4e67f309d2cfd35e062d97ee436d34d4",
+          "record": "1766cec0298dc1f6400cfb670dffed978b4ff47e532409286dc9b236072c669a",
+          "success": 20234,
+          "macro": 0.98798828125,
+          "by_task": [
+            4031,
+            4064,
+            4062,
+            4075,
+            4002
+          ],
+          "safety": [
+            65,
+            28,
+            26,
+            18,
+            87
+          ],
+          "timeout": [
+            0,
+            4,
+            8,
+            3,
+            7
+          ],
+          "completed_by": {
+            "100": [
+              4017,
+              3788,
+              3823,
+              3963,
+              2962
+            ],
+            "200": [
+              4029,
+              4051,
+              4044,
+              4069,
+              3942
+            ],
+            "350": [
+              4031,
+              4064,
+              4062,
+              4075,
+              4000
+            ],
+            "375": [
+              4031,
+              4064,
+              4062,
+              4075,
+              4002
+            ]
+          },
+          "actions": 1066531,
+          "over_cap": 188489,
+          "common_limit_rate": 0.1767309154633105,
+          "mean_success_steps": 51.860976574083224
+        },
+        "a120ppo105": {
+          "sha": "81c83107a7a7a84425c64c241f93001aaf7d715c4702978c1c80cbcb5113ddc0",
+          "record": "7452c49fc9b2997ad8be29f2d4d33c38cf10e7fb00a70e77cabdbb34ce3c7220",
+          "success": 20255,
+          "macro": 0.989013671875,
+          "by_task": [
+            4040,
+            4073,
+            4074,
+            4078,
+            3990
+          ],
+          "safety": [
+            56,
+            21,
+            22,
+            18,
+            103
+          ],
+          "timeout": [
+            0,
+            2,
+            0,
+            0,
+            3
+          ],
+          "completed_by": {
+            "100": [
+              4026,
+              3869,
+              3844,
+              3991,
+              3037
+            ],
+            "200": [
+              4040,
+              4059,
+              4060,
+              4076,
+              3929
+            ],
+            "350": [
+              4040,
+              4073,
+              4074,
+              4078,
+              3990
+            ],
+            "375": [
+              4040,
+              4073,
+              4074,
+              4078,
+              3990
+            ]
+          },
+          "actions": 1031754,
+          "over_cap": 213450,
+          "common_limit_rate": 0.20688070993667096,
+          "mean_success_steps": 50.449814860528264
+        }
+      },
+      "slots": [
+        1482,
+        1439,
+        1496,
+        1525,
+        1532
+      ],
+      "logs": {
+        "a97ppo97": {
+          "log": "9e0ae8d63d3f37267bdb070bb62b1c1645c7cf591eed6d9beef3ed313908bb31",
+          "gpu": 0,
+          "summary": "b45081a88f337b7bea68ebe4bd5e0e2dc0cf2ab06cedbb2b049a9d8b320432a3"
+        },
+        "a120ppo105": {
+          "log": "ceb72fe6d64c4dc6b71d5d40ce33389003aa2f92d6f9d09024a7bca7f1619e8b",
+          "gpu": 0,
+          "summary": "686093138a3e47ed04d492abc351a3a217f6406f976ef3a44748d6d3d5bf4b72"
+        }
+      }
+    },
+    {
+      "bank": "cc148ee4533470a6114c46e09040e29b968a7300d2f22dfd765f7ae2b0c5ee5f",
+      "seed": 2454000,
+      "initial": [
+        "e19686d7422204a4c63be14e78784334f9559503a4b0f020a5da8a605a176c0f",
+        "c74b782e0869453b87c9febfd2941524ac4e27fa781c99dc639b3bd888886049",
+        "7b01c674b6a015c027b85fc5183ff90d5e69a4dae3e86ff2e4a878f4d44fd5be",
+        "862ddf3590dffe7a76d8ae37b07c3bd3266b6b6ce2c004ded015f4e60ef46b90",
+        "d16e7bbeff7b26544395f31fbb4501064d9cbdccd03630fe8141adde98409f3f",
+        "4fc9d4575e81148d50901f2aea4844525d26ba08756e87a3527b7e3c2780ce81",
+        "0d01c3ebbc045836f92fc09a879d1403d6130ba6146bb965a291a245b9a80591",
+        "1371888bae4a5199ecb8523bb28e6211cb18837ca6e77f962b2268471bd9be84"
+      ],
+      "models": {
+        "a97ppo97": {
+          "sha": "d09ca713921fc91fb99b824222a144db4e67f309d2cfd35e062d97ee436d34d4",
+          "record": "37b2279fbb4a29e04d8b5e8e895acd7e9276fb73376e49aedf9b8dac1ec077cd",
+          "success": 20235,
+          "macro": 0.988037109375,
+          "by_task": [
+            4041,
+            4069,
+            4062,
+            4060,
+            4003
+          ],
+          "safety": [
+            53,
+            23,
+            33,
+            27,
+            84
+          ],
+          "timeout": [
+            2,
+            4,
+            1,
+            9,
+            9
+          ],
+          "completed_by": {
+            "100": [
+              4023,
+              3831,
+              3811,
+              3938,
+              3057
+            ],
+            "200": [
+              4041,
+              4054,
+              4040,
+              4053,
+              3937
+            ],
+            "350": [
+              4041,
+              4068,
+              4062,
+              4060,
+              4001
+            ],
+            "375": [
+              4041,
+              4069,
+              4062,
+              4060,
+              4003
+            ]
+          },
+          "actions": 1065423,
+          "over_cap": 184621,
+          "common_limit_rate": 0.17328422607734206,
+          "mean_success_steps": 51.7274030145787
+        },
+        "a120ppo105": {
+          "sha": "81c83107a7a7a84425c64c241f93001aaf7d715c4702978c1c80cbcb5113ddc0",
+          "record": "2441770ecdbc49874d299af01fa9a77f69ce1d05d751b741f47c33358d3cf65c",
+          "success": 20236,
+          "macro": 0.9880859375,
+          "by_task": [
+            4051,
+            4068,
+            4067,
+            4053,
+            3997
+          ],
+          "safety": [
+            45,
+            17,
+            24,
+            30,
+            95
+          ],
+          "timeout": [
+            0,
+            11,
+            5,
+            13,
+            4
+          ],
+          "completed_by": {
+            "100": [
+              4040,
+              3879,
+              3827,
+              3943,
+              3153
+            ],
+            "200": [
+              4050,
+              4062,
+              4052,
+              4050,
+              3952
+            ],
+            "350": [
+              4051,
+              4068,
+              4067,
+              4053,
+              3996
+            ],
+            "375": [
+              4051,
+              4068,
+              4067,
+              4053,
+              3997
+            ]
+          },
+          "actions": 1031153,
+          "over_cap": 207303,
+          "common_limit_rate": 0.20104000085341361,
+          "mean_success_steps": 49.973117216841274
+        }
+      },
+      "slots": [
+        1516,
+        1462,
+        1488,
+        1526,
+        1513
+      ],
+      "logs": {
+        "a97ppo97": {
+          "log": "65383be2ab2a3b522c250a0e9e84be1b4ce4a01e87f08427cec434a5e31e7349",
+          "gpu": 1,
+          "summary": "05581767e6fa5379c0143d45f93af59014dafe84be3e3b422877bf29395b6f81"
+        },
+        "a120ppo105": {
+          "log": "7f48d7c256986a678852bd3a4f5cb537d6376c7096f30b9af803c762c73ca1cc",
+          "gpu": 1,
+          "summary": "7d94ab4dae9497ea5da440f1a3146e948a52815d292ebaf32de7d21b791d5600"
+        }
+      }
+    },
+    {
+      "bank": "1727fade06416cbb068da51629c87abd0cedefb3c05275aa7e72841d76b825b9",
+      "seed": 2454100,
+      "initial": [
+        "f604223af1d74f0c7537e8eb72216293d2b1d4ab185c37c9dceec8010045bf54",
+        "c71ba44eef3ffe936a2fa033e51f76142c70b138decc8d9f1b567472203881ae",
+        "d98042576f131a33bad1bc1dcf65e93ca6563274195e29f4c36d51f50611f3b2",
+        "5d18f0fa8812f8dcf39c4f3efa99bb26f44a688af564e31c1284faf3e41dd272",
+        "67ee29e882b5878d279b958e5518c9cb2258fef4afc63754a36e57ce29e1c9f4",
+        "bbc33148e0498313a5ee3d1b4413cadcfeae16cfb61aabc180a7fb2416c34c17",
+        "6d7c8955261698080518162f3a19a3493cb078a6f3ac0b0d77c822aa7afbe99b",
+        "bed912d96b6597a76fcc1b99be098e62245fd31b6c03c94f28bbdcf530fee42b"
+      ],
+      "models": {
+        "a97ppo97": {
+          "sha": "d09ca713921fc91fb99b824222a144db4e67f309d2cfd35e062d97ee436d34d4",
+          "record": "36bcffbc3d520a7cef406f5057eb7ec3c0cf3c374a689a65ddee8673028cd47d",
+          "success": 20187,
+          "macro": 0.985693359375,
+          "by_task": [
+            4019,
+            4056,
+            4049,
+            4067,
+            3996
+          ],
+          "safety": [
+            77,
+            34,
+            43,
+            27,
+            88
+          ],
+          "timeout": [
+            0,
+            6,
+            4,
+            2,
+            12
+          ],
+          "completed_by": {
+            "100": [
+              4007,
+              3857,
+              3834,
+              3971,
+              3039
+            ],
+            "200": [
+              4017,
+              4045,
+              4040,
+              4061,
+              3946
+            ],
+            "350": [
+              4019,
+              4056,
+              4049,
+              4067,
+              3994
+            ],
+            "375": [
+              4019,
+              4056,
+              4049,
+              4067,
+              3996
+            ]
+          },
+          "actions": 1049334,
+          "over_cap": 184234,
+          "common_limit_rate": 0.17557231539242987,
+          "mean_success_steps": 51.041957695546635
+        },
+        "a120ppo105": {
+          "sha": "81c83107a7a7a84425c64c241f93001aaf7d715c4702978c1c80cbcb5113ddc0",
+          "record": "72aacc5e27474200d7413b4b7c8da8040289934b24592252e2aac96a9080f4a0",
+          "success": 20189,
+          "macro": 0.985791015625,
+          "by_task": [
+            4016,
+            4059,
+            4066,
+            4077,
+            3971
+          ],
+          "safety": [
+            80,
+            31,
+            29,
+            17,
+            115
+          ],
+          "timeout": [
+            0,
+            6,
+            1,
+            2,
+            10
+          ],
+          "completed_by": {
+            "100": [
+              3999,
+              3866,
+              3841,
+              3980,
+              3190
+            ],
+            "200": [
+              4013,
+              4050,
+              4048,
+              4075,
+              3926
+            ],
+            "350": [
+              4016,
+              4059,
+              4066,
+              4077,
+              3971
+            ],
+            "375": [
+              4016,
+              4059,
+              4066,
+              4077,
+              3971
+            ]
+          },
+          "actions": 1016338,
+          "over_cap": 205836,
+          "common_limit_rate": 0.20252711204343438,
+          "mean_success_steps": 49.492446381693
+        }
+      },
+      "slots": [
+        1497,
+        1435,
+        1481,
+        1562,
+        1566
+      ],
+      "logs": {
+        "a97ppo97": {
+          "log": "01dcf4b1f2267019263d76b96830b1980b09653dbda83a9915acca13cde44e72",
+          "gpu": 0,
+          "summary": "a9490b249bbdfc19b08f7900e64c2e9265a00167d0e3bff76646cc281153ffe9"
+        },
+        "a120ppo105": {
+          "log": "5f7f194532e2bd4a9c895f5fadaf6a0aeee6c68bbc1bf81e38be605b8502f444",
+          "gpu": 0,
+          "summary": "9319f0ae24875f379b73c08e86a4beb0c91a23eb6b5bc371caecc8bf41054107"
+        }
+      }
+    },
+    {
+      "bank": "6d6d4082dda5962d7cf180b815f92cca9cf32956276da1fad909e5c819ab61cb",
+      "seed": 2454200,
+      "initial": [
+        "2bde28ea9a76819fcd85103b7917cd1762a2ba4576ff92c17c25d4f31b0dde95",
+        "26b02b97402230add48ff719750023f72b6514cbc6e1f1864e0fd2f36e47aaed",
+        "2c9a2c07b91828eaae5f3af0db7e3d8c8f481057cff90621d05e2717a6258c06",
+        "f7cbb775567efc1df2c44b394eb95d3942e0541963af262e98fbc42423a6a2e9",
+        "90c98779fc4b3b501d5b81b86eb7488da2a283d22569b7bb2a11059ef3a93498",
+        "49e03604c650ff6423abd197e005f8d1ccf74351c0c4e70ccad5eba059e545ab",
+        "34dfc02e5f6908b2f3d35a7de30a9fd5fbc0292da0ee5f9b621b8a81c8aa99fa",
+        "fbfcb6643a69e6b50806ab11027f6d8b69836890332da3f6b747edc7becdc4fa"
+      ],
+      "models": {
+        "a97ppo97": {
+          "sha": "d09ca713921fc91fb99b824222a144db4e67f309d2cfd35e062d97ee436d34d4",
+          "record": "bf0710ba3fea6ccea85d60ecac74b72f412f9ad3af44c320e933e9fff11aab0d",
+          "success": 20228,
+          "macro": 0.9876953125,
+          "by_task": [
+            4042,
+            4072,
+            4060,
+            4070,
+            3984
+          ],
+          "safety": [
+            54,
+            23,
+            31,
+            21,
+            95
+          ],
+          "timeout": [
+            0,
+            1,
+            5,
+            5,
+            17
+          ],
+          "completed_by": {
+            "100": [
+              4031,
+              3851,
+              3792,
+              3949,
+              3063
+            ],
+            "200": [
+              4042,
+              4060,
+              4042,
+              4068,
+              3930
+            ],
+            "350": [
+              4042,
+              4071,
+              4058,
+              4070,
+              3984
+            ],
+            "375": [
+              4042,
+              4072,
+              4060,
+              4070,
+              3984
+            ]
+          },
+          "actions": 1050171,
+          "over_cap": 179919,
+          "common_limit_rate": 0.17132352731126646,
+          "mean_success_steps": 50.98689934743919
+        },
+        "a120ppo105": {
+          "sha": "81c83107a7a7a84425c64c241f93001aaf7d715c4702978c1c80cbcb5113ddc0",
+          "record": "fb5b75158631a08b647db6e34e21c4f57dee9ff265786fb3f619c7c6ae9d8d78",
+          "success": 20231,
+          "macro": 0.987841796875,
+          "by_task": [
+            4042,
+            4068,
+            4062,
+            4072,
+            3987
+          ],
+          "safety": [
+            51,
+            25,
+            26,
+            17,
+            96
+          ],
+          "timeout": [
+            3,
+            3,
+            8,
+            7,
+            13
+          ],
+          "completed_by": {
+            "100": [
+              4032,
+              3864,
+              3822,
+              3974,
+              3162
+            ],
+            "200": [
+              4041,
+              4060,
+              4043,
+              4067,
+              3947
+            ],
+            "350": [
+              4042,
+              4068,
+              4062,
+              4072,
+              3987
+            ],
+            "375": [
+              4042,
+              4068,
+              4062,
+              4072,
+              3987
+            ]
+          },
+          "actions": 1025825,
+          "over_cap": 202335,
+          "common_limit_rate": 0.19724124485170472,
+          "mean_success_steps": 49.688596708022345
+        }
+      },
+      "slots": [
+        1485,
+        1447,
+        1497,
+        1562,
+        1531
+      ],
+      "logs": {
+        "a97ppo97": {
+          "log": "acd313a700696563b42e0ac60c483ea4f0157bb754660dd1ba62240acc95bc26",
+          "gpu": 1,
+          "summary": "1692b4f8cf751efedf0ea8bce9cbe3286c0e5fc57ef6e451b3aaadcccfbf5ae5"
+        },
+        "a120ppo105": {
+          "log": "04d44ffb096acc78f38c9389688d2d5b70c7cb5c7821de821ca72222393179e3",
+          "gpu": 1,
+          "summary": "3363be2abcd02c6404828eb21bbf544427792a7511c9d12caf1f9080e539cbc0"
+        }
+      }
+    },
+    {
+      "bank": "8159e9c56b21436577b0b80b2002eb571915ad2270216055837cf26a30f6762d",
+      "seed": 2454300,
+      "initial": [
+        "361a283b4587dade2e7d97dd0fece0b6450fe0dcae8224e2f172c3c41c82142b",
+        "55ddcd9a1006b97764e7da43bcf00d7c89af1ce4bf9161d25b81e5ad0e534a22",
+        "8969d5f80e9c0e111f3cee375a8e284e5c37b38db55c0eb8ad6f9454a4e305f8",
+        "6543dae998a1d72529de9a6219366c2cfc9d6f67df0d907ca716fd92409c12ef",
+        "92bf5e53f4dcf5eabec66b38539e09db14bdb76717884f402fe234c0d404a608",
+        "ccbbea178d7502a78a7334122874a9e0dd23edd3f46ea84dd882a6a50843c5c2",
+        "22ae9ad0872994e4d36da76778c8f3a372178517a68b4336a76c83fc95933a42",
+        "7fd986a8b7979f1f3ecbaf92265f1d8d9125bae0bd17a90b8afdfaeb367c84b3"
+      ],
+      "models": {
+        "a97ppo97": {
+          "sha": "d09ca713921fc91fb99b824222a144db4e67f309d2cfd35e062d97ee436d34d4",
+          "record": "017f869d55dd1342c3002e64dde873cfde654ea34f867e8810e57cca9a608d05",
+          "success": 20226,
+          "macro": 0.98759765625,
+          "by_task": [
+            4047,
+            4063,
+            4071,
+            4060,
+            3985
+          ],
+          "safety": [
+            49,
+            30,
+            23,
+            28,
+            103
+          ],
+          "timeout": [
+            0,
+            3,
+            2,
+            8,
+            8
+          ],
+          "completed_by": {
+            "100": [
+              4035,
+              3814,
+              3837,
+              3919,
+              3017
+            ],
+            "200": [
+              4047,
+              4053,
+              4063,
+              4052,
+              3914
+            ],
+            "350": [
+              4047,
+              4063,
+              4070,
+              4060,
+              3985
+            ],
+            "375": [
+              4047,
+              4063,
+              4071,
+              4060,
+              3985
+            ]
+          },
+          "actions": 1055745,
+          "over_cap": 183509,
+          "common_limit_rate": 0.17381943556445922,
+          "mean_success_steps": 51.347720755463264
+        },
+        "a120ppo105": {
+          "sha": "81c83107a7a7a84425c64c241f93001aaf7d715c4702978c1c80cbcb5113ddc0",
+          "record": "786a5699eadc31eb2025800af97430b47021103f1cf1fcd6ba019e3d9efadda5",
+          "success": 20242,
+          "macro": 0.98837890625,
+          "by_task": [
+            4048,
+            4066,
+            4076,
+            4060,
+            3992
+          ],
+          "safety": [
+            48,
+            28,
+            19,
+            29,
+            90
+          ],
+          "timeout": [
+            0,
+            2,
+            1,
+            7,
+            14
+          ],
+          "completed_by": {
+            "100": [
+              4039,
+              3867,
+              3914,
+              3951,
+              3185
+            ],
+            "200": [
+              4048,
+              4051,
+              4070,
+              4058,
+              3950
+            ],
+            "350": [
+              4048,
+              4065,
+              4076,
+              4060,
+              3991
+            ],
+            "375": [
+              4048,
+              4066,
+              4076,
+              4060,
+              3992
+            ]
+          },
+          "actions": 1013752,
+          "over_cap": 205557,
+          "common_limit_rate": 0.20276852721375643,
+          "mean_success_steps": 49.2601027566446
+        }
+      },
+      "slots": [
+        1494,
+        1451,
+        1495,
+        1539,
+        1509
+      ],
+      "logs": {
+        "a97ppo97": {
+          "log": "00a60afe14a060235f48185733eb0e06d14a1bc3ad78cbe6b9a40e5b1ddaff3d",
+          "gpu": 0,
+          "summary": "edf106bb21cd30db3e62af0a2ceb286574c11980c3edd6ae6e59f3a8a5d8f90f"
+        },
+        "a120ppo105": {
+          "log": "44c48c3f1294be2133eb86d5cd6ab409128f6e7f3a14db76f71d19d7ec5945a6",
+          "gpu": 0,
+          "summary": "bfd1e006720d6d3637e551daf694b5df39083bdeb8b2fa8cbf32ab043a4bdeff"
+        }
+      }
+    }
+  ],
+  "totals": {
+    "a97ppo97": {
+      "success": 101110,
+      "macro": 0.98740234375,
+      "sha": "d09ca713921fc91fb99b824222a144db4e67f309d2cfd35e062d97ee436d34d4",
+      "by_task": [
+        20180,
+        20324,
+        20304,
+        20332,
+        19970
+      ],
+      "safety": [
+        298,
+        138,
+        156,
+        121,
+        457
+      ],
+      "timeout": [
+        2,
+        18,
+        20,
+        27,
+        53
+      ]
+    },
+    "a120ppo105": {
+      "success": 101153,
+      "macro": 0.987822265625,
+      "sha": "81c83107a7a7a84425c64c241f93001aaf7d715c4702978c1c80cbcb5113ddc0",
+      "by_task": [
+        20197,
+        20334,
+        20345,
+        20340,
+        19937
+      ],
+      "safety": [
+        280,
+        122,
+        120,
+        111,
+        499
+      ],
+      "timeout": [
+        3,
+        24,
+        15,
+        29,
+        44
+      ]
+    }
+  },
+  "training": {
+    "a97ppo97": {
+      "sha": "d09ca713921fc91fb99b824222a144db4e67f309d2cfd35e062d97ee436d34d4",
+      "age": 97000,
+      "parent": "86d96453eca95b65b63a42c6c1fe57c73a1e6ac27bdcb5b0175c4e8e4b8515b9",
+      "parent_report": "a2e07e107c7c67b9a2051beb52c143f2e869bdf48e940e087ab77659739ea306",
+      "log": "e9684d02d44033653a5948099aef68049bb4968d5979af19c90839825b316b02",
+      "pilot": "8cb6f9b9fc359ffc3547a96957a6c28555b1fb88a0740f73a5bf3035f258a52a",
+      "lr": 3.375000233063474e-05,
+      "first": [
+        {
+          "adam": 1860020,
+          "age": "f1ffb8b0398f458384e863350c71b4693ec096910b7e17adf8a26c6b77693573",
+          "bank": "e7565f97e39b0c81f6f26bf85465c9b0ccdc90b5b92ed7cf837bd6d69032748e",
+          "catalog": [
+            1606,
+            1544,
+            1662,
+            1701,
+            1679
+          ],
+          "completed": 0,
+          "distinct": 3063,
+          "first": [
+            814,
+            840,
+            830,
+            834,
+            778
+          ],
+          "lr": 5.0625003495952114e-05,
+          "max_age": 349,
+          "min_age": 0,
+          "missing": 0,
+          "model": "86d96453eca95b65b63a42c6c1fe57c73a1e6ac27bdcb5b0175c4e8e4b8515b9",
+          "nonzero": 4090,
+          "observations": 18874499072,
+          "rates": [
+            0.0,
+            0.0
+          ],
+          "seed": 84,
+          "slots": "7702856f10ae15eeec0c17fd90afe4423a2c567653d56cde4389a4356bf75bd8"
+        },
+        {
+          "adam": 1860020,
+          "age": "632d878a807a8a6463b9499c10b556a933af01aeecfb37e4046c0914bb4153c6",
+          "bank": "eb26c3e42b92534d09fb457b6385987afd805e1c9e31686584adbb8dfe260f7a",
+          "catalog": [
+            1641,
+            1560,
+            1631,
+            1684,
+            1676
+          ],
+          "completed": 0,
+          "distinct": 3048,
+          "first": [
+            814,
+            796,
+            797,
+            827,
+            862
+          ],
+          "lr": 5.0625003495952114e-05,
+          "max_age": 349,
+          "min_age": 0,
+          "missing": 0,
+          "model": "86d96453eca95b65b63a42c6c1fe57c73a1e6ac27bdcb5b0175c4e8e4b8515b9",
+          "nonzero": 4083,
+          "observations": 18874499072,
+          "rates": [
+            0.0,
+            0.0
+          ],
+          "seed": 85,
+          "slots": "f66c51724f53aabd296752ebbdb9d0112883d571cb642bd381883a20d5cd1c8a"
+        }
+      ],
+      "entropy_on": 4000,
+      "entropy_off": 0,
+      "total": {
+        "clean": 18281572,
+        "done": 19170283,
+        "safety": 861829,
+        "steps": 1048576000,
+        "timeout": 26882
+      },
+      "seeds": [
+        84,
+        85
+      ],
+      "occupancy": {
+        "first": [
+          1628,
+          1636,
+          1627,
+          1661,
+          1640
+        ],
+        "last": [
+          1003,
+          1582,
+          1745,
+          1471,
+          2391
+        ],
+        "resets": [
+          3831720,
+          3832811,
+          3835456,
+          3833985,
+          3836311
+        ]
+      },
+      "receipt": "c6b969dbc88bb291a274c4508d9b68c3dbf6fccbc1f5584c69986d40bb178d5f",
+      "release": "cf7456b3525c304f26505ef0e30b37c93240c84645c8a4baf882d58b5d07692d"
+    },
+    "a120ppo105": {
+      "sha": "81c83107a7a7a84425c64c241f93001aaf7d715c4702978c1c80cbcb5113ddc0",
+      "age": 105000,
+      "parent": "d09ca713921fc91fb99b824222a144db4e67f309d2cfd35e062d97ee436d34d4",
+      "parent_report": "b130446eaf1c15c9e98273d8779cc81ecf9935fd2dd3516246006e8766e3cd96",
+      "log": "7b599a9706551a9e1f42e4b5a52eba370cd5b894cb2c325a90af747ae34ccb29",
+      "pilot": "3297e948703dd685334ad3a6fb7e829c580eda90eebe69dfcd140305350d6004",
+      "lr": 2.2500002160086296e-05,
+      "first": [
+        {
+          "adam": 1940020,
+          "age": "651c1c7372813a677c089aa782d4caa62100543463cd92d29c4fa11c018afcdd",
+          "bank": "4396e5d054161bb8be96e7de424ec4d5c64bea29880c4fe189ff053053933083",
+          "catalog": [
+            1605,
+            1566,
+            1594,
+            1719,
+            1708
+          ],
+          "completed": 0,
+          "distinct": 3063,
+          "first": [
+            835,
+            878,
+            811,
+            756,
+            816
+          ],
+          "lr": 3.375000233063474e-05,
+          "max_age": 349,
+          "min_age": 0,
+          "missing": 0,
+          "model": "d09ca713921fc91fb99b824222a144db4e67f309d2cfd35e062d97ee436d34d4",
+          "nonzero": 4081,
+          "observations": 19923075072,
+          "rates": [
+            0.0,
+            0.0
+          ],
+          "seed": 86,
+          "slots": "f9a70dc759e30c8753a420b023951a37441d2f04680681d7718bfbea38c466a5"
+        },
+        {
+          "adam": 1940020,
+          "age": "bbd46f5d1ed3db39afcdbd994d7a00f26260740faaf360cced2751dc5d87cb01",
+          "bank": "17ff241becf76dcc3c2480e7f3af6fa786cd360073e370e97650694f430383cd",
+          "catalog": [
+            1617,
+            1515,
+            1620,
+            1757,
+            1683
+          ],
+          "completed": 0,
+          "distinct": 3083,
+          "first": [
+            774,
+            824,
+            799,
+            843,
+            856
+          ],
+          "lr": 3.375000233063474e-05,
+          "max_age": 349,
+          "min_age": 0,
+          "missing": 0,
+          "model": "d09ca713921fc91fb99b824222a144db4e67f309d2cfd35e062d97ee436d34d4",
+          "nonzero": 4083,
+          "observations": 19923075072,
+          "rates": [
+            0.0,
+            0.0
+          ],
+          "seed": 87,
+          "slots": "74cf9389e934bded6a6c0fed19b7bfef2b52b8bfe2225252840825c799266508"
+        }
+      ],
+      "entropy_on": 8000,
+      "entropy_off": 0,
+      "total": {
+        "clean": 37910184,
+        "done": 39312308,
+        "safety": 1365690,
+        "steps": 2097152000,
+        "timeout": 36434
+      },
+      "seeds": [
+        86,
+        87
+      ],
+      "occupancy": {
+        "first": [
+          1609,
+          1702,
+          1610,
+          1599,
+          1672
+        ],
+        "last": [
+          851,
+          1771,
+          1591,
+          1461,
+          2518
+        ],
+        "resets": [
+          7866459,
+          7865157,
+          7856388,
+          7859053,
+          7865251
+        ]
+      },
+      "receipt": "d44a948c14658865103b4e755a3837d20ed3318b935412b84cc91fe1fbaa98b9",
+      "release": "f7adf87b4319f329c82d314b4771563078f74f775a2681055ed962fcb87e0982"
+    }
+  },
+  "causes": {
+    "a97ppo97": [
+      [
+        20180,
+        259,
+        39,
+        2
+      ],
+      [
+        20324,
+        130,
+        8,
+        18
+      ],
+      [
+        20304,
+        145,
+        11,
+        20
+      ],
+      [
+        20332,
+        109,
+        12,
+        27
+      ],
+      [
+        19970,
+        453,
+        4,
+        53
+      ]
+    ],
+    "a120ppo105": [
+      [
+        20197,
+        254,
+        26,
+        3
+      ],
+      [
+        20334,
+        112,
+        10,
+        24
+      ],
+      [
+        20345,
+        110,
+        10,
+        15
+      ],
+      [
+        20340,
+        97,
+        14,
+        29
+      ],
+      [
+        19937,
+        490,
+        9,
+        44
+      ]
+    ]
+  },
+  "pair": {
+    "gain": 1128,
+    "loss": 1085,
+    "net": 43,
+    "task_delta": [
+      17,
+      10,
+      41,
+      8,
+      -33
+    ],
+    "bank_delta": [
+      21,
+      1,
+      2,
+      3,
+      16
+    ]
+  }
+}
