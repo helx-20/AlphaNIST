@@ -6,7 +6,8 @@ import sys
 from clean_quota_note import PARENT, MASK, SCORE, ORDERS
 
 BANK='7b956cb0825e03b34334a2fb22e755da6a4b03bc908b2db01a630fb32d00f1b4'
-CORE=('503e1ebfd3f2cd65d581aa05384f671482bb9ed528a47bcd7b1fac685b72698a',
+CORE=('da7ef4ee1ef52d591a85690dfc4b2684e284e36d19ce16cff12a0540384be5cd',
+      '503e1ebfd3f2cd65d581aa05384f671482bb9ed528a47bcd7b1fac685b72698a',
       '29cc2e3c5c5bec538ee36e5a7b35475e427b91e3a79472fa220009191c266b8d',
       '88a5fce04528e098cca78ad73794ee975545cb56963eee76acf6b5712453e45e')
 METHOD=('base','rows','rows','both')
@@ -24,13 +25,11 @@ def audit(z,p,i,u,parent):
     rank=82 if extended else 80
     ids={str(rank),str(rank+1)}
     method=METHOD[i]
-    code=('la','lb','lc','ld')[i] if extended else ('a','a','g','g')[i]
-    if i==3 and u==2000:
-        code='h'
+    code=('la','lb','lc','ld')[i] if extended else ('i','a','g','h')[i]
     assert z['run']==f'Clean{method.capitalize()}{code}GrowplainS{rank}U{u}'
     assert z['method']==method and z['steps']==u*POOL and z['updates']==u
     assert z['screen']==MASK and z['bank']==BANK and z['parent']==parent
-    assert len(z['code'])==64 and (extended or z['code']==CORE[2 if code=='h' else i//2])
+    assert len(z['code'])==64 and (extended or z['code']==CORE[i])
     assert z['score']==(SCORE if i==3 else '-')
     ck=z['checkpoint']
     assert ck['iteration']==(86000 if extended else 84000)+u
@@ -152,7 +151,7 @@ def report(stages):
     print('## 核对范围\n')
     print(f'同一父模型 {PARENT[:10]}，每组每轮 262,144 个仿真步，前段 524,288,000 步，续段 131,072,000 步。两段使用的卡内种子分别为 80、81 和 82、83。各组只有一条合格训练轨迹，续段沿用各自父模型、优化器状态与学习率。两段均从筛查后的初态开局，剔除名单摘要 {MASK[:10]}，关键度表摘要 {SCORE[:10]}。')
     print()
-    print('关键度组首次运行完成 509 轮后，单个环境的约束行数超过 384。保护检查在下一轮更新前中止，该次数据和参数都未并入结果。工作空间扩大到 512 行后从共同父模型重新开始，其余三组保留 384 行。两种容量都要求全程通过溢出检查。容量变化可能影响浮点轨迹。\n')
+    print('常规组和关键度组首次运行分别在第 1,328、510 轮触发了 384 行约束上限。保护检查中止后，两组均扩到 512 行，从相同父模型重跑。表中只用重跑的记录。其余两组各保留 384 行。两种容量都要求全程通过溢出检查。容量变化可能影响浮点轨迹。\n')
     print('四行组内以概率 π 取一行，原权重乘 1/(4π)，因此给定数据池和任意固定参数时，每个指定小批平均梯度的期望等于原池平均梯度。开局处的补权另按每次开局计算，不能直接还原另一个随机长度、独立做了优势标准化的数据池。这里也没有把抽样方差的下降当作成功率的提升。\n')
     print('|方法|86,000 轮模型摘要|续段版本摘要|86,500 轮模型摘要|')
     print('|---|---|---|---|')

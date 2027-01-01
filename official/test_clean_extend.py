@@ -47,7 +47,7 @@ def check(w):
             b['seeds'][rank]['mask_hits']=1
             checks+=reject(parent,label,b)
         files=layout(w,label,r)
-        rows=512 if v=='h' else 384
+        rows=512 if v in ('h','i') else 384
         assert f"'4096','{rows}','262144'" in files['audit/clean_review.py']
         assert f'ROWS={rows}\n' in files['core/clean_engine.py']
         s=files['core/pool_schedule.py']

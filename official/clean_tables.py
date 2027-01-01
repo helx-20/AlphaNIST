@@ -128,7 +128,7 @@ def show(kind,records):
     print('每个点测 102,400 局，失败不超过 102 局才算达到 99.9%。最高点按每档噪声单独列，出现并列时全部保留。单点最高不能说明换抽法能稳定提升。\n')
     print(DESIGN[kind]+(DIFF if kind in ('f','w') else '')+'\n')
     if kind in ('series','whole','follow'):
-        larger='两种整卡配额' if kind=='whole' else '配额加关键度'
+        larger='常规和两种整卡配额' if kind=='whole' else '常规和配额加关键度'
         print(f'{larger}组为求解器预留 512 行约束空间，其余组预留 384 行。跨容量比较不能单独归因于选样。只列通过溢出检查的模型。\n')
     else:
         print('两组都使用 512 行约束空间。无偏性只针对接续训练中的固定参数与原池，不能倒推旧模型的全部学习历史。\n')
