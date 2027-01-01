@@ -60,7 +60,7 @@ def evaluate(self,**kwargs):
         model=Path(j['model'])
         output=Path(j['out'])
         noise=j['noise']
-        assert noise in (.6,.4) and digest_file(model)==j['sha']
+        assert noise in (.6,.5,.4) and digest_file(model)==j['sha']
         mixed=str(root/'fiveBanks'/str(seed)/'bank.pt')
         assert digest_file(mixed)==bank_hash[k]
         blocked,review=read_mask(Path(os.environ['MASK_DIR']),k,screen)

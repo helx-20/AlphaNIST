@@ -7,7 +7,7 @@ from stable_engine import digest
 
 CERT='63ced9898430846558861e9382797f93da7394ffd276be57e7ee205bf3b2c7d1'
 TASKS=('gear_mesh_large','peg_insert_16mm','peg_insert_12mm','rod_insert_8mm','rj45')
-COLLECTORS={'543532ea442093ad0de415323e3e51c4c24cb06652edead222b871dd063bf705':(1.,),'ce0f2b94f7005be49ecf33c305d79f3fd396fd1e222c987ead108140da964296':(.6,.4)}
+COLLECTORS={'543532ea442093ad0de415323e3e51c4c24cb06652edead222b871dd063bf705':(1.,),'ce0f2b94f7005be49ecf33c305d79f3fd396fd1e222c987ead108140da964296':(.6,.4),'4d466b3811ca4e82ec5899449bc8a40f49a06de15a2ffafff079c678cc7cc684':(.6,.5,.4)}
 COLUMNS=('trials','success','force','joint','out','timeout','any_safety','failure')
 
 
