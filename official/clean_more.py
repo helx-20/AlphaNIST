@@ -3,6 +3,7 @@ from pathlib import Path
 import json,sys,re
 import numpy as np
 from clean_pair import classes
+from clean_release import release_ok
 from clean_panel import SEEDS,TASKS,digest,parse,CERT
 from clean_series import verify,index,cell,TRIALS,CRIT,DRAWS,SEED,LABELS,PAIRS,CUTS
 from clean_extend import ORIGIN,BANK,parent,PROGRAM
@@ -86,7 +87,7 @@ def check(part,name,at,obj):
     assert set(s['streams'])==set(map(str,seeds))
     assert all(r['last_lr']==ck['lr'] for r in s['streams'].values())
     assert ck['iteration']==at and ck['adam']==20*(at+1)
-    assert hex64(ck['sha']) and ck['sha']!=s['parent'] and 0<=ck['tail']<=350
+    assert hex64(ck['sha']) and ck['sha']!=s['parent'] and release_ok(n,500 if part=='follow' else 2000,ck['tail'])
     return ck['sha']
 
 

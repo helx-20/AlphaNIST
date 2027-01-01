@@ -51,7 +51,8 @@ def mk(typ,i,age):
                 seeds={str(k):dict(mask_hits=0,counts=[262144000]) for k in (80,81)})
     if old in ('g','h'):parent['twenty']={}
     s=deepcopy(parent)
-    s['checkpoint'].update(iteration=age,adam=20*(age+1),sha='d'*64)
+    s['checkpoint'].update(iteration=age,adam=20*(age+1),sha='d'*64,
+                           tail=352 if typ!='follow' and age==TYPES[typ][2][0] else 5)
     if typ=='follow':
         s.update(code='e'*64,run='Clean'+m.capitalize()+v+'GrowplainS82U500',
                  parent='c'*64,updates=500,steps=131072000)
@@ -68,7 +69,7 @@ def mk(typ,i,age):
             s[col]={str(seed+k):a for k,a in enumerate(s[col].values())}
         z=deepcopy(s)
         z.update(updates=2000,steps=524288000,conditional=dict(ranks=2,batch_rows=65536))
-        z['checkpoint'].update(iteration=start+2000,adam=20*(start+2001),sha=('d' if age==start+2000 else 'f')*64)
+        z['checkpoint'].update(tail=5,iteration=start+2000,adam=20*(start+2001),sha=('d' if age==start+2000 else 'f')*64)
         return dict(receipt=s,final=z,manifest=s['code'])
     nr=2 if i==2 else 4
     s.update(code=RECIPES[i-2],method='rows',score='-',run='CleanRows'+('gsa' if nr==2 else 'gda')+'GrowplainS80U2000',
@@ -76,7 +77,7 @@ def mk(typ,i,age):
     for k in range(80,80+nr):s['streams'][str(k)]=s['streams']['80'].copy()
     z=deepcopy(s)
     z.update(updates=2000,steps=2000*131072*nr,conditional=dict(ranks=nr,batch_rows=65536))
-    z['checkpoint'].update(iteration=86000,adam=1720020,sha='d'*64 if age==86000 else 'f'*64)
+    z['checkpoint'].update(tail=5,iteration=86000,adam=1720020,sha='d'*64 if age==86000 else 'f'*64)
     return dict(receipt=s,final=z)
 
 

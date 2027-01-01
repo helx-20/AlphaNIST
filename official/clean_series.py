@@ -8,6 +8,7 @@ from pathlib import Path
 import json,sys
 import numpy as np
 from clean_pair import classes
+from clean_release import release_ok
 from clean_panel import SEEDS,TASKS,digest,parse,CERT
 
 LABELS=('base','rows','quota','risk')
@@ -31,7 +32,7 @@ def verify(z,arm,age):
     assert z['bank']=='7b956cb0825e03b34334a2fb22e755da6a4b03bc908b2db01a630fb32d00f1b4'
     assert z['score']==('0917720143cc0f25a61cf366ed0740a7f7e2622dbb51a7ed08010734f338d801' if arm==3 else '-')
     assert c['adam']==1680020+u*20 and c['iteration']==age
-    assert 0<=c['tail']<=350 and len(c['sha'])==64
+    assert release_ok(u,2000,c['tail']) and len(c['sha'])==64
     assert z['streams']['80']['last_lr']==c['lr']==z['streams']['81']['last_lr']
     return c['sha']
 
