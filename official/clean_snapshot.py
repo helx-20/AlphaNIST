@@ -10,13 +10,11 @@ import re
 import torch
 
 from clean_review import (BANK, BASE, CERT, METHODS, N, check_version,
-                          checkpoint, events, fields, read, sha, load)
+                          checkpoint, events, read, sha, load)
 
 
 def prefix(log, tag, method, n, version, risk, cut):
     data=events(log,tag,method,n,version,risk,cut=cut)
-    if cut==n:
-        assert fields(log,'TARGET_END') and len(fields(log,'TARGET_END'))==2
     return data
 
 

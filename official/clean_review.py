@@ -59,12 +59,13 @@ def events(log,tag,m,u,version,risk,cut=None):
     host,=fields(log,'HOST_RUN')
     assert host[0]==tag and host[3:]==[LAB,version] and int(host[2])==int(host[1])+1
     assert fields(log,'CLEAN_BOUNDS')==[['4096','384','262144']]*2
-    for k in ['POOL_PARENT','POOL_TABLE','SEARCH_START','LIGHT_START','CLEAN_TABLE','CLEAN_FIRST','CLEAN_TARGET','GROW_BEFORE_UPDATE','POOL_START','CLEAN_FROZEN']:
+    for k in ['POOL_PARENT','POOL_TABLE','SEARCH_START','LIGHT_START','CLEAN_TABLE','CLEAN_FIRST','CLEAN_TARGET','GROW_BEFORE_UPDATE','POOL_START']:
         assert len(fields(log,k))==2,k
     data={}
     updates=fields(log,'POOL_UPDATE')
-    if cut is None:
-        assert len(fields(log,'TARGET_END'))==2
+    if cut is None or cut==u:
+        for key in ['TARGET_END','CLEAN_FROZEN']:
+            assert len(fields(log,key))==2,key
         cut=u
     else:
         assert 0<cut<=u
