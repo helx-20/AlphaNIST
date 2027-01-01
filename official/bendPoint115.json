@@ -1,0 +1,1723 @@
+{
+  "machine": "original",
+  "start": 112000,
+  "at": 115000,
+  "order": [
+    "b116bendw115",
+    "b116bendr115",
+    "v116stepwise115"
+  ],
+  "tasks": [
+    "gear_mesh_large",
+    "peg_insert_16mm",
+    "peg_insert_12mm",
+    "rod_insert_8mm",
+    "rj45"
+  ],
+  "trials": 102400,
+  "slots": 37530,
+  "manifest": "ccf820e9f61ee0e5c85583419b44aa92da5c54739a576b0141b22a5306c252d4",
+  "records": [
+    {
+      "bank": "3dab54f39b8247f86ef75a69f02b16b72c0799987c1f479ed7df41c41ce88f69",
+      "seed": 8741,
+      "initial": [
+        "293bfb67f3941392bb739bae531d232870364623bf0802020dfe7b12a872036e",
+        "170bad55d6fd2df8e89ac3bf72daf59c513cd1f7f56e2da5362ecb37b0accc9d",
+        "9966b42d98a98e659e46bc8146e5f663c323b5e227cafe0ec8f3d8091d650de8",
+        "87ce389c23845974c58ff3d6227a662a275cefedf2428aac9fc2652eb2afd952",
+        "74ebb7def99f727e9aad9d6d59e9a0704422593500da0d15da6a41eda89a7667",
+        "7bfc044d4d35c91b45c2dbd0f169c5abb2c90ff434130bb7ce7ee13c0e24c18a",
+        "5232dd7b1075f4597a72d0ca11d2920dec688c3a81e5624be9860cc8db5c8dbc",
+        "6726c5bc18dc48d139f530d11aa7a51f4a7495539e89e212959497acf368f869"
+      ],
+      "models": {
+        "b116bendw115": {
+          "sha": "85fe6b352de787cc7bcf96ae6639186bd5f9798f44988a266e8271bcec92058a",
+          "record": "855a1bfd3b29bfe76e0bef012f193b30dd1cf67df3351e9c1c056b67fb27bd83",
+          "success": 20362,
+          "macro": 0.99423828125,
+          "by_task": [
+            4073,
+            4088,
+            4085,
+            4080,
+            4036
+          ],
+          "safety": [
+            23,
+            8,
+            11,
+            13,
+            59
+          ],
+          "timeout": [
+            0,
+            0,
+            0,
+            3,
+            1
+          ],
+          "completed_by": {
+            "100": [
+              4060,
+              3905,
+              3886,
+              4000,
+              3233
+            ],
+            "200": [
+              4073,
+              4081,
+              4080,
+              4079,
+              3993
+            ],
+            "350": [
+              4073,
+              4088,
+              4085,
+              4080,
+              4036
+            ],
+            "375": [
+              4073,
+              4088,
+              4085,
+              4080,
+              4036
+            ]
+          },
+          "actions": 1029642,
+          "over_cap": 96663,
+          "common_limit_rate": 0.09388020302202124,
+          "mean_success_steps": 50.244327669187705
+        },
+        "b116bendr115": {
+          "sha": "4b4e3108c7fbe700719c5598f1cc862fb7cdf5be791b84b9f5373bf28040994f",
+          "record": "e8f0f6490a61b0ae623762d43520ff9948666febbfb8bc2e13022ab9b606ca1b",
+          "success": 20321,
+          "macro": 0.992236328125,
+          "by_task": [
+            4046,
+            4077,
+            4083,
+            4076,
+            4039
+          ],
+          "safety": [
+            50,
+            18,
+            12,
+            19,
+            56
+          ],
+          "timeout": [
+            0,
+            1,
+            1,
+            1,
+            1
+          ],
+          "completed_by": {
+            "100": [
+              4038,
+              3979,
+              3966,
+              4027,
+              3456
+            ],
+            "200": [
+              4046,
+              4074,
+              4081,
+              4076,
+              4024
+            ],
+            "350": [
+              4046,
+              4077,
+              4083,
+              4076,
+              4039
+            ],
+            "375": [
+              4046,
+              4077,
+              4083,
+              4076,
+              4039
+            ]
+          },
+          "actions": 953141,
+          "over_cap": 216158,
+          "common_limit_rate": 0.22678491429914358,
+          "mean_success_steps": 46.53629250529009
+        },
+        "v116stepwise115": {
+          "sha": "dbdeee2bf3551b94161c53122fcb32e8ff5501624a817576ac81ba0f707c0c12",
+          "record": "d2a0e8e028158b96039006061a7c6d50b2ba156343bea2eb66ad147704ab7f76",
+          "success": 20317,
+          "macro": 0.992041015625,
+          "by_task": [
+            4054,
+            4078,
+            4085,
+            4078,
+            4022
+          ],
+          "safety": [
+            41,
+            16,
+            11,
+            16,
+            69
+          ],
+          "timeout": [
+            1,
+            2,
+            0,
+            2,
+            5
+          ],
+          "completed_by": {
+            "100": [
+              4051,
+              3949,
+              3961,
+              4044,
+              3438
+            ],
+            "200": [
+              4052,
+              4070,
+              4082,
+              4077,
+              4005
+            ],
+            "350": [
+              4054,
+              4077,
+              4085,
+              4078,
+              4022
+            ],
+            "375": [
+              4054,
+              4078,
+              4085,
+              4078,
+              4022
+            ]
+          },
+          "actions": 955585,
+          "over_cap": 211668,
+          "common_limit_rate": 0.22150619777413835,
+          "mean_success_steps": 46.56194320027563
+        }
+      },
+      "slots": [
+        1482,
+        1439,
+        1496,
+        1525,
+        1532
+      ],
+      "logs": {
+        "b116bendw115": {
+          "log": "b5b2bacd5e10d01a39bed7fb6ee5983d1b29291950b212fd138ad2b965939d30",
+          "gpu": 0,
+          "summary": "fec5c4db229ac371607ea19a6a024f940985c8d4b5a140df07d436b99e326906"
+        },
+        "b116bendr115": {
+          "log": "a6f24a4f9fed3d4e2bdd427e12c29e0e296cfb841dd7e9987558de9f90db51bf",
+          "gpu": 0,
+          "summary": "2f2ca2029cfc503d137b3f6faa9d2b9906bc24802bcd1ea6b457e63db3f57acc"
+        },
+        "v116stepwise115": {
+          "log": "41e71b356155d8d71207adda523b5736b02d0f0ee03b2ddd1bdbe296c0836981",
+          "gpu": 0,
+          "summary": "5fc34f3fdb99029b9f2efa71da79b4e98f44ee4f87eea8433880f67e1ccbb122"
+        }
+      }
+    },
+    {
+      "bank": "cc148ee4533470a6114c46e09040e29b968a7300d2f22dfd765f7ae2b0c5ee5f",
+      "seed": 2454000,
+      "initial": [
+        "e19686d7422204a4c63be14e78784334f9559503a4b0f020a5da8a605a176c0f",
+        "c74b782e0869453b87c9febfd2941524ac4e27fa781c99dc639b3bd888886049",
+        "7b01c674b6a015c027b85fc5183ff90d5e69a4dae3e86ff2e4a878f4d44fd5be",
+        "862ddf3590dffe7a76d8ae37b07c3bd3266b6b6ce2c004ded015f4e60ef46b90",
+        "d16e7bbeff7b26544395f31fbb4501064d9cbdccd03630fe8141adde98409f3f",
+        "4fc9d4575e81148d50901f2aea4844525d26ba08756e87a3527b7e3c2780ce81",
+        "0d01c3ebbc045836f92fc09a879d1403d6130ba6146bb965a291a245b9a80591",
+        "1371888bae4a5199ecb8523bb28e6211cb18837ca6e77f962b2268471bd9be84"
+      ],
+      "models": {
+        "b116bendw115": {
+          "sha": "85fe6b352de787cc7bcf96ae6639186bd5f9798f44988a266e8271bcec92058a",
+          "record": "1ba1abb39dc94bc79f47f43169b41fccffbdb5a3b4224ef3624e0c251cd90421",
+          "success": 20348,
+          "macro": 0.9935546875,
+          "by_task": [
+            4062,
+            4082,
+            4085,
+            4085,
+            4034
+          ],
+          "safety": [
+            34,
+            8,
+            11,
+            9,
+            61
+          ],
+          "timeout": [
+            0,
+            6,
+            0,
+            2,
+            1
+          ],
+          "completed_by": {
+            "100": [
+              4054,
+              3928,
+              3902,
+              3996,
+              3254
+            ],
+            "200": [
+              4061,
+              4078,
+              4079,
+              4085,
+              3997
+            ],
+            "350": [
+              4062,
+              4082,
+              4085,
+              4085,
+              4034
+            ],
+            "375": [
+              4062,
+              4082,
+              4085,
+              4085,
+              4034
+            ]
+          },
+          "actions": 1031495,
+          "over_cap": 91363,
+          "common_limit_rate": 0.08857338135424796,
+          "mean_success_steps": 50.273884411244346
+        },
+        "b116bendr115": {
+          "sha": "4b4e3108c7fbe700719c5598f1cc862fb7cdf5be791b84b9f5373bf28040994f",
+          "record": "d9b0a769e02175c1e4dbf4e04bd193f6b9ee0f07a9813eb31dce7a528d94fe34",
+          "success": 20307,
+          "macro": 0.991552734375,
+          "by_task": [
+            4044,
+            4075,
+            4081,
+            4078,
+            4029
+          ],
+          "safety": [
+            49,
+            15,
+            15,
+            14,
+            67
+          ],
+          "timeout": [
+            3,
+            6,
+            0,
+            4,
+            0
+          ],
+          "completed_by": {
+            "100": [
+              4038,
+              3956,
+              3954,
+              4016,
+              3454
+            ],
+            "200": [
+              4044,
+              4069,
+              4077,
+              4076,
+              4017
+            ],
+            "350": [
+              4044,
+              4075,
+              4081,
+              4078,
+              4029
+            ],
+            "375": [
+              4044,
+              4075,
+              4081,
+              4078,
+              4029
+            ]
+          },
+          "actions": 961484,
+          "over_cap": 210320,
+          "common_limit_rate": 0.21874518972754617,
+          "mean_success_steps": 46.790860294479735
+        },
+        "v116stepwise115": {
+          "sha": "dbdeee2bf3551b94161c53122fcb32e8ff5501624a817576ac81ba0f707c0c12",
+          "record": "9393bacf8abbedc520c83e2e477f0517fc4f9647843f1751fe9ed260abf3a1fa",
+          "success": 20292,
+          "macro": 0.9908203125,
+          "by_task": [
+            4042,
+            4077,
+            4078,
+            4077,
+            4018
+          ],
+          "safety": [
+            54,
+            16,
+            17,
+            17,
+            75
+          ],
+          "timeout": [
+            0,
+            3,
+            1,
+            2,
+            3
+          ],
+          "completed_by": {
+            "100": [
+              4035,
+              3960,
+              3966,
+              4009,
+              3453
+            ],
+            "200": [
+              4041,
+              4070,
+              4077,
+              4075,
+              3993
+            ],
+            "350": [
+              4042,
+              4077,
+              4078,
+              4077,
+              4018
+            ],
+            "375": [
+              4042,
+              4077,
+              4078,
+              4077,
+              4018
+            ]
+          },
+          "actions": 955080,
+          "over_cap": 205034,
+          "common_limit_rate": 0.21467730451899317,
+          "mean_success_steps": 46.57303370786517
+        }
+      },
+      "slots": [
+        1516,
+        1462,
+        1488,
+        1526,
+        1513
+      ],
+      "logs": {
+        "b116bendw115": {
+          "log": "b8d04e9d096c54336cd77d379c2613402ee5edfc3cd19f1ef1738e733f6ba962",
+          "gpu": 0,
+          "summary": "5d6701b211c048b0306718641e7c4300af200c4fbc5cfdc8d52276d79111d2a4"
+        },
+        "b116bendr115": {
+          "log": "8ee3afb2d1b84bae8c5d459b2bce3e498eb513ef7284e3a5a99b55786d4d1075",
+          "gpu": 0,
+          "summary": "48852c96f7569d907ed2a3a28ddca57dee667c664889f3fb6a62f9e3a565ab38"
+        },
+        "v116stepwise115": {
+          "log": "77dc95527998c211a1a1c896130cc0db1792a62f177b414ac94887f38fa5b8af",
+          "gpu": 0,
+          "summary": "f6d00b5d4969841edb5101c1c3a100e89337d4b913ae9eec40e0eae4b4983347"
+        }
+      }
+    },
+    {
+      "bank": "1727fade06416cbb068da51629c87abd0cedefb3c05275aa7e72841d76b825b9",
+      "seed": 2454100,
+      "initial": [
+        "f604223af1d74f0c7537e8eb72216293d2b1d4ab185c37c9dceec8010045bf54",
+        "c71ba44eef3ffe936a2fa033e51f76142c70b138decc8d9f1b567472203881ae",
+        "d98042576f131a33bad1bc1dcf65e93ca6563274195e29f4c36d51f50611f3b2",
+        "5d18f0fa8812f8dcf39c4f3efa99bb26f44a688af564e31c1284faf3e41dd272",
+        "67ee29e882b5878d279b958e5518c9cb2258fef4afc63754a36e57ce29e1c9f4",
+        "bbc33148e0498313a5ee3d1b4413cadcfeae16cfb61aabc180a7fb2416c34c17",
+        "6d7c8955261698080518162f3a19a3493cb078a6f3ac0b0d77c822aa7afbe99b",
+        "bed912d96b6597a76fcc1b99be098e62245fd31b6c03c94f28bbdcf530fee42b"
+      ],
+      "models": {
+        "b116bendw115": {
+          "sha": "85fe6b352de787cc7bcf96ae6639186bd5f9798f44988a266e8271bcec92058a",
+          "record": "d3734ebef50c37181f45c344d439820d6e4863d3da160c5fe28a8668f89af4c6",
+          "success": 20351,
+          "macro": 0.993701171875,
+          "by_task": [
+            4048,
+            4090,
+            4090,
+            4087,
+            4036
+          ],
+          "safety": [
+            48,
+            6,
+            6,
+            7,
+            60
+          ],
+          "timeout": [
+            0,
+            0,
+            0,
+            2,
+            0
+          ],
+          "completed_by": {
+            "100": [
+              4046,
+              3931,
+              3930,
+              3999,
+              3283
+            ],
+            "200": [
+              4048,
+              4088,
+              4085,
+              4086,
+              4009
+            ],
+            "350": [
+              4048,
+              4090,
+              4090,
+              4087,
+              4036
+            ],
+            "375": [
+              4048,
+              4090,
+              4090,
+              4087,
+              4036
+            ]
+          },
+          "actions": 1015386,
+          "over_cap": 91149,
+          "common_limit_rate": 0.08976783213477436,
+          "mean_success_steps": 49.61200923787529
+        },
+        "b116bendr115": {
+          "sha": "4b4e3108c7fbe700719c5598f1cc862fb7cdf5be791b84b9f5373bf28040994f",
+          "record": "a34adb23efa1dae67a15ddebebaee3da26e878e693a96dabea02060eeaf1877a",
+          "success": 20317,
+          "macro": 0.992041015625,
+          "by_task": [
+            4027,
+            4085,
+            4089,
+            4081,
+            4035
+          ],
+          "safety": [
+            67,
+            10,
+            7,
+            15,
+            59
+          ],
+          "timeout": [
+            2,
+            1,
+            0,
+            0,
+            2
+          ],
+          "completed_by": {
+            "100": [
+              4015,
+              3996,
+              3989,
+              4035,
+              3518
+            ],
+            "200": [
+              4026,
+              4083,
+              4087,
+              4081,
+              4021
+            ],
+            "350": [
+              4027,
+              4085,
+              4089,
+              4081,
+              4035
+            ],
+            "375": [
+              4027,
+              4085,
+              4089,
+              4081,
+              4035
+            ]
+          },
+          "actions": 943350,
+          "over_cap": 208690,
+          "common_limit_rate": 0.2212222398897546,
+          "mean_success_steps": 46.09253334645863
+        },
+        "v116stepwise115": {
+          "sha": "dbdeee2bf3551b94161c53122fcb32e8ff5501624a817576ac81ba0f707c0c12",
+          "record": "aa799ad2127a810485b612fc9f1146c37a4a2f1f3a619dea18b5622f7bb502ec",
+          "success": 20281,
+          "macro": 0.990283203125,
+          "by_task": [
+            4037,
+            4078,
+            4075,
+            4083,
+            4008
+          ],
+          "safety": [
+            59,
+            17,
+            21,
+            12,
+            85
+          ],
+          "timeout": [
+            0,
+            1,
+            0,
+            1,
+            3
+          ],
+          "completed_by": {
+            "100": [
+              4026,
+              3982,
+              3963,
+              4024,
+              3470
+            ],
+            "200": [
+              4036,
+              4076,
+              4070,
+              4083,
+              3990
+            ],
+            "350": [
+              4037,
+              4078,
+              4075,
+              4083,
+              4008
+            ],
+            "375": [
+              4037,
+              4078,
+              4075,
+              4083,
+              4008
+            ]
+          },
+          "actions": 942193,
+          "over_cap": 204818,
+          "common_limit_rate": 0.21738433633024232,
+          "mean_success_steps": 46.01439771214437
+        }
+      },
+      "slots": [
+        1497,
+        1435,
+        1481,
+        1562,
+        1566
+      ],
+      "logs": {
+        "b116bendw115": {
+          "log": "0931456f20fc8696a0d045910496eb0031c27a78c4b5d32bc2a7142f93ebedaf",
+          "gpu": 1,
+          "summary": "d2b95cd3c31baa8bf61ad5ccc130a114f4704fc2d12e3d089961af663d44576a"
+        },
+        "b116bendr115": {
+          "log": "4edbe10d72c7ed11aeb47fa915a7e7bc63acd1dcbcfa30a00ad864cc3a55c05b",
+          "gpu": 1,
+          "summary": "ea4869624abed59d019919dda2c7345c3d88c1c4b45959129407d8ce7b6d83aa"
+        },
+        "v116stepwise115": {
+          "log": "fa6469272ed14cc6e246a72b49d71891bb2fd6a5874234d94bfc2fb9bc686060",
+          "gpu": 1,
+          "summary": "b23644da06da8d34e6dbf09d0f45659c0797f7395b3cf523b8bda5f87e28d71c"
+        }
+      }
+    },
+    {
+      "bank": "6d6d4082dda5962d7cf180b815f92cca9cf32956276da1fad909e5c819ab61cb",
+      "seed": 2454200,
+      "initial": [
+        "2bde28ea9a76819fcd85103b7917cd1762a2ba4576ff92c17c25d4f31b0dde95",
+        "26b02b97402230add48ff719750023f72b6514cbc6e1f1864e0fd2f36e47aaed",
+        "2c9a2c07b91828eaae5f3af0db7e3d8c8f481057cff90621d05e2717a6258c06",
+        "f7cbb775567efc1df2c44b394eb95d3942e0541963af262e98fbc42423a6a2e9",
+        "90c98779fc4b3b501d5b81b86eb7488da2a283d22569b7bb2a11059ef3a93498",
+        "49e03604c650ff6423abd197e005f8d1ccf74351c0c4e70ccad5eba059e545ab",
+        "34dfc02e5f6908b2f3d35a7de30a9fd5fbc0292da0ee5f9b621b8a81c8aa99fa",
+        "fbfcb6643a69e6b50806ab11027f6d8b69836890332da3f6b747edc7becdc4fa"
+      ],
+      "models": {
+        "b116bendw115": {
+          "sha": "85fe6b352de787cc7bcf96ae6639186bd5f9798f44988a266e8271bcec92058a",
+          "record": "4469dad5635ff660ff3431e2a233fd9fae3169179b6f9ad92509e32d6c33e91d",
+          "success": 20358,
+          "macro": 0.99404296875,
+          "by_task": [
+            4070,
+            4084,
+            4084,
+            4082,
+            4038
+          ],
+          "safety": [
+            26,
+            11,
+            11,
+            9,
+            57
+          ],
+          "timeout": [
+            0,
+            1,
+            1,
+            5,
+            1
+          ],
+          "completed_by": {
+            "100": [
+              4063,
+              3921,
+              3897,
+              4009,
+              3282
+            ],
+            "200": [
+              4069,
+              4077,
+              4076,
+              4082,
+              4010
+            ],
+            "350": [
+              4070,
+              4084,
+              4083,
+              4082,
+              4038
+            ],
+            "375": [
+              4070,
+              4084,
+              4084,
+              4082,
+              4038
+            ]
+          },
+          "actions": 1017065,
+          "over_cap": 88516,
+          "common_limit_rate": 0.08703081907252733,
+          "mean_success_steps": 49.58296492779252
+        },
+        "b116bendr115": {
+          "sha": "4b4e3108c7fbe700719c5598f1cc862fb7cdf5be791b84b9f5373bf28040994f",
+          "record": "b95492852b3ec233aa0410f3638599488be26109ecb6905acb6f3b40f948ee68",
+          "success": 20329,
+          "macro": 0.992626953125,
+          "by_task": [
+            4045,
+            4088,
+            4083,
+            4073,
+            4040
+          ],
+          "safety": [
+            49,
+            7,
+            12,
+            19,
+            56
+          ],
+          "timeout": [
+            2,
+            1,
+            1,
+            4,
+            0
+          ],
+          "completed_by": {
+            "100": [
+              4036,
+              3994,
+              3977,
+              4017,
+              3474
+            ],
+            "200": [
+              4045,
+              4086,
+              4082,
+              4073,
+              4025
+            ],
+            "350": [
+              4045,
+              4088,
+              4083,
+              4073,
+              4040
+            ],
+            "375": [
+              4045,
+              4088,
+              4083,
+              4073,
+              4040
+            ]
+          },
+          "actions": 945931,
+          "over_cap": 204680,
+          "common_limit_rate": 0.21637941879481695,
+          "mean_success_steps": 46.154065620542085
+        },
+        "v116stepwise115": {
+          "sha": "dbdeee2bf3551b94161c53122fcb32e8ff5501624a817576ac81ba0f707c0c12",
+          "record": "d4b1cb3e40ca69c520ecc112256f4707a2e248cee1141c2a3693d64c8caa58a7",
+          "success": 20297,
+          "macro": 0.991064453125,
+          "by_task": [
+            4044,
+            4082,
+            4079,
+            4075,
+            4017
+          ],
+          "safety": [
+            52,
+            13,
+            14,
+            14,
+            77
+          ],
+          "timeout": [
+            0,
+            1,
+            3,
+            7,
+            2
+          ],
+          "completed_by": {
+            "100": [
+              4038,
+              3970,
+              3954,
+              4024,
+              3444
+            ],
+            "200": [
+              4044,
+              4079,
+              4072,
+              4073,
+              3995
+            ],
+            "350": [
+              4044,
+              4082,
+              4079,
+              4075,
+              4016
+            ],
+            "375": [
+              4044,
+              4082,
+              4079,
+              4075,
+              4017
+            ]
+          },
+          "actions": 949027,
+          "over_cap": 200828,
+          "common_limit_rate": 0.21161463267114633,
+          "mean_success_steps": 46.16844853919299
+        }
+      },
+      "slots": [
+        1485,
+        1447,
+        1497,
+        1562,
+        1531
+      ],
+      "logs": {
+        "b116bendw115": {
+          "log": "c0a6b6c7256f9b5ece5978981e02aea45adcf117802b260cc812d7a00a480aae",
+          "gpu": 0,
+          "summary": "45d4669e2c12d3820b281729800bf7ce845ba9f7b311b6b8babe143aa74dd277"
+        },
+        "b116bendr115": {
+          "log": "77a35efeccc9cd8985f75b0eb2aba3cd157071536f444fb656fd46172de28752",
+          "gpu": 0,
+          "summary": "d2a3b720e7ef49f4e640ea6db800749be208442be137e4d181f9e08ca4763230"
+        },
+        "v116stepwise115": {
+          "log": "768a12f3095554369e79e2c0a3fa5ec00f0c40e6a207b87f8fe86b5311c109a2",
+          "gpu": 0,
+          "summary": "8b54c64d1d1612a1716e3b004d09c0e9b99fc8d697db32862b363fa9ec119ce5"
+        }
+      }
+    },
+    {
+      "bank": "8159e9c56b21436577b0b80b2002eb571915ad2270216055837cf26a30f6762d",
+      "seed": 2454300,
+      "initial": [
+        "361a283b4587dade2e7d97dd0fece0b6450fe0dcae8224e2f172c3c41c82142b",
+        "55ddcd9a1006b97764e7da43bcf00d7c89af1ce4bf9161d25b81e5ad0e534a22",
+        "8969d5f80e9c0e111f3cee375a8e284e5c37b38db55c0eb8ad6f9454a4e305f8",
+        "6543dae998a1d72529de9a6219366c2cfc9d6f67df0d907ca716fd92409c12ef",
+        "92bf5e53f4dcf5eabec66b38539e09db14bdb76717884f402fe234c0d404a608",
+        "ccbbea178d7502a78a7334122874a9e0dd23edd3f46ea84dd882a6a50843c5c2",
+        "22ae9ad0872994e4d36da76778c8f3a372178517a68b4336a76c83fc95933a42",
+        "7fd986a8b7979f1f3ecbaf92265f1d8d9125bae0bd17a90b8afdfaeb367c84b3"
+      ],
+      "models": {
+        "b116bendw115": {
+          "sha": "85fe6b352de787cc7bcf96ae6639186bd5f9798f44988a266e8271bcec92058a",
+          "record": "16be80e0b2e9b57aa0c7ba4f55e350d6adcb87e1f59a424c832c2f9fe361d78b",
+          "success": 20315,
+          "macro": 0.991943359375,
+          "by_task": [
+            4056,
+            4083,
+            4077,
+            4082,
+            4017
+          ],
+          "safety": [
+            39,
+            11,
+            18,
+            8,
+            76
+          ],
+          "timeout": [
+            1,
+            2,
+            1,
+            6,
+            3
+          ],
+          "completed_by": {
+            "100": [
+              4045,
+              3928,
+              3909,
+              4009,
+              3288
+            ],
+            "200": [
+              4055,
+              4078,
+              4071,
+              4081,
+              3984
+            ],
+            "350": [
+              4056,
+              4083,
+              4077,
+              4082,
+              4017
+            ],
+            "375": [
+              4056,
+              4083,
+              4077,
+              4082,
+              4017
+            ]
+          },
+          "actions": 1016188,
+          "over_cap": 91215,
+          "common_limit_rate": 0.08976193381539636,
+          "mean_success_steps": 49.46724095495939
+        },
+        "b116bendr115": {
+          "sha": "4b4e3108c7fbe700719c5598f1cc862fb7cdf5be791b84b9f5373bf28040994f",
+          "record": "31eab2c5528836ad546c9f7523649b476a76c5011fa6ac14f22412dd1e3a4ce0",
+          "success": 20306,
+          "macro": 0.99150390625,
+          "by_task": [
+            4032,
+            4085,
+            4079,
+            4079,
+            4031
+          ],
+          "safety": [
+            62,
+            9,
+            16,
+            13,
+            60
+          ],
+          "timeout": [
+            2,
+            2,
+            1,
+            4,
+            5
+          ],
+          "completed_by": {
+            "100": [
+              4023,
+              4000,
+              3978,
+              4014,
+              3494
+            ],
+            "200": [
+              4031,
+              4082,
+              4076,
+              4078,
+              4016
+            ],
+            "350": [
+              4032,
+              4085,
+              4079,
+              4079,
+              4031
+            ],
+            "375": [
+              4032,
+              4085,
+              4079,
+              4079,
+              4031
+            ]
+          },
+          "actions": 946114,
+          "over_cap": 208940,
+          "common_limit_rate": 0.22084019473340422,
+          "mean_success_steps": 46.07495321579829
+        },
+        "v116stepwise115": {
+          "sha": "dbdeee2bf3551b94161c53122fcb32e8ff5501624a817576ac81ba0f707c0c12",
+          "record": "b64e55d9b1fe22bc0357165cbd96d356510c7ebf82c5dfc75f062d5b2e5991e2",
+          "success": 20318,
+          "macro": 0.99208984375,
+          "by_task": [
+            4061,
+            4080,
+            4084,
+            4071,
+            4022
+          ],
+          "safety": [
+            34,
+            15,
+            12,
+            21,
+            71
+          ],
+          "timeout": [
+            1,
+            1,
+            0,
+            4,
+            3
+          ],
+          "completed_by": {
+            "100": [
+              4051,
+              3955,
+              3969,
+              4007,
+              3480
+            ],
+            "200": [
+              4059,
+              4077,
+              4080,
+              4069,
+              4005
+            ],
+            "350": [
+              4061,
+              4080,
+              4084,
+              4071,
+              4022
+            ],
+            "375": [
+              4061,
+              4080,
+              4084,
+              4071,
+              4022
+            ]
+          },
+          "actions": 941881,
+          "over_cap": 203952,
+          "common_limit_rate": 0.21653690859036331,
+          "mean_success_steps": 45.90210650654592
+        }
+      },
+      "slots": [
+        1494,
+        1451,
+        1495,
+        1539,
+        1509
+      ],
+      "logs": {
+        "b116bendw115": {
+          "log": "f576e1045ed1cb1737ed07337f920ed02be7aab59e3ebdd7cb05ef577ae083cd",
+          "gpu": 1,
+          "summary": "dba594bedea35bc912394952b7204cc6fd053e525c33d2c31cc6d5f8246f2798"
+        },
+        "b116bendr115": {
+          "log": "eb4c4611d2ac5fd2ae772f9a5794e546d13f7e718c3c81a55c1ed826475aff91",
+          "gpu": 1,
+          "summary": "50d13ee39c9a8d5f1d174293b38382d482031e5f89c1848855059cca8ec78f91"
+        },
+        "v116stepwise115": {
+          "log": "d6b369bdfc5e11605374f1e24f1f535d2ce123fb179e157861cfaa9afdbd7453",
+          "gpu": 1,
+          "summary": "7d0107eaa19917034a31cd0b467143fc9ec53f7a502d71df0eff4650e3d885b3"
+        }
+      }
+    }
+  ],
+  "totals": {
+    "b116bendw115": {
+      "success": 101734,
+      "macro": 0.99349609375,
+      "sha": "85fe6b352de787cc7bcf96ae6639186bd5f9798f44988a266e8271bcec92058a",
+      "by_task": [
+        20309,
+        20427,
+        20421,
+        20416,
+        20161
+      ],
+      "safety": [
+        170,
+        44,
+        57,
+        46,
+        313
+      ],
+      "timeout": [
+        1,
+        9,
+        2,
+        18,
+        6
+      ]
+    },
+    "b116bendr115": {
+      "success": 101580,
+      "macro": 0.9919921875,
+      "sha": "4b4e3108c7fbe700719c5598f1cc862fb7cdf5be791b84b9f5373bf28040994f",
+      "by_task": [
+        20194,
+        20410,
+        20415,
+        20387,
+        20174
+      ],
+      "safety": [
+        277,
+        59,
+        62,
+        80,
+        298
+      ],
+      "timeout": [
+        9,
+        11,
+        3,
+        13,
+        8
+      ]
+    },
+    "v116stepwise115": {
+      "success": 101505,
+      "macro": 0.991259765625,
+      "sha": "dbdeee2bf3551b94161c53122fcb32e8ff5501624a817576ac81ba0f707c0c12",
+      "by_task": [
+        20238,
+        20395,
+        20401,
+        20384,
+        20087
+      ],
+      "safety": [
+        240,
+        77,
+        75,
+        80,
+        377
+      ],
+      "timeout": [
+        2,
+        8,
+        4,
+        16,
+        16
+      ]
+    }
+  },
+  "control": "8a9dcc2eee65708b706a461b305ffceec746d9af13e07400b16ba90f7cb866c9",
+  "scale": 1.0,
+  "training": {
+    "b116bendw115": {
+      "age": 115000,
+      "parent": "3cacce8ec307045c3f9562a98d67240dbee66bc54d3773d88d2ed829c6c7dc7d",
+      "code": "fd80eb52ae243386d6df9134dcb1dfdac0bf43ba",
+      "log": "c1d005e481769a98050235e49b3a301614239e51923c969ffb15f5b3ec63fbdd",
+      "first": [
+        [
+          "b40ae401995a2f6d4938d1f63cca438275f7ce6fa495df9c111f822eb35bee7b",
+          "454e1dea9d8bddc3fe3a931e634c6c028d1bf88fed23066c6f8a8b4448fd5c3c",
+          "449b9f04f8f6e18bd6829be5832c6506ff60a8b6454cc7f931d46a6765b2b407"
+        ],
+        [
+          "567d75634a392a51e0afa26882498c48a383f091312eb850b65b5133fbdd65b2",
+          "b1eab6a7d56b860019bc6687fcd20d13158f7cbaf6844c3189bef9c70f5da5f3",
+          "529440ef46305585fb5c57cd5ecb99d89d4eed9ece2e15c4f30c25a950959672"
+        ]
+      ],
+      "initial": [
+        "7a6fd731103db2bbbc155c43f1c6782d2e51a6dbea261ee62713bd95d8626369",
+        "a2f8f0b8f06e979c39337ddffdd62afbcddd450f46e93c3a44f3615c7b359667"
+      ],
+      "pilot": "9f1def3022d25e7768dba76b220d8e2837ab534968052a0f8c3a2d1f98700365",
+      "lr": 9.999999747378752e-06,
+      "training": [
+        [
+          414684358.0,
+          14100846.0,
+          13167976.0,
+          925863.0,
+          13189832.0
+        ],
+        [
+          534606584.0,
+          9598785.0,
+          9241897.0,
+          344136.0,
+          9242630.0
+        ],
+        [
+          577731874.0,
+          9648774.0,
+          9529813.0,
+          113843.0,
+          9530609.0
+        ],
+        [
+          507295116.0,
+          9954777.0,
+          9596769.0,
+          338794.0,
+          9597939.0
+        ],
+        [
+          1111410068.0,
+          16515436.0,
+          15847554.0,
+          635665.0,
+          15859309.0
+        ]
+      ],
+      "entropy_on": 3000,
+      "entropy_off": 0,
+      "changes": [
+        {
+          "at": 256000,
+          "network": "4ea86d53a3d6f89569ab590b76993669cd4bd18b00ce2f8b1d31e9e9794c920c",
+          "offsets": [
+            19677618,
+            19674040
+          ],
+          "sha": "adf1357a014c7938c1d54476e8c8c6e9d4dc57be11912e357ea6a9d1210dd1c3",
+          "tv": 0.06544938484220891
+        }
+      ],
+      "dataset": "bendw",
+      "initial_lr": 3.375000233063474e-05,
+      "initial_table": "d496b32900e6fdea8f96a8a786a0268ac1ab44873bf85d3cb6ece6bf82ec6dac",
+      "initial_risk": "892f85b319d0e02f5b24e84b323f5da43a9123ca18567fdf0be1302635b88e49",
+      "sha": "85fe6b352de787cc7bcf96ae6639186bd5f9798f44988a266e8271bcec92058a",
+      "receipt": "8f2d685a75b8c729689866c34d87da70f8aabef94294789108eb2cc8df5e8e24",
+      "release": "3ae76a5b703af8997b10dcf625158be6b338e5497789cb9a25837e0911326d1d"
+    },
+    "b116bendr115": {
+      "age": 115000,
+      "parent": "3cacce8ec307045c3f9562a98d67240dbee66bc54d3773d88d2ed829c6c7dc7d",
+      "code": "fd80eb52ae243386d6df9134dcb1dfdac0bf43ba",
+      "log": "8c1588cc12dac6ed69d0269575f0f31c5d6fd744bb9ee28ea8af090bf011543f",
+      "first": [
+        [
+          "b40ae401995a2f6d4938d1f63cca438275f7ce6fa495df9c111f822eb35bee7b",
+          "454e1dea9d8bddc3fe3a931e634c6c028d1bf88fed23066c6f8a8b4448fd5c3c",
+          "449b9f04f8f6e18bd6829be5832c6506ff60a8b6454cc7f931d46a6765b2b407"
+        ],
+        [
+          "567d75634a392a51e0afa26882498c48a383f091312eb850b65b5133fbdd65b2",
+          "b1eab6a7d56b860019bc6687fcd20d13158f7cbaf6844c3189bef9c70f5da5f3",
+          "529440ef46305585fb5c57cd5ecb99d89d4eed9ece2e15c4f30c25a950959672"
+        ]
+      ],
+      "initial": [
+        "7a6fd731103db2bbbc155c43f1c6782d2e51a6dbea261ee62713bd95d8626369",
+        "a2f8f0b8f06e979c39337ddffdd62afbcddd450f46e93c3a44f3615c7b359667"
+      ],
+      "pilot": "01de9badfaafcd7dfb495f547b2d70e5f86e27f8d8018b7e3e2254e2e9bf027a",
+      "lr": 2.2500002160086296e-05,
+      "training": [
+        [
+          398890830.0,
+          14371841.0,
+          13371058.0,
+          991389.0,
+          13398277.0
+        ],
+        [
+          536472973.0,
+          10377125.0,
+          9961289.0,
+          402330.0,
+          9963423.0
+        ],
+        [
+          579155852.0,
+          10420015.0,
+          10235911.0,
+          175845.0,
+          10238055.0
+        ],
+        [
+          513262843.0,
+          10852192.0,
+          10431180.0,
+          401038.0,
+          10433476.0
+        ],
+        [
+          1117945502.0,
+          17202035.0,
+          16397341.0,
+          763643.0,
+          16410661.0
+        ]
+      ],
+      "entropy_on": 3000,
+      "entropy_off": 0,
+      "changes": [
+        {
+          "at": 256000,
+          "network": "c4714cf60fce2d3603d39f970713d7a608b22bec2da57dfc02c3a7726fd543dd",
+          "offsets": [
+            20512916,
+            20519761
+          ],
+          "sha": "b7243d1ad193843aecf25c1e4481953ad407250014b7cf2f56c76de9ca4a8fa4",
+          "tv": 0.04052661960315573
+        }
+      ],
+      "dataset": "bendr",
+      "initial_lr": 3.375000233063474e-05,
+      "initial_table": "d496b32900e6fdea8f96a8a786a0268ac1ab44873bf85d3cb6ece6bf82ec6dac",
+      "initial_risk": "892f85b319d0e02f5b24e84b323f5da43a9123ca18567fdf0be1302635b88e49",
+      "sha": "4b4e3108c7fbe700719c5598f1cc862fb7cdf5be791b84b9f5373bf28040994f",
+      "receipt": "8f2d685a75b8c729689866c34d87da70f8aabef94294789108eb2cc8df5e8e24",
+      "release": "1c333ed50b3566701ab31046c0d9f909e100df78fef54c36571f8e3159169109"
+    },
+    "v116stepwise115": {
+      "sha": "dbdeee2bf3551b94161c53122fcb32e8ff5501624a817576ac81ba0f707c0c12",
+      "dataset": "stepwise",
+      "code": "1730970b62edb48827704a300a5a1e4c3fb02fdd",
+      "copies": "3be89f166559068d3812287e627562a21b15664363097e6bac4682023100645d",
+      "recovery": true,
+      "clock": "stepwise",
+      "initial_lr": 3.375000233063474e-05,
+      "initial_risk": "892f85b319d0e02f5b24e84b323f5da43a9123ca18567fdf0be1302635b88e49",
+      "initial_table": "d496b32900e6fdea8f96a8a786a0268ac1ab44873bf85d3cb6ece6bf82ec6dac",
+      "age": 115000,
+      "parent": "3cacce8ec307045c3f9562a98d67240dbee66bc54d3773d88d2ed829c6c7dc7d",
+      "log": "476431a49e99ea9c2237cfbf92852f90a4e857c461ab559ce94b7d2056fac0cb",
+      "first": [
+        [
+          "b40ae401995a2f6d4938d1f63cca438275f7ce6fa495df9c111f822eb35bee7b",
+          "454e1dea9d8bddc3fe3a931e634c6c028d1bf88fed23066c6f8a8b4448fd5c3c",
+          "449b9f04f8f6e18bd6829be5832c6506ff60a8b6454cc7f931d46a6765b2b407"
+        ],
+        [
+          "567d75634a392a51e0afa26882498c48a383f091312eb850b65b5133fbdd65b2",
+          "b1eab6a7d56b860019bc6687fcd20d13158f7cbaf6844c3189bef9c70f5da5f3",
+          "529440ef46305585fb5c57cd5ecb99d89d4eed9ece2e15c4f30c25a950959672"
+        ]
+      ],
+      "initial": [
+        "7a6fd731103db2bbbc155c43f1c6782d2e51a6dbea261ee62713bd95d8626369",
+        "a2f8f0b8f06e979c39337ddffdd62afbcddd450f46e93c3a44f3615c7b359667"
+      ],
+      "pilot": "0bcc24c9993fa5c57a42e2c150067cc2499b02dfb00c26b8576875a24f74c6a0",
+      "lr": 3.375000233063474e-05,
+      "training": [
+        [
+          97415655.0,
+          3353001.0,
+          3131669.0,
+          219557.0,
+          3138524.0
+        ],
+        [
+          135056006.0,
+          2397740.0,
+          2309777.0,
+          85755.0,
+          2310257.0
+        ],
+        [
+          146038380.0,
+          2425664.0,
+          2384066.0,
+          40298.0,
+          2384533.0
+        ],
+        [
+          128700979.0,
+          2510307.0,
+          2419086.0,
+          88009.0,
+          2419584.0
+        ],
+        [
+          279220980.0,
+          3951007.0,
+          3770566.0,
+          171920.0,
+          3774007.0
+        ]
+      ],
+      "entropy_on": 3000,
+      "entropy_off": 0,
+      "changes": [
+        {
+          "at": 64000,
+          "network": "63515bb2873a505beba6a4af4cad04c44f695fc2f0838bac64cc8dca59bbb596",
+          "offsets": [
+            4768985,
+            4768320
+          ],
+          "sha": "0c12d0a9fe416634a7158b95b426536e31b384fe0f6b312cfab7591bdc089722",
+          "tv": 0.04270740781091155
+        }
+      ],
+      "receipt": "8f2d685a75b8c729689866c34d87da70f8aabef94294789108eb2cc8df5e8e24",
+      "release": "2d2d03b856d654cd29bfbe8a727b8493fed1214187407edccf760c5466cfb5c8"
+    }
+  },
+  "starts": [
+    {
+      "seed": 94,
+      "changed": 31,
+      "first": 1
+    },
+    {
+      "seed": 95,
+      "changed": 31,
+      "first": 1
+    }
+  ],
+  "comparisons": {
+    "W_R": {
+      "clean": {
+        "net": 154,
+        "increases": 715,
+        "decreases": 561,
+        "by_task": [
+          115,
+          17,
+          6,
+          29,
+          -13
+        ],
+        "by_bank": [
+          41,
+          41,
+          34,
+          29,
+          9
+        ]
+      },
+      "safety": {
+        "net": -146,
+        "increases": 540,
+        "decreases": 686,
+        "by_task": [
+          -107,
+          -15,
+          -5,
+          -34,
+          15
+        ],
+        "by_bank": [
+          -41,
+          -37,
+          -31,
+          -29,
+          -8
+        ]
+      },
+      "timeout": {
+        "net": -8,
+        "increases": 22,
+        "decreases": 30,
+        "by_task": [
+          -8,
+          -2,
+          -1,
+          5,
+          -2
+        ],
+        "by_bank": [
+          0,
+          -4,
+          -3,
+          0,
+          -1
+        ]
+      },
+      "by100": {
+        "net": -1686,
+        "increases": 2924,
+        "decreases": 4610,
+        "by_task": [
+          118,
+          -312,
+          -340,
+          -96,
+          -1056
+        ],
+        "by_bank": [
+          -382,
+          -284,
+          -364,
+          -326,
+          -330
+        ]
+      }
+    },
+    "W_A": {
+      "clean": {
+        "net": 229,
+        "increases": 792,
+        "decreases": 563,
+        "by_task": [
+          71,
+          32,
+          20,
+          32,
+          74
+        ],
+        "by_bank": [
+          45,
+          56,
+          70,
+          61,
+          -3
+        ]
+      },
+      "safety": {
+        "net": -219,
+        "increases": 541,
+        "decreases": 760,
+        "by_task": [
+          -70,
+          -33,
+          -18,
+          -34,
+          -64
+        ],
+        "by_bank": [
+          -39,
+          -56,
+          -67,
+          -56,
+          -1
+        ]
+      },
+      "timeout": {
+        "net": -10,
+        "increases": 25,
+        "decreases": 35,
+        "by_task": [
+          -1,
+          1,
+          -2,
+          2,
+          -10
+        ],
+        "by_bank": [
+          -6,
+          0,
+          -3,
+          -5,
+          4
+        ]
+      },
+      "by100": {
+        "net": -1465,
+        "increases": 3087,
+        "decreases": 4552,
+        "by_task": [
+          67,
+          -203,
+          -289,
+          -95,
+          -945
+        ],
+        "by_bank": [
+          -359,
+          -289,
+          -276,
+          -258,
+          -283
+        ]
+      }
+    },
+    "R_A": {
+      "clean": {
+        "net": 75,
+        "increases": 760,
+        "decreases": 685,
+        "by_task": [
+          -44,
+          15,
+          14,
+          3,
+          87
+        ],
+        "by_bank": [
+          4,
+          15,
+          36,
+          32,
+          -12
+        ]
+      },
+      "safety": {
+        "net": -73,
+        "increases": 659,
+        "decreases": 732,
+        "by_task": [
+          37,
+          -18,
+          -13,
+          0,
+          -79
+        ],
+        "by_bank": [
+          2,
+          -19,
+          -36,
+          -27,
+          7
+        ]
+      },
+      "timeout": {
+        "net": -2,
+        "increases": 31,
+        "decreases": 33,
+        "by_task": [
+          7,
+          3,
+          -1,
+          -3,
+          -8
+        ],
+        "by_bank": [
+          -6,
+          4,
+          0,
+          -5,
+          5
+        ]
+      },
+      "by100": {
+        "net": 221,
+        "increases": 3463,
+        "decreases": 3242,
+        "by_task": [
+          -51,
+          109,
+          51,
+          1,
+          111
+        ],
+        "by_bank": [
+          23,
+          -5,
+          88,
+          68,
+          47
+        ]
+      }
+    }
+  },
+  "target": {
+    "W": false,
+    "R": false,
+    "A": false
+  }
+}
