@@ -125,6 +125,8 @@ def generate(d,run,path):
             r=d[v]['pressure']['windows'][-1]
             row(LABEL[v],BETA[v],*(beta_local(r,j=i) for i in range(8)))
     print('\n这张表取各自最后 200 轮。局部系数用导数总和相除，分母为零时留空。每轮固定一池数据和优势，20 次更新各自用当时的参数计算。优化器实际更新的是标准差参数，还受裁剪、动量和自适应步长影响。全程平均导数为零也不能推出标准差会保持不变。')
+    from balance_at_point import details
+    details(d,LOW,ZERO,LABEL,BETA)
     print('\n## 抽哪些行带来的梯度方差\n')
     table('采样方法','熵系数','轮数','二阶矩比','方差降幅下界','实际权重均值','目标权重均值')
     for group in zip(ZERO,LOW,OPEN,strict=True):
