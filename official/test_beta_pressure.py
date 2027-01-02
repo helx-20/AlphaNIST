@@ -20,7 +20,7 @@ def case(v):
            score='-' if v.startswith('fn') else RISK,screen='s',sha_launch=v,checkpoint=t['series'][-1],
            seeds={},streams={})
     for key in ('96','97'):
-        d['streams'][key]=dict(table=key,first=[key],weight='a',noise=dict(multiplier=.4,samples=WIDTH,base4=.15,effective4=.06))
+        d['streams'][key]=dict(table=key,first=[key],weight='a',initial_rng=key,rng=key+v,actions=key+v,noise=dict(multiplier=.4,samples=WIDTH,base4=.15,effective4=.06))
         k=256*(u-1)
         fork=dict(copies=k,neither_reset=0,both_reset=0,one_reset_only=k) if v.startswith('ff') else {}
         d['seeds'][key]=dict(fork=fork,counts=[u*WIDTH,0,0],by_task=[[u*WIDTH,0,0]],

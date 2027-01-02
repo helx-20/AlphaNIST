@@ -125,6 +125,17 @@ def generate(d,run,path):
             r=d[v]['pressure']['windows'][-1]
             row(LABEL[v],BETA[v],*(beta_local(r,j=i) for i in range(8)))
     print('\n这张表取各自最后 200 轮。局部系数用导数总和相除，分母为零时留空。每轮固定一池数据和优势，20 次更新各自用当时的参数计算。优化器实际更新的是标准差参数，还受裁剪、动量和自适应步长影响。全程平均导数为零也不能推出标准差会保持不变。')
+    print('\n## 相同种子编号，训练时真的走了同一条随机序列吗？\n')
+    print('每个设置用两张卡，训练种子编号为 96、97。下表固定一种数据方法，对比两次正式训练，列出两张卡中有几张的记录完全相同。首批初态包括抽签数、槽号和权重。随机状态记录取自动作采样的前后，动作摘要则覆盖全部 32 步、每卡 4,096 条轨迹。\n')
+    table('训练方法','对比系数','首批初态','首个动作前随机状态','32 步随机状态','32 步动作')
+    for i,j in [(LOW,OPEN),(ZERO,OPEN),(ZERO,LOW)]:
+        for v,w in zip(i,j,strict=True):
+            def hit(*keys):
+                return sum(all(d[v]['streams'][s][k]==d[w]['streams'][s][k] for k in keys) for s in ('96','97'))
+            a=hit('first','table','weight')
+            assert a==2
+            row(LABEL[v],BETA[v]+' 与 '+BETA[w],a,hit('initial_rng'),hit('rng'),hit('actions'))
+    print('\n随机状态在首个动作前就有差别时，两组在第一次参数更新前已不完全可比。即使随机状态相同，仿真状态变化也会改变动作均值。训练种子编号相同不足以证明两组共享相同的动作噪声。')
     from balance_at_point import details
     details(d,LOW,ZERO,LABEL,BETA)
     print('\n## 抽哪些行带来的梯度方差\n')
