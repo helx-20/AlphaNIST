@@ -8,7 +8,12 @@ from native_cross import CASES,P,Q,old,new,digest,CARDS,BANKS,SEEDS,HERE
 from native_panel import (TASKS,STAMP,verify,released,summarize,classes,audit,check_slots,lanes,summary,
                           five_log,draw_by_task,intervals)
 
-ORDER=(P,Q,*CASES)
+ORDER=(P,Q,'crossoldall114','crossnewall114','crossoldfour114','crossnewfour114')
+# The generator is grouped by network, the contrasts by substituted dimension.
+assert set(ORDER[2:])==set(CASES)
+for name,base,other,components in zip(ORDER[2:],(P,Q,P,Q),(Q,P,Q,P),
+                                     (tuple(range(8)),)*2+((3,),)*2,strict=True):
+    assert CASES[name]==(base,other,components)
 NAMES=('total','all_first','all_last','all_avg','all_rest','all_interaction',
        'four_first','four_last','four_avg','four_rest','four_interaction','gap')
 SEED=140002

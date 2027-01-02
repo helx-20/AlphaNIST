@@ -2,7 +2,7 @@
 from itertools import product
 import numpy as np
 from native_cross import CASES,P,Q,STD,mix,torch
-from native_cross_panel import estimate,detail,project,SEED
+from native_cross_panel import estimate,detail,project,SEED,ORDER
 
 
 def factors(v):
@@ -13,6 +13,14 @@ def factors(v):
 
 
 def check():
+    # Exercise the actual mapping from file names to contrasts independently of dict order.
+    assert (P,Q)==('quietfive113','nativegdnah114')
+    ids={'quietfive113':102138,'nativegdnah114':102034,'crossoldall114':102146,
+         'crossoldfour114':102124,'crossnewall114':102004,'crossnewfour114':102031}
+    assert set(ORDER)==set(ids) and len(ORDER)==len(ids)
+    assert list(project([ids[k] for k in ORDER]))==[-104,8,30,19,-123,22,-14,3,-5.5,-98.5,17,24.5]
+    for i,k in enumerate(ORDER[2:]):
+        assert CASES[k]==((P,Q) if i%2==0 else (Q,P))+((tuple(range(8)) if i<2 else (3,)),)
     base={t:{STD:torch.arange(8).float()+1+i*10,'other':torch.tensor([i])}
           for i,t in enumerate((P,Q))}
     for name in CASES:
