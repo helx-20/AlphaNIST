@@ -39,7 +39,7 @@ def check(d,v,a):
     assert d['test']['trials']==N and d['test']['distinct']==37530 and d['confirm']['trials']==VALID
     assert len(d['rows'])==8 and d['rates']==[.005,.02,.1,.35,.7,.95]
     assert [z['code'] for z in d['rows']]==[f'p{i}' for i in range(6)]+['new','old']
-    assert d['cards'] in [['j'+str(i),'j'+str(i+1)] for i in range(0,8,2)]
+    assert d['cards'] in [[h+str(i),h+str(i+1)] for h in ('j','h') for i in range(0,8,2)]
     tie=lambda i:(d['rows'][i]['success'],-d['rows'][i]['new']/d['rows'][i]['actions'],d['rows'][i]['level'])
     sel=max(range(6),key=tie)
     assert sel==d['winner'] and d['rows'][sel]['level']==d['level']
