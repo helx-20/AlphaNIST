@@ -49,6 +49,16 @@ def build(w,p):
             print('WIDE_REPEAT',rank,m,[(h,u[h]==v[h]) for h in ('first','index_sha','weight_sha','rates','norm','vector')],flush=True)
         for m in ARMS:
             for k in""")
+    sample=change(sample,'        rec=sample(runner,target,law,dest,part,i)',"""        rec=sample(runner,target,law,dest,part,i)
+        if i%4==3:
+            # Return transient tensors to the driver before Warp launches the next simulation.
+            import gc
+            torch.cuda.synchronize()
+            gc.collect()
+            torch.cuda.empty_cache()
+            free,total=torch.cuda.mem_get_info()
+            print('WIDE_RELEASE',rank,i,free//2**20,torch.cuda.memory_reserved()//2**20,flush=True)
+            assert free>=3*1024**3""")
     d={'clean_entry.py':entry,'clean_sample.py':sample,'clean_shadow.py':shadow,
        'noise_law.py':source['noise_law.py'],'norm_draw.py':source['norm_draw.py']}
     for name,s in d.items():
