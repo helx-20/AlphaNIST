@@ -7,8 +7,7 @@ root=Path(sys.argv[1])
 end=int(sys.argv[2])
 assert end in (115,120)
 ages=(115,120) if end==120 else (115,)
-names={'bn':'常规单池','gsn':'梯度单池','gdna':'均分双池','gdpa':'梯度双池',
-       'gsza':'分层单池','gdza':'分层双池'}
+names={'bn':'常规单池','gsn':'梯度单池','gdna':'均分双池','gdpa':'梯度双池'}
 N=102400
 source=[101833,102138,102148]
 origin=102148
@@ -28,7 +27,7 @@ def head(*cells):
 info={}
 if end==120:
     d=read('fortyJoint140.json')
-    assert d['seed']==140261 and d['family']==len(d['items'])==54 and len(d['hashes'])==24
+    assert d['seed']==140261 and d['family']==len(d['items'])==36 and len(d['hashes'])==16
     for k,h in d['hashes'].items():assert sha(k)==h
 
 def effect(k,n):
@@ -41,7 +40,7 @@ def effect(k,n):
 
 for v in names:
     for a in ages:
-        main='widePoint97' if v in ('gsza','gdza') else 'point140'
+        main='point140'
         f='fortyPoint140'+v+str(a)+'.json'
         b=main+v+str(a)+'.json'
         if end==120:assert f in d['hashes'] and b in d['hashes']
@@ -76,7 +75,7 @@ if n>=102298:
 else:
     print(f'这次共失败 {N-n} 局。达到单种子 99.9% 还需净减少 {102298-n} 次。')
 print()
-print('本表使用原版仿真和原库，训练用原噪声，只在测试时缩放八维标准差。改用四成噪声训练后，两种尚未启动的原噪声四池组取消。本表保留六组，已有部分较早点的原噪声结果，按探索性分析解读。每个条件 102,400 局，37,530 个初态。同一训练池内，固定策略时每个小批的平均梯度期望与原池相同。常规和梯度单池每轮采 262,144 行，双池多用一倍的采集量，20 次参数更新的行数不变。')
+print('本表使用原版仿真和原库，训练用原噪声，只在测试时缩放八维标准差。按停止梯度分层和改用四成噪声训练的安排，两条分层线提前停止，两条四池线取消。这里只比较原来四组。调整比较范围前已看过部分结果，区间作探索性解读。每个条件 102,400 局，37,530 个初态。固定参数时，原四组的整轮补权按各自原池核算。常规和梯度单池每轮采 262,144 行，双池多用一倍的采集量，20 次参数更新的行数不变。')
 print()
 print('## 同模型的三个噪声档')
 for a in ages:
@@ -99,9 +98,9 @@ print()
 print('下表以净成功局数表示。起点由减半调至 0.40 倍多成功 10 局，由原噪声调至 0.40 倍多成功 315 局。最后两列用续训后相同两档之间的差，分别扣掉这 10 局和 315 局。正值表示减噪对续训后的模型帮助更多。')
 print()
 if end==120:
-    print(f"方括号为 54 项共用的 95% 同时区间。按库和任务分层、按初态配对重抽 5,000 次，种子 140261，临界倍数 {d['critical']:.5f}。")
+    print(f"方括号为 36 项共用的 95% 同时区间。按库和任务分层、按初态配对重抽 5,000 次，种子 140261，临界倍数 {d['critical']:.5f}。")
 else:
-    print("这里只列描述性净差。等 120,000 轮全部测完后，按余下 54 项共同计算区间。")
+    print("这里只列描述性净差。等 120,000 轮全部测完后，按余下 36 项共同计算区间。")
 head('模型','相对 113,000 轮同档','同轮相对减半','减半到四成的收益变化','原噪声到四成的收益变化')
 for (v,a),(x,h,t,p) in info.items():
     r=f'{v}_{a}_'

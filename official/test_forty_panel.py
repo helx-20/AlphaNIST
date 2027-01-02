@@ -53,6 +53,14 @@ def test_intervals():
     assert six['family']==len(six['items'])==54
     for k,x in six['items'].items():
         assert not k.startswith('gq') and abs(d['items'][k]['pp']-x['pp'])<1.e-10
+    active={k:v for k,v in cut.items() if k[0] not in ('gsza','gdza')}
+    four=joint(active,slots,100,'four')
+    assert four['family']==len(four['items'])==36
+    assert set(four['items'])<set(six['items'])
+    for k,x in four['items'].items():
+        assert abs(d['items'][k]['pp']-x['pp'])<1.e-10
+    deny(joint,cut,slots,100,'four')
+    deny(joint,active,slots,100,True)
     deny(joint,z,slots,100,True)
     deny(joint,cut,slots,100)
     assert d['family']==len(d['items'])==72
@@ -95,7 +103,7 @@ def test_intervals():
     q[1,2,1,5]=-1
     deny(joint,{**z,key:q},slots,100)
     deny(joint,{k:v for k,v in z.items() if k!=key},slots,100)
-    print('16 inputs, 72 and 54 contrasts and paired resampling verified',crit)
+    print('16 inputs, 72, 54 and 36 contrasts and paired resampling verified',crit)
 
 
 if __name__=='__main__':

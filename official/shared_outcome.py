@@ -76,7 +76,7 @@ def analyze(y,idx):
 def build(root,a,six=False):
     assert a in (114,115,120)
     arms=list(native_panel.ARMS)
-    if a>114:
+    if a>114 and six!='four':
         arms+=list(ranked_panel.ARMS)
         if six:
             arms=[v for v in arms if v not in ('gqna','gqza')]
@@ -112,5 +112,5 @@ def build(root,a,six=False):
 
 if __name__=='__main__':
     torch.set_num_threads(2)
-    assert sys.argv[3:] in ([],['six'])
-    print(json.dumps(build(Path(sys.argv[1]),int(sys.argv[2]),len(sys.argv)==4),indent=2,allow_nan=False))
+    assert sys.argv[3:] in ([],['six'],['four'])
+    print(json.dumps(build(Path(sys.argv[1]),int(sys.argv[2]),sys.argv[3] if len(sys.argv)==4 else False),indent=2,allow_nan=False))

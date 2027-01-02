@@ -116,6 +116,10 @@ def panel(root,v,a):
 
 
 def selection(six):
+    if six=='four':
+        keys=tuple(native_panel.ARMS)
+        assert len(keys)==4 and set(keys)<=set(ARMS)
+        return keys
     if not six:
         return tuple(ARMS)
     keys=tuple(v for v in ARMS if v not in ('gqna','gqza'))
@@ -141,7 +145,7 @@ def joint(z,slots,reps=5000,six=False):
             defs[key+'raw_change']=t-x-(f-n)
         defs[v+'_tail']=z[v,120][...,5]-z[v,115][...,5]
         assert np.array_equal(defs[v+'_tail'],defs[v+'_120_origin']-defs[v+'_115_origin'])
-    assert len(defs)==(54 if six else 72)
+    assert len(defs)==9*len(keys)
     rows=np.stack(list(defs.values()),axis=-1)
     # Interactions can equal +/-2. Both terms must see the same resampled slots and denominators.
     assert np.abs(rows).max()<=2
@@ -183,6 +187,6 @@ if __name__=='__main__':
     if len(sys.argv)==4:
         d=panel(root,sys.argv[2],int(sys.argv[3]))[0]
     else:
-        assert sys.argv[2:] in ([],['six'])
-        d=combine(root,len(sys.argv)==3)
+        assert sys.argv[2:] in ([],['six'],['four'])
+        d=combine(root,sys.argv[2] if len(sys.argv)==3 else False)
     print(json.dumps(d,indent=2,allow_nan=False))
