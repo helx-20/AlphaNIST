@@ -132,7 +132,7 @@ def pack(home,tag,script,law):
         return [x.split()[1:] for x in s.splitlines() if x.startswith(key+' ')]
     assert not rows('CLEAN_BOUNDS')
     assert rows('NATIVE_STATUS')==[['4096','1024','1048576','0','0','0']]*4
-    assert len(rows('SOLVE_ENGINE'))==2
+    assert rows('SOLVE_ENGINE')==[['n','0','0','0','8192','[525312,','525312]']]*4
     assert len(rows('POOL_START'))==2 and all(t[-1]==RAW for t in rows('POOL_START'))
     assert len(rows('SHADOW_PAIRED'))==n*8 and len(rows('RANKED_METHODS'))==2
     assert len(rows('SHADOW_BEGIN'))==len(rows('SHADOW_END'))==2
