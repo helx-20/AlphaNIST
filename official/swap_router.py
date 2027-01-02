@@ -1,0 +1,70 @@
+"""Evaluation-only cross of action mean (including obs normalization) and scale."""
+from pathlib import Path
+import torch
+import numpy as np
+import bridge_rules as base
+from bridge_rules import (DEV,CONFIRM,TEST,STAGE,ORIGINAL,OFILE,RISK,RFILE,RATES,EVAL,
+                          source,table,digest,write)
+from high_router import Router as Parent
+
+PARENT='a006e96f57873ed1c60562b60ed378e8dc30cc6d7eacb476d59c019e6c9f6db3'
+ARMS=('fnhb','fcha','ffhb','fnhd','fcjd','ffjd','fnhz','fcjz','ffjz')
+CODES=('mean','scale')
+CARDS=('j2','j3','j0','j1','j2')
+
+
+def location(root,name,code,seed,card):
+    assert seed in TEST and card==CARDS[TEST.index(seed)]
+    assert name[:4] in ARMS and (name[4:]=='114' or name[4:]=='120' and name[3]!='z')
+    assert code in CODES
+    return root/STAGE/name/code/(str(seed)+card)
+
+
+def authorize(root,name,code,seed,card):
+    out=location(root,name,code,seed,card)
+    assert digest(Path(base.__file__).with_name('list.sha'))==PARENT
+    _,level,spec=base.authorize(root,name,'new',seed,card)
+    assert level==-1 and spec['old']==ORIGINAL and spec['factor']==.4
+    spec.update(code=code,parent=PARENT,version='swap144a',mean_from=spec['new' if code=='mean' else 'old'],
+                scale_from=spec['old' if code=='mean' else 'new'])
+    return out,-1. if code=='mean' else 1.,spec
+
+
+@torch.no_grad()
+def cross(old,new):
+    key='distribution.std_param'
+    xy=[a.distribution for a in (old,new)]
+    x,y=[s.std_param for s in xy]
+    assert x.shape==y.shape==(8,) and x.dtype==y.dtype and x.data_ptr()!=y.data_ptr()
+    assert tuple(xy[0].std_range)==tuple(xy[1].std_range)==(1.e-6,1.e6)
+    before=[{k:t.detach().clone() for k,t in a.state_dict().items()} for a in (old,new)]
+    assert set(before[0])==set(before[1]) and key in before[0]
+    x.copy_(before[1][key])
+    y.copy_(before[0][key])
+    for i,a in enumerate((old,new)):
+        for k,t in a.state_dict().items():
+            assert torch.equal(t,before[1-i if k==key else i][k])
+    return [(dist.std_param.detach().clamp(*dist.std_range)*.4).cpu().tolist() for dist in xy]
+
+
+class Router(Parent):
+    def __init__(self,*args,**kw):
+        super().__init__(*args,**kw)
+        assert self.level in (-1.,1.) and self.mode=='step'
+        after=cross(self.old,self.new)
+        assert after==self.scales[::-1]
+        self.scales=after
+
+
+def align(ref,mixed,code):
+    a,x=ref
+    b,y=mixed
+    s,t=a['spec'],b['spec']
+    assert s['implementation']==t['parent']==PARENT and t['code']==code in CODES
+    assert t['implementation']==digest(Path(__file__).with_name('list.sha'))
+    assert all(s[k]==t[k] for k in ('card','seed','bank','source','old','new','risk','factor','grid','lock'))
+    assert a['initial']==b['initial'] and np.array_equal(x['slots'],y['slots'])
+    assert a['scales']==b['scales'][::-1] and s['code']=='new'
+    assert b['new']==(b['actions'] if code=='mean' else 0) and b['switches']==0
+    assert t['mean_from']==s['new' if code=='mean' else 'old']
+    assert t['scale_from']==s['old' if code=='mean' else 'new']
