@@ -48,6 +48,13 @@ def test_intervals():
     z={(v,a):np.concatenate([base,rng.integers(0,2,base.shape,np.int8)],axis=-1)
            for v in ARMS for a in AGES}
     d=joint(z,slots,100)
+    cut={k:v for k,v in z.items() if k[0] not in ('gqna','gqza')}
+    six=joint(cut,slots,100,True)
+    assert six['family']==len(six['items'])==54
+    for k,x in six['items'].items():
+        assert not k.startswith('gq') and abs(d['items'][k]['pp']-x['pp'])<1.e-10
+    deny(joint,z,slots,100,True)
+    deny(joint,cut,slots,100)
     assert d['family']==len(d['items'])==72
     # Form all effects from the sampled binary outcomes, never split interactions.
     U={}
@@ -88,7 +95,7 @@ def test_intervals():
     q[1,2,1,5]=-1
     deny(joint,{**z,key:q},slots,100)
     deny(joint,{k:v for k,v in z.items() if k!=key},slots,100)
-    print('16 inputs, 72 contrasts and paired resampling verified',crit)
+    print('16 inputs, 72 and 54 contrasts and paired resampling verified',crit)
 
 
 if __name__=='__main__':

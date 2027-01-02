@@ -46,6 +46,15 @@ def test_intervals():
        for a in AGES for v in ALL}
     for i,p in enumerate(SCALE):
         r=contrast(x,keys,p,100)
+        cut={k:v for k,v in x.items() if k[1] not in ('gqna','gqza')}
+        subset=contrast(cut,keys,p,100,True)
+        assert subset['family']==len(subset['items'])==18
+        for key,item in subset['items'].items():
+            assert 'gq' not in key
+            assert abs(item['pp']-r['items'][key]['pp'])<1.e-10
+            assert subset['detail'][key]==r['detail'][key]
+        deny(contrast,x,keys,p,100,True)
+        deny(contrast,cut,keys,p,100)
         assert r['family']==39 and len(r['order'])==39 and len(set(r['order']))==39
         assert r['critical']>1
         for a in AGES:
@@ -66,4 +75,4 @@ def test_intervals():
 if __name__=='__main__':
     test_inputs()
     test_intervals()
-    print('PASSED 24 labels, receipt mismatches, 2 paired families of 39, altered parent and missing run')
+    print('PASSED 24 labels, receipt mismatches, 2 paired families of 39 and 18, altered parent and missing run')

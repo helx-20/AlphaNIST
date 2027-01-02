@@ -115,14 +115,23 @@ def panel(root,v,a):
     return dict(**d,detail=detail,classes=['success','force','other','timeout'],counts=counts),slots,y
 
 
-def joint(z,slots,reps=5000):
-    assert set(z)=={(v,a) for v in ARMS for a in AGES}
+def selection(six):
+    if not six:
+        return tuple(ARMS)
+    keys=tuple(v for v in ARMS if v not in ('gqna','gqza'))
+    assert len(keys)==6
+    return keys
+
+
+def joint(z,slots,reps=5000,six=False):
+    keys=selection(six)
+    assert set(z)=={(v,a) for v in keys for a in AGES}
     # Native, half, forty at the source followed by exactly the same order at each checkpoint.
     base=next(iter(z.values()))[...,:3]
     assert all(y.shape==(*slots.shape,6) and np.array_equal(y[...,:3],base) for y in z.values())
     assert all(y.dtype==np.int8 and np.isin(y,[0,1]).all() for y in z.values())
     defs={}
-    for v in ARMS:
+    for v in keys:
         for a in AGES:
             n,h,f,x,y,t=np.moveaxis(z[v,a],-1,0)
             key=f'{v}_{a}_'
@@ -132,7 +141,7 @@ def joint(z,slots,reps=5000):
             defs[key+'raw_change']=t-x-(f-n)
         defs[v+'_tail']=z[v,120][...,5]-z[v,115][...,5]
         assert np.array_equal(defs[v+'_tail'],defs[v+'_120_origin']-defs[v+'_115_origin'])
-    assert len(defs)==72
+    assert len(defs)==(54 if six else 72)
     rows=np.stack(list(defs.values()),axis=-1)
     # Interactions can equal +/-2. Both terms must see the same resampled slots and denominators.
     assert np.abs(rows).max()<=2
@@ -144,10 +153,11 @@ def joint(z,slots,reps=5000):
     return dict(seed=SEED,draws=reps,order=list(defs),**intervals(pts,sims,tuple(defs)))
 
 
-def combine(root):
+def combine(root,six=False):
+    keys=selection(six)
     data,hashes={},{}
     ref=None
-    for v in ARMS:
+    for v in keys:
         normal=v in small.ARMS
         engine=native_panel if normal else ranked_panel
         for a in AGES:
@@ -164,7 +174,7 @@ def combine(root):
             assert released(metadata(label(v,a)))['train']==released(Path(old['order'][2]+'.json'))['train']
             for p in (prior_file,here):hashes[p.name]=digest(p)
             data[v,a]=(np.stack([x[...,0],x[...,1],y[...,1],x[...,2],x[...,3],y[...,2]],axis=-1)==0).astype(np.int8)
-    return dict(hashes=hashes,**joint(data,ref))
+    return dict(hashes=hashes,**joint(data,ref,six=six))
 
 
 if __name__=='__main__':
@@ -173,6 +183,6 @@ if __name__=='__main__':
     if len(sys.argv)==4:
         d=panel(root,sys.argv[2],int(sys.argv[3]))[0]
     else:
-        assert len(sys.argv)==2
-        d=combine(root)
+        assert sys.argv[2:] in ([],['six'])
+        d=combine(root,len(sys.argv)==3)
     print(json.dumps(d,indent=2,allow_nan=False))

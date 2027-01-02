@@ -3,7 +3,7 @@ from shared_outcome import repeat,tally
 
 rng=np.random.default_rng(140280)
 for m in (0,1,2,4,8,21):
-    for k in (2,4,8):
+    for k in (2,4,6,8):
         for r in range(12):
             idx=rng.integers(0,1+r//3,size=m)
             y=rng.random((m,k))<r/11

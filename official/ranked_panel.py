@@ -115,20 +115,32 @@ def panel(root,v,a):
     return dict(**d,detail=detail,classes=['success','force','other','timeout'],counts=counts),slots,y
 
 
-def contrast(data,slots,p,reps=5000):
-    assert p in SCALE and set(data)=={(a,v) for a in AGES for v in ALL}
+def selection(six):
+    if not six:
+        return ALL,PAIRING
+    # After the change to a 0.4x training policy only the already launched
+    # single and double pools remain in the original-noise training comparison.
+    keep=tuple(v for v in ALL if v not in ('gqna','gqza'))
+    pairs=tuple((v,w) for v,w in PAIRING if v in keep and (w=='origin' or w in keep))
+    assert len(keep)==5 and len(pairs)==6
+    return keep,pairs
+
+
+def contrast(data,slots,p,reps=5000,six=False):
+    group,pairs=selection(six)
+    assert p in SCALE and set(data)=={(a,v) for a in AGES for v in group}
     diffs,details={},{}
     i=list(SCALE).index(p)
     z=next(iter(data.values()))[...,i]
     assert all(x.shape==(*slots.shape,4) and np.array_equal(x[...,i],z) for x in data.values())
     for a in AGES:
-        for left,right in PAIRING:
+        for left,right in pairs:
             x=data[a,left][...,i+2]
             y=z if right=='origin' else data[a,right][...,i+2]
             k=f'{a}_{left}_{right}'
             diffs[k]=(x==0).astype(np.int8)-(y==0)
             details[k]=summarize(y,x)
-    assert len(diffs)==39
+    assert len(diffs)==(18 if six else 39)
     values=np.stack(list(diffs.values()),axis=-1)
     boot=draw_by_task(values,slots,reps,SEED).mean(0)
     pts=dict(zip(diffs,values.mean((0,1,2))*100,strict=True))
@@ -138,11 +150,12 @@ def contrast(data,slots,p,reps=5000):
                 **intervals(pts,sims,tuple(diffs)))
 
 
-def compare(root):
+def compare(root,six=False):
+    group,_=selection(six)
     data,proof={},{}
     slots=None
     for a in AGES:
-        for v in ALL:
+        for v in group:
             main=v in ARMS
             r,s,y=(panel if main else prev)(root,v,a)
             if slots is None: slots=s
@@ -151,7 +164,7 @@ def compare(root):
             assert r==released(f)
             proof[f.name]=digest(f)
             data[a,v]=y
-    return dict(proof=proof,scales={p:contrast(data,slots,p) for p in SCALE})
+    return dict(proof=proof,scales={p:contrast(data,slots,p,six=six) for p in SCALE})
 
 
 if __name__=='__main__':
@@ -160,6 +173,6 @@ if __name__=='__main__':
     if len(sys.argv)==4:
         d=panel(root,sys.argv[2],int(sys.argv[3]))[0]
     else:
-        assert len(sys.argv)==2
-        d=compare(root)
+        assert sys.argv[2:] in ([],['six'])
+        d=compare(root,len(sys.argv)==3)
     print(json.dumps(d,indent=2,allow_nan=False))
