@@ -89,6 +89,22 @@ def show(z,x):
     for (a,v),d in x.items():
         r=d['test']['paired']['high_new']
         row(a,LABEL[v],BETA[v],*(rate(total(a,v,c)) for c in CODES),d['reach']['test']['route_used'],r['saved'],r['lost'])
+    print('\n## 如果开局只能二选一，还差多少？\n')
+    print(f'这里单独比较全程起点模型与全程续训模型。五库 {N:,} 局最多失败 {N//1000} 局才能达到 99.9%，相对起点至少要净挽回 {N-old-N//1000} 局。假如每局结束后可以从两次记录里挑成功的那次，两边都失败的局仍然无法挽回。末列假定能保留所有挽回，计算最多还可以丢掉多少原先的成功。若两边共同失败已经超标，直接给出超出多少局。\n')
+    table('千轮','方法','熵系数','续训挽回','续训丢失','两边都失败','事后择优成功率','可丢失上限')
+    for (a,v),d in x.items():
+        if a not in (114,120):continue
+        r=d['test']['paired']['new_old']
+        saved,lost=r['saved'],r['lost']
+        both=N-old-saved
+        e=r['matrix']
+        assert len(e)==3 and all(len(k)==3 for k in e)
+        assert sum(map(sum,e))==N and sum(e[0])==old and sum(k[0] for k in e)==total(a,v,'new')
+        assert both==sum(sum(k[1:]) for k in e[1:]) and e[0][0]+lost==old
+        assert r['net']==saved-lost==total(a,v,'new')-old
+        room=N//1000-both
+        row(a,LABEL[v],BETA[v],saved,lost,both,rate(N-both),str(room) if room>=0 else f'已超 {-room} 局')
+    print('\n这只是两份整局记录上的事后上限，不能当作可部署的成功率。开局无法预知结局，且重跑本身有波动。按步切换可能产生另一条轨迹，因此不受这张表的上限约束。')
     print('\n## 新增设置相对起点的同槽差\n')
     print(f'以下各表组成另一个 {m} 项比较组。区间只在组内同时覆盖。\n')
     table('千轮','训练方法','熵系数','单模型减起点','路由减起点','路由减单模型')

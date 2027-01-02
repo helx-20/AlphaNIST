@@ -22,7 +22,7 @@ def test():
                     u[age,v,c]=y
                     data[c]=dict(counts=np.bincount(y.ravel(),minlength=3).tolist())
                 r=diff(u[age,v,'new'],u[age,v,'high'])
-                docs[age,v]={'test':dict(groups=data,paired=dict(high_new=r)),'reach':dict(test=dict(route_used=3))}
+                docs[age,v]={'test':dict(groups=data,paired=dict(high_new=r,new_old=diff(base,u[age,v,'new']))),'reach':dict(test=dict(route_used=3))}
         t=analyze(slots,base,u,aa,100)
         t['draws']=5000
         f=io.StringIO()
