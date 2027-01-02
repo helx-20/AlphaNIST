@@ -54,4 +54,13 @@ for m in (1,2,4):
     x=torch.arange(128-32*m,128).view(-1,1)
     assert torch.equal(x,a['actions']) and torch.equal(x,a[0]) and torch.equal(x+10,a[1])
     assert torch.equal(x,a['observations']['actor']) and torch.equal(x+100,a['observations']['critic'])
-print('NORM_ROUND_OK',list(r.ARMS))
+
+for n in (131072,262144,524288):
+    a=torch.arange(n,dtype=torch.double)
+    for g in (a,0*a,(a%211==0).double()*1.e8):
+        cdf,q=r.proposal(g)
+        assert cdf[-1]==1. and torch.equal(cdf,r.proposal(g)[0]) and q.min()>=.999*.1/n
+        target=.1/n+.9*g/g.sum() if g.max()>0 else torch.ones_like(g)/n
+        assert torch.max(abs(q-target))<2.e-14
+
+print('NORM_ROUND_OK',list(r.ARMS),'block scan')

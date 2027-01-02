@@ -1,6 +1,6 @@
 """Draw a fixed microbatch from the last one, two or four independent candidate windows."""
 import torch
-from norm_draw import proposal,scores,sample,FLOOR,INTERVAL
+from norm_draw import scores,sample,FLOOR,INTERVAL
 from target_training import fingerprint
 
 N=4096*32
@@ -42,6 +42,24 @@ def concatenate(views,m):
     flat={k:items[0][k] if m==1 else torch.cat([v[k] for v in items],0) for k in items[0]}
     assert all(len(v)==N*m for v in flat.values())
     return flat
+
+
+def proposal(g):
+    # Fixed block order: avoid a device-wide scan whose rounding can depend on scheduling.
+    assert g.ndim==1 and g.dtype==torch.double
+    n=g.numel()
+    total=g.sum()
+    p=(1.-FLOOR)*g/torch.where(total>0,total,1.)+FLOOR/n
+    m=min(n,1024)
+    assert n%m==0 and n<=524288
+    rows=p.reshape(-1,m).cumsum(1)
+    prefix=rows[:,-1].contiguous().cumsum(0)
+    shift=torch.cat([prefix.new_zeros(1),prefix[:-1]])
+    cdf=(rows+shift[:,None]).reshape(-1)
+    cdf=cdf/cdf[-1]
+    prob=cdf.diff(prepend=cdf.new_zeros(1))
+    torch._assert_async((torch.isfinite(prob)&(prob>=.999*FLOOR/n)).all(),'invalid L2 table')
+    return cdf,prob
 
 
 def choices(kind,n,gen,weights,updates,size=SIZE):
@@ -109,5 +127,5 @@ class Draw:
             assert (torch.bincount(x[:4].flatten(),minlength=N)==1).all() and (w==1).all()
         used=torch.bincount(x.flatten()//N,minlength=self.m)
         assert len(used)==self.m and used.min()>0 and used.sum()==SIZE*20
-        return dict(selection=fingerprint([x,w]),first=fingerprint([x[0],w[0]]),usage=used.tolist(),
+        return dict(index_sha=fingerprint([x]),weight_sha=fingerprint([w]),selection=fingerprint([x,w]),first=fingerprint([x[0],w[0]]),usage=used.tolist(),
                     error=float(torch.stack(self.errors).max()),refresh=len(self.positions))

@@ -43,6 +43,12 @@ def build(w,p):
     shadow=change(shadow,'    return y,dict(serial=serial,data=before,','''    assert kept==[key(x) for x in HOLD]
     HOLD.clear()
     return y,dict(serial=serial,source=source,kept=kept,data=before,''')
+    shadow=change(shadow,'        for m in ARMS:\n            for k in',"""        for m in ARMS:
+            u=record[0]['methods'][m]
+            v=record[2]['methods'][m]
+            print('WIDE_REPEAT',rank,m,[(h,u[h]==v[h]) for h in ('first','index_sha','weight_sha','rates','norm','vector')],flush=True)
+        for m in ARMS:
+            for k in""")
     d={'clean_entry.py':entry,'clean_sample.py':sample,'clean_shadow.py':shadow,
        'noise_law.py':source['noise_law.py'],'norm_draw.py':source['norm_draw.py']}
     for name,s in d.items():
