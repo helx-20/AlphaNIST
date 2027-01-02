@@ -26,8 +26,14 @@ def read(home,f,h):
             src=root/f'window-{i}-{r}.json'
             assert d['files'][src.name]==digest(src)
             row=json.loads(src.read_text())['windows']
-            assert len(row)==1 and len(row[0]['samples'])==2
-            for j,g in enumerate(row[0]['samples']):
+            assert len(row)==1
+            samples=row[0]['samples']
+            if n==1:
+                # Pilot replays repetition 0 once to check reproducibility.
+                assert len(samples)==3 and samples[0]==samples[2]
+            else:
+                assert len(samples)==2
+            for j,g in enumerate(samples[:2]):
                 assert g['repetition']==j and set(g['methods'])==set(ORDER)
                 assert {k for k,m in g['methods'].items() if 'slope' in m}=={'nz','nd','no'}
                 for k,met in enumerate(('nz','nd','no')):

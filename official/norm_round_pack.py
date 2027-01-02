@@ -120,7 +120,9 @@ def pack(home,tag,script,law):
         return [x.split()[1:] for x in s.splitlines() if x.startswith(key+' ')]
     assert not rows('CLEAN_BOUNDS')
     assert rows('NATIVE_STATUS')==[['4096','1024','1048576','0','0','0']]*4
-    assert len(rows('SOLVE_ENGINE'))==2
+    # Two startup checks per rank. clean_engine.valid calls backend on each one.
+    assert rows("SOLVE_ENGINE")==["n 0 0 0 8192 [525312, 525312]".split()]*4
+    assert rows("SOLVE_CONTACTS")==["5000000 90000000 0".split()]*4
     assert len(rows('POOL_START'))==2 and all(t[-1]==RAW for t in rows('POOL_START'))
     assert len(rows('SHADOW_PAIRED'))==n*2
     noise=rows('ACTUAL_NOISE')
