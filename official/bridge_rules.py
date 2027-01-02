@@ -38,9 +38,9 @@ RISK='892f85b319d0e02f5b24e84b323f5da43a9123ca18567fdf0be1302635b88e49'
 RFILE='training/target20/search/StepwiseGrowplainS92U4000/risk-128000.pt'
 ORIGINAL='f8e2dbdf717b83c3d914daa2a2b1cc534670df9e1776dd260d346f1140b97fd5'
 OFILE='work/jobs/BendwGrowplainS94U4000/logs/rsl_rl/nist/2027-01-01_07-48-04_five_4096_0/model_113000.pt'
-PAIRS={"fsta":["work/host79/exp128/work/jobs/CleanRowsfstaGrowplainS96U12000/logs/rsl_rl/nist/",125],"fdea":["work/host79/exp128/work/jobs/CleanRowsfdeaGrowplainS96U10000/logs/rsl_rl/nist/",123],"fdta":["work/jobs/CleanRowsfdtaGrowplainS96U6000/logs/rsl_rl/nist/",119]}
+PAIRS={'h':'work/jobs/','j':'work/host79/exp128/work/jobs/'}
 STAGE='training/bridge141'
-VERSION='bridge141a'
+VERSION='bridge143a'
 
 
 def digest(p):
@@ -61,11 +61,13 @@ def source(root,name):
     name_ok=re.fullmatch('([a-z]{4})([0-9]{3})',name)
     assert name_ok
     arm,n=name_ok.groups()
-    pref,last=PAIRS[arm]
-    assert 113<int(n)<=last
+    assert re.fullmatch(r'f[ncfrqst][hj][a-z]',arm)
+    assert 113<int(n)<=129
+    pref=PAIRS[arm[2]]+'CleanRows'+arm+'GrowplainS96U'
     record=json.loads((root/STAGE/(name+'.json')).read_bytes())
     assert record['name']==name and re.fullmatch('[a-f0-9]{64}',record['sha'])
-    assert re.fullmatch(pref+r'[0-9_-]+_five_4096_0/model_'+n+'000.pt',record['path'])
+    match=re.fullmatch(pref+r'([1-9][0-9]{3,4})/logs/rsl_rl/nist/[0-9_-]+_five_4096_0/model_'+n+r'000\.pt',record['path'])
+    assert match and (int(n)-113)*1000<=int(match[1])<=16000
     assert not (root/record['path']).is_symlink()
     return record
 
