@@ -1,0 +1,509 @@
+{
+  "sha": "c74f94e30e46d893bc4542b7e72071213012add4b4c2baed7bfdee03f2ba7a96",
+  "summary": {
+    "actor": "f8e2dbdf717b83c3d914daa2a2b1cc534670df9e1776dd260d346f1140b97fd5",
+    "after": {
+      "initial": {
+        "coverage": 0.21585760547314717,
+        "failure_brier": 0.0017367928061205041,
+        "log_loss": 0.012474527417753456,
+        "tasks": [
+          {
+            "bad": 0.0005308880308880309,
+            "coverage": 0.4545454545454546,
+            "failure_brier": 0.0018679927246101696,
+            "failures": 110,
+            "hit": 0.00024131274131274135,
+            "log_loss": 0.012579101211740372,
+            "mass": 0.002,
+            "paths": 41440,
+            "task": 0,
+            "top_rate": 0.12065637065637067
+          },
+          {
+            "bad": 0.0002498750624687656,
+            "coverage": 0.16,
+            "failure_brier": 0.0012328303275570046,
+            "failures": 50,
+            "hit": 3.99800099950025e-05,
+            "log_loss": 0.009475900617203251,
+            "mass": 0.002,
+            "paths": 40020,
+            "task": 1,
+            "top_rate": 0.01999000499750125
+          },
+          {
+            "bad": 0.00014876667626451676,
+            "coverage": 0.16129032258064516,
+            "failure_brier": 0.0007355454424232377,
+            "failures": 31,
+            "hit": 2.3994625203954316e-05,
+            "log_loss": 0.006361237360849407,
+            "mass": 0.002,
+            "paths": 41676,
+            "task": 2,
+            "top_rate": 0.011997312601977159
+          },
+          {
+            "bad": 0.00023901452472881046,
+            "coverage": 0.19230769230769226,
+            "failure_brier": 0.0011940404391809006,
+            "failures": 52,
+            "hit": 4.596433167861739e-05,
+            "log_loss": 0.009121807385508733,
+            "mass": 0.002,
+            "paths": 43512,
+            "task": 3,
+            "top_rate": 0.022982165839308694
+          },
+          {
+            "bad": 0.0007383672332125942,
+            "coverage": 0.08176100628930817,
+            "failure_brier": 0.0036535550968312103,
+            "failures": 159,
+            "hit": 6.036964799851398e-05,
+            "log_loss": 0.024834590513465517,
+            "mass": 0.002,
+            "paths": 43068,
+            "task": 4,
+            "top_rate": 0.03018482399925699
+          }
+        ],
+        "top_rate": 0.041162135618882954
+      },
+      "uniform": {
+        "coverage": 0.4683786529877985,
+        "failure_brier": 0.0015296362915341703,
+        "log_loss": 0.00937687162501489,
+        "tasks": [
+          {
+            "bad": 0.0005308880308880309,
+            "coverage": 0.6636363636363636,
+            "failure_brier": 0.001577964849655672,
+            "failures": 110,
+            "hit": 0.00035231660231660233,
+            "log_loss": 0.00917742067451116,
+            "mass": 0.002,
+            "paths": 41440,
+            "task": 0,
+            "top_rate": 0.17615830115830117
+          },
+          {
+            "bad": 0.0002498750624687656,
+            "coverage": 0.32,
+            "failure_brier": 0.001078034947254025,
+            "failures": 50,
+            "hit": 7.9960019990005e-05,
+            "log_loss": 0.007566827576039481,
+            "mass": 0.002,
+            "paths": 40020,
+            "task": 1,
+            "top_rate": 0.0399800099950025
+          },
+          {
+            "bad": 0.00014876667626451676,
+            "coverage": 0.48387096774193544,
+            "failure_brier": 0.0006474824872913142,
+            "failures": 31,
+            "hit": 7.198387561186294e-05,
+            "log_loss": 0.004441464132297733,
+            "mass": 0.002,
+            "paths": 41676,
+            "task": 2,
+            "top_rate": 0.03599193780593147
+          },
+          {
+            "bad": 0.00023901452472881046,
+            "coverage": 0.4807692307692307,
+            "failure_brier": 0.000986333430590157,
+            "failures": 52,
+            "hit": 0.00011491082919654348,
+            "log_loss": 0.006512125320816997,
+            "mass": 0.002,
+            "paths": 43512,
+            "task": 3,
+            "top_rate": 0.05745541459827174
+          },
+          {
+            "bad": 0.0007383672332125942,
+            "coverage": 0.371069182389937,
+            "failure_brier": 0.003358365742879683,
+            "failures": 159,
+            "hit": 0.0002739853255317173,
+            "log_loss": 0.019186520421409073,
+            "mass": 0.002,
+            "paths": 43068,
+            "task": 4,
+            "top_rate": 0.13699266276585864
+          }
+        ],
+        "top_rate": 0.0893156652646731
+      }
+    },
+    "at": 113000,
+    "batch": 2048,
+    "before": {
+      "initial": {
+        "coverage": 0.22372679584254,
+        "failure_brier": 0.0020060013715032955,
+        "log_loss": 0.02220506385450172,
+        "tasks": [
+          {
+            "bad": 0.0005308880308880309,
+            "coverage": 0.49090909090909096,
+            "failure_brier": 0.0021733921701045777,
+            "failures": 110,
+            "hit": 0.00026061776061776066,
+            "log_loss": 0.022640785479440526,
+            "mass": 0.002,
+            "paths": 41440,
+            "task": 0,
+            "top_rate": 0.13030888030888033
+          },
+          {
+            "bad": 0.0002498750624687656,
+            "coverage": 0.16,
+            "failure_brier": 0.0012916770150785647,
+            "failures": 50,
+            "hit": 3.99800099950025e-05,
+            "log_loss": 0.01617587027389669,
+            "mass": 0.002,
+            "paths": 40020,
+            "task": 1,
+            "top_rate": 0.01999000499750125
+          },
+          {
+            "bad": 0.00014876667626451676,
+            "coverage": 0.1935483870967742,
+            "failure_brier": 0.0008406288827069452,
+            "failures": 31,
+            "hit": 2.879355024474518e-05,
+            "log_loss": 0.013897984801512794,
+            "mass": 0.002,
+            "paths": 41676,
+            "task": 2,
+            "top_rate": 0.01439677512237259
+          },
+          {
+            "bad": 0.00023901452472881046,
+            "coverage": 0.11538461538461538,
+            "failure_brier": 0.0013204376527558154,
+            "failures": 52,
+            "hit": 2.7578599007170437e-05,
+            "log_loss": 0.01517076600230548,
+            "mass": 0.002,
+            "paths": 43512,
+            "task": 3,
+            "top_rate": 0.013789299503585218
+          },
+          {
+            "bad": 0.0007383672332125942,
+            "coverage": 0.09433962264150943,
+            "failure_brier": 0.004403871136870572,
+            "failures": 159,
+            "hit": 6.965728615213152e-05,
+            "log_loss": 0.043139912715353106,
+            "mass": 0.002,
+            "paths": 43068,
+            "task": 4,
+            "top_rate": 0.03482864307606576
+          }
+        ],
+        "top_rate": 0.042662720601681026
+      },
+      "uniform": {
+        "coverage": 0.4289891622436909,
+        "failure_brier": 0.0021024472160521474,
+        "log_loss": 0.020684046184509138,
+        "tasks": [
+          {
+            "bad": 0.0005308880308880309,
+            "coverage": 0.6636363636363636,
+            "failure_brier": 0.002380997795884562,
+            "failures": 110,
+            "hit": 0.00035231660231660233,
+            "log_loss": 0.021527862940487308,
+            "mass": 0.002,
+            "paths": 41440,
+            "task": 0,
+            "top_rate": 0.17615830115830117
+          },
+          {
+            "bad": 0.0002498750624687656,
+            "coverage": 0.26,
+            "failure_brier": 0.0013997780752422171,
+            "failures": 50,
+            "hit": 6.496751624187906e-05,
+            "log_loss": 0.015910119333548602,
+            "mass": 0.002,
+            "paths": 40020,
+            "task": 1,
+            "top_rate": 0.032483758120939524
+          },
+          {
+            "bad": 0.00014876667626451676,
+            "coverage": 0.5161290322580645,
+            "failure_brier": 0.0008222997524827116,
+            "failures": 31,
+            "hit": 7.67828006526538e-05,
+            "log_loss": 0.012057598693318548,
+            "mass": 0.002,
+            "paths": 41676,
+            "task": 2,
+            "top_rate": 0.0383914003263269
+          },
+          {
+            "bad": 0.00023901452472881046,
+            "coverage": 0.4423076923076923,
+            "failure_brier": 0.0012903130671276207,
+            "failures": 52,
+            "hit": 0.00010571796286082001,
+            "log_loss": 0.014398317577002141,
+            "mass": 0.002,
+            "paths": 43512,
+            "task": 3,
+            "top_rate": 0.052858981430410006
+          },
+          {
+            "bad": 0.0007383672332125942,
+            "coverage": 0.29559748427672955,
+            "failure_brier": 0.004618847389523627,
+            "failures": 159,
+            "hit": 0.0002182594966100121,
+            "log_loss": 0.03952633237818907,
+            "mass": 0.002,
+            "paths": 43068,
+            "task": 4,
+            "top_rate": 0.10912974830500605
+          }
+        ],
+        "top_rate": 0.08180443786819673
+      }
+    },
+    "best_epoch": 2,
+    "collector": "6041bdb7f4a088e69ed0becd5c970a0b5e0962ad899f6beb05d61ce08d90feb1",
+    "current": "4a65156d1b4ea231d2dfdd9887fd0b5a50462a650fa65d882a5c3d56d1310a79",
+    "epochs": 8,
+    "factor": 0.4,
+    "fit": "49c1650fbd3fce1d9c76ecd30cf48a144ac352974781bf887a69861dfd3fec80",
+    "lr": 0.0001,
+    "method": "unbranched",
+    "metric_rule": "equal tasks; CE 3 classes; Brier and top 1% for any failure; fractional ties per task",
+    "old_sha": "892f85b319d0e02f5b24e84b323f5da43a9123ca18567fdf0be1302635b88e49",
+    "previous": "ff85c1f28bf0540ecd2edd5e029c2a8c9386c1f1b2cddd96fdc08c326a7ccce9",
+    "reducer": "168e1143f415705a1d72d0f61fa79f94fa89ac1f32e38e32e016941df5cc8b7a",
+    "score_signature": "15abcbc1b91a3578db4c5821a8c1c65a55df1c1f6760c254918954a82cafa4bf",
+    "screen": "8a39d2abd3999ab73c34db2476849cddf303ce389b35826850f9a700589b4a90",
+    "seed": 454731,
+    "sources": [
+      {
+        "actor": "f8e2dbdf717b83c3d914daa2a2b1cc534670df9e1776dd260d346f1140b97fd5",
+        "bank": "7b956cb0825e03b34334a2fb22e755da6a4b03bc908b2db01a630fb32d00f1b4",
+        "collector": "6041bdb7f4a088e69ed0becd5c970a0b5e0962ad899f6beb05d61ce08d90feb1",
+        "engine": {
+          "bit": 8192,
+          "capacity": 90000000,
+          "engine": {
+            "mjwarp_solver.py": "019b109bc06b604ee747b1a66188259b4c1fb6c1c8fe87736e56d136dacfdda9",
+            "newton_backend.py": "3cc78190601e36b59939d7e43df1d5f458d95997f68f9f1496c9160f8aa844f6",
+            "newton_manager_cfg.py": "03074db1283ab1be67f80027b94a055b9bd4fd1bd9443dba1948c523e2e73343",
+            "solver_mujoco.py": "cab5adebd5de2a5c2d192c41ba78ad38433420675f7873dcb14155a90cbc4cfa"
+          },
+          "mask": [
+            525312,
+            525312
+          ],
+          "mode": "0",
+          "rigid": 5000000,
+          "skip": false,
+          "solver": false,
+          "sort": false
+        },
+        "paths": 262144,
+        "rank": 0,
+        "repeat": 4,
+        "screen": "8a39d2abd3999ab73c34db2476849cddf303ce389b35826850f9a700589b4a90",
+        "seed": 146480,
+        "sha": "d506013bcc7a5c02ba897089e13d1bf2699e78b59b43c7f2a162edf7e52ad406",
+        "steps": 4805
+      },
+      {
+        "actor": "f8e2dbdf717b83c3d914daa2a2b1cc534670df9e1776dd260d346f1140b97fd5",
+        "bank": "7b956cb0825e03b34334a2fb22e755da6a4b03bc908b2db01a630fb32d00f1b4",
+        "collector": "6041bdb7f4a088e69ed0becd5c970a0b5e0962ad899f6beb05d61ce08d90feb1",
+        "engine": {
+          "bit": 8192,
+          "capacity": 90000000,
+          "engine": {
+            "mjwarp_solver.py": "019b109bc06b604ee747b1a66188259b4c1fb6c1c8fe87736e56d136dacfdda9",
+            "newton_backend.py": "3cc78190601e36b59939d7e43df1d5f458d95997f68f9f1496c9160f8aa844f6",
+            "newton_manager_cfg.py": "03074db1283ab1be67f80027b94a055b9bd4fd1bd9443dba1948c523e2e73343",
+            "solver_mujoco.py": "cab5adebd5de2a5c2d192c41ba78ad38433420675f7873dcb14155a90cbc4cfa"
+          },
+          "mask": [
+            525312,
+            525312
+          ],
+          "mode": "0",
+          "rigid": 5000000,
+          "skip": false,
+          "solver": false,
+          "sort": false
+        },
+        "paths": 262144,
+        "rank": 1,
+        "repeat": 4,
+        "screen": "8a39d2abd3999ab73c34db2476849cddf303ce389b35826850f9a700589b4a90",
+        "seed": 146481,
+        "sha": "e8e42f43c713f948b396a98d463321fe42ec466d8b43124d28f202b25098f9a7",
+        "steps": 4652
+      },
+      {
+        "actor": "f8e2dbdf717b83c3d914daa2a2b1cc534670df9e1776dd260d346f1140b97fd5",
+        "bank": "7b956cb0825e03b34334a2fb22e755da6a4b03bc908b2db01a630fb32d00f1b4",
+        "collector": "6041bdb7f4a088e69ed0becd5c970a0b5e0962ad899f6beb05d61ce08d90feb1",
+        "engine": {
+          "bit": 8192,
+          "capacity": 90000000,
+          "engine": {
+            "mjwarp_solver.py": "019b109bc06b604ee747b1a66188259b4c1fb6c1c8fe87736e56d136dacfdda9",
+            "newton_backend.py": "3cc78190601e36b59939d7e43df1d5f458d95997f68f9f1496c9160f8aa844f6",
+            "newton_manager_cfg.py": "03074db1283ab1be67f80027b94a055b9bd4fd1bd9443dba1948c523e2e73343",
+            "solver_mujoco.py": "cab5adebd5de2a5c2d192c41ba78ad38433420675f7873dcb14155a90cbc4cfa"
+          },
+          "mask": [
+            525312,
+            525312
+          ],
+          "mode": "0",
+          "rigid": 5000000,
+          "skip": false,
+          "solver": false,
+          "sort": false
+        },
+        "paths": 262144,
+        "rank": 2,
+        "repeat": 4,
+        "screen": "8a39d2abd3999ab73c34db2476849cddf303ce389b35826850f9a700589b4a90",
+        "seed": 146482,
+        "sha": "a5c11871c7494441adb98d135e8c228cfe57a3499624edc8383e3c0ca88db2c6",
+        "steps": 4815
+      },
+      {
+        "actor": "f8e2dbdf717b83c3d914daa2a2b1cc534670df9e1776dd260d346f1140b97fd5",
+        "bank": "7b956cb0825e03b34334a2fb22e755da6a4b03bc908b2db01a630fb32d00f1b4",
+        "collector": "6041bdb7f4a088e69ed0becd5c970a0b5e0962ad899f6beb05d61ce08d90feb1",
+        "engine": {
+          "bit": 8192,
+          "capacity": 90000000,
+          "engine": {
+            "mjwarp_solver.py": "019b109bc06b604ee747b1a66188259b4c1fb6c1c8fe87736e56d136dacfdda9",
+            "newton_backend.py": "3cc78190601e36b59939d7e43df1d5f458d95997f68f9f1496c9160f8aa844f6",
+            "newton_manager_cfg.py": "03074db1283ab1be67f80027b94a055b9bd4fd1bd9443dba1948c523e2e73343",
+            "solver_mujoco.py": "cab5adebd5de2a5c2d192c41ba78ad38433420675f7873dcb14155a90cbc4cfa"
+          },
+          "mask": [
+            525312,
+            525312
+          ],
+          "mode": "0",
+          "rigid": 5000000,
+          "skip": false,
+          "solver": false,
+          "sort": false
+        },
+        "paths": 262144,
+        "rank": 3,
+        "repeat": 4,
+        "screen": "8a39d2abd3999ab73c34db2476849cddf303ce389b35826850f9a700589b4a90",
+        "seed": 146483,
+        "sha": "1c8c679bb1b9700699bc1089f455607ff39ef61ab63f8b26cd536de2ff79d22a",
+        "steps": 4771
+      }
+    ],
+    "split_rule": "per task sorted slot ids shuffled seed+task; 20% held then 20% remaining validation",
+    "splits": {
+      "held": {
+        "classes": [
+          209314,
+          304,
+          98
+        ],
+        "force": 211,
+        "mass": [
+          0.9980930884726372,
+          0.0014469876298737324,
+          0.00045992389768898477
+        ],
+        "paths": 209716,
+        "slot_sha": "042dd99297052466a158e806e2626a5db4fa010216a9bea8ea01e2405e36acf4",
+        "slots": 52429,
+        "task_slots": [
+          10360,
+          10005,
+          10419,
+          10878,
+          10767
+        ]
+      },
+      "train": {
+        "classes": [
+          669942,
+          866,
+          280
+        ],
+        "force": 638,
+        "mass": [
+          0.9982970677386882,
+          0.001290792425772141,
+          0.0004121398323270744
+        ],
+        "paths": 671088,
+        "slot_sha": "53bbf1a24c4d9c4877e09a25e18ef05d35f9d5751a8431894adcfd8815a33ea0",
+        "slots": 167772,
+        "task_slots": [
+          33150,
+          32017,
+          33342,
+          34808,
+          34455
+        ]
+      },
+      "validation": {
+        "classes": [
+          167490,
+          232,
+          50
+        ],
+        "force": 152,
+        "mass": [
+          0.9983212364067537,
+          0.0013847664351743238,
+          0.00029399715796804224
+        ],
+        "paths": 167772,
+        "slot_sha": "3cf435018c18302f6f5ab8338487f57d647327380734ef7c6dc152c922247889",
+        "slots": 41943,
+        "task_slots": [
+          8288,
+          8004,
+          8335,
+          8702,
+          8614
+        ]
+      }
+    },
+    "threads": 6,
+    "validation_ce": [
+      0.020366154879093698,
+      0.0096260064706789,
+      0.009515915205419459,
+      0.009799616883838257,
+      0.009742287196608038,
+      0.009854827332458783,
+      0.009917111145034472,
+      0.010035002589621707,
+      0.010053615350867809
+    ]
+  }
+}
